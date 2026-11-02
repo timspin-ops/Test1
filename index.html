@@ -180,6 +180,26 @@
         </button>
     </div>
 
+    <!-- Live Sound Waves Option & Notch Indicator -->
+    <div class="live-waves-toggle-bar">
+        <button type="button" class="btn-toggle-main-visualizer" id="btnToggleMainVisualizer">
+            <span class="waves-icon">📊</span> <span id="wavesToggleText">Show Live Sound Waves</span>
+            <span class="notch-indicator-tag" id="mainNotchIndicatorTag" style="display:none;">🎯 Notch: Active</span>
+        </button>
+    </div>
+
+    <!-- Quick Favorites & Custom Layering -->
+    <div class="consumer-quick-favs-section">
+        <div class="consumer-section-header" style="margin-top: 10px; margin-bottom: 8px;">
+            <span class="section-title">Saved Mixes &amp; Favorites</span>
+        </div>
+        <div class="quick-favs-row" id="consumerQuickFavsRow">
+            <button type="button" class="btn-create-mix-trigger" id="btnOpenQuickMix">
+                <span>+ Create Mix</span>
+            </button>
+        </div>
+    </div>
+
     <!-- Atmosphere Selector: Sound Environments By Need -->
     <div class="consumer-section-header">
         <span class="section-title">Sound Atmospheres</span>
@@ -430,58 +450,20 @@
     <!-- =========================================================================
          VIEW 1: MASTER DASHBOARD (SHOWCASE GATEWAYS - LARGE ICONS - ZERO ACCORDIONS)
          ========================================================================= -->
-    <div class="app-view active" id="viewDashboard">
-<!-- Top Utility Bar: Science Guide & Guided Wizard Launch -->
-    <div class="top-control-strip">
-        <!-- Experience Mode Switch (Hidden per request) -->
-        <div class="mode-switch-segmented" id="appModeSwitch" role="group" aria-label="Experience Mode" style="display: none;" hidden>
-            <button type="button" class="mode-switch-btn active" id="btnModeSimple" data-mode="simple" title="Simple mode for relaxing, everyday relief">
-                <span class="mode-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg></span>
-                <span class="mode-text">Simple</span>
-            </button>
-            <button type="button" class="mode-switch-btn" id="btnModePro" data-mode="pro" title="Advanced Pro mode with customizable acoustic controls">
-                <span class="mode-icon"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></span>
-                <span class="mode-text">Advanced Pro</span>
-            </button>
-        </div>
-
-        <div class="top-utility-actions">
-            <button type="button" id="btnHeaderLearn" class="learn-science-pill-btn" data-nav="viewAbout" title="How Tinie works, acoustic science &amp; research citations">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                <span>How It Works</span>
-            </button>
-            <button type="button" id="btnHeaderMembership" class="learn-science-pill-btn" title="View Membership Tier, Upgrade to Pro, or Switch Tier">
-                <span>⭐</span>
-                <span id="headerMembershipText">Membership</span>
-            </button>
-            <button type="button" id="launchWizardBtn" class="wizard-launch-pill-btn" title="Launch step-by-step onboarding wizard">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                <span>Guided Setup Wizard</span>
-            </button>
-        </div>
-    </div>
-
-        <!-- Dashboard Hero Header -->
-        <div class="dashboard-hero">
-            <div class="dashboard-brand">
-                <h1 class="brand-title">Tinie<span class="brand-tm">&trade;</span></h1>
-                <p class="brand-tagline">Relief Sounds Brighter</p>
+    <div class="app-view" id="viewDashboard" style="display: none;">
+        <!-- Acoustic Studio Header (Advanced Audiology Suite) -->
+        <div class="acoustic-studio-header-card">
+            <div class="studio-header-left">
+                <span class="studio-badge">ADVANCED ACOUSTIC STUDIO</span>
+                <h2 class="studio-title">Audiology &amp; Sound Lab</h2>
+                <p class="studio-desc">Direct generator access: Multi-tone matching, Acoustic CR neuromodulation, Notch shaping, and tracking logs.</p>
             </div>
-            <p class="dashboard-sub">Personalized Acoustic Habituation, Lateral Inhibition &amp; Neuromodulation</p>
+            <button type="button" class="btn-return-sanctuary studio-close-pill" aria-label="Return to Sanctuary">
+                <span>&larr; Back to Sanctuary</span>
+            </button>
         </div>
 
-        <!-- Quick Favorites Launcher Bar: Strictly 1 Row, Displays up to 3 selected favorites (Hidden until user favorites at least 1) -->
-        <div id="dashboardQuickFavBar" class="dashboard-quick-fav-bar" role="region" aria-label="Quick Favorites" style="display: none;">
-            <div class="quick-fav-bar-header">
-                <span class="quick-fav-star">⭐</span>
-                <span class="quick-fav-badge">FAVORITES</span>
-            </div>
-            <div class="quick-fav-chips-row" id="quickFavChipsRow">
-                <!-- Dynamically populated with up to 3 1-tap launch chips -->
-            </div>
-        </div>
-
-        <!-- Compact Matched Pitch Summary Row (Visible once user completes Pitch Matching & clicks No to more tones) -->
+        <!-- Compact Matched Pitch Summary Row in Studio -->
         <div id="pitchMatchedSummaryRow" class="pitch-matched-summary-row" style="display: none;" role="button" tabindex="0" title="Tap anywhere to edit or view Pitch Matching Deck" aria-label="Matched Tinnitus Pitch Summary">
             <div class="summary-row-left">
                 <span class="summary-check-badge">✓ PITCH MATCHED</span>
@@ -497,19 +479,6 @@
                     <span>Adjust Pitch</span>
                 </span>
             </div>
-        </div>
-
-        <!-- Beginner-Friendly Guided Pitch Match Gateway -->
-        <div class="guided-match-entry-card" id="cardGuidedMatchEntry" style="margin-bottom: 14px; padding: 14px 16px; background: linear-gradient(135deg, rgba(0, 240, 255, 0.08) 0%, rgba(99, 102, 241, 0.06) 100%); border: 1px solid rgba(0, 240, 255, 0.28); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer;" role="button" tabindex="0">
-            <div style="display: flex; align-items: center; gap: 12px;">
-                <span style="font-size: 26px;">✨</span>
-                <div>
-                    <div style="font-size: 10px; font-weight: 800; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.5px;">BEGINNER-FRIENDLY WIZARD</div>
-                    <div style="font-size: 15px; font-weight: 700; color: #fff; margin-top: 2px;">Guided A/B Sound Matcher</div>
-                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 1px;">Tune your personal frequency in 4 simple A/B listening steps.</div>
-                </div>
-            </div>
-            <button type="button" id="btnLaunchGuidedMatch" class="analyzer-action-btn" style="background: var(--accent-cyan); color: #000; font-weight: 700; border: none; padding: 7px 14px; white-space: nowrap; pointer-events: none;">Start Tuning</button>
         </div>
 
         <!-- STREAMLINED CORE ACTION GATEWAYS -->
@@ -578,26 +547,7 @@
                 </div>
             </div>
 
-            <!-- 6. Gamma 40 Sensory Stimulation -->
-            <div class="showcase-card" data-nav="viewGamma40" id="gateGamma40" role="button" tabindex="0">
-                <div class="showcase-art-frame">
-                    <img src="assets/icons/gamma_stimulation.png" alt="Gamma 40 Sensory Stimulation" class="showcase-art-img">
-                </div>
-                <div class="showcase-content">
-                    <h3 class="showcase-title">
-                        Gamma 40 
-                        <span class="beta-pill-badge" id="gammaBetaBadge">BETA · In Testing</span>
-                        <span class="gamma-card-live-badge" id="gammaLiveBadge" style="display: none;">● ACTIVE</span>
-                    </h3>
-                    <p class="showcase-desc">40 Hz sensory stimulation mode: amplitude-modulated noise &amp; optional visual brightness rhythms (No pitch match required).</p>
-                    <div class="gamma-card-action-bar" id="gammaCardActionBar" style="display: none;">
-                        <button type="button" class="gamma-card-stop-btn" id="btnCardStopGamma40" title="Click to turn off Gamma 40" aria-label="Stop Gamma 40 Session">
-                            <span class="btn-icon">⏹</span>
-                            <span>Stop Gamma 40</span>
-                        </button>
-                    </div>
-                </div>
-            </div>
+
 
             <!-- 7. Acoustic Science & Learn (Compact Full-Width Footer Banner Card) -->
             <div class="showcase-card showcase-card-compact-footer" data-nav="viewAbout" id="gateAbout" role="button" tabindex="0">
@@ -1575,21 +1525,13 @@
                     </p>
                 </div>
 
-                <div class="cr-control-group" style="margin-top: 8px;">
-                    <div class="attribute-label-row" style="margin-bottom: 6px;">
-                        <label for="therapyRange" class="attribute-label">
-                            Frequency Stimulation Range
-                            <button type="button" class="setting-info-btn" data-setting-info="therapyRange" title="What is this? Tap for details" aria-label="Info on CR Stimulation Range">ⓘ</button>
-                        </label>
-                        <span class="vol-readout-pill" id="therapyRangeReadout">½ Oct · Clinical Std</span>
+                <!-- Active Protocol Summary Card -->
+                <div class="cr-active-summary-card" style="margin-top: 10px; margin-bottom: 12px; padding: 12px 14px; background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: var(--radius-md, 12px); display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span style="font-size: 10px; font-weight: 800; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.8px;">CLINICAL STANDARD SETTINGS</span>
+                        <div style="font-size: 13.5px; font-weight: 700; color: #fff; margin-top: 2px;">&plusmn;1/6 Octave &bull; 2.0s Fixed &bull; Straight Flanks</div>
                     </div>
-                    <select id="therapyRange" class="attribute-select cr-dropdown-select">
-                        <option value="0.5" selected>1/2 Octave (Clinical Standard · Tass Model)</option>
-                        <option value="0.25">1/4 Octave (Wide Band)</option>
-                        <option value="0.1667">1/6 Octave (Focused Band)</option>
-                        <option value="0.125">1/8 Octave (Narrow Band)</option>
-                        <option value="0.0625">1/16 Octave (Ultra Narrow)</option>
-                    </select>
+                    <span class="vol-readout-pill" id="therapyRangeReadout">&plusmn;1/6 Oct &bull; Clinical Std</span>
                 </div>
 
                 <!-- Advanced CR Parameters & Timing Drawer (Pro Feature - Collapsed by default) -->
@@ -1598,6 +1540,22 @@
                     <div class="advanced-drawer-body">
                         <!-- Compact Minimal 2x2 Dropdowns Grid -->
                         <div class="cr-advanced-dropdowns-grid">
+                            <!-- Cell 1: Stimulation Bandwidth (Default: ±1/6 Octave Clinical Standard) -->
+                            <div class="cr-control-cell">
+                                <div class="attribute-label-row">
+                                    <label class="attribute-label" for="therapyRange">
+                                        Stimulation Bandwidth
+                                        <button type="button" class="setting-info-btn" data-setting-info="therapyRange" title="What is this? Tap for details" aria-label="Info on CR Stimulation Range">ⓘ</button>
+                                    </label>
+                                </div>
+                                <select id="therapyRange" class="attribute-select cr-dropdown-select">
+                                    <option value="0.1667" selected>&plusmn;1/6 Octave (Clinical Std &bull; Tass Model)</option>
+                                    <option value="0.25">&plusmn;1/4 Octave (Standard Band)</option>
+                                    <option value="0.125">&plusmn;1/8 Octave (Narrow Band)</option>
+                                    <option value="0.0625">&plusmn;1/16 Octave (Ultra Narrow)</option>
+                                    <option value="0.5">&plusmn;1/2 Octave (Wide Flanks)</option>
+                                </select>
+                            </div>
                             <!-- Cell 1: Pitch Movement & Trajectory (Default: Straight Tone) -->
                             <div class="cr-control-cell">
                                 <label class="attribute-label" for="crSweepDirection">
@@ -4103,6 +4061,225 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
+
+
+
+<!-- Consumer Settings Sheet Modal -->
+<div id="consumerSettingsModal" class="wizard-modal-overlay" hidden>
+    <div class="wizard-modal-card consumer-settings-card" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+        <div class="wizard-header">
+            <div class="wizard-title-group">
+                <span class="wizard-badge">Preferences &bull; Acoustic Comfort</span>
+                <h2 id="settingsModalTitle" class="wizard-title">Tinie Settings</h2>
+            </div>
+            <button type="button" class="wizard-close-btn" id="btnCloseConsumerSettings" aria-label="Close Settings">&times;</button>
+        </div>
+
+        <div class="consumer-settings-body">
+            <!-- 1. Membership / Pro Status (Replaced floating Pro button) -->
+            <div class="settings-group-card settings-pro-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <span class="pro-crown-badge">⭐ MEMBERSHIP STATUS</span>
+                    <span class="settings-tier-badge" id="settingsTierStatusBadge">Pro Active</span>
+                </div>
+                <strong class="settings-item-title" id="settingsMembershipTierTitle">Tinie Pro™ Full Access</strong>
+                <p class="settings-item-sub" id="settingsMembershipTierDesc">Personalized sound carving, rhythmic cycles, focus waves &amp; infinite soundscapes.</p>
+                <div class="settings-actions-row">
+                    <button type="button" id="btnSettingsUpgrade" class="settings-primary-btn">⭐ Manage Membership / Upgrade</button>
+                    <button type="button" id="btnSettingsRestore" class="settings-secondary-btn">Restore Purchases</button>
+                </div>
+            </div>
+
+            <!-- 2. Live Sound Waves & Spectrogram Option -->
+            <div class="settings-group-card">
+                <div class="settings-row-toggle">
+                    <div>
+                        <strong class="settings-item-title">Show Live Sound Waves</strong>
+                        <p class="settings-item-sub">Displays real-time waterfall &amp; spectrum visualizer showing the exact notch carved for your ears.</p>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" id="toggleMainVisualizerSetting">
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 3. Sound Profile Status -->
+            <div class="settings-group-card">
+                <strong class="settings-item-title">My Sound Profile</strong>
+                <p class="settings-item-sub" id="settingsProfileSummaryText">Matched tone: Not tuned yet</p>
+                <div class="settings-actions-row">
+                    <button type="button" id="btnSettingsRetune" class="settings-secondary-btn">🎯 Retune Sound</button>
+                    <button type="button" id="btnSettingsReset" class="settings-secondary-btn text-danger">Reset Profile</button>
+                </div>
+            </div>
+
+            <!-- 4. Night Light Atmosphere -->
+            <div class="settings-group-card">
+                <strong class="settings-item-title">Night Light Atmosphere</strong>
+                <p class="settings-item-sub">Choose screen luminance when resting in bed.</p>
+                <div class="settings-pill-options">
+                    <button type="button" class="settings-pill-btn active" data-settings-dimmer="indigo">🌙 Deep Indigo</button>
+                    <button type="button" class="settings-pill-btn" data-settings-dimmer="amber">🕯️ Warm Amber</button>
+                    <button type="button" class="settings-pill-btn" data-settings-dimmer="black">🌑 Pitch Dark (OLED)</button>
+                </div>
+            </div>
+
+            <!-- 5. How It Works, Science & Safety (Consolidated into Settings) -->
+            <div class="settings-group-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                    <strong class="settings-item-title">How It Works &bull; Science &amp; Safety</strong>
+                    <span style="font-size: 11px; color: var(--text-muted);">v2.4.0</span>
+                </div>
+                <p class="settings-item-sub">Tinie uses acoustic habituation, tailored notch filtering to give auditory neurons a rest, and rhythmic cycles to reduce ringing awareness.</p>
+                <div class="settings-actions-row">
+                    <button type="button" id="btnSettingsOpenAbout" class="settings-secondary-btn">📖 How It Works &amp; Science Guide</button>
+                    <button type="button" id="btnSettingsOpenWizard" class="settings-secondary-btn">✨ Guided Setup Wizard</button>
+                    <button type="button" id="btnSettingsDisclaimers" class="settings-secondary-btn">🛡️ Disclaimers &amp; Safety</button>
+                </div>
+            </div>
+
+            <!-- 6. Advanced Acoustic Studio Gateway -->
+            <div class="settings-group-card settings-studio-card">
+                <div>
+                    <strong class="settings-item-title">Acoustic Studio (Advanced)</strong>
+                    <p class="settings-item-sub">For audiologists and power users: raw frequencies, 3-tone decks, and modulation timing.</p>
+                </div>
+                <button type="button" id="btnSettingsOpenStudio" class="settings-secondary-btn">🎛 Open Studio</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Mix & Layer Sound Modal -->
+<div id="quickMixModal" class="wizard-modal-overlay" hidden>
+    <div class="wizard-modal-card quick-mix-card" role="dialog" aria-modal="true" aria-labelledby="quickMixTitle">
+        <div class="wizard-header">
+            <div class="wizard-title-group">
+                <span class="wizard-badge">Acoustic Mixing</span>
+                <h2 id="quickMixTitle" class="wizard-title">Create Sound Mix</h2>
+                <p class="wizard-subtitle">Layer comfort noise, rhythm cycles, and spatial beats.</p>
+            </div>
+            <button type="button" class="wizard-close-btn" id="btnCloseQuickMix" aria-label="Close Mix Drawer">&times;</button>
+        </div>
+
+        <div class="quick-mix-body">
+            <!-- Saved Mixes Manager -->
+            <div class="saved-mixes-panel" id="quickMixSavedListWrap">
+                <div class="saved-mixes-title-row">
+                    <span class="saved-mixes-kicker">YOUR SAVED MIXES</span>
+                    <span class="saved-mixes-count" id="quickMixSavedCount">0 saved</span>
+                </div>
+                <div class="saved-mixes-list" id="quickMixSavedList">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Layer 1: Ambient Masking Noise -->
+            <div class="mix-layer-card">
+                <div class="mix-layer-header">
+                    <span class="mix-layer-icon">🌧️</span>
+                    <div>
+                        <strong>Comfort Soundscape</strong>
+                        <span class="mix-layer-sub" id="mixNotchStatusLabel">Carved to your pitch</span>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" id="mixToggleNoise" checked>
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+                <div class="mix-options-row">
+                    <button type="button" class="mix-chip active" data-mix-noise="brown">Brown Noise</button>
+                    <button type="button" class="mix-chip" data-mix-noise="pink">Pink Rain</button>
+                    <button type="button" class="mix-chip" data-mix-noise="white">White Noise</button>
+                </div>
+            </div>
+
+            <!-- Layer 2: Rhythmic Reset (Acoustic CR) -->
+            <div class="mix-layer-card">
+                <div class="mix-layer-header">
+                    <span class="mix-layer-icon">🌊</span>
+                    <div>
+                        <strong>Rhythmic Reset (Acoustic CR)</strong>
+                        <span class="mix-layer-sub">Gentle patterned tone cycles</span>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" id="mixToggleCR">
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Layer 3: Spatial Immersion (Binaural Beats) -->
+            <div class="mix-layer-card">
+                <div class="mix-layer-header">
+                    <span class="mix-layer-icon">🎧</span>
+                    <div>
+                        <strong>Spatial Beats (Binaural)</strong>
+                        <span class="mix-layer-sub">Stereo headphone relaxation</span>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" id="mixToggleBinaural">
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Layer 4: 40 Hz Focus Waves (Gamma) -->
+            <div class="mix-layer-card">
+                <div class="mix-layer-header">
+                    <span class="mix-layer-icon">⚡</span>
+                    <div>
+                        <strong>40 Hz Focus Waves (Gamma)</strong>
+                        <span class="mix-layer-sub">Cognitive clarity &amp; rhythmic calm</span>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" id="mixToggleGamma">
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Save Favorite Mix Section -->
+            <div class="mix-save-section">
+                <input type="text" id="inputMixName" placeholder="Name your mix (e.g. Bedtime Rain)" class="attribute-select" style="margin-bottom: 12px;">
+                <div class="mix-action-buttons">
+                    <button type="button" id="btnPlayCustomMixNow" class="consumer-cta-btn" style="flex: 1;">
+                        <span>▶ Play Mix Now</span>
+                    </button>
+                    <button type="button" id="btnSaveMixFavorite" class="wizard-btn wizard-btn-secondary" style="flex: 1;">
+                        <span>⭐ Save to Favorites</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Floating Consumer Now Playing Island -->
+<div id="consumerNowPlayingBar" class="consumer-now-playing-island" hidden>
+    <div class="now-playing-content">
+        <div class="now-playing-icon-pulse">
+            <span class="now-playing-note" id="nowPlayingIcon">🌊</span>
+        </div>
+        <div class="now-playing-info">
+            <div class="now-playing-title-row">
+                <span class="now-playing-kicker">NOW PLAYING</span>
+                <strong class="now-playing-title" id="nowPlayingTitle">Forest Air</strong>
+            </div>
+            <div class="now-playing-layers-row" id="nowPlayingLayers">
+                <span class="layer-pill layer-notch" id="nowPlayingNotchPill">🎯 Notch Active</span>
+                <span class="layer-pill layer-sound" id="nowPlayingSoundPill">🌧️ Rain</span>
+            </div>
+        </div>
+    </div>
+    <div class="now-playing-actions">
+        <button type="button" class="btn-now-playing-pause" id="btnNowPlayingPause" aria-label="Pause / Resume">⏸</button>
+        <button type="button" class="btn-now-playing-stop" id="btnNowPlayingStop" aria-label="Stop Playback">✕</button>
     </div>
 </div>
 
