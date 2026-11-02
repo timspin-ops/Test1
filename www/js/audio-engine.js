@@ -1,0 +1,2420 @@
+class TinnitusAudioEngine {
+    constructor() {
+        this.ctx = null;
+        this.masterVolume = null;
+        this.compressor = null;
+        this.analyser = null; 
+        this.isStarted = false;
+        
+        this.tinnitusOsc = null;
+        this.tinnitusPanner = null;
+        this.tinnitusGain = null;
+
+        // Static Harmonics Properties
+        this.harmonicOscs = {};
+        this.harmonicGains = {};
+        this.harmonicPanners = {};
+
+        // Robust Audio routing system with offline & file:// safety
+        this.standaloneMediaAudio = new Audio();
+        this.standaloneMediaAudio.loop = true;
+        this.mediaAudioBuffers = {};
+        this.mediaBufferSource = null;
+        this.noiseBufferSource = null;
+        this.customAudioBuffer = null;
+        this.customBufferSource = null;
+        this.seamlessLoopState = null;
+        this.proceduralNatureNodes = [];
+        this.proceduralNatureIntervals = [];
+        this.noiseGain = null;
+        this.noiseFilter = null;
+        this.noiseFilters = [];
+        this.noisePanner = null;
+        this.orbitLFO = null;
+        this.noiseSwellGain = null;
+        this.swellLFO = null;
+        this.noiseDuskFilter = null;
+        this.notchFlankGain = null;
+        this.notchFlankSource = null;
+        this.activeNoiseType = null;
+        this.noiseFallbackSettings = null;
+        this.customAudioUrl = null;
+        this.customAudioName = null;
+
+        this.binauralOscL = null;
+        this.binauralOscR = null;
+        this.binauralNoiseSource = null;
+        this.binauralNotchFilters = [];
+        this.binauralGain = null;
+        this.binauralConfig = null;
+        this.isochronicLFO = null;
+        this.isochronicLFOGain = null;
+        this.isochronicPulseGain = null;
+
+        this.calOsc = null;
+        this.calMod = null;
+        this.calModGain = null;
+        this.calGain = null;
+        this.isCalibrating = false;
+        this.mediaSessionHandlersAttached = false;
+
+        this.sleepTimerInterval = null;
+
+        this.crInterval = null;
+        this.crOscs = [];
+        this.crFrequencies = [];
+        this.crFrequencyBag = [];
+        this.crFrequencyKey = "";
+        this.crRangeOctaves = 0.5;
+        this.crRangePercent = 41.4;
+        this.crVolume = 0.5;
+        this.crVoiceCount = 1;
+        this.crSweepDirection = "random";
+        this.crCycleSeconds = 2;
+        this.crDurationMode = "fixed";
+        this.crDurationMin = 2;
+        this.crDurationMax = 2;
+        this.crNextStartTime = null;
+        this.crVoiceTimers = [null, null, null];
+        this.crSlotTargetSteps = [0, 1, 2];
+        this.crSlotFlankSteps = [0, 1, 0];
+
+        this.noiseSubmaster = null;
+        this.noiseAnalyser = null;
+        this.crSubmaster = null;
+        this.crAnalyser = null;
+        this.binauralSubmaster = null;
+        this.binauralAnalyser = null;
+    }
+
+    ensureRunning() {
+        if (!this.ctx || this.ctx.state === "closed") return Promise.resolve();
+        if (this.ctx.state !== "running") {
+            try { this.ctx.resume().catch(() => {}); } catch (_) {}
+        }
+        // Self-healing master audio chain: ensures analyser is always routed to audio hardware destination
+        try {
+            if (this.masterVolume && this.eq2k) this.masterVolume.connect(this.eq2k);
+            if (this.compressor && this.analyser) this.compressor.connect(this.analyser);
+            if (this.analyser && this.ctx && this.ctx.destination) this.analyser.connect(this.ctx.destination);
+            if (this.crSubmaster && this.crAnalyser && this.masterVolume) {
+                this.crSubmaster.connect(this.crAnalyser);
+                this.crAnalyser.connect(this.masterVolume);
+            }
+        } catch (_) {}
+        return Promise.resolve();
+    }
+
+    init() {
+        if (this.isStarted) {
+            this.ensureRunning();
+            return;
+        }
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!this.ctx || this.ctx.state === "closed") {
+            this.ctx = new AudioContext();
+        } else if (this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+        }
+        
+        this.masterVolume = this.ctx.createGain();
+        this.masterVolume.gain.setValueAtTime(0.65, this.ctx.currentTime);
+
+        this.compressor = this.ctx.createDynamicsCompressor();
+        this.compressor.threshold.setValueAtTime(-18, this.ctx.currentTime);
+        this.compressor.knee.setValueAtTime(12, this.ctx.currentTime);
+        this.compressor.ratio.setValueAtTime(8, this.ctx.currentTime);
+        this.compressor.attack.setValueAtTime(0.004, this.ctx.currentTime);
+        this.compressor.release.setValueAtTime(0.18, this.ctx.currentTime);
+        
+        this.analyser = this.ctx.createAnalyser();
+        this.analyser.fftSize = 8192;
+
+        // Multi-Band Headphone & Hearing Boundary Compensation Equalizer (2 kHz, 4 kHz, 8 kHz, 12 kHz)
+        this.eq2k = this.ctx.createBiquadFilter();
+        this.eq2k.type = "peaking";
+        this.eq2k.frequency.setValueAtTime(2000, this.ctx.currentTime);
+        this.eq2k.Q.setValueAtTime(1.2, this.ctx.currentTime);
+        this.eq2k.gain.setValueAtTime(0, this.ctx.currentTime);
+
+        this.eq4k = this.ctx.createBiquadFilter();
+        this.eq4k.type = "peaking";
+        this.eq4k.frequency.setValueAtTime(4000, this.ctx.currentTime);
+        this.eq4k.Q.setValueAtTime(1.4, this.ctx.currentTime);
+        this.eq4k.gain.setValueAtTime(0, this.ctx.currentTime);
+
+        this.eq8k = this.ctx.createBiquadFilter();
+        this.eq8k.type = "peaking";
+        this.eq8k.frequency.setValueAtTime(8000, this.ctx.currentTime);
+        this.eq8k.Q.setValueAtTime(1.4, this.ctx.currentTime);
+        this.eq8k.gain.setValueAtTime(0, this.ctx.currentTime);
+
+        this.eq12k = this.ctx.createBiquadFilter();
+        this.eq12k.type = "highshelf";
+        this.eq12k.frequency.setValueAtTime(12000, this.ctx.currentTime);
+        this.eq12k.gain.setValueAtTime(0, this.ctx.currentTime);
+
+        this.masterVolume.connect(this.eq2k);
+        this.eq2k.connect(this.eq4k);
+        this.eq4k.connect(this.eq8k);
+        this.eq8k.connect(this.eq12k);
+        this.eq12k.connect(this.compressor);
+        this.compressor.connect(this.analyser);
+        this.analyser.connect(this.ctx.destination);
+
+        // Per-ear spectrum taps for the analyzer strip (left/right display)
+        this.channelSplitter = this.ctx.createChannelSplitter(2);
+        this.analyserL = this.ctx.createAnalyser();
+        this.analyserR = this.ctx.createAnalyser();
+        this.analyserL.fftSize = 8192;
+        this.analyserR.fftSize = 8192;
+        this.compressor.connect(this.channelSplitter);
+        this.channelSplitter.connect(this.analyserL, 0);
+        this.channelSplitter.connect(this.analyserR, 1);
+
+        // Dedicated submaster gain nodes and analysers for live per-module output level metering
+        this.noiseSubmaster = this.ctx.createGain();
+        this.noiseAnalyser = this.ctx.createAnalyser();
+        this.noiseAnalyser.fftSize = 256;
+        this.noiseSubmaster.connect(this.noiseAnalyser);
+        this.noiseAnalyser.connect(this.masterVolume);
+
+        this.crSubmaster = this.ctx.createGain();
+        this.crAnalyser = this.ctx.createAnalyser();
+        this.crAnalyser.fftSize = 256;
+        this.crSubmaster.connect(this.crAnalyser);
+        this.crAnalyser.connect(this.masterVolume);
+
+        this.binauralSubmaster = this.ctx.createGain();
+        this.binauralAnalyser = this.ctx.createAnalyser();
+        this.binauralAnalyser.fftSize = 256;
+        this.binauralSubmaster.connect(this.binauralAnalyser);
+        this.binauralAnalyser.connect(this.masterVolume);
+
+        this.isStarted = true;
+
+        // Establish static overtone nodes instantly to stop clicking/overlaps (Interference bug solved)
+        for (let idx = 1; idx <= 2; idx++) {
+            this.harmonicOscs[idx] = this.ctx.createOscillator();
+            this.harmonicOscs[idx].type = "sine";
+            
+            this.harmonicGains[idx] = this.ctx.createGain();
+            this.harmonicGains[idx].gain.value = 0; // Intrinsic set: readable synchronously for silent-start snap
+
+            this.harmonicPanners[idx] = this.ctx.createStereoPanner();
+            this.harmonicPanners[idx].pan.setValueAtTime(0, this.ctx.currentTime);
+
+            this.harmonicOscs[idx].connect(this.harmonicGains[idx]);
+            this.harmonicGains[idx].connect(this.harmonicPanners[idx]);
+            this.harmonicPanners[idx].connect(this.masterVolume);
+            
+            this.harmonicOscs[idx].start();
+        }
+
+        drawSpectrumAnalyzer();
+    }
+
+    stopAll() {
+        this.stopCalibrationTone();
+        this.stopPitchTone();
+        this.stopNoise();
+        this.stopBinaural();
+        this.stopCRTherapy();
+        
+        Object.values(this.harmonicOscs).forEach(osc => {
+            try { osc.stop(); } catch(e) {}
+            osc.disconnect();
+        });
+        Object.values(this.harmonicGains).forEach(gain => gain.disconnect());
+        Object.values(this.harmonicPanners).forEach(panner => panner.disconnect());
+        this.harmonicOscs = {};
+        this.harmonicGains = {};
+        this.harmonicPanners = {};
+        
+        if (this.ctx && this.ctx.state !== "closed") {
+            try { this.ctx.suspend().catch(() => {}); } catch (_) {}
+        }
+        this.isStarted = false;
+        if ('mediaSession' in navigator) {
+            try { navigator.mediaSession.playbackState = 'none'; } catch(e) {}
+        }
+    }
+
+    setMasterVolume(val) {
+        if (!this.isStarted) this.init();
+        this.ensureRunning();
+        if (!this.ctx || !this.masterVolume) return;
+        const clamped = Math.max(0, Math.min(1, Number(val) || 0));
+        this.masterVolume.gain.cancelScheduledValues(this.ctx.currentTime);
+        this.masterVolume.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.05);
+    }
+
+    getMasterVolume() {
+        return this.masterVolume ? this.masterVolume.gain.value : 0.65;
+    }
+
+    getVoiceNoiseBuffer(brown) {
+        const key = brown ? "voiceNoiseBufferBrown" : "voiceNoiseBufferWhite";
+        if (!this[key]) {
+            const size = this.ctx.sampleRate * 2;
+            const buffer = this.ctx.createBuffer(1, size, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            let last = 0;
+            for (let i = 0; i < size; i++) {
+                const white = Math.random() * 2 - 1;
+                if (brown) { last = (last + 0.02 * white) / 1.02; data[i] = last * 3.5; }
+                else data[i] = white;
+            }
+            this[key] = buffer;
+        }
+        return this[key];
+    }
+
+    startPitchTone(freq, soundId, vol, panVal, adv = {}) {
+        if (!this.isStarted) this.init();
+        this.ensureRunning();
+        const now = this.ctx.currentTime;
+        const sound = ["ringing", "hiss", "buzzing", "humming", "roaring", "pulsing"].includes(soundId) ? soundId : "ringing";
+        const settings = {
+            blend: Math.max(0, Math.min(1, Number(adv.blend ?? 0.5))),
+            bandwidth: Math.max(50, Math.min(4000, Number(adv.bandwidth) || 500)),
+            harmonics: Math.max(0, Math.min(1, Number(adv.harmonics ?? 0.25))),
+            drift: Math.max(0, Math.min(50, Number(adv.drift ?? 4))),
+            pulseRate: Math.max(0.5, Math.min(15, Number(adv.pulseRate) || 4))
+        };
+        const configKey = [sound, settings.blend, settings.bandwidth, settings.harmonics, settings.drift, settings.pulseRate].join("|");
+
+        if (this.pitchVoiceKey === configKey && this.tinnitusGain) {
+            // Same recipe: update live without rebuilding the voice (click-free sliding)
+            if (this.tinnitusOsc) this.tinnitusOsc.frequency.value = freq;
+            if (this.pitchHarmonicOsc) this.pitchHarmonicOsc.frequency.value = freq * 2;
+            if (this.pitchBandpass) this.pitchBandpass.frequency.setTargetAtTime(freq, now, 0.03);
+            this.tinnitusGain.gain.cancelScheduledValues(now);
+            this.tinnitusGain.gain.setTargetAtTime(Math.max(0, Math.min(1, vol)) * 0.4, now, 0.025);
+            this.tinnitusPanner.pan.setTargetAtTime(Math.max(-1, Math.min(1, panVal)), now, 0.025);
+            return;
+        }
+
+        this.stopPitchTone();
+        this.pitchVoiceKey = configKey;
+        const nodes = [];
+        this.tinnitusGain = this.ctx.createGain();
+        this.tinnitusGain.gain.value = 0;
+        this.tinnitusPanner = this.ctx.createStereoPanner();
+        this.tinnitusPanner.pan.value = Math.max(-1, Math.min(1, panVal));
+        this.tinnitusGain.connect(this.tinnitusPanner);
+        this.tinnitusPanner.connect(this.masterVolume);
+
+        let dest = this.tinnitusGain;
+        if (sound === "pulsing") {
+            const trem = this.ctx.createGain();
+            trem.gain.value = 0.6;
+            const lfo = this.ctx.createOscillator();
+            lfo.frequency.value = settings.pulseRate;
+            const depth = this.ctx.createGain();
+            depth.gain.value = 0.4;
+            lfo.connect(depth); depth.connect(trem.gain); lfo.start(now);
+            trem.connect(this.tinnitusGain);
+            nodes.push(lfo, trem, depth);
+            dest = trem;
+        }
+
+        const oscType = { ringing: "sine", buzzing: "sawtooth", humming: "triangle" }[sound];
+        if (oscType) {
+            this.tinnitusOsc = this.ctx.createOscillator();
+            this.tinnitusOsc.type = oscType;
+            this.tinnitusOsc.frequency.value = freq;
+            this.tinnitusOsc.connect(dest);
+            this.tinnitusOsc.start(now);
+            nodes.push(this.tinnitusOsc);
+            if (sound === "ringing" && settings.drift > 0) {
+                const driftLfo = this.ctx.createOscillator();
+                driftLfo.frequency.value = 0.4;
+                const driftDepth = this.ctx.createGain();
+                driftDepth.gain.value = settings.drift;
+                driftLfo.connect(driftDepth); driftDepth.connect(this.tinnitusOsc.frequency); driftLfo.start(now);
+                nodes.push(driftLfo, driftDepth);
+            }
+            if ((sound === "buzzing" || sound === "humming") && settings.harmonics > 0) {
+                this.pitchHarmonicOsc = this.ctx.createOscillator();
+                this.pitchHarmonicOsc.type = "triangle";
+                this.pitchHarmonicOsc.frequency.value = freq * 2;
+                const harmGain = this.ctx.createGain();
+                harmGain.gain.value = settings.harmonics * 0.3;
+                this.pitchHarmonicOsc.connect(harmGain); harmGain.connect(dest);
+                this.pitchHarmonicOsc.start(now);
+                nodes.push(this.pitchHarmonicOsc, harmGain);
+            }
+        }
+
+        if (sound === "hiss" || sound === "roaring" || sound === "pulsing") {
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = this.getVoiceNoiseBuffer(sound === "roaring");
+            noise.loop = true;
+            this.pitchBandpass = this.ctx.createBiquadFilter();
+            this.pitchBandpass.type = "bandpass";
+            this.pitchBandpass.frequency.value = freq;
+            this.pitchBandpass.Q.value = Math.max(0.3, Math.min(12, freq / (sound === "roaring" ? settings.bandwidth * 2 : settings.bandwidth)));
+            const noiseGain = this.ctx.createGain();
+            noiseGain.gain.value = sound === "hiss" ? settings.blend : 1;
+            noise.connect(this.pitchBandpass); this.pitchBandpass.connect(noiseGain); noiseGain.connect(dest);
+            noise.start(now);
+            nodes.push(noise, this.pitchBandpass, noiseGain);
+        }
+
+        this.pitchVoiceNodes = nodes;
+        this.tinnitusGain.gain.setTargetAtTime(Math.max(0, Math.min(1, vol)) * 0.4, now, 0.04);
+    }
+
+    stopPitchTone() {
+        if (!this.tinnitusGain) { this.pitchVoiceKey = null; return; }
+        const now = this.ctx.currentTime;
+        const gain = this.tinnitusGain;
+        const panner = this.tinnitusPanner;
+        const nodes = this.pitchVoiceNodes || [];
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setTargetAtTime(0, now, 0.01);
+        setTimeout(() => {
+            nodes.forEach(node => { try { node.stop && node.stop(); } catch (e) {} try { node.disconnect(); } catch (e) {} });
+            try { gain.disconnect(); } catch (e) {}
+            try { panner && panner.disconnect(); } catch (e) {}
+        }, 120);
+        this.tinnitusOsc = null;
+        this.tinnitusGain = null;
+        this.tinnitusPanner = null;
+        this.pitchHarmonicOsc = null;
+        this.pitchBandpass = null;
+        this.pitchVoiceNodes = null;
+        this.pitchVoiceKey = null;
+    }
+
+    updateHarmonicParams(index, freq, ratio, vol, panVal, waveform = "sine") {
+        if (!this.isStarted) return;
+        const now = this.ctx.currentTime;
+        const isNewVoice = !this.harmonicOscs[index];
+        if (isNewVoice) {
+            this.harmonicOscs[index] = this.ctx.createOscillator();
+            this.harmonicOscs[index].type = "sine";
+            this.harmonicGains[index] = this.ctx.createGain();
+            this.harmonicGains[index].gain.value = 0;
+            this.harmonicPanners[index] = this.ctx.createStereoPanner();
+            this.harmonicOscs[index].connect(this.harmonicGains[index]);
+            this.harmonicGains[index].connect(this.harmonicPanners[index]);
+            this.harmonicPanners[index].connect(this.masterVolume);
+            this.harmonicOscs[index].start();
+        }
+        const harmonicFreq = freq * ratio;
+        this.harmonicOscs[index].type = waveform;
+        const gain = this.harmonicGains[index].gain;
+        gain.cancelScheduledValues(now);
+        if (harmonicFreq >= this.ctx.sampleRate * 0.475) {
+            gain.setTargetAtTime(0, now, 0.04);
+            return;
+        }
+        // Always snap frequency: gliding sweeps across the analyzer and sounds like a siren.
+        this.harmonicOscs[index].frequency.cancelScheduledValues(now);
+        this.harmonicOscs[index].frequency.value = harmonicFreq;
+        gain.setTargetAtTime(Math.max(0, Math.min(1, vol)) * 0.45, now, 0.04);
+        this.harmonicPanners[index].pan.setTargetAtTime(Math.max(-1, Math.min(1, panVal)), now, 0.025);
+    }
+
+    stopHarmonic(index) {
+        const osc = this.harmonicOscs[index];
+        if (!osc) return;
+        const gain = this.harmonicGains[index];
+        const panner = this.harmonicPanners[index];
+        const now = this.ctx.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setTargetAtTime(0, now, 0.01);
+        osc.onended = () => {
+            osc.disconnect();
+            gain.disconnect();
+            panner.disconnect();
+        };
+        try { osc.stop(now + 0.06); } catch(e) {}
+        delete this.harmonicOscs[index];
+        delete this.harmonicGains[index];
+        delete this.harmonicPanners[index];
+    }
+
+    setCustomAudioFile(file, callback) {
+        if (!file) return;
+        this.customAudioName = file.name;
+        if (!this.isStarted) this.init();
+
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            try {
+                const arrayBuffer = e.target.result;
+                this.customAudioBuffer = await this.ctx.decodeAudioData(arrayBuffer);
+                this.stopProceduralNature();
+                if (this.standaloneMediaAudio) {
+                    try { this.standaloneMediaAudio.pause(); } catch(e) {}
+                }
+                if (this.activeNoiseType === "custom-file" && this.noiseGain) {
+                    this.playCustomAudioBuffer();
+                }
+                if (callback) callback(true);
+            } catch (err) {
+                console.error("Audio decode error:", err);
+                if (callback) callback(false);
+            }
+        };
+        reader.onerror = () => {
+            if (callback) callback(false);
+        };
+        reader.readAsArrayBuffer(file);
+    }
+
+    playCustomAudioBuffer() {
+        if (!this.customAudioBuffer || !this.ctx || !this.noiseGain) return;
+        this.stopProceduralNature();
+        if (this.standaloneMediaAudio) {
+            try { this.standaloneMediaAudio.pause(); } catch (e) {}
+        }
+        if (this.mediaBufferSource) {
+            try { this.mediaBufferSource.stop(); } catch (e) {}
+            try { this.mediaBufferSource.disconnect(); } catch (e) {}
+            this.mediaBufferSource = null;
+        }
+        if (this.noiseBufferSource) {
+            try { this.noiseBufferSource.stop(); } catch (e) {}
+            try { this.noiseBufferSource.disconnect(); } catch (e) {}
+            this.noiseBufferSource = null;
+        }
+        if (this.customBufferSource) {
+            try { this.customBufferSource.stop(); } catch (e) {}
+            try { this.customBufferSource.disconnect(); } catch (e) {}
+            this.customBufferSource = null;
+        }
+        this.startSeamlessAudioLoop(this.customAudioBuffer, this.noiseGain);
+    }
+
+    startSeamlessAudioLoop(buffer, targetGainNode) {
+        this.stopSeamlessAudioLoop();
+        if (!buffer || !this.ctx || !targetGainNode) return;
+
+        const dur = buffer.duration;
+        // Subtle crossfade duration: 4.0 seconds (or 8% of track length for short tracks)
+        const xfade = Math.max(1.0, Math.min(4.5, dur * 0.08));
+        const activeSegment = dur - xfade;
+
+        this.seamlessLoopState = {
+            active: true,
+            buffer: buffer,
+            targetGain: targetGainNode,
+            xfade: xfade,
+            activeVoice: 'A',
+            voiceA: null,
+            gainA: null,
+            voiceB: null,
+            gainB: null,
+            timer: null
+        };
+
+        const ctx = this.ctx;
+        const now = ctx.currentTime;
+
+        // Voice A
+        const gainA = ctx.createGain();
+        gainA.gain.setValueAtTime(1.0, now);
+        gainA.connect(targetGainNode);
+
+        const srcA = ctx.createBufferSource();
+        srcA.buffer = buffer;
+        srcA.connect(gainA);
+        srcA.start(now);
+
+        this.seamlessLoopState.voiceA = srcA;
+        this.seamlessLoopState.gainA = gainA;
+
+        // If buffer is very short (< 6 seconds), fallback to hardware loop
+        if (dur <= xfade * 1.5) {
+            srcA.loop = true;
+            return;
+        }
+
+        const scheduleCrossfade = (cycleStartTime, curVoiceKey) => {
+            if (!this.seamlessLoopState || !this.seamlessLoopState.active) return;
+
+            const fadeStart = cycleStartTime + activeSegment;
+            const fadeEnd = fadeStart + xfade;
+            const nextVoiceKey = (curVoiceKey === 'A') ? 'B' : 'A';
+
+            // Next voice: starts at fadeStart with 0 volume, ramps to 1.0 at fadeEnd
+            const nextGain = ctx.createGain();
+            nextGain.gain.setValueAtTime(0.0001, fadeStart);
+            nextGain.gain.exponentialRampToValueAtTime(1.0, fadeEnd);
+            nextGain.connect(targetGainNode);
+
+            const nextSrc = ctx.createBufferSource();
+            nextSrc.buffer = buffer;
+            nextSrc.connect(nextGain);
+            nextSrc.start(fadeStart);
+
+            // Current voice: ramps from 1.0 down to 0.0001 at fadeEnd
+            const curGain = (curVoiceKey === 'A') ? this.seamlessLoopState.gainA : this.seamlessLoopState.gainB;
+            if (curGain) {
+                try {
+                    curGain.gain.setValueAtTime(1.0, fadeStart);
+                    curGain.gain.exponentialRampToValueAtTime(0.0001, fadeEnd);
+                } catch(e) {}
+            }
+
+            // Stop and release previous voice after fadeout
+            const oldSrc = (curVoiceKey === 'A') ? this.seamlessLoopState.voiceA : this.seamlessLoopState.voiceB;
+            if (oldSrc) {
+                try { oldSrc.stop(fadeEnd + 0.1); } catch(e) {}
+            }
+
+            if (nextVoiceKey === 'A') {
+                this.seamlessLoopState.voiceA = nextSrc;
+                this.seamlessLoopState.gainA = nextGain;
+            } else {
+                this.seamlessLoopState.voiceB = nextSrc;
+                this.seamlessLoopState.gainB = nextGain;
+            }
+
+            // Schedule the check for next loop transition
+            const msUntilNext = Math.max(100, (fadeStart - ctx.currentTime - 1.5) * 1000);
+            this.seamlessLoopState.timer = setTimeout(() => {
+                scheduleCrossfade(fadeStart, nextVoiceKey);
+            }, msUntilNext);
+        };
+
+        const msUntilFirst = Math.max(100, (activeSegment - 1.5) * 1000);
+        this.seamlessLoopState.timer = setTimeout(() => {
+            scheduleCrossfade(now, 'A');
+        }, msUntilFirst);
+    }
+
+    stopSeamlessAudioLoop() {
+        if (this.seamlessLoopState) {
+            this.seamlessLoopState.active = false;
+            if (this.seamlessLoopState.timer) {
+                clearTimeout(this.seamlessLoopState.timer);
+                this.seamlessLoopState.timer = null;
+            }
+            if (this.seamlessLoopState.voiceA) {
+                try { this.seamlessLoopState.voiceA.stop(); } catch(e) {}
+                try { this.seamlessLoopState.voiceA.disconnect(); } catch(e) {}
+                this.seamlessLoopState.voiceA = null;
+            }
+            if (this.seamlessLoopState.gainA) {
+                try { this.seamlessLoopState.gainA.disconnect(); } catch(e) {}
+                this.seamlessLoopState.gainA = null;
+            }
+            if (this.seamlessLoopState.voiceB) {
+                try { this.seamlessLoopState.voiceB.stop(); } catch(e) {}
+                try { this.seamlessLoopState.voiceB.disconnect(); } catch(e) {}
+                this.seamlessLoopState.voiceB = null;
+            }
+            if (this.seamlessLoopState.gainB) {
+                try { this.seamlessLoopState.gainB.disconnect(); } catch(e) {}
+                this.seamlessLoopState.gainB = null;
+            }
+            this.seamlessLoopState = null;
+        }
+    }
+
+    playMediaAudioBuffer(buffer) {
+        if (!buffer || !this.ctx || !this.noiseGain) return;
+        this.stopProceduralNature();
+        if (this.standaloneMediaAudio) {
+            try { this.standaloneMediaAudio.pause(); } catch (e) {}
+        }
+        if (this.mediaBufferSource) {
+            try { this.mediaBufferSource.stop(); } catch (e) {}
+            try { this.mediaBufferSource.disconnect(); } catch (e) {}
+            this.mediaBufferSource = null;
+        }
+        if (this.noiseBufferSource) {
+            try { this.noiseBufferSource.stop(); } catch (e) {}
+            try { this.noiseBufferSource.disconnect(); } catch (e) {}
+            this.noiseBufferSource = null;
+        }
+        if (this.customBufferSource) {
+            try { this.customBufferSource.stop(); } catch (e) {}
+            try { this.customBufferSource.disconnect(); } catch (e) {}
+            this.customBufferSource = null;
+        }
+        this.startSeamlessAudioLoop(buffer, this.noiseGain);
+    }
+
+    playStandaloneMediaAudio(fileUrl, vol) {
+        this.stopProceduralNature();
+        if (!this.standaloneMediaAudio) {
+            this.standaloneMediaAudio = new Audio();
+            this.standaloneMediaAudio.loop = true;
+        }
+        try {
+            if (this.standaloneMediaAudio.src !== fileUrl) {
+                this.standaloneMediaAudio.src = fileUrl;
+            }
+            this.standaloneMediaAudio.loop = true;
+            this.standaloneMediaAudio.volume = Math.max(0, Math.min(1, Number(vol) || 0.5));
+            this.standaloneMediaAudio.play().catch(e => {
+                console.warn("Media playback notice:", e);
+            });
+        } catch (e) {
+            console.warn("Could not start standalone media audio:", e);
+        }
+    }
+
+    startProceduralNature(type) {
+        this.stopProceduralNature();
+        if (!this.noiseGain || !this.ctx) return;
+
+        const bufferSize = 4 * this.ctx.sampleRate;
+        const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+
+        let lastOut = 0;
+        let sum = 0;
+        for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            lastOut = (lastOut + 0.03 * white) / 1.03;
+            data[i] = lastOut;
+            sum += lastOut;
+        }
+        const mean = sum / bufferSize;
+        for (let i = 0; i < bufferSize; i++) {
+            data[i] = (data[i] - mean) * 3.5;
+        }
+
+        if (type === "media-relaxing-rain") {
+            // Soothing continuous rainfall
+            const src = this.ctx.createBufferSource();
+            src.buffer = noiseBuffer;
+            src.loop = true;
+
+            const hpf = this.ctx.createBiquadFilter();
+            hpf.type = "highpass";
+            hpf.frequency.value = 50;
+
+            const lpf = this.ctx.createBiquadFilter();
+            lpf.type = "lowpass";
+            lpf.frequency.value = 1400;
+            lpf.Q.value = 1.0;
+
+            const bpf = this.ctx.createBiquadFilter();
+            bpf.type = "bandpass";
+            bpf.frequency.value = 2800;
+            bpf.Q.value = 1.8;
+
+            const rainGain = this.ctx.createGain();
+            rainGain.gain.value = 2.2;
+
+            src.connect(hpf);
+            hpf.connect(lpf);
+            lpf.connect(rainGain);
+
+            hpf.connect(bpf);
+            bpf.connect(rainGain);
+
+            rainGain.connect(this.noiseGain);
+            src.start();
+
+            this.proceduralNatureNodes.push(src, hpf, lpf, bpf, rainGain);
+
+        } else if (type === "media-rain-thunder") {
+            // Heavy rain + periodic distant rolling thunder
+            const src = this.ctx.createBufferSource();
+            src.buffer = noiseBuffer;
+            src.loop = true;
+
+            const lpf = this.ctx.createBiquadFilter();
+            lpf.type = "lowpass";
+            lpf.frequency.value = 900;
+            lpf.Q.value = 1.5;
+
+            src.connect(lpf);
+            lpf.connect(this.noiseGain);
+            src.start();
+            this.proceduralNatureNodes.push(src, lpf);
+
+            // Rolling thunder burst generator
+            const triggerThunder = () => {
+                if (this.activeNoiseType !== "media-rain-thunder" || !this.noiseGain) return;
+                const now = this.ctx.currentTime;
+                const thunderSrc = this.ctx.createBufferSource();
+                thunderSrc.buffer = noiseBuffer;
+                thunderSrc.loop = true;
+
+                const thunderFilter = this.ctx.createBiquadFilter();
+                thunderFilter.type = "lowpass";
+                thunderFilter.frequency.setValueAtTime(65, now);
+                thunderFilter.frequency.exponentialRampToValueAtTime(120, now + 1.2);
+                thunderFilter.frequency.exponentialRampToValueAtTime(45, now + 4.5);
+                thunderFilter.Q.value = 4.5;
+
+                const thunderGain = this.ctx.createGain();
+                thunderGain.gain.setValueAtTime(0, now);
+                thunderGain.gain.linearRampToValueAtTime(1.8, now + 0.8);
+                thunderGain.gain.exponentialRampToValueAtTime(0.01, now + 4.5);
+
+                thunderSrc.connect(thunderFilter);
+                thunderFilter.connect(thunderGain);
+                thunderGain.connect(this.noiseGain);
+
+                thunderSrc.start(now);
+                thunderSrc.stop(now + 4.6);
+
+                setTimeout(() => {
+                    try { thunderSrc.disconnect(); thunderFilter.disconnect(); thunderGain.disconnect(); } catch (e) {}
+                }, 4800);
+            };
+
+            const thunderTimer1 = setTimeout(triggerThunder, 2500);
+            const thunderInterval = setInterval(triggerThunder, 14000);
+            this.proceduralNatureIntervals.push(thunderTimer1, thunderInterval);
+
+        } else if (type === "media-windstorm") {
+            // Gusting wind with slow resonant LFO sweeps
+            const src = this.ctx.createBufferSource();
+            src.buffer = noiseBuffer;
+            src.loop = true;
+
+            const windFilter = this.ctx.createBiquadFilter();
+            windFilter.type = "bandpass";
+            windFilter.frequency.value = 320;
+            windFilter.Q.value = 3.0;
+
+            const lfo = this.ctx.createOscillator();
+            lfo.frequency.value = 0.16; // slow gust period ~6 seconds
+            const lfoGain = this.ctx.createGain();
+            lfoGain.gain.value = 180; // sweeps frequency 140Hz - 500Hz
+            lfo.connect(lfoGain);
+            lfoGain.connect(windFilter.frequency);
+
+            const windGain = this.ctx.createGain();
+            windGain.gain.value = 1.3;
+
+            src.connect(windFilter);
+            windFilter.connect(windGain);
+            windGain.connect(this.noiseGain);
+
+            src.start();
+            lfo.start();
+
+            this.proceduralNatureNodes.push(src, windFilter, lfo, lfoGain, windGain);
+
+        } else if (type === "media-forest-night") {
+            // Forest night breeze + gentle cricket chirps
+            const src = this.ctx.createBufferSource();
+            src.buffer = noiseBuffer;
+            src.loop = true;
+
+            const breezeLpf = this.ctx.createBiquadFilter();
+            breezeLpf.type = "lowpass";
+            breezeLpf.frequency.value = 800;
+            breezeLpf.connect(this.noiseGain);
+            src.connect(breezeLpf);
+            src.start();
+            this.proceduralNatureNodes.push(src, breezeLpf);
+
+            // Night cricket chirp bursts
+            const triggerCricket = () => {
+                if (this.activeNoiseType !== "media-forest-night" || !this.noiseGain) return;
+                const now = this.ctx.currentTime;
+                const cricketOsc = this.ctx.createOscillator();
+                cricketOsc.type = "sine";
+                cricketOsc.frequency.setValueAtTime(4600 + (Math.random() * 200 - 100), now);
+
+                const mod = this.ctx.createOscillator();
+                mod.frequency.setValueAtTime(32, now); // 32 Hz cricket stridulation rate
+                const modGain = this.ctx.createGain();
+                modGain.gain.value = 600;
+                mod.connect(modGain);
+                modGain.connect(cricketOsc.frequency);
+
+                const cGain = this.ctx.createGain();
+                cGain.gain.setValueAtTime(0, now);
+                cGain.gain.linearRampToValueAtTime(0.08, now + 0.05);
+                cGain.gain.linearRampToValueAtTime(0.01, now + 0.45);
+                cGain.gain.setValueAtTime(0, now + 0.5);
+
+                cricketOsc.connect(cGain);
+                cGain.connect(this.noiseGain);
+
+                cricketOsc.start(now);
+                mod.start(now);
+                cricketOsc.stop(now + 0.52);
+                mod.stop(now + 0.52);
+
+                setTimeout(() => {
+                    try { cricketOsc.disconnect(); mod.disconnect(); cGain.disconnect(); } catch (e) {}
+                }, 600);
+            };
+
+            const cricketInterval = setInterval(triggerCricket, 1800);
+            this.proceduralNatureIntervals.push(cricketInterval);
+        }
+    }
+
+    stopProceduralNature() {
+        this.proceduralNatureIntervals.forEach(id => {
+            clearInterval(id);
+            clearTimeout(id);
+        });
+        this.proceduralNatureIntervals = [];
+        this.proceduralNatureNodes.forEach(node => {
+            try { node.stop && node.stop(); } catch (e) {}
+            try { node.disconnect(); } catch (e) {}
+        });
+        this.proceduralNatureNodes = [];
+    }
+
+    getOrCreateReverbNode() {
+        if (this.reverbNode) return this.reverbNode;
+        if (!this.ctx || !this.ctx.createConvolver) return null;
+        try {
+            const convolver = this.ctx.createConvolver();
+            const rate = this.ctx.sampleRate;
+            const length = Math.floor(rate * 1.4);
+            const impulse = this.ctx.createBuffer(2, length, rate);
+            const left = impulse.getChannelData(0);
+            const right = impulse.getChannelData(1);
+            for (let i = 0; i < length; i++) {
+                const decay = Math.exp(-i / (rate * 0.32));
+                left[i] = (Math.random() * 2 - 1) * decay;
+                right[i] = (Math.random() * 2 - 1) * decay;
+            }
+            convolver.buffer = impulse;
+            this.reverbNode = convolver;
+            this.reverbGain = this.ctx.createGain();
+            this.reverbGain.gain.setValueAtTime(0, this.ctx.currentTime);
+            this.reverbNode.connect(this.reverbGain);
+            this.reverbGain.connect(this.noiseSubmaster || this.masterVolume);
+            return this.reverbNode;
+        } catch (e) {
+            console.warn("Reverb initialization skipped:", e);
+            return null;
+        }
+    }
+
+    setNoiseReverb(amount) {
+        if (!this.ctx || !this.isStarted) return;
+        const val = Math.max(0, Math.min(1, Number(amount) || 0));
+        const rev = this.getOrCreateReverbNode();
+        if (this.reverbGain) {
+            this.reverbGain.gain.setTargetAtTime(val * 0.5, this.ctx.currentTime, 0.04);
+        }
+    }
+
+    startNoise(type, vol, notchEnabled, matchedFreq, notchWidth, notchFrequencies = [], effects = {}) {
+        if (!this.isStarted) this.init();
+        this.ensureRunning();
+        const rawList = (Array.isArray(notchFrequencies) && notchFrequencies.length > 0)
+            ? notchFrequencies
+            : (matchedFreq && Number(matchedFreq) >= 20 ? [Number(matchedFreq)] : []);
+        const notchTargets = notchEnabled
+            ? [...new Set(rawList.map(Number))].filter(frequency => Number.isFinite(frequency) && frequency >= 20 && frequency < this.ctx.sampleRate * 0.475)
+            : [];
+        const sameSource = this.activeNoiseType === type && this.noiseGain;
+        if (!sameSource) {
+            this.stopNoise();
+            this.activeNoiseType = type;
+            this.noiseGain = this.ctx.createGain();
+
+            if (type === "custom-file") {
+                this.stopProceduralNature();
+                if (this.standaloneMediaAudio) {
+                    try { this.standaloneMediaAudio.pause(); } catch(e) {}
+                }
+                if (this.customAudioBuffer) {
+                    this.playCustomAudioBuffer();
+                }
+                // When awaiting custom file upload, stay completely silent (no pink noise or rain)
+            } else if (type.startsWith("media-")) {
+                const files = {
+                    "media-rain-thunder": "calystheranylen-rain-with-thunderstorm-370981.mp3",
+                    "media-relaxing-rain": "dragon-studio-relaxing-rain-444802.mp3",
+                    "media-windstorm": "dragon-studio-windstorm-ambience-372486.mp3",
+                    "media-forest-night": "enternalrainsounds-light-rain-ambience-with-cricket-sound-in-forest-night-420326.mp3"
+                };
+
+                const fileName = files[type];
+                const fileUrl = new URL(`js/media/${fileName}`, document.baseURI).href;
+                this.stopProceduralNature();
+
+                if (this.mediaAudioBuffers[type]) {
+                    this.playMediaAudioBuffer(this.mediaAudioBuffers[type]);
+                } else {
+                    let fetchAttempted = false;
+                    if (location.protocol !== 'file:') {
+                        fetchAttempted = true;
+                        fetch(fileUrl)
+                            .then(res => {
+                                if (!res.ok) throw new Error("HTTP error " + res.status);
+                                return res.arrayBuffer();
+                            })
+                            .then(buf => this.ctx.decodeAudioData(buf))
+                            .then(decoded => {
+                                this.mediaAudioBuffers[type] = decoded;
+                                if (this.activeNoiseType === type && this.noiseGain) {
+                                    if (this.standaloneMediaAudio) {
+                                        try { this.standaloneMediaAudio.pause(); } catch(e){}
+                                    }
+                                    this.playMediaAudioBuffer(decoded);
+                                }
+                            })
+                            .catch(() => {
+                                this.startProceduralNature(type);
+                            });
+                    }
+                    if (!fetchAttempted) {
+                        this.startProceduralNature(type);
+                    }
+                }
+            } else {
+                const bufferSize = 2 * this.ctx.sampleRate;
+                const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const output = noiseBuffer.getChannelData(0);
+                let lastOut = 0;
+
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    if (type === "white") {
+                        output[i] = white;
+                    } else if (type === "pink") {
+                        output[i] = (lastOut + (0.02 * white)) / 1.02;
+                        lastOut = output[i];
+                        output[i] *= 2.5;
+                    } else if (type === "green") {
+                        output[i] = (lastOut + (0.025 * white)) / 1.025;
+                        lastOut = output[i];
+                        output[i] *= 2.8;
+                    } else if (type === "ocean") {
+                        output[i] = (lastOut + (0.04 * white)) / 1.04;
+                        lastOut = output[i];
+                        output[i] *= 3.2;
+                    } else if (type === "blue") {
+                        // Blue noise (+3 dB/octave): specialized for 8,000 - 14,000 Hz high-frequency tinnitus
+                        const diff = white - lastOut;
+                        lastOut = white;
+                        output[i] = (white * 0.38 + diff * 0.62) * 1.6;
+                    } else if (type === "violet") {
+                        // Violet noise (+6 dB/octave): first-order difference concentrated in 12,000 - 16,000 Hz
+                        const diff = white - lastOut;
+                        lastOut = white;
+                        output[i] = diff * 0.92;
+                    } else {
+                        // brown noise
+                        output[i] = (lastOut + (0.05 * white)) / 1.05;
+                        lastOut = output[i];
+                        output[i] *= 3.5;
+                    }
+                }
+
+                this.noiseBufferSource = this.ctx.createBufferSource();
+                this.noiseBufferSource.buffer = noiseBuffer;
+                this.noiseBufferSource.loop = true;
+
+                if (type === "green") {
+                    const greenFilter = this.ctx.createBiquadFilter();
+                    greenFilter.type = "bandpass";
+                    greenFilter.frequency.setValueAtTime(520, this.ctx.currentTime);
+                    greenFilter.Q.setValueAtTime(0.65, this.ctx.currentTime);
+                    this.noiseBufferSource.connect(greenFilter);
+                    greenFilter.connect(this.noiseGain);
+                } else if (type === "ocean") {
+                    const oceanFilter = this.ctx.createBiquadFilter();
+                    oceanFilter.type = "lowpass";
+                    oceanFilter.frequency.setValueAtTime(450, this.ctx.currentTime);
+                    oceanFilter.Q.setValueAtTime(1.0, this.ctx.currentTime);
+                    this.noiseBufferSource.connect(oceanFilter);
+                    oceanFilter.connect(this.noiseGain);
+                } else if (type === "blue") {
+                    const blueHigh = this.ctx.createBiquadFilter();
+                    blueHigh.type = "highshelf";
+                    blueHigh.frequency.setValueAtTime(6000, this.ctx.currentTime);
+                    blueHigh.gain.setValueAtTime(6, this.ctx.currentTime);
+                    this.noiseBufferSource.connect(blueHigh);
+                    blueHigh.connect(this.noiseGain);
+                } else if (type === "violet") {
+                    const violetHigh = this.ctx.createBiquadFilter();
+                    violetHigh.type = "highpass";
+                    violetHigh.frequency.setValueAtTime(8000, this.ctx.currentTime);
+                    violetHigh.Q.setValueAtTime(0.7, this.ctx.currentTime);
+                    this.noiseBufferSource.connect(violetHigh);
+                    violetHigh.connect(this.noiseGain);
+                } else {
+                    this.noiseBufferSource.connect(this.noiseGain);
+                }
+                this.noiseBufferSource.start();
+            }
+        }
+
+        this.noiseFallbackSettings = null;
+        this.noiseGain.gain.setTargetAtTime(vol, this.ctx.currentTime, 0.015);
+        if (this.standaloneMediaAudio && !this.standaloneMediaAudio.paused) {
+            this.standaloneMediaAudio.volume = Math.max(0, Math.min(1, Number(vol) || 0.5));
+        }
+
+        // Clean up previous notch flanking presence node
+        if (this.notchFlankSource) {
+            try { this.notchFlankSource.stop(); } catch(e){}
+            try { this.notchFlankSource.disconnect(); } catch(e){}
+            this.notchFlankSource = null;
+        }
+        if (this.notchFlankGain) {
+            try { this.notchFlankGain.disconnect(); } catch(e){}
+            this.notchFlankGain = null;
+        }
+
+        // Flanking acoustic presence: for darker soundscapes (brown noise, ocean surf, rain) with high-frequency tinnitus,
+        // inject a gentle, comforting high-frequency air frame so lateral inhibition neurons are properly stimulated
+        // without forcing the user to blast overall volume.
+        const needsFlankPresence = notchEnabled && notchTargets.length > 0 && matchedFreq >= 2500 && ['brown', 'ocean', 'green', 'media-relaxing-rain', 'media-rain-thunder', 'media-forest-night', 'media-windstorm'].includes(type);
+        if (needsFlankPresence && this.noiseGain) {
+            try {
+                const flankBufSize = Math.floor(this.ctx.sampleRate * 2.0);
+                const flankBuf = this.ctx.createBuffer(1, flankBufSize, this.ctx.sampleRate);
+                const flankData = flankBuf.getChannelData(0);
+                let b0 = 0, b1 = 0, b2 = 0;
+                for (let i = 0; i < flankBufSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    b0 = 0.99886 * b0 + white * 0.0555179;
+                    b1 = 0.99332 * b1 + white * 0.0750759;
+                    b2 = 0.96900 * b2 + white * 0.1538520;
+                    flankData[i] = (b0 + b1 + b2 + white * 0.5362) * 0.10;
+                }
+                const flankSrc = this.ctx.createBufferSource();
+                flankSrc.buffer = flankBuf;
+                flankSrc.loop = true;
+
+                const flankBand = this.ctx.createBiquadFilter();
+                flankBand.type = "bandpass";
+                flankBand.frequency.setValueAtTime(matchedFreq, this.ctx.currentTime);
+                flankBand.Q.setValueAtTime(1.1, this.ctx.currentTime);
+
+                this.notchFlankGain = this.ctx.createGain();
+                this.notchFlankGain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+
+                flankSrc.connect(flankBand);
+                flankBand.connect(this.notchFlankGain);
+                this.notchFlankGain.connect(this.noiseGain);
+                flankSrc.start(this.ctx.currentTime);
+                this.notchFlankSource = flankSrc;
+            } catch (_) {}
+        }
+
+        this.noiseGain.disconnect();
+        this.noiseFilters.forEach(filter => filter.disconnect());
+        // Notch width is a fraction of an octave (e.g. 0.1667 = 1/6 octave)
+        this.notchOctaves = notchEnabled ? Math.max(0.02, Math.min(0.5, Number(notchWidth) || 0.1667)) : 0;
+
+        let chainEnd = this.noiseGain;
+
+        if (notchEnabled && notchTargets.length > 0) {
+            // 6th-Order Cascaded Clinical Notch Filter (3 cascaded biquad stages per frequency, -75dB+ deep rejection)
+            const STAGES_PER_TARGET = 3;
+            const totalFiltersNeeded = notchTargets.length * STAGES_PER_TARGET;
+            while (this.noiseFilters.length < totalFiltersNeeded) {
+                this.noiseFilters.push(this.ctx.createBiquadFilter());
+            }
+            this.noiseFilters.slice(totalFiltersNeeded).forEach(filter => filter.disconnect());
+            this.noiseFilters.length = totalFiltersNeeded;
+
+            const baseQ = 1 / (Math.pow(2, this.notchOctaves / 2) - Math.pow(2, -this.notchOctaves / 2));
+            let filterIdx = 0;
+            let prevNode = this.noiseGain;
+
+            notchTargets.forEach((frequency) => {
+                for (let stage = 0; stage < STAGES_PER_TARGET; stage++) {
+                    const filter = this.noiseFilters[filterIdx];
+                    filter.type = "notch";
+                    filter.frequency.setValueAtTime(frequency, this.ctx.currentTime);
+                    // Stagger Q slightly for steep roll-off skirts and deep center attenuation
+                    const stageQ = stage === 0 ? baseQ * 0.9 : stage === 1 ? baseQ : baseQ * 1.15;
+                    filter.Q.setValueAtTime(stageQ, this.ctx.currentTime);
+
+                    prevNode.connect(filter);
+                    prevNode = filter;
+                    filterIdx++;
+                }
+            });
+            this.noiseFilter = this.noiseFilters[0];
+            chainEnd = prevNode;
+        } else {
+            this.noiseFilter = null;
+            chainEnd = this.noiseGain;
+        }
+
+        // Clean up previous effects
+        if (this.orbitLFO) { try { this.orbitLFO.stop(); } catch(e){} try { this.orbitLFO.disconnect(); } catch(e){} this.orbitLFO = null; }
+        if (this.swellLFO) { try { this.swellLFO.stop(); } catch(e){} try { this.swellLFO.disconnect(); } catch(e){} this.swellLFO = null; }
+        if (this.noisePanner) { try { this.noisePanner.disconnect(); } catch(e){} this.noisePanner = null; }
+        if (this.noiseSwellGain) { try { this.noiseSwellGain.disconnect(); } catch(e){} this.noiseSwellGain = null; }
+        if (this.noiseDuskFilter) { try { this.noiseDuskFilter.disconnect(); } catch(e){} this.noiseDuskFilter = null; }
+
+        if (effects.dusk) {
+            this.noiseDuskFilter = this.ctx.createBiquadFilter();
+            this.noiseDuskFilter.type = "lowshelf";
+            this.noiseDuskFilter.frequency.setValueAtTime(4500, this.ctx.currentTime);
+            this.noiseDuskFilter.gain.setValueAtTime(-9, this.ctx.currentTime);
+            chainEnd.connect(this.noiseDuskFilter);
+            chainEnd = this.noiseDuskFilter;
+        }
+
+        if (effects.swell) {
+            this.noiseSwellGain = this.ctx.createGain();
+            this.noiseSwellGain.gain.setValueAtTime(0.65, this.ctx.currentTime);
+            this.swellLFO = this.ctx.createOscillator();
+            this.swellLFO.type = "sine";
+            if (effects.swellSweep) {
+                const startFreq = (Number(effects.swellStartBpm) || 10) / 60;
+                const endFreq = (Number(effects.swellEndBpm) || 6) / 60;
+                const durationSec = (Number(effects.swellDurationMin) || 10) * 60;
+                this.swellLFO.frequency.setValueAtTime(startFreq, this.ctx.currentTime);
+                this.swellLFO.frequency.exponentialRampToValueAtTime(Math.max(0.04, endFreq), this.ctx.currentTime + durationSec);
+            } else {
+                this.swellLFO.frequency.setValueAtTime(0.1, this.ctx.currentTime); // 6 breaths per min
+            }
+            const swellDepth = this.ctx.createGain();
+            swellDepth.gain.setValueAtTime(0.32, this.ctx.currentTime);
+            this.swellLFO.connect(swellDepth);
+            swellDepth.connect(this.noiseSwellGain.gain);
+            this.swellLFO.start();
+            chainEnd.connect(this.noiseSwellGain);
+            chainEnd = this.noiseSwellGain;
+        }
+
+        if (effects.orbit && this.ctx.createStereoPanner) {
+            this.noisePanner = this.ctx.createStereoPanner();
+            this.orbitLFO = this.ctx.createOscillator();
+            this.orbitLFO.type = "sine";
+            this.orbitLFO.frequency.setValueAtTime(0.04, this.ctx.currentTime); // 25s slow orbit
+            const panDepth = this.ctx.createGain();
+            panDepth.gain.setValueAtTime(0.72, this.ctx.currentTime);
+            this.orbitLFO.connect(panDepth);
+            panDepth.connect(this.noisePanner.pan);
+            this.orbitLFO.start();
+            chainEnd.connect(this.noisePanner);
+            chainEnd = this.noisePanner;
+        }
+
+        chainEnd.connect(this.noiseSubmaster || this.masterVolume);
+
+        if (effects.reverb !== undefined && Number(effects.reverb) > 0) {
+            const revNode = this.getOrCreateReverbNode();
+            if (revNode && this.reverbGain) {
+                chainEnd.connect(revNode);
+                this.reverbGain.gain.setTargetAtTime(Math.min(0.65, Number(effects.reverb) * 0.5), this.ctx.currentTime, 0.05);
+            }
+        } else if (this.reverbGain) {
+            this.reverbGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04);
+        }
+
+        this.updateMediaSession(
+            `${type.startsWith('media-') ? 'Natural Soundscape' : type.charAt(0).toUpperCase() + type.slice(1) + ' Noise'}`,
+            'Tinie Masking Therapy',
+            'playing'
+        );
+    }
+
+    fallbackNoiseToGenerated(expectedType) {
+        if (expectedType && expectedType.startsWith("media-")) {
+            this.startProceduralNature(expectedType);
+        } else if (this.activeNoiseType && this.activeNoiseType.startsWith("media-")) {
+            this.startProceduralNature(this.activeNoiseType);
+        }
+    }
+
+    stopNoise() {
+        this.noiseFallbackSettings = null;
+        this.stopSeamlessAudioLoop();
+        if (this.standaloneMediaAudio) {
+            try { this.standaloneMediaAudio.pause(); } catch(e) {}
+            this.standaloneMediaAudio.currentTime = 0;
+        }
+        if (this.mediaBufferSource) {
+            try { this.mediaBufferSource.stop(); } catch(e) {}
+            try { this.mediaBufferSource.disconnect(); } catch(e) {}
+            this.mediaBufferSource = null;
+        }
+        if (this.noiseBufferSource) {
+            try { this.noiseBufferSource.stop(); } catch(e) {}
+            try { this.noiseBufferSource.disconnect(); } catch(e) {}
+            this.noiseBufferSource = null;
+        }
+        if (this.customBufferSource) {
+            try { this.customBufferSource.stop(); } catch (e) {}
+            try { this.customBufferSource.disconnect(); } catch (e) {}
+            this.customBufferSource = null;
+        }
+        this.stopProceduralNature();
+        this.noiseFilters.forEach(filter => { try { filter.disconnect(); } catch (e) {} });
+        this.noiseFilters = [];
+        if (this.noiseGain) {
+            try { this.noiseGain.disconnect(); } catch (e) {}
+        }
+        if (this.reverbGain) {
+            try { this.reverbGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.02); } catch(e) {}
+        }
+        if (this.orbitLFO) { try { this.orbitLFO.stop(); } catch(e){} try { this.orbitLFO.disconnect(); } catch(e){} this.orbitLFO = null; }
+        if (this.swellLFO) { try { this.swellLFO.stop(); } catch(e){} try { this.swellLFO.disconnect(); } catch(e){} this.swellLFO = null; }
+        if (this.noisePanner) { try { this.noisePanner.disconnect(); } catch(e){} this.noisePanner = null; }
+        if (this.noiseSwellGain) { try { this.noiseSwellGain.disconnect(); } catch(e){} this.noiseSwellGain = null; }
+        if (this.noiseDuskFilter) { try { this.noiseDuskFilter.disconnect(); } catch(e){} this.noiseDuskFilter = null; }
+        if (this.notchFlankSource) {
+            try { this.notchFlankSource.stop(); } catch(e){}
+            try { this.notchFlankSource.disconnect(); } catch(e){}
+            this.notchFlankSource = null;
+        }
+        if (this.notchFlankGain) {
+            try { this.notchFlankGain.disconnect(); } catch(e){}
+            this.notchFlankGain = null;
+        }
+        this.noiseFilter = null;
+        this.noiseGain = null;
+        this.activeNoiseType = null;
+    }
+
+    updateMediaSession(title = 'Tinie Tinnitus Relief', subtitle = 'Personalized Auditory Therapy', state = 'playing') {
+        if (!('mediaSession' in navigator)) return;
+        try {
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: title,
+                artist: 'Tinie Auditory Care',
+                album: subtitle
+            });
+            navigator.mediaSession.playbackState = state;
+            if (!this.mediaSessionHandlersAttached) {
+                this.mediaSessionHandlersAttached = true;
+                navigator.mediaSession.setActionHandler('play', () => {
+                    if (typeof window.tinieResumeTherapy === 'function') window.tinieResumeTherapy();
+                });
+                navigator.mediaSession.setActionHandler('pause', () => {
+                    if (typeof window.tiniePauseTherapy === 'function') window.tiniePauseTherapy();
+                });
+                navigator.mediaSession.setActionHandler('stop', () => {
+                    this.stopAll();
+                });
+            }
+        } catch(e) {
+            console.warn('MediaSession update warning:', e);
+        }
+    }
+
+    playCalibrationTone() {
+        if (!this.isStarted) this.init();
+        this.stopCalibrationTone();
+
+        this.calOsc = this.ctx.createOscillator();
+        this.calMod = this.ctx.createOscillator();
+        this.calModGain = this.ctx.createGain();
+        this.calGain = this.ctx.createGain();
+
+        this.calOsc.type = "sine";
+        this.calOsc.frequency.setValueAtTime(1000, this.ctx.currentTime);
+
+        // 4 Hz warble modulation (±25 Hz excursion prevents ear-canal standing waves)
+        this.calMod.type = "sine";
+        this.calMod.frequency.setValueAtTime(4, this.ctx.currentTime);
+        this.calModGain.gain.setValueAtTime(25, this.ctx.currentTime);
+        this.calMod.connect(this.calOsc.frequency);
+
+        // Calibrated baseline level (-20 dBFS ~ 0.09 linear)
+        this.calGain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+        this.calGain.gain.exponentialRampToValueAtTime(0.09, this.ctx.currentTime + 0.06);
+
+        this.calOsc.connect(this.calGain);
+        this.calGain.connect(this.masterVolume);
+
+        this.calOsc.start();
+        this.calMod.start();
+        this.isCalibrating = true;
+        this.updateMediaSession('1 kHz Reference Warble Tone', 'Earphone Baseline Calibration', 'playing');
+    }
+
+    stopCalibrationTone() {
+        if (this.calGain) {
+            try {
+                this.calGain.gain.cancelScheduledValues(this.ctx.currentTime);
+                this.calGain.gain.setValueAtTime(this.calGain.gain.value, this.ctx.currentTime);
+                this.calGain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.05);
+            } catch(e) {}
+        }
+        const osc = this.calOsc;
+        const mod = this.calMod;
+        const gain = this.calGain;
+        const modGain = this.calModGain;
+        setTimeout(() => {
+            if (osc) { try { osc.stop(); } catch(e){} osc.disconnect(); }
+            if (mod) { try { mod.stop(); } catch(e){} mod.disconnect(); }
+            if (gain) { try { gain.disconnect(); } catch(e){} }
+            if (modGain) { try { modGain.disconnect(); } catch(e){} }
+        }, 60);
+        this.calOsc = null;
+        this.calMod = null;
+        this.calGain = null;
+        this.calModGain = null;
+        this.isCalibrating = false;
+    }
+
+    startBinaural(carrier, beatType, sweepEnabled, timerMins, vol, customSettings = {}) {
+        if (!this.isStarted) this.init();
+        this.ensureRunning();
+        const baseCarrier = Math.max(20, Math.min(this.ctx.sampleRate * 0.4, Number(customSettings.fundamental) || 400));
+        const curveType = customSettings.curveType || "relaxed";
+        const deliveryMode = customSettings.deliveryMode || "binaural";
+        const isIsochronic = deliveryMode === "isochronic";
+
+        let startBeat = 10;
+        let finalBeat = 2.5;
+
+        if (customSettings.startBeat !== undefined && customSettings.endBeat !== undefined) {
+            startBeat = Number(customSettings.startBeat);
+            finalBeat = Number(customSettings.endBeat);
+        } else {
+            const targetBeat = { relaxing: 2.5, theta: 6, alpha: 10, beta: 20, gamma: 40 }[beatType] || 2.5;
+            startBeat = sweepEnabled ? 10 : targetBeat;
+            finalBeat = sweepEnabled ? 2.5 : targetBeat;
+        }
+
+        const isNoiseCarrier = carrier !== "sine";
+        const notchEnabled = isNoiseCarrier && (customSettings.notchEnabled !== undefined ? Boolean(customSettings.notchEnabled) : true);
+        const notchWidth = Number(customSettings.notchWidth) || 0.1667;
+        const rawTargets = Array.isArray(customSettings.notchTargets) ? customSettings.notchTargets : [];
+        const nyquist = this.ctx.sampleRate * 0.475;
+        const notchTargets = [...new Set(rawTargets.map(Number))]
+            .filter(f => Number.isFinite(f) && f >= 20 && f < nyquist);
+        const targetsKey = notchTargets.join(',');
+
+        const waypoints = Array.isArray(customSettings.waypoints) && customSettings.waypoints.length >= 2
+            ? customSettings.waypoints
+            : null;
+        const waypointsKey = waypoints
+            ? waypoints.map(p => `${p.time.toFixed(3)}:${p.beat.toFixed(1)}`).join(';')
+            : '';
+
+        const configKey = `${carrier}:${beatType}:${sweepEnabled}:${timerMins}:${baseCarrier}:${startBeat}:${finalBeat}:${curveType}:${notchEnabled}:${notchWidth}:${deliveryMode}:${targetsKey}:${waypointsKey}`;
+        const safeVolume = Math.max(0, Math.min(1, Number(vol) || 0)) * 0.2;
+        if (this.binauralConfig === configKey && this.binauralGain) {
+            const now = this.ctx.currentTime;
+            this.binauralGain.gain.cancelScheduledValues(now);
+            this.binauralGain.gain.setTargetAtTime(safeVolume, now, 0.04);
+            return;
+        }
+        this.stopBinaural();
+        this.binauralConfig = configKey;
+
+        const rightStart = baseCarrier + startBeat;
+        const rightEnd = baseCarrier + (sweepEnabled ? finalBeat : startBeat);
+        const routingLabel = document.getElementById('binauralRoutingLabel');
+        const beatReadout = document.getElementById('binauralBeatReadout');
+        if (routingLabel) {
+            if (waypoints && waypoints.length > 2) {
+                const stepsCount = waypoints.length - 1;
+                routingLabel.textContent = isIsochronic
+                    ? `PULSE ${baseCarrier} Hz | ISOCHRONIC Multi-Step (${stepsCount} Steps, ${waypoints[0].beat.toFixed(1)} → ${waypoints[waypoints.length - 1].beat.toFixed(1)} Hz)`
+                    : `LEFT ${baseCarrier} Hz | RIGHT Multi-Step (${stepsCount} Steps, ${waypoints[0].beat.toFixed(1)} → ${waypoints[waypoints.length - 1].beat.toFixed(1)} Hz)`;
+            } else if (isIsochronic) {
+                routingLabel.textContent = sweepEnabled
+                    ? `PULSE ${baseCarrier} Hz | ISOCHRONIC ${startBeat.toFixed(1)} → ${finalBeat.toFixed(1)} Hz (${curveType === 'relaxed' ? 'S-Curve' : 'Linear'})`
+                    : `PULSE ${baseCarrier} Hz | ISOCHRONIC ${finalBeat.toFixed(1)} Hz (Speakers / Mono OK)`;
+            } else {
+                routingLabel.textContent = sweepEnabled
+                    ? `LEFT ${baseCarrier} Hz | RIGHT ${rightStart} → ${rightEnd} Hz (${curveType === 'relaxed' ? 'S-Curve' : 'Linear'})`
+                    : `LEFT ${baseCarrier} Hz | RIGHT ${rightEnd} Hz`;
+            }
+        }
+        if (beatReadout) {
+            if (waypoints && waypoints.length > 2) {
+                const stepsCount = waypoints.length - 1;
+                beatReadout.textContent = `BEAT: ${stepsCount} Steps (${waypoints.map(p => p.beat.toFixed(1)).join(' → ')} Hz)`;
+            } else {
+                beatReadout.textContent = sweepEnabled
+                    ? `BEAT: ${startBeat.toFixed(1)} → ${finalBeat.toFixed(1)} Hz`
+                    : `BEAT: ${finalBeat.toFixed(1)} Hz`;
+            }
+        }
+
+        this.binauralGain = this.ctx.createGain();
+        this.binauralGain.gain.setValueAtTime(0, this.ctx.currentTime);
+        this.binauralGain.gain.setTargetAtTime(safeVolume, this.ctx.currentTime, 0.04);
+
+        const merger = this.ctx.createChannelMerger(2);
+
+        // Relaxed S-Curve generator: glides to ~85% of target by mid-session, then drifts comfortably
+        const generateCurvePoints = (startVal, endVal, type, count = 64) => {
+            const arr = new Float32Array(count);
+            for (let i = 0; i < count; i++) {
+                const t = i / (count - 1);
+                let factor = t;
+                if (type === "relaxed") {
+                    if (endVal < startVal) {
+                        const k = 9;
+                        const mid = 0.42;
+                        const raw = 1 / (1 + Math.exp(-k * (t - mid)));
+                        const r0 = 1 / (1 + Math.exp(-k * (-mid)));
+                        const r1 = 1 / (1 + Math.exp(-k * (1 - mid)));
+                        factor = (raw - r0) / (r1 - r0);
+                    } else {
+                        factor = t * t * (3 - 2 * t);
+                    }
+                }
+                factor = Math.max(0, Math.min(1, factor));
+                arr[i] = startVal + (endVal - startVal) * factor;
+            }
+            return arr;
+        };
+
+        const generateCurvePointsFromWaypoints = (carrierFreq, waypointsList, type, count = 128, forCarrier = true) => {
+            const arr = new Float32Array(count);
+            if (!waypointsList || waypointsList.length < 2) {
+                const b = waypointsList && waypointsList[0] ? waypointsList[0].beat : 2.5;
+                arr.fill(forCarrier ? carrierFreq + b : b);
+                return arr;
+            }
+
+            for (let i = 0; i < count; i++) {
+                const t = i / (count - 1);
+                let seg = 0;
+                for (let s = 0; s < waypointsList.length - 1; s++) {
+                    if (t >= waypointsList[s].time && t <= waypointsList[s + 1].time) {
+                        seg = s;
+                        break;
+                    }
+                    if (s === waypointsList.length - 2) seg = s;
+                }
+                const p0 = waypointsList[seg];
+                const p1 = waypointsList[seg + 1];
+                const span = Math.max(0.0001, p1.time - p0.time);
+                const segT = Math.max(0, Math.min(1, (t - p0.time) / span));
+
+                let factor = segT;
+                if (type === "relaxed") {
+                    factor = segT * segT * (3 - 2 * segT);
+                }
+                const currentBeat = p0.beat + (p1.beat - p0.beat) * factor;
+                arr[i] = forCarrier ? carrierFreq + currentBeat : currentBeat;
+            }
+            return arr;
+        };
+
+        const durationSecs = timerMins === "off" ? 1800 : Math.max(10, parseInt(timerMins) * 60);
+
+        if (isIsochronic) {
+            // Isochronic Rhythmic Amplitude Pulse Generation
+            this.isochronicPulseGain = this.ctx.createGain();
+            this.isochronicPulseGain.gain.setValueAtTime(0.52, this.ctx.currentTime);
+
+            this.isochronicLFO = this.ctx.createOscillator();
+            this.isochronicLFO.type = "sine";
+            this.isochronicLFOGain = this.ctx.createGain();
+            this.isochronicLFOGain.gain.setValueAtTime(0.46, this.ctx.currentTime);
+
+            if (waypoints) {
+                const lfoCurve = generateCurvePointsFromWaypoints(0, waypoints, curveType, 128, false);
+                this.isochronicLFO.frequency.setValueCurveAtTime(lfoCurve, this.ctx.currentTime, durationSecs);
+            } else if (sweepEnabled && startBeat !== finalBeat) {
+                const lfoCurve = generateCurvePoints(startBeat, finalBeat, curveType, 64);
+                this.isochronicLFO.frequency.setValueCurveAtTime(lfoCurve, this.ctx.currentTime, durationSecs);
+            } else {
+                this.isochronicLFO.frequency.setValueAtTime(finalBeat, this.ctx.currentTime);
+            }
+
+            this.isochronicLFO.connect(this.isochronicLFOGain);
+            this.isochronicLFOGain.connect(this.isochronicPulseGain.gain);
+            this.isochronicLFO.start();
+
+            if (carrier === "sine") {
+                this.binauralOscL = this.ctx.createOscillator();
+                this.binauralOscL.type = "sine";
+                this.binauralOscL.frequency.setValueAtTime(baseCarrier, this.ctx.currentTime);
+                this.binauralOscL.connect(this.isochronicPulseGain);
+                this.binauralOscL.start();
+            } else {
+                const bufferSize = 2 * this.ctx.sampleRate;
+                const buf = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const out = buf.getChannelData(0);
+                let last = 0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    if (carrier === "white") out[i] = white * 0.5;
+                    else if (carrier === "pink") { out[i] = (last + (0.02 * white)) / 1.02; last = out[i]; out[i] *= 2.5; }
+                    else { out[i] = (last + (0.05 * white)) / 1.05; last = out[i]; out[i] *= 3.5; }
+                }
+                const src = this.ctx.createBufferSource();
+                src.buffer = buf;
+                src.loop = true;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = "bandpass";
+                filter.frequency.setValueAtTime(baseCarrier, this.ctx.currentTime);
+                src.connect(filter);
+                filter.connect(this.isochronicPulseGain);
+                src.start();
+                this.binauralNoiseSource = { srcL: src, srcR: null };
+            }
+
+            this.isochronicPulseGain.connect(merger, 0, 0);
+            this.isochronicPulseGain.connect(merger, 0, 1);
+        } else if (carrier === "sine") {
+            this.binauralOscL = this.ctx.createOscillator();
+            this.binauralOscR = this.ctx.createOscillator();
+            this.binauralOscL.type = "sine";
+            this.binauralOscR.type = "sine";
+
+            this.binauralOscL.frequency.setValueAtTime(baseCarrier, this.ctx.currentTime);
+
+            if (waypoints) {
+                const curveArr = generateCurvePointsFromWaypoints(baseCarrier, waypoints, curveType, 128, true);
+                this.binauralOscR.frequency.setValueCurveAtTime(curveArr, this.ctx.currentTime, durationSecs);
+            } else if (sweepEnabled && rightStart !== rightEnd) {
+                const curveArr = generateCurvePoints(rightStart, rightEnd, curveType, 64);
+                this.binauralOscR.frequency.setValueCurveAtTime(curveArr, this.ctx.currentTime, durationSecs);
+            } else {
+                this.binauralOscR.frequency.setValueAtTime(rightEnd, this.ctx.currentTime);
+            }
+
+            this.binauralOscL.connect(merger, 0, 0);
+            this.binauralOscR.connect(merger, 0, 1);
+            
+            this.binauralOscL.start();
+            this.binauralOscR.start();
+        } else {
+            const bufferSize = 2 * this.ctx.sampleRate;
+            const leftBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const rightBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const outL = leftBuffer.getChannelData(0);
+            const outR = rightBuffer.getChannelData(0);
+
+            let lastL = 0;
+            let lastR = 0;
+
+            for (let i = 0; i < bufferSize; i++) {
+                const whiteL = Math.random() * 2 - 1;
+                const whiteR = Math.random() * 2 - 1;
+
+                if (carrier === "white") {
+                    outL[i] = whiteL * 0.5;
+                    outR[i] = whiteR * 0.5;
+                } else if (carrier === "pink") {
+                    outL[i] = (lastL + (0.02 * whiteL)) / 1.02;
+                    lastL = outL[i];
+                    outR[i] = (lastR + (0.02 * whiteR)) / 1.02;
+                    lastR = outR[i];
+                    outL[i] *= 2.5;
+                    outR[i] *= 2.5;
+                } else {
+                    // brown noise
+                    outL[i] = (lastL + (0.05 * whiteL)) / 1.05;
+                    lastL = outL[i];
+                    outR[i] = (lastR + (0.05 * whiteR)) / 1.05;
+                    lastR = outR[i];
+                    outL[i] *= 3.5;
+                    outR[i] *= 3.5;
+                }
+            }
+
+            const srcL = this.ctx.createBufferSource();
+            const srcR = this.ctx.createBufferSource();
+            srcL.buffer = leftBuffer;
+            srcR.buffer = rightBuffer;
+            srcL.loop = true;
+            srcR.loop = true;
+
+            const filterL = this.ctx.createBiquadFilter();
+            const filterR = this.ctx.createBiquadFilter();
+            filterL.type = "bandpass";
+            filterR.type = "bandpass";
+            
+            filterL.frequency.setValueAtTime(baseCarrier, this.ctx.currentTime);
+            
+            if (waypoints) {
+                const curveArr = generateCurvePointsFromWaypoints(baseCarrier, waypoints, curveType, 128, true);
+                filterR.frequency.setValueCurveAtTime(curveArr, this.ctx.currentTime, durationSecs);
+            } else if (sweepEnabled && rightStart !== rightEnd) {
+                const curveArr = generateCurvePoints(rightStart, rightEnd, curveType, 64);
+                filterR.frequency.setValueCurveAtTime(curveArr, this.ctx.currentTime, durationSecs);
+            } else {
+                filterR.frequency.setValueAtTime(rightEnd, this.ctx.currentTime);
+            }
+
+            srcL.connect(filterL);
+            srcR.connect(filterR);
+
+            filterL.connect(merger, 0, 0);
+            filterR.connect(merger, 0, 1);
+
+            srcL.start();
+            srcR.start();
+            this.binauralNoiseSource = { srcL, srcR };
+        }
+
+        merger.connect(this.binauralGain);
+
+        this.binauralNotchFilters = [];
+        if (notchEnabled && notchTargets.length > 0 && carrier !== "sine") {
+            const octaves = Math.max(0.02, Math.min(0.5, Number(notchWidth) || 0.1667));
+            const baseQ = 1 / (Math.pow(2, octaves / 2) - Math.pow(2, -octaves / 2));
+
+            notchTargets.forEach((freq) => {
+                for (let stage = 0; stage < 3; stage++) {
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = "notch";
+                    filter.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                    const stageQ = stage === 0 ? baseQ * 0.9 : stage === 1 ? baseQ : baseQ * 1.15;
+                    filter.Q.setValueAtTime(stageQ, this.ctx.currentTime);
+                    this.binauralNotchFilters.push(filter);
+                }
+            });
+
+            this.binauralGain.connect(this.binauralNotchFilters[0]);
+            for (let i = 0; i < this.binauralNotchFilters.length - 1; i++) {
+                this.binauralNotchFilters[i].connect(this.binauralNotchFilters[i + 1]);
+            }
+            this.binauralNotchFilters[this.binauralNotchFilters.length - 1].connect(this.binauralSubmaster || this.masterVolume);
+        } else {
+            this.binauralGain.connect(this.binauralSubmaster || this.masterVolume);
+        }
+
+        this.updateMediaSession(
+            `${carrier === 'sine' ? 'Sine' : 'Noise'} ${isIsochronic ? 'Isochronic' : 'Binaural'} (${finalBeat.toFixed(1)} Hz)`,
+            'Tinie Brainwave Entrainment',
+            'playing'
+        );
+    }
+
+    stopBinaural() {
+        if (this.binauralOscL) {
+            try { this.binauralOscL.stop(); } catch(e){}
+            this.binauralOscL.disconnect();
+            this.binauralOscL = null;
+        }
+        if (this.binauralOscR) {
+            try { this.binauralOscR.stop(); } catch(e){}
+            this.binauralOscR.disconnect();
+            this.binauralOscR = null;
+        }
+        if (this.isochronicLFO) {
+            try { this.isochronicLFO.stop(); } catch(e){}
+            try { this.isochronicLFO.disconnect(); } catch(e){}
+            this.isochronicLFO = null;
+        }
+        if (this.isochronicLFOGain) {
+            try { this.isochronicLFOGain.disconnect(); } catch(e){}
+            this.isochronicLFOGain = null;
+        }
+        if (this.isochronicPulseGain) {
+            try { this.isochronicPulseGain.disconnect(); } catch(e){}
+            this.isochronicPulseGain = null;
+        }
+        if (this.binauralNoiseSource) {
+            if (this.binauralNoiseSource.srcL) {
+                try { this.binauralNoiseSource.srcL.stop(); } catch(e){}
+                this.binauralNoiseSource.srcL.disconnect();
+            }
+            if (this.binauralNoiseSource.srcR) {
+                try { this.binauralNoiseSource.srcR.stop(); } catch(e){}
+                this.binauralNoiseSource.srcR.disconnect();
+            }
+            this.binauralNoiseSource = null;
+        }
+        if (this.binauralNotchFilters && this.binauralNotchFilters.length > 0) {
+            this.binauralNotchFilters.forEach(f => {
+                try { f.disconnect(); } catch (e) {}
+            });
+            this.binauralNotchFilters = [];
+        }
+        if (this.binauralGain) {
+            try { this.binauralGain.disconnect(); } catch (e) {}
+            this.binauralGain = null;
+        }
+        this.binauralConfig = null;
+    }
+
+    computeCRFlankBounds(targetFreq, isAbove, rangeOctaves = 0.5, effectiveNotchOctaves = 0, allPitches = [], notchPlacement = 'outside') {
+        const placement = notchPlacement || this.crNotchPlacement || 'outside';
+        const hasNotch = effectiveNotchOctaves > 0 && placement !== 'ignore';
+        let innerFreq, outerFreq;
+
+        if (hasNotch && placement === 'inside') {
+            const notchRatio = Math.pow(2, effectiveNotchOctaves / 2);
+            const edgeFreqLower = targetFreq / notchRatio;
+            const edgeFreqUpper = targetFreq * notchRatio;
+            const innerGuard = Math.pow(2, 0.005);
+            if (!isAbove) {
+                innerFreq = targetFreq / innerGuard;
+                outerFreq = Math.max(edgeFreqLower, targetFreq * Math.pow(2, -rangeOctaves));
+                if (outerFreq >= innerFreq) outerFreq = edgeFreqLower;
+            } else {
+                innerFreq = targetFreq * innerGuard;
+                outerFreq = Math.min(edgeFreqUpper, targetFreq * Math.pow(2, rangeOctaves));
+                if (outerFreq <= innerFreq) outerFreq = edgeFreqUpper;
+            }
+        } else if (hasNotch && placement === 'outside') {
+            const notchRatio = Math.pow(2, effectiveNotchOctaves / 2);
+            const edgeFreqLower = targetFreq / notchRatio;
+            const edgeFreqUpper = targetFreq * notchRatio;
+            if (!isAbove) {
+                innerFreq = edgeFreqLower;
+                outerFreq = edgeFreqLower * Math.pow(2, -rangeOctaves);
+            } else {
+                innerFreq = edgeFreqUpper;
+                outerFreq = edgeFreqUpper * Math.pow(2, rangeOctaves);
+            }
+        } else {
+            // Guard micro-buffer so tone never stimulates directly on the matched pitch line ('ignore' or no notch)
+            const guardRatio = Math.pow(2, 0.01);
+            if (!isAbove) {
+                innerFreq = targetFreq / guardRatio;
+                outerFreq = innerFreq * Math.pow(2, -rangeOctaves);
+            } else {
+                innerFreq = targetFreq * guardRatio;
+                outerFreq = innerFreq * Math.pow(2, rangeOctaves);
+            }
+        }
+
+        // Neighbor pitch boundary clamping:
+        // If the octave range extends towards another matched pitch, shorten the range so it stops before reaching the neighbor pitch.
+        if (isAbove) {
+            const higherNeighbors = allPitches.filter(p => p > targetFreq * 1.01);
+            if (higherNeighbors.length > 0) {
+                const nextNeighbor = higherNeighbors[0];
+                const safeCeiling = nextNeighbor * Math.pow(2, -0.03); // protective buffer before neighbor pitch
+                if (outerFreq >= safeCeiling) {
+                    outerFreq = Math.max(innerFreq * 1.01, safeCeiling);
+                }
+            }
+        } else {
+            const lowerNeighbors = allPitches.filter(p => p < targetFreq * 0.99);
+            if (lowerNeighbors.length > 0) {
+                const prevNeighbor = lowerNeighbors[lowerNeighbors.length - 1];
+                const safeFloor = prevNeighbor * Math.pow(2, 0.03); // protective buffer above neighbor pitch
+                if (outerFreq <= safeFloor) {
+                    outerFreq = Math.min(innerFreq * 0.99, safeFloor);
+                }
+            }
+        }
+
+        return { innerFreq, outerFreq };
+    }
+
+    computeCRSweepEndpoints(innerFreq, outerFreq, sweepDirection) {
+        let startFreq, endFreq;
+        if (sweepDirection === "straight") {
+            const r = 0.2 + Math.random() * 0.6;
+            const steady = outerFreq + r * (innerFreq - outerFreq);
+            startFreq = steady;
+            endFreq = steady;
+        } else if (sweepDirection === "toward" || sweepDirection === "toward-pitch" || sweepDirection === "toward-notch") {
+            // Toward: starts away from line (outerFreq) and moves toward line (innerFreq)
+            // Lower flank: sweeps up from lower value to pitch value
+            // Upper flank: sweeps down from higher value to pitch value
+            startFreq = outerFreq;
+            endFreq = innerFreq;
+        } else if (sweepDirection === "away" || sweepDirection === "away-pitch" || sweepDirection === "away-notch") {
+            // Away: starts near line (innerFreq) and moves away from line (outerFreq)
+            // Lower flank: sweeps down from pitch value to lower value
+            // Upper flank: sweeps up from pitch value to higher value
+            startFreq = innerFreq;
+            endFreq = outerFreq;
+        } else {
+            // Random: strictly within flank bounds
+            const r1 = 0.05 + Math.random() * 0.9;
+            const r2 = 0.05 + Math.random() * 0.9;
+            startFreq = outerFreq + r1 * (innerFreq - outerFreq);
+            endFreq = outerFreq + r2 * (innerFreq - outerFreq);
+        }
+        return { startFreq, endFreq };
+    }
+
+    updateCRStatusReadout() {
+        const collapsedTherapyText = document.getElementById('collapsedTherapyText');
+        if (!collapsedTherapyText) return;
+        const octLabel = Math.abs(this.crRangeOctaves - 0.0625) < 0.01 ? '1/16'
+            : Math.abs(this.crRangeOctaves - 0.125) < 0.01 ? '1/8'
+            : Math.abs(this.crRangeOctaves - 0.1667) < 0.01 ? '1/6'
+            : Math.abs(this.crRangeOctaves - 0.25) < 0.01 ? '1/4'
+            : '½';
+        const toneCountText = this.crVoiceCount === 1 ? '1 tone' : `${this.crVoiceCount} tones`;
+        const modeText = this.crDurationMode === "random" ? 'async random' : 'fixed';
+        collapsedTherapyText.innerText = `(CR ${toneCountText}: ${octLabel} Oct · ${modeText})`;
+    }
+
+    startCRTherapy(frequencies, range, vol, durationSettings, options = {}) {
+        if (!this.isStarted) this.init();
+        this.ensureRunning();
+        const nyquist = this.ctx.sampleRate / 2;
+        const seenFrequencies = new Set();
+        const toneSpecs = frequencies.map((frequency, index) => ({
+            frequency: Number(frequency),
+            pan: Math.max(-1, Math.min(1, Number(options.tonePans?.[index]) || 0))
+        })).filter(spec => {
+            const valid = Number.isFinite(spec.frequency) && spec.frequency >= 20 && spec.frequency < nyquist * 0.95;
+            if (!valid || seenFrequencies.has(spec.frequency)) return false;
+            seenFrequencies.add(spec.frequency);
+            return true;
+        });
+        const targets = toneSpecs.map(spec => spec.frequency);
+        this.crPanByFrequency = {};
+        toneSpecs.forEach(spec => {
+            this.crPanByFrequency[spec.frequency] = spec.pan;
+            this.crPanByFrequency[Math.round(spec.frequency)] = spec.pan;
+        });
+        if (targets.length === 0) {
+            this.stopCRTherapy();
+            return;
+        }
+
+        const frequencyKey = targets.join(",");
+        if (frequencyKey !== this.crFrequencyKey) this.crFrequencyBag = [];
+        this.crFrequencies = targets;
+        this.crFrequencyKey = frequencyKey;
+
+        // Unify frequency stimulation range in pure octaves (0.0625, 0.125, 0.1667, 0.25, 0.5)
+        let crOctaves = 0.5;
+        const numRange = Number(range);
+        if (numRange > 1) {
+            // Backward-compatibility: legacy percentage conversion
+            if (numRange >= 40 || numRange === 2) crOctaves = 0.5;
+            else if (numRange <= 1.5) crOctaves = 0.0625;
+            else if (numRange <= 6) crOctaves = 0.125;
+            else crOctaves = 0.25;
+        } else if (Number.isFinite(numRange) && numRange > 0) {
+            crOctaves = Math.max(0.01, Math.min(1.0, numRange));
+        }
+        this.crRangeOctaves = crOctaves;
+        this.crRangePercent = crOctaves === 0.5 ? 41.4 : Math.round((Math.pow(2, crOctaves) - 1) * 100);
+
+        this.crVolume = Math.max(0, Math.min(1, Number(vol) || 0));
+        this.crVoiceCount = Math.max(1, Math.min(3, Math.round(Number(options.voiceCount) || 1)));
+        const validSweeps = ["straight", "random", "toward", "away", "toward-pitch", "away-pitch", "toward-notch", "away-notch"];
+        this.crSweepDirection = validSweeps.includes(options.sweepDirection)
+            ? options.sweepDirection
+            : "straight";
+        this.crNotchPlacement = ["outside", "inside", "ignore"].includes(options.notchPlacement)
+            ? options.notchPlacement
+            : "outside";
+        // Optional: keep CR tones / sweep ends outside the noise notch band
+        this.crNotchOctaves = Math.max(0, Math.min(0.5, Number(options.notchOctaves) || 0));
+        const prevMode = this.crDurationMode;
+        this.crDurationMode = durationSettings.mode === "random" ? "random" : "fixed";
+        const durationBounds = [durationSettings.min, durationSettings.max]
+            .map(value => Math.max(0.05, Math.min(10, Number(value) || 1)))
+            .sort((left, right) => left - right);
+        this.crDurationMin = durationBounds[0];
+        this.crDurationMax = durationBounds[1];
+        this.crCycleSeconds = Math.max(0.05, Math.min(10, Number(durationSettings.fixed) || 2));
+        this.updateMediaSession('Acoustic CR Neuromodulation', 'Tinie Desynchronization Therapy', 'playing');
+
+        if (!this.crVoiceTimers) this.crVoiceTimers = [null, null, null];
+
+        if (this.crDurationMode === "random") {
+            // Cancel fixed interval if active
+            if (this.crInterval) {
+                clearTimeout(this.crInterval);
+            }
+            this.crInterval = null;
+            // Cancel excess slot timers if voiceCount decreased
+            for (let s = this.crVoiceCount; s < 3; s++) {
+                if (this.crVoiceTimers[s]) {
+                    clearTimeout(this.crVoiceTimers[s]);
+                    this.crVoiceTimers[s] = null;
+                }
+            }
+            // Launch independent asynchronous timer loop for each voice slot
+            const isAnyVoiceRunning = this.crVoiceTimers.slice(0, this.crVoiceCount).some(t => t !== null) ||
+                (this.crOscs && this.crOscs.length > 0 && prevMode === "random");
+            if (!isAnyVoiceRunning || prevMode !== "random") {
+                for (let s = 0; s < this.crVoiceCount; s++) {
+                    if (this.crVoiceTimers[s]) clearTimeout(this.crVoiceTimers[s]);
+                    const staggerMs = s * 220; // gentle initial stagger so voices do not sound in sync
+                    this.crVoiceTimers[s] = setTimeout(() => {
+                        this.crVoiceTimers[s] = null;
+                        this.playCRVoiceSlot(s);
+                    }, staggerMs);
+                }
+            }
+        } else {
+            // Fixed duration mode: synchronized cycle
+            for (let s = 0; s < 3; s++) {
+                if (this.crVoiceTimers[s]) {
+                    clearTimeout(this.crVoiceTimers[s]);
+                    this.crVoiceTimers[s] = null;
+                }
+            }
+            if (!this.crInterval) {
+                this.crNextStartTime = this.ctx.currentTime + 0.02;
+                this.playNextCRTone();
+            }
+        }
+    }
+
+    playCRVoiceSlot(slotIndex) {
+        if (!this.isStarted || this.crFrequencies.length === 0 || this.crDurationMode !== "random") return;
+        if (slotIndex >= this.crVoiceCount) return;
+
+        // Distribute target frequencies across voices
+        if (!this.crSlotTargetSteps) this.crSlotTargetSteps = [0, 1, 2];
+        const numTargets = this.crFrequencies.length;
+        const targetIdx = this.crSlotTargetSteps[slotIndex] % numTargets;
+        const targetFreq = this.crFrequencies[targetIdx];
+        this.crSlotTargetSteps[slotIndex] = (targetIdx + 1) % numTargets;
+
+        // Select flank (alternating lower/upper for balance)
+        if (!this.crSlotFlankSteps) this.crSlotFlankSteps = [0, 1, 0];
+        const isAbove = (this.crSlotFlankSteps[slotIndex] % 2 === 1);
+        this.crSlotFlankSteps[slotIndex] = (this.crSlotFlankSteps[slotIndex] + 1) % 4;
+
+        const allPitches = [...new Set(this.crFrequencies)].sort((a, b) => a - b);
+        const bounds = this.computeCRFlankBounds(targetFreq, isAbove, this.crRangeOctaves, this.crNotchOctaves, allPitches, this.crNotchPlacement);
+        const endpoints = this.computeCRSweepEndpoints(bounds.innerFreq, bounds.outerFreq, this.crSweepDirection);
+
+        // Independent random duration for this voice
+        const duration = this.crDurationMin + Math.random() * (this.crDurationMax - this.crDurationMin);
+        const attack = Math.min(0.04, duration * 0.15);
+        const release = Math.min(0.05, duration * 0.15);
+
+        const now = this.ctx.currentTime;
+        const startAt = now + 0.01;
+        const voiceLevel = Math.max(0.08, (this.crVolume * 0.35) / Math.sqrt(this.crVoiceCount));
+
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        const panner = this.ctx.createStereoPanner();
+
+        const tonePan = this.crPanByFrequency[targetFreq] !== undefined
+            ? this.crPanByFrequency[targetFreq]
+            : (this.crPanByFrequency[Math.round(targetFreq)] !== undefined
+                ? this.crPanByFrequency[Math.round(targetFreq)]
+                : 0);
+
+        panner.pan.setValueAtTime(tonePan, startAt);
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(endpoints.startFreq, startAt);
+        if (this.crSweepDirection !== "straight" && endpoints.startFreq !== endpoints.endFreq) {
+            osc.frequency.linearRampToValueAtTime(endpoints.endFreq, startAt + duration);
+        }
+        gain.gain.setValueAtTime(0, startAt);
+        gain.gain.linearRampToValueAtTime(voiceLevel, startAt + attack);
+        gain.gain.setValueAtTime(voiceLevel, startAt + duration - release);
+        gain.gain.linearRampToValueAtTime(0, startAt + duration);
+
+        osc.connect(gain);
+        gain.connect(panner);
+        panner.connect(this.crSubmaster || this.masterVolume);
+
+        const voiceObj = { osc, gain, panner, slotIndex };
+        this.crOscs.push(voiceObj);
+
+        osc.onended = () => {
+            try { osc.disconnect(); } catch (_) {}
+            try { gain.disconnect(); } catch (_) {}
+            try { panner.disconnect(); } catch (_) {}
+            this.crOscs = this.crOscs.filter(v => v !== voiceObj);
+        };
+
+        osc.start(startAt);
+        osc.stop(startAt + duration);
+
+        if (typeof triggerBimodalHaptic === 'function') {
+            try { triggerBimodalHaptic(25); } catch (_) {}
+        }
+
+        // Schedule next tone independently for this voice slot
+        const pauseMs = 25 + Math.random() * 30; // brief natural articulation pause
+        const nextDelayMs = Math.max(10, duration * 1000 + pauseMs);
+        this.crVoiceTimers[slotIndex] = setTimeout(() => {
+            this.crVoiceTimers[slotIndex] = null;
+            if (this.isStarted && this.crDurationMode === "random") {
+                this.playCRVoiceSlot(slotIndex);
+            }
+        }, nextDelayMs);
+
+        this.updateCRStatusReadout();
+    }
+
+    playNextCRTone() {
+        if (!this.isStarted || this.crFrequencies.length === 0) return;
+        if (this.crDurationMode !== "fixed") return;
+
+        const maxVoices = Math.max(1, Math.min(3, Math.round(Number(this.crVoiceCount) || 1)));
+        const scheduledVoices = [];
+
+        // Distribute simultaneous voices sequentially across ALL active matched frequencies/overtones
+        const candidateBases = [];
+        const numTargets = this.crFrequencies.length;
+        if (numTargets > 0) {
+            if (typeof this.crTargetStep !== 'number') this.crTargetStep = 0;
+            for (let i = 0; i < maxVoices; i++) {
+                const targetIdx = (this.crTargetStep + i) % numTargets;
+                candidateBases.push(this.crFrequencies[targetIdx]);
+            }
+            this.crTargetStep = (this.crTargetStep + maxVoices) % numTargets;
+        } else {
+            candidateBases.push(4000);
+        }
+
+        const areTonesFarEnoughApart = (fA_start, fA_end, fB_start, fB_end) => {
+            const midStart = (fA_start + fB_start) / 2;
+            const midEnd = (fA_end + fB_end) / 2;
+            const minSepStart = Math.max(30, midStart * 0.025);
+            const minSepEnd = Math.max(30, midEnd * 0.025);
+            return Math.abs(fA_start - fB_start) >= minSepStart && Math.abs(fA_end - fB_end) >= minSepEnd;
+        };
+
+        const duration = this.crCycleSeconds;
+        const allPitches = [...new Set(this.crFrequencies)].sort((a, b) => a - b);
+        if (typeof this.crFlankStep !== 'number') this.crFlankStep = 0;
+
+        for (let voiceIdx = 0; voiceIdx < maxVoices; voiceIdx++) {
+            const targetFreq = candidateBases[voiceIdx];
+            let foundSafeTone = false;
+            let chosenStart = 0;
+            let chosenEnd = 0;
+
+            const prevVoicesForThisTarget = scheduledVoices.filter(v => Math.round(v.targetFreq) === Math.round(targetFreq)).length;
+            const isAbove = ((this.crFlankStep + prevVoicesForThisTarget) % 2 === 1);
+            const flankVoiceIndex = Math.floor(prevVoicesForThisTarget / 2);
+
+            const bounds = this.computeCRFlankBounds(targetFreq, isAbove, this.crRangeOctaves, this.crNotchOctaves, allPitches, this.crNotchPlacement);
+            let vOuter = bounds.outerFreq;
+            let vInner = bounds.innerFreq;
+
+            if (flankVoiceIndex > 0) {
+                vInner = bounds.outerFreq + 0.55 * (bounds.innerFreq - bounds.outerFreq);
+                vOuter = bounds.outerFreq;
+            } else if (prevVoicesForThisTarget >= 2 || maxVoices >= 4) {
+                vOuter = bounds.outerFreq + 0.45 * (bounds.innerFreq - bounds.outerFreq);
+                vInner = bounds.innerFreq;
+            }
+
+            for (let attempt = 0; attempt < 32; attempt++) {
+                const attemptJitter = attempt > 0 ? (Math.random() * 0.1 - 0.05) : 0;
+                const curOuter = vOuter + attemptJitter * (vInner - vOuter);
+                const curInner = vInner - attemptJitter * (vInner - vOuter);
+                const endpoints = this.computeCRSweepEndpoints(curInner, curOuter, this.crSweepDirection);
+
+                const isConflicting = scheduledVoices.some(voice =>
+                    !areTonesFarEnoughApart(endpoints.startFreq, endpoints.endFreq, voice.startFrequency, voice.endFrequency)
+                );
+
+                if (!isConflicting) {
+                    chosenStart = endpoints.startFreq;
+                    chosenEnd = endpoints.endFreq;
+                    foundSafeTone = true;
+                    break;
+                }
+            }
+
+            if (foundSafeTone) {
+                scheduledVoices.push({
+                    targetFreq,
+                    startFrequency: chosenStart,
+                    endFrequency: chosenEnd,
+                    voiceDuration: duration,
+                    voiceAttack: Math.min(0.04, duration * 0.15),
+                    voiceRelease: Math.min(0.05, duration * 0.15)
+                });
+            }
+        }
+
+        this.crFlankStep = (this.crFlankStep + 1) % 4;
+
+        if (scheduledVoices.length === 0) {
+            const targetFreq = candidateBases[0] || this.crFrequencies[0] || 4000;
+            const isAbove = (this.crFlankStep % 2 === 1);
+            const bounds = this.computeCRFlankBounds(targetFreq, isAbove, this.crRangeOctaves, this.crNotchOctaves, allPitches, this.crNotchPlacement);
+            const endpoints = this.computeCRSweepEndpoints(bounds.innerFreq, bounds.outerFreq, this.crSweepDirection);
+            scheduledVoices.push({
+                targetFreq,
+                startFrequency: endpoints.startFreq,
+                endFrequency: endpoints.endFreq,
+                voiceDuration: duration,
+                voiceAttack: Math.min(0.04, duration * 0.15),
+                voiceRelease: Math.min(0.05, duration * 0.15)
+            });
+            this.crFlankStep = (this.crFlankStep + 1) % 4;
+        }
+
+        const now = this.ctx.currentTime;
+        const startAt = Math.max(this.crNextStartTime ?? now, now + 0.01);
+        const voiceLevel = Math.max(0.08, (this.crVolume * 0.35) / Math.sqrt(scheduledVoices.length));
+        const activeFrequencies = [];
+
+        scheduledVoices.forEach(voice => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            const panner = this.ctx.createStereoPanner();
+
+            const tonePan = this.crPanByFrequency[voice.targetFreq] !== undefined
+                ? this.crPanByFrequency[voice.targetFreq]
+                : (this.crPanByFrequency[Math.round(voice.targetFreq)] !== undefined
+                    ? this.crPanByFrequency[Math.round(voice.targetFreq)]
+                    : 0);
+
+            panner.pan.setValueAtTime(tonePan, startAt);
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(voice.startFrequency, startAt);
+            if (this.crSweepDirection !== "straight" && voice.startFrequency !== voice.endFrequency) {
+                osc.frequency.linearRampToValueAtTime(voice.endFrequency, startAt + voice.voiceDuration);
+            }
+            gain.gain.setValueAtTime(0, startAt);
+            gain.gain.linearRampToValueAtTime(voiceLevel, startAt + voice.voiceAttack);
+            gain.gain.setValueAtTime(voiceLevel, startAt + voice.voiceDuration - voice.voiceRelease);
+            gain.gain.linearRampToValueAtTime(0, startAt + voice.voiceDuration);
+
+            osc.connect(gain);
+            gain.connect(panner);
+            panner.connect(this.crSubmaster || this.masterVolume);
+
+            const voiceObj = { osc, gain, panner };
+            this.crOscs.push(voiceObj);
+            osc.onended = () => {
+                try { osc.disconnect(); } catch (_) {}
+                try { gain.disconnect(); } catch (_) {}
+                try { panner.disconnect(); } catch (_) {}
+                this.crOscs = this.crOscs.filter(activeVoice => activeVoice !== voiceObj);
+            };
+            osc.start(startAt);
+            osc.stop(startAt + voice.voiceDuration);
+
+            const isSweeping = (this.crSweepDirection !== "straight" && Math.round(voice.startFrequency) !== Math.round(voice.endFrequency));
+            activeFrequencies.push(isSweeping
+                ? `${Math.round(voice.startFrequency)}→${Math.round(voice.endFrequency)}`
+                : `${Math.round(voice.startFrequency)}`);
+        });
+
+        this.crNextStartTime = startAt + duration;
+
+        if (typeof triggerBimodalHaptic === 'function') {
+            try { triggerBimodalHaptic(35); } catch (_) {}
+        }
+
+        this.updateCRStatusReadout();
+
+        const lookAhead = Math.min(0.05, duration / 2);
+        const nextScheduleDelay = Math.max(0, (this.crNextStartTime - now - lookAhead) * 1000);
+        this.crInterval = setTimeout(() => {
+            this.crInterval = null;
+            if (this.isStarted && this.crDurationMode === "fixed") {
+                this.playNextCRTone();
+            }
+        }, nextScheduleDelay);
+    }
+
+    stopCRTherapy() {
+        if (this.crInterval) {
+            clearTimeout(this.crInterval);
+            this.crInterval = null;
+        }
+        if (this.crVoiceTimers) {
+            this.crVoiceTimers.forEach((timer, idx) => {
+                if (timer) clearTimeout(timer);
+                this.crVoiceTimers[idx] = null;
+            });
+        }
+        this.crOscs.forEach(({ osc, gain, panner }) => {
+            const now = this.ctx && this.ctx.state !== "closed" ? this.ctx.currentTime : 0;
+            if (this.ctx && this.ctx.state !== "closed") {
+                try {
+                    gain.gain.cancelScheduledValues(now);
+                    gain.gain.setTargetAtTime(0, now, 0.008);
+                } catch (_) {}
+                try { osc.stop(now + 0.04); } catch(e) {}
+            } else {
+                try { osc.stop(); } catch(e) {}
+            }
+            setTimeout(() => {
+                try { osc.disconnect(); } catch (_) {}
+                try { gain.disconnect(); } catch (_) {}
+                try { if (panner) panner.disconnect(); } catch (_) {}
+            }, 50);
+        });
+        this.crOscs = [];
+        this.crFrequencyBag = [];
+        this.crNextStartTime = null;
+        const collapsedTherapyText = document.getElementById('collapsedTherapyText');
+        if (collapsedTherapyText) collapsedTherapyText.innerText = "(Status: Stopped)";
+    }
+
+    getModuleOutputLevel(moduleKey) {
+        if (!this.ctx || !this.isStarted) return 0;
+        let analyser = null;
+        if (moduleKey === "noise") {
+            analyser = this.noiseAnalyser;
+            if (this.standaloneMediaAudio && !this.standaloneMediaAudio.paused) {
+                const vol = this.standaloneMediaAudio.volume || 0.4;
+                const timeSec = this.standaloneMediaAudio.currentTime || 0;
+                const organic = 0.82 + 0.18 * Math.sin(timeSec * 3.7) * Math.cos(timeSec * 1.9);
+                return Math.min(1, Math.max(0, vol * organic));
+            }
+        } else if (moduleKey === "cr") {
+            analyser = this.crAnalyser;
+        } else if (moduleKey === "binaural") {
+            analyser = this.binauralAnalyser;
+        }
+        if (!analyser) return 0;
+
+        if (!this._meterBuffers) {
+            this._meterBuffers = {
+                noise: new Float32Array(128),
+                cr: new Float32Array(128),
+                binaural: new Float32Array(128)
+            };
+        }
+        const buf = this._meterBuffers[moduleKey];
+        if (!buf) return 0;
+        analyser.getFloatTimeDomainData(buf);
+
+        let sumSquares = 0;
+        let peak = 0;
+        for (let i = 0; i < buf.length; i++) {
+            const abs = Math.abs(buf[i]);
+            if (abs > peak) peak = abs;
+            sumSquares += buf[i] * buf[i];
+        }
+        const rms = Math.sqrt(sumSquares / buf.length);
+        const level = (rms * 0.75 + peak * 0.25) * 2.2;
+        return Math.min(1, Math.max(0, level));
+    }
+
+    playSwooshSound(direction = 'forward') {
+        try {
+            // Throttle swoosh sounds when user is rapidly switching tabs/views
+            if (this._lastSwooshTime && (Date.now() - this._lastSwooshTime < 220)) {
+                return;
+            }
+            this._lastSwooshTime = Date.now();
+
+            if (!this.ctx || this.ctx.state === 'closed') {
+                return;
+            }
+            if (this.ctx.state === 'suspended') {
+                this.ctx.resume().catch(() => {});
+            }
+            const ctx = this.ctx;
+            const now = Math.max(ctx.currentTime + 0.005, 0);
+            const dur = 0.16; // 160ms subtle organic transition swoosh
+
+            // Reuse pre-generated pink noise buffer for zero-latency instant transitions
+            if (!this._swooshNoiseBuffer || this._swooshNoiseBuffer.sampleRate !== ctx.sampleRate) {
+                const bufferSize = Math.floor(ctx.sampleRate * 0.18);
+                this._swooshNoiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = this._swooshNoiseBuffer.getChannelData(0);
+                let b0 = 0, b1 = 0, b2 = 0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    b0 = 0.99886 * b0 + white * 0.0555179;
+                    b1 = 0.99332 * b1 + white * 0.0750759;
+                    b2 = 0.96900 * b2 + white * 0.1538520;
+                    data[i] = (b0 + b1 + b2 + white * 0.5362) * 0.18;
+                }
+            }
+
+            const noiseSource = ctx.createBufferSource();
+            noiseSource.buffer = this._swooshNoiseBuffer;
+
+            // Swept bandpass filter for organic breath / swoosh texture
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.Q.setValueAtTime(1.4, now);
+
+            if (direction === 'back') {
+                filter.frequency.setValueAtTime(950, now);
+                filter.frequency.exponentialRampToValueAtTime(320, now + dur);
+            } else {
+                filter.frequency.setValueAtTime(320, now);
+                filter.frequency.exponentialRampToValueAtTime(950, now + dur);
+            }
+
+            // Gentle bell-shaped gain envelope
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.07, now + dur * 0.35);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+            noiseSource.connect(filter);
+            filter.connect(gain);
+            // Connect directly to audio destination, NEVER into therapy compressor or masterVolume
+            gain.connect(ctx.destination);
+
+            noiseSource.start(now);
+            noiseSource.stop(now + dur + 0.02);
+            noiseSource.onended = () => {
+                try {
+                    noiseSource.disconnect();
+                    filter.disconnect();
+                    gain.disconnect();
+                } catch (_) {}
+            };
+        } catch (_) {
+            // Audio context gesture policy fallback
+        }
+    }
+
+    // =========================================================================
+    // HEADPHONE & HEARING BOUNDARY COMPENSATION EQUALIZER (AUDIOLOGY DSP)
+    // =========================================================================
+    setHeadphoneCompensation(profile = {}, isEnabled = false) {
+        if (!this.ctx || !this.eq2k) return;
+        const now = this.ctx.currentTime;
+        // Soft-knee safety clamping: Never allow more than +12 dB boost to protect headphones and hearing
+        const g2k = isEnabled ? Math.min(12, Math.max(-12, Number(profile['2000']) || 0)) : 0;
+        const g4k = isEnabled ? Math.min(12, Math.max(-12, Number(profile['4000']) || 0)) : 0;
+        const g8k = isEnabled ? Math.min(12, Math.max(-12, Number(profile['8000']) || 0)) : 0;
+        const g12k = isEnabled ? Math.min(12, Math.max(-12, Number(profile['12000']) || 0)) : 0;
+
+        try {
+            this.eq2k.gain.setTargetAtTime(g2k, now, 0.05);
+            this.eq4k.gain.setTargetAtTime(g4k, now, 0.05);
+            this.eq8k.gain.setTargetAtTime(g8k, now, 0.05);
+            this.eq12k.gain.setTargetAtTime(g12k, now, 0.05);
+        } catch (_) {}
+    }
+
+    playHeadphoneCalTone(freq = 1000, gainLevel = 0.05) {
+        this.init();
+        this.stopHeadphoneCalTone();
+        try {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+
+            // Safe soft ramp
+            gain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+            const safeGain = Math.max(0.0001, Math.min(0.65, gainLevel));
+            gain.gain.exponentialRampToValueAtTime(safeGain, this.ctx.currentTime + 0.05);
+
+            osc.connect(gain);
+            gain.connect(this.masterVolume);
+            osc.start();
+            this.headphoneCalOsc = osc;
+            this.headphoneCalGain = gain;
+        } catch (_) {}
+    }
+
+    setHeadphoneCalToneGain(gainLevel = 0.05) {
+        if (this.headphoneCalGain && this.ctx) {
+            try {
+                const safeGain = Math.max(0.0001, Math.min(0.65, gainLevel));
+                this.headphoneCalGain.gain.setTargetAtTime(safeGain, this.ctx.currentTime, 0.03);
+            } catch (_) {}
+        }
+    }
+
+    stopHeadphoneCalTone() {
+        if (this.headphoneCalOsc) {
+            try {
+                this.headphoneCalOsc.stop();
+                this.headphoneCalOsc.disconnect();
+            } catch (_) {}
+            this.headphoneCalOsc = null;
+        }
+        if (this.headphoneCalGain) {
+            try { this.headphoneCalGain.disconnect(); } catch (_) {}
+            this.headphoneCalGain = null;
+        }
+    }
+}
+
+const audio = new TinnitusAudioEngine();
+if (typeof window !== 'undefined') {
+    window.audio = audio;
+}
