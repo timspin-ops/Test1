@@ -12120,6 +12120,19 @@ body[data-atmo="focus"] .hearth-circle-btn.playing {
     box-shadow: 0 0 50px rgba(168, 85, 247, 0.45);
 }
 
+body[data-atmo="mix"] .hearth-circle-btn {
+    background: radial-gradient(circle at 40% 30%, rgba(245, 158, 11, 0.28) 0%, rgba(15, 23, 42, 0.95) 75%);
+    border-color: rgba(245, 158, 11, 0.45);
+    box-shadow: 0 0 35px rgba(245, 158, 11, 0.25);
+}
+body[data-atmo="mix"] .hearth-ring-pulse {
+    border-color: rgba(245, 158, 11, 0.35);
+}
+body[data-atmo="mix"] .hearth-circle-btn.playing {
+    border-color: #f59e0b;
+    box-shadow: 0 0 50px rgba(245, 158, 11, 0.45);
+}
+
 /* Enhanced breathing pulse */
 @keyframes hearthPulseAnim {
     0% { transform: scale(0.95); opacity: 0.85; }
@@ -12235,6 +12248,13 @@ body[data-atmo="focus"] .hearth-circle-btn.playing {
     border-color: #ffb703;
     background: rgba(255, 183, 3, 0.1);
     box-shadow: 0 0 14px rgba(255, 183, 3, 0.25);
+}
+
+.quick-fav-pill-btn.active {
+    background: rgba(255, 183, 3, 0.22);
+    border-color: #ffb703;
+    color: #fff;
+    box-shadow: 0 0 16px rgba(255, 183, 3, 0.45);
 }
 
 .btn-create-mix-trigger {
@@ -13084,4 +13104,76 @@ body[data-atmo="focus"] .hearth-circle-btn.playing {
 .btn-manage-delete:hover {
     color: #ff4757;
     border-color: #ff4757;
+}
+
+/* Consumer Return Button in Destination Headers */
+.consumer-return-btn {
+    margin-left: auto;
+    background: rgba(0, 240, 255, 0.12);
+    color: var(--accent-cyan, #00f0ff);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.consumer-return-btn:hover {
+    background: var(--accent-cyan, #00f0ff);
+    color: #030712;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 240, 255, 0.3);
+}
+
+/* Gamma 40 Companion Card in Sound Therapy Suite */
+.gamma-companion-card {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.94) 0%, rgba(30, 27, 75, 0.5) 100%);
+    border: 1px solid rgba(168, 85, 247, 0.28);
+    cursor: pointer;
+}
+
+.gamma-companion-card:hover {
+    border-color: rgba(168, 85, 247, 0.55);
+}
+
+.gamma-companion-card.is-active {
+    border-color: rgba(168, 85, 247, 0.85);
+    box-shadow: 0 0 16px rgba(168, 85, 247, 0.25);
+}
+
+.gamma-status-pill {
+    background: rgba(100, 116, 139, 0.25);
+    color: #94a3b8;
+    border-radius: 999px;
+    padding: 2px 7px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.gamma-status-pill.active {
+    background: rgba(168, 85, 247, 0.25);
+    color: #c084fc;
+    box-shadow: 0 0 8px rgba(168, 85, 247, 0.4);
+}
+
+.btn-manage-preview {
+    background: rgba(0, 240, 255, 0.1);
+    color: var(--accent-cyan, #00f0ff);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-manage-preview:hover {
+    background: var(--accent-cyan, #00f0ff);
+    color: #030712;
 }

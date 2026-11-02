@@ -13,7 +13,7 @@ function assert(cond, msg) {
 }
 
 // 1. Static HTML checks
-assert(html.includes('id="btnToggleMainVisualizer"'), 'Live Sound Waves toggle button exists');
+assert(!html.includes('id="btnToggleMainVisualizer"'), 'Live Sound Waves toggle button is removed from home screen');
 assert(html.includes('id="consumerQuickFavsRow"'), 'Quick Favorites row exists in Relief Now');
 assert(html.includes('id="consumerSettingsModal"'), 'Consumer Settings modal exists');
 assert(html.includes('id="quickMixModal"'), 'Quick Mix modal exists');

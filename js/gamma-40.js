@@ -1368,6 +1368,14 @@
             this.syncGlobalAudioUI();
         }
 
+        stop() {
+            this.stopSession();
+        }
+
+        start() {
+            this.requestSessionStart();
+        }
+
         syncGlobalAudioUI() {
             if (typeof window !== 'undefined') {
                 if (typeof window.updateMasterDockStatus === 'function') window.updateMasterDockStatus();

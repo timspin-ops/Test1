@@ -1,9 +1,9 @@
 const fs = require('fs');
-const app = fs.readFileSync('js/app.js', 'utf8');
+const js = fs.readFileSync('js/app.js', 'utf8');
+const lines = js.split('\n');
 
-const lines = app.split('\n');
-lines.forEach((l, i) => {
-  if (l.includes('visibilitychange') || l.includes('window.addEventListener') || l.includes('document.addEventListener')) {
-    console.log(`${i+1}: ${l.trim()}`);
-  }
-});
+console.log('=== Line 9740-9760 ===');
+console.log(lines.slice(9740, 9760).join('\n'));
+
+console.log('=== Line 10465-10485 ===');
+console.log(lines.slice(10465, 10485).join('\n'));

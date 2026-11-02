@@ -180,14 +180,6 @@
         </button>
     </div>
 
-    <!-- Live Sound Waves Option & Notch Indicator -->
-    <div class="live-waves-toggle-bar">
-        <button type="button" class="btn-toggle-main-visualizer" id="btnToggleMainVisualizer">
-            <span class="waves-icon">📊</span> <span id="wavesToggleText">Show Live Sound Waves</span>
-            <span class="notch-indicator-tag" id="mainNotchIndicatorTag" style="display:none;">🎯 Notch: Active</span>
-        </button>
-    </div>
-
     <!-- Quick Favorites & Custom Layering -->
     <div class="consumer-quick-favs-section">
         <div class="consumer-section-header" style="margin-top: 10px; margin-bottom: 8px;">
@@ -260,6 +252,7 @@
             <h1 class="consumer-logo">Sleep Better</h1>
             <span class="consumer-tagline">Restful Nights</span>
         </div>
+        <button type="button" class="btn-return-sanctuary consumer-return-btn" data-back-to="viewReliefNow" aria-label="Return to Sanctuary">← Sanctuary</button>
     </div>
 
     <!-- Sleep Hearth Button -->
@@ -310,6 +303,7 @@
             <h1 class="consumer-logo">Find My Sound</h1>
             <span class="consumer-tagline">Personal Tuning</span>
         </div>
+        <button type="button" class="btn-return-sanctuary consumer-return-btn" data-back-to="viewReliefNow" aria-label="Return to Sanctuary">← Sanctuary</button>
     </div>
 
     <p class="tuning-intro-text">Select the sound that feels closest to your ears, then turn the dial until it blends.</p>
@@ -1307,19 +1301,29 @@
                     </div>
                 </div>
 
-                <!-- Right: 1-Row Save Your Journey Shortcut -->
-                <div class="suite-companion-card save-companion-card companion-card-single-row pro-only" id="suiteSavePresetBar" role="button" tabindex="0" title="Save current arrangement into Relief Journeys">
-                    <div class="companion-card-header companion-row-inline">
+                <!-- Right: 1-Row Gamma 40 Sensory Module (Clutter-free 40 Hz companion control) -->
+                <div class="suite-companion-card gamma-companion-card companion-card-single-row" id="gammaCompanionCard" role="button" tabindex="0" title="Tap to expand 40 Hz clarity controls">
+                    <div class="companion-card-header companion-row-inline" id="gammaCardHeader">
                         <div class="companion-card-title-wrap companion-title-inline">
-                            <span class="glass-icon-pod pod-amber companion-icon-compact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
-                            <strong class="companion-card-title">Save Your Journey</strong>
-                            <span class="companion-card-sub">Store mix</span>
+                            <span class="glass-icon-pod pod-amber companion-icon-compact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+                            <strong class="companion-card-title">Gamma 40 Sensory</strong>
+                            <span class="companion-card-sub" id="gammaCardSub">40 Hz</span>
                         </div>
-                        <div class="save-companion-inline-actions">
-                            <span class="pro-tag"><span class="lock-glyph">🔒</span> <span class="pro-text">PRO</span></span>
-                            <button type="button" class="btn-save-as-preset btn-save-inline pro-only" id="btnSaveMixAsPreset" title="Save current arrangement into Relief Journeys">
-                                <span>+ Save Mix</span>
-                            </button>
+                        <label class="switch-control" id="gammaSwitchLabel" for="toggleSuiteGamma" title="Toggle 40 Hz Gamma Sensory (Default: OFF)">
+                            <input type="checkbox" id="toggleSuiteGamma" class="sr-only" aria-label="Toggle 40 Hz Gamma Sensory">
+                            <span class="haptic-status-pill gamma-status-pill" id="gammaStatusPill">OFF</span>
+                            <span class="switch-slider" aria-hidden="true"></span>
+                        </label>
+                    </div>
+
+                    <div class="gamma-controls-body haptic-controls-single-row" id="gammaControlsBody" style="display: none;" hidden>
+                        <div class="haptic-intensity-row haptic-inline-strip">
+                            <span class="haptic-intensity-label">
+                                Volume
+                                <button type="button" class="setting-info-btn" data-setting-info="gammaProtocol" title="What is 40 Hz Gamma? Tap for details" aria-label="Info on Gamma 40">ⓘ</button>
+                            </span>
+                            <input type="range" id="suiteGammaVolumeSlider" class="haptic-inline-slider" min="0" max="1" step="0.05" value="0.5" aria-label="Gamma 40 Volume Slider">
+                            <span id="suiteGammaVolumeLabel" class="vol-num-pill" style="font-size: 10px; min-width: 38px; text-align: center;">50%</span>
                         </div>
                     </div>
                 </div>
@@ -4120,12 +4124,12 @@
                 </div>
             </div>
 
-            <!-- 2. Live Sound Waves & Spectrogram Option -->
+            <!-- 2. Sound Wave Visualizer Option -->
             <div class="settings-group-card">
                 <div class="settings-row-toggle">
                     <div>
-                        <strong class="settings-item-title">Show Live Sound Waves</strong>
-                        <p class="settings-item-sub">Displays real-time waterfall &amp; spectrum visualizer showing the exact notch carved for your ears.</p>
+                        <strong class="settings-item-title">Sound Wave Visualizer</strong>
+                        <p class="settings-item-sub">Display real-time sound waves &amp; notch animation on the Home Screen.</p>
                     </div>
                     <label class="ios-switch">
                         <input type="checkbox" id="toggleMainVisualizerSetting">
@@ -4213,6 +4217,17 @@
                 </div>
                 <div class="manage-items-list" id="manageCreatedList">
                     <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Section 3: Curated Sanctuary Journeys Library (Shop & Preview Presets) -->
+            <div class="manage-section" style="margin-top: 14px;">
+                <div class="manage-section-header">
+                    <strong>🎵 Explore Sanctuary Journeys</strong>
+                    <span class="manage-count" id="managePresetsCount">Curated library</span>
+                </div>
+                <div class="manage-items-list" id="managePresetsList">
+                    <!-- Populated dynamically with all curated journeys, preview button, and Quick Bar pin toggle -->
                 </div>
             </div>
         </div>
