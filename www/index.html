@@ -192,6 +192,9 @@
     <div class="consumer-quick-favs-section">
         <div class="consumer-section-header" style="margin-top: 10px; margin-bottom: 8px;">
             <span class="section-title">Saved Mixes &amp; Favorites</span>
+            <button type="button" id="btnManageFavsBar" class="btn-manage-bar-pill" aria-label="Manage Favorites and Mixes">
+                <span>⚙ Manage</span>
+            </button>
         </div>
         <div class="quick-favs-row" id="consumerQuickFavsRow">
             <button type="button" class="btn-create-mix-trigger" id="btnOpenQuickMix">
@@ -603,7 +606,21 @@
                     <span>Tap any journey to play &bull; Tap <strong style="color: #fbbf24;">☆</strong> to save up to 3 favorites to your Home Screen</span>
                 </p>
                 <div class="sleep-journeys-grid unified-relief-grid" id="unifiedReliefGrid">
-                    <!-- 1. Calm Focus & Flow -->
+                    <!-- 1. Total Multi-Modal Reset (Notch + CR + Binaural - Requires Pitch Match) -->
+                    <div class="sleep-journey-card instant-therapy-btn" data-preset="total-reset" id="btnPresetTotalReset" role="button" tabindex="0">
+                        <span class="btn-card-fav" data-fav-id="total-reset" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Total Reset">☆</span>
+                        <div class="sleep-card-icon"><img src="assets/icons/instant_relief.png" alt="Total Multi-Modal Reset"></div>
+                        <div class="sleep-card-info">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                                <strong>Total Multi-Modal Reset</strong>
+                                <span class="pitch-req-pill" data-pitch-req-badge="true">🔒 Match Pitch First</span>
+                            </div>
+                            <span>Tailored Pitch Notch + Acoustic CR Desync + Theta Relax Beats (All 3 Modules)</span>
+                        </div>
+                        <span class="sleep-card-badge">&#9654; Start Reset</span>
+                    </div>
+
+                    <!-- 2. Calm Focus & Flow -->
                     <div class="sleep-journey-card instant-therapy-btn" data-preset="focus" id="btnPresetFocus" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="focus" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Calm Focus">☆</span>
                         <div class="sleep-card-icon"><img src="assets/icons/focus_flow.png" alt="Calm Focus"></div>
@@ -994,12 +1011,12 @@
 
             <div id="toneOneSummary" hidden></div>
 
-            <!-- Advanced Synthesis & Overtones Drawer (Pro Feature - Collapsed as Standard) -->
-            <details class="clinical-advanced-drawer pro-only" id="pitchAdvancedDrawer" style="margin-top: 10px;">
+            <!-- Advanced Synthesis & Overtones Drawer (Only visible when Overtones mode is selected) -->
+            <details class="clinical-advanced-drawer pro-only" id="pitchAdvancedDrawer" style="margin-top: 10px; display: none;" hidden>
                 <summary>Harmonic Overtones &amp; Cochlear Intervals</summary>
                 <div class="advanced-drawer-body">
                     <!-- Overtone Ratio Controls (Displayed Above Timbre Synthesis when enabled) -->
-                    <div id="toneComponentsDetails" class="overtone-advanced-wrapper" hidden>
+                    <div id="toneComponentsDetails" class="overtone-advanced-wrapper">
                         <div id="overtonesPanel">
                             <input type="checkbox" id="overtonesEnabled" hidden>
 
@@ -1139,6 +1156,17 @@
                 <h2 class="view-title-text">Sound Therapy Suite</h2>
             </div>
             <span id="collapsedTherapyText" class="status-pill stopped">Stopped</span>
+        </div>
+
+        <!-- Save Your Mix Action Strip: Directly Underneath Title -->
+        <div class="suite-save-mix-header-strip">
+            <div class="suite-save-header-info">
+                <span class="suite-save-pill-tag">3 LIVE MODULES</span>
+                <span class="suite-save-desc">Combine Noise, Acoustic CR &amp; Binaural Beats</span>
+            </div>
+            <button type="button" class="btn-save-as-preset btn-save-suite-top" id="btnSaveMixUnderTitle" title="Save current arrangement into Sanctuary Favorites">
+                <span>⭐ Save Your Mix</span>
+            </button>
         </div>
         <div class="view-card-panel" id="therapyCard">
             <div class="suite-modules-interactive-grid">
@@ -4153,6 +4181,48 @@
     </div>
 </div>
 
+<!-- Manage Favorites & Custom Mixes Modal -->
+<div id="manageMixesModal" class="wizard-modal-overlay" hidden>
+    <div class="wizard-modal-card manage-mixes-card" role="dialog" aria-modal="true" aria-labelledby="manageMixesTitle">
+        <div class="wizard-header">
+            <div class="wizard-title-group">
+                <span class="wizard-badge">Sanctuary Bar</span>
+                <h2 id="manageMixesTitle" class="wizard-title">Manage Favorites &amp; Mixes</h2>
+                <p class="wizard-subtitle">Choose which journeys appear on your Home Screen bar.</p>
+            </div>
+            <button type="button" class="wizard-close-btn" id="btnCloseManageMixes" aria-label="Close Manage Mixes">&times;</button>
+        </div>
+
+        <div class="manage-mixes-body">
+            <!-- Section 1: Favorited Journeys -->
+            <div class="manage-section">
+                <div class="manage-section-header">
+                    <strong>★ Starred Favorites</strong>
+                    <span class="manage-count" id="manageFavCount">0 favorites</span>
+                </div>
+                <div class="manage-items-list" id="manageFavList">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Section 2: Custom Created Mixes -->
+            <div class="manage-section" style="margin-top: 14px;">
+                <div class="manage-section-header">
+                    <strong>🛠 Custom Created Mixes</strong>
+                    <span class="manage-count" id="manageCreatedCount">0 created</span>
+                </div>
+                <div class="manage-items-list" id="manageCreatedList">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <div class="wizard-actions-bar" style="justify-content: flex-end; padding: 12px 18px;">
+            <button type="button" class="consumer-cta-btn" id="btnDoneManageMixes">Done</button>
+        </div>
+    </div>
+</div>
+
 <!-- Quick Mix & Layer Sound Modal -->
 <div id="quickMixModal" class="wizard-modal-overlay" hidden>
     <div class="wizard-modal-card quick-mix-card" role="dialog" aria-modal="true" aria-labelledby="quickMixTitle">
@@ -4181,7 +4251,7 @@
             <div class="mix-layer-card">
                 <div class="mix-layer-header">
                     <span class="mix-layer-icon">🌧️</span>
-                    <div>
+                    <div style="flex: 1;">
                         <strong>Comfort Soundscape</strong>
                         <span class="mix-layer-sub" id="mixNotchStatusLabel">Carved to your pitch</span>
                     </div>
@@ -4195,20 +4265,30 @@
                     <button type="button" class="mix-chip" data-mix-noise="pink">Pink Rain</button>
                     <button type="button" class="mix-chip" data-mix-noise="white">White Noise</button>
                 </div>
+                <div class="mix-layer-action-strip">
+                    <button type="button" class="btn-tune-module-link" data-open-module="viewNoise">
+                        <span>⚙ Noise &amp; Notch Settings &rarr;</span>
+                    </button>
+                </div>
             </div>
 
             <!-- Layer 2: Rhythmic Reset (Acoustic CR) -->
             <div class="mix-layer-card">
                 <div class="mix-layer-header">
                     <span class="mix-layer-icon">🌊</span>
-                    <div>
+                    <div style="flex: 1;">
                         <strong>Rhythmic Reset (Acoustic CR)</strong>
-                        <span class="mix-layer-sub">Gentle patterned tone cycles</span>
+                        <span class="mix-layer-sub">&plusmn;1/6 Oct Flanks &bull; 2.0s Fixed</span>
                     </div>
                     <label class="ios-switch">
                         <input type="checkbox" id="mixToggleCR">
                         <span class="ios-slider"></span>
                     </label>
+                </div>
+                <div class="mix-layer-action-strip">
+                    <button type="button" class="btn-tune-module-link" data-open-module="viewCR">
+                        <span>⚙ CR Therapy Settings &rarr;</span>
+                    </button>
                 </div>
             </div>
 
@@ -4216,7 +4296,7 @@
             <div class="mix-layer-card">
                 <div class="mix-layer-header">
                     <span class="mix-layer-icon">🎧</span>
-                    <div>
+                    <div style="flex: 1;">
                         <strong>Spatial Beats (Binaural)</strong>
                         <span class="mix-layer-sub">Stereo headphone relaxation</span>
                     </div>
@@ -4225,13 +4305,18 @@
                         <span class="ios-slider"></span>
                     </label>
                 </div>
+                <div class="mix-layer-action-strip">
+                    <button type="button" class="btn-tune-module-link" data-open-module="viewCustomBinaural">
+                        <span>⚙ Binaural Workshop &rarr;</span>
+                    </button>
+                </div>
             </div>
 
             <!-- Layer 4: 40 Hz Focus Waves (Gamma) -->
             <div class="mix-layer-card">
                 <div class="mix-layer-header">
                     <span class="mix-layer-icon">⚡</span>
-                    <div>
+                    <div style="flex: 1;">
                         <strong>40 Hz Focus Waves (Gamma)</strong>
                         <span class="mix-layer-sub">Cognitive clarity &amp; rhythmic calm</span>
                     </div>
@@ -4240,6 +4325,18 @@
                         <span class="ios-slider"></span>
                     </label>
                 </div>
+            </div>
+
+            <!-- Master Therapy Suite Bridge Card -->
+            <div class="mix-suite-bridge-card">
+                <div style="flex: 1;">
+                    <span style="font-size: 10px; font-weight: 800; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.8px;">FULL AUDIOLOGY LAB</span>
+                    <div style="font-size: 13px; font-weight: 700; color: #fff; margin-top: 1px;">Live 3-Module Therapy Suite</div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Control real-time output meters, notch bandwidths &amp; beat trajectories simultaneously.</div>
+                </div>
+                <button type="button" class="btn-tune-module-link btn-tune-suite-primary" data-open-module="viewTherapySuite">
+                    <span>🎛 Open Full Suite &rarr;</span>
+                </button>
             </div>
 
             <!-- Save Favorite Mix Section -->

@@ -75,6 +75,13 @@ global.document = {
                 document.getElementById('btnTabMyProgress')
             ];
         }
+        if (sel === '.app-view') {
+            return [
+                document.getElementById('viewTherapySuite'),
+                document.getElementById('viewDashboard'),
+                document.getElementById('viewReliefNow')
+            ];
+        }
         return [];
     },
     querySelector: () => createMockElement('sub_' + Math.random()),
@@ -88,6 +95,7 @@ global.document = {
 
 global.window = global;
 global.window.addEventListener = () => {};
+global.window.scrollTo = () => {};
 
 let startNoiseCalls = [];
 global.audio = {
@@ -118,9 +126,9 @@ const nowPlayingTitle = document.getElementById('nowPlayingTitle');
 assert(!nowPlayingBar.hasAttribute('hidden'), 'Now Playing bar is visible when audio plays');
 assert(nowPlayingTitle.textContent === 'Forest Air', 'Now Playing title shows Forest Air');
 
-// Test click delegation opens Quick Mix modal
-const quickMixModal = document.getElementById('quickMixModal');
-quickMixModal.setAttribute('hidden', '');
+// Test click delegation navigates to 3-module Sound Therapy Suite directly
+const suiteView = document.getElementById('viewTherapySuite');
+suiteView.classList.remove('active');
 
 const clickEvt = {
     target: {
@@ -134,7 +142,7 @@ delegatedListeners.forEach(l => {
     if (l.evt === 'click') l.handler(clickEvt);
 });
 
-assert(!quickMixModal.hasAttribute('hidden'), 'Clicking Create Mix button opens quickMixModal via event delegation');
+assert(suiteView.classList.contains('active'), 'Clicking Create Mix button activates 3-module Sound Therapy Suite (viewTherapySuite)');
 
 // Test stopAllComfortAudio hides Now Playing bar
 global.stopAllComfortAudio();

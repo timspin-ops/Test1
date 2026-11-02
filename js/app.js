@@ -692,10 +692,18 @@ function syncToneMode() {
     const details = document.getElementById('toneComponentsDetails');
     if (details) details.hidden = mode !== 'overtones';
 
-    // When user selects Harmonic Overtones, automatically open #pitchAdvancedDrawer so overtone ratios are immediately visible
+    // Strictly show Harmonic Overtones drawer ONLY when Overtones mode is selected. When not selected, hide completely.
     const advDrawer = document.getElementById('pitchAdvancedDrawer');
-    if (advDrawer && mode === 'overtones') {
-        advDrawer.open = true;
+    if (advDrawer) {
+        if (mode === 'overtones') {
+            advDrawer.hidden = false;
+            advDrawer.style.display = 'block';
+            advDrawer.open = true;
+        } else {
+            advDrawer.hidden = true;
+            advDrawer.style.display = 'none';
+            advDrawer.open = false;
+        }
     }
 
     const notice = document.getElementById('toneModeNotice');
@@ -6687,7 +6695,30 @@ function applyInstantTherapyPreset(presetKey) {
 
     let journeyName = '';
 
-    if (presetKey === 'sleep') {
+    if (presetKey === 'total-reset') {
+        journeyName = 'Total Multi-Modal Reset';
+        if (noiseTypeEl) noiseTypeEl.value = 'brown';
+        if (noiseVolEl) noiseVolEl.value = '0.45';
+        if (reverbSlider) reverbSlider.value = '0.20';
+        if (swellCheck) swellCheck.checked = true;
+        if (duskCheck) duskCheck.checked = true;
+        if (orbitCheck) orbitCheck.checked = false;
+
+        if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
+        if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
+        if (binauralDurationEl) binauralDurationEl.value = '30';
+        if (binauralVolEl) binauralVolEl.value = '0.35';
+
+        const crRange = document.getElementById('therapyRange');
+        if (crRange) crRange.value = '0.1667';
+        const crDur = document.getElementById('crDurationPreset');
+        if (crDur) crDur.value = 'fixed-2.0';
+
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = true;
+        if (crToggle) crToggle.checked = true;
+
+    } else if (presetKey === 'sleep') {
         journeyName = 'Deep Sleep Sanctuary';
         if (noiseTypeEl) noiseTypeEl.value = 'ocean';
         if (noiseVolEl) noiseVolEl.value = '0.50';
@@ -7055,6 +7086,8 @@ function saveCurrentMixAsUserPreset() {
     if (modal) modal.hidden = true;
 
     renderUserCustomPresets();
+    if (typeof renderConsumerFavorites === 'function') renderConsumerFavorites();
+    if (typeof renderManageMixesModal === 'function') renderManageMixesModal();
     addLogEntry('⭐ Journey Saved', `Created Saved Journey: "${name}"`, 'therapy');
 
     // Smoothly swoosh transition directly to the Relief Journeys page where the newly saved preset appears
@@ -7288,11 +7321,14 @@ function deleteUserCustomPreset(presetId) {
     presets = presets.filter(p => p.id !== presetId);
     localStorage.setItem('tinie_user_presets', JSON.stringify(presets));
     renderUserCustomPresets();
+    if (typeof renderConsumerFavorites === 'function') renderConsumerFavorites();
+    if (typeof renderManageMixesModal === 'function') renderManageMixesModal();
     addLogEntry('🗑️ Preset Removed', `Removed custom therapy "${preset.name}"`, 'system');
 }
 
 function initCustomUserPresets() {
     document.getElementById('btnSaveMixAsPreset')?.addEventListener('click', openSaveCustomPresetModal);
+    document.getElementById('btnSaveMixUnderTitle')?.addEventListener('click', openSaveCustomPresetModal);
 
     document.getElementById('closeSavePresetModalBtn')?.addEventListener('click', () => {
         const modal = document.getElementById('modalSaveCustomPreset');
@@ -8831,6 +8867,7 @@ function initOctaveConfusionCheck() {
 // Quick Favorites (1-Tap Dashboard Launcher & Star Toggle on Cards)
 // =========================================================================
 const JOURNEY_METADATA_MAP = {
+    'total-reset': { title: 'Total Multi-Modal Reset', sub: 'Tailored Notch + Acoustic CR + Theta Beats' },
     'focus': { title: 'Calm Focus & Flow', sub: 'Green Noise + Alpha Alertness (10 Hz) + 8D Drift' },
     'masking': { title: 'Tinnitus Acute Masking', sub: 'Pink/Blue Noise (Tailored Notch)' },
     'stress': { title: 'Anxiety & Stress Reset', sub: 'Relaxing Rain + Theta Calm (6 Hz) + Breath Pacer' },
@@ -9808,8 +9845,15 @@ function initHierarchicalNavigation() {
         const backBtn = e.target.closest('.back-to-dashboard-btn');
         if (backBtn) {
             e.preventDefault();
-            const backTarget = backBtn.getAttribute('data-back-to') || 'viewDashboard';
+            let backTarget = backBtn.getAttribute('data-back-to') || 'viewDashboard';
+            // If user navigated from quickMix or is in consumer mode and heading to viewDashboard, return cleanly to Sanctuary!
+            if (backTarget === 'viewDashboard' && (!document.body || !document.body.classList.contains('in-acoustic-studio') || window._navOrigin === 'quickMix')) {
+                backTarget = 'viewReliefNow';
+            }
             switchAppView(backTarget, true);
+            if (window._navOrigin === 'quickMix' && backTarget === 'viewReliefNow') {
+                window._navOrigin = null;
+            }
             return;
         }
 
@@ -11416,6 +11460,46 @@ function initConsumerWellnessSystem() {
         btn.addEventListener('click', closeAcousticStudio);
     });
 
+    // 9. Save Mix action directly underneath title in Sound Therapy Suite
+    var btnSaveUnderTitle = document.getElementById('btnSaveMixUnderTitle');
+    if (btnSaveUnderTitle) {
+        btnSaveUnderTitle.addEventListener('click', function() {
+            if (typeof openSaveCustomPresetModal === 'function') {
+                openSaveCustomPresetModal();
+            }
+        });
+    }
+
+    // 10. Manage Favorites & Mixes Bar Modal
+    var btnManageBar = document.getElementById('btnManageFavsBar');
+    var manageModal = document.getElementById('manageMixesModal');
+    var closeManageBtn = document.getElementById('btnCloseManageMixes');
+    var doneManageBtn = document.getElementById('btnDoneManageMixes');
+
+    if (btnManageBar && manageModal) {
+        btnManageBar.addEventListener('click', function() {
+            manageModal.removeAttribute('hidden');
+            manageModal.style.display = 'flex';
+            if (typeof renderManageMixesModal === 'function') {
+                renderManageMixesModal();
+            }
+        });
+    }
+
+    if (closeManageBtn && manageModal) {
+        closeManageBtn.addEventListener('click', function() {
+            manageModal.setAttribute('hidden', '');
+            manageModal.style.display = 'none';
+        });
+    }
+
+    if (doneManageBtn && manageModal) {
+        doneManageBtn.addEventListener('click', function() {
+            manageModal.setAttribute('hidden', '');
+            manageModal.style.display = 'none';
+        });
+    }
+
     // Initial frequency calculation
     calculateTuningFrequency();
 
@@ -11935,7 +12019,26 @@ function deleteSavedConsumerMix(id) {
             localStorage.setItem('tinie_consumer_favs', JSON.stringify(favs));
         }
     } catch (_) {}
+    try {
+        var rawPresets = localStorage.getItem('tinie_user_presets');
+        var presets = rawPresets ? JSON.parse(rawPresets) : [];
+        if (Array.isArray(presets)) {
+            presets = presets.filter(function(item) { return item.id !== id; });
+            localStorage.setItem('tinie_user_presets', JSON.stringify(presets));
+        }
+    } catch (_) {}
+    try {
+        var rawQuick = localStorage.getItem('tinie_quick_favs');
+        var quick = rawQuick ? JSON.parse(rawQuick) : [];
+        if (Array.isArray(quick)) {
+            quick = quick.filter(function(favId) { return favId !== id && favId !== ('custom-' + id); });
+            localStorage.setItem('tinie_quick_favs', JSON.stringify(quick));
+        }
+    } catch (_) {}
     renderConsumerFavorites();
+    if (typeof renderManageMixesModal === 'function') {
+        renderManageMixesModal();
+    }
 }
 
 function initQuickMixSystem() {
@@ -11943,11 +12046,12 @@ function initQuickMixSystem() {
     var modal = document.getElementById('quickMixModal');
     var closeBtn = document.getElementById('btnCloseQuickMix');
 
-    if (triggerBtn && modal) {
-        triggerBtn.addEventListener('click', function() {
-            modal.removeAttribute('hidden');
-            modal.style.display = 'flex';
-            renderConsumerFavorites();
+    if (triggerBtn) {
+        triggerBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (typeof switchAppView === 'function') {
+                switchAppView('viewTherapySuite');
+            }
         });
     }
 
@@ -12011,6 +12115,24 @@ function initQuickMixSystem() {
         });
     }
 
+    // Direct bridge from Create Mix layers to module settings (Noise, CR, Binaural, Suite)
+    var tuneModuleLinks = document.querySelectorAll('.btn-tune-module-link');
+    tuneModuleLinks.forEach(function(link) {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            var target = link.getAttribute('data-open-module');
+            if (!target) return;
+            window._navOrigin = 'quickMix';
+            if (modal) {
+                modal.setAttribute('hidden', '');
+                modal.style.display = 'none';
+            }
+            if (typeof switchAppView === 'function') {
+                switchAppView(target);
+            }
+        });
+    });
+
     renderConsumerFavorites();
 }
 
@@ -12034,8 +12156,158 @@ function saveCustomMixToFavorites(name) {
         if (favs.length > 10) favs = favs.slice(0, 10);
         localStorage.setItem('tinie_consumer_favs', JSON.stringify(favs));
         renderConsumerFavorites();
+        if (typeof renderManageMixesModal === 'function') {
+            renderManageMixesModal();
+        }
         alert('✓ "' + name + '" saved to your Sound Mixes!');
     } catch (_) {}
+}
+
+function renderManageMixesModal() {
+    if (typeof document === 'undefined') return;
+
+    var favList = document.getElementById('manageFavList');
+    var favCount = document.getElementById('manageFavCount');
+    var createdList = document.getElementById('manageCreatedList');
+    var createdCount = document.getElementById('manageCreatedCount');
+
+    var quickFavIds = (typeof getQuickFavorites === 'function') ? getQuickFavorites() : [];
+    var customMixes = getAllSavedMixes();
+
+    // 1. Starred Favorites List
+    if (favList) {
+        favList.innerHTML = '';
+        if (favCount) favCount.textContent = quickFavIds.length + (quickFavIds.length === 1 ? ' favorite' : ' favorites');
+
+        if (quickFavIds.length === 0) {
+            favList.innerHTML = '<div style="font-size: 11px; color: var(--text-muted); padding: 8px 4px;">No starred favorites yet. Tap the star (☆) on any journey or custom mix to pin it to your quick bar.</div>';
+        } else {
+            quickFavIds.forEach(function(favId) {
+                var meta = (typeof JOURNEY_METADATA_MAP !== 'undefined') ? JOURNEY_METADATA_MAP[favId] : null;
+                var title = meta ? meta.title : favId;
+                var sub = meta ? meta.sub : '';
+
+                if (!meta && favId.startsWith('custom-')) {
+                    var customId = favId.replace('custom-', '');
+                    var match = customMixes.find(function(c) { return c.id === customId; });
+                    if (match) {
+                        title = match.name;
+                        sub = 'Custom Sound Mix';
+                    }
+                }
+
+                var item = document.createElement('div');
+                item.className = 'manage-list-item';
+                item.innerHTML = '<div class="manage-item-info">' +
+                    '<strong class="manage-item-title">' + escapeHTML(title) + '</strong>' +
+                    '<span class="manage-item-sub">' + escapeHTML(sub || 'Sanctuary Preset') + '</span>' +
+                    '</div>' +
+                    '<div class="manage-item-actions">' +
+                    '<button type="button" class="btn-manage-play" title="Play Now">▶ Play</button>' +
+                    '<button type="button" class="btn-manage-fav-toggle" title="Unstar / remove from bar">★</button>' +
+                    '</div>';
+
+                var playBtn = item.querySelector('.btn-manage-play');
+                var unstarBtn = item.querySelector('.btn-manage-fav-toggle');
+
+                if (playBtn) {
+                    playBtn.addEventListener('click', function() {
+                        if (typeof applyInstantTherapyPreset === 'function' && JOURNEY_METADATA_MAP && JOURNEY_METADATA_MAP[favId]) {
+                            applyInstantTherapyPreset(favId);
+                        } else {
+                            var customId = favId.replace('custom-', '');
+                            var match = customMixes.find(function(c) { return c.id === customId; });
+                            if (match) playMixObject(match);
+                        }
+                        var modal = document.getElementById('manageMixesModal');
+                        if (modal) {
+                            modal.setAttribute('hidden', '');
+                            modal.style.display = 'none';
+                        }
+                    });
+                }
+
+                if (unstarBtn) {
+                    unstarBtn.addEventListener('click', function() {
+                        if (typeof toggleQuickFavorite === 'function') {
+                            toggleQuickFavorite(favId);
+                            renderManageMixesModal();
+                            renderConsumerFavorites();
+                        }
+                    });
+                }
+
+                favList.appendChild(item);
+            });
+        }
+    }
+
+    // 2. Custom Created Mixes List
+    if (createdList) {
+        createdList.innerHTML = '';
+        if (createdCount) createdCount.textContent = customMixes.length + (customMixes.length === 1 ? ' created' : ' created');
+
+        if (customMixes.length === 0) {
+            createdList.innerHTML = '<div style="font-size: 11px; color: var(--text-muted); padding: 8px 4px;">No custom mixes created yet. Tap "+ Create Mix" or "Save Your Mix" in the Sound Therapy Suite.</div>';
+        } else {
+            customMixes.forEach(function(m) {
+                var layerTags = [];
+                if (m.noiseOn) layerTags.push(m.noiseType || 'Noise');
+                if (m.crOn) layerTags.push('CR');
+                if (m.binOn) layerTags.push('Spatial');
+                if (m.gammaOn) layerTags.push('40Hz');
+
+                var isStarred = quickFavIds.includes('custom-' + m.id) || quickFavIds.includes(m.id);
+
+                var item = document.createElement('div');
+                item.className = 'manage-list-item';
+                item.innerHTML = '<div class="manage-item-info">' +
+                    '<strong class="manage-item-title">' + escapeHTML(m.name) + '</strong>' +
+                    '<span class="manage-item-sub">' + escapeHTML(layerTags.join(' · ') || 'Custom Layers') + '</span>' +
+                    '</div>' +
+                    '<div class="manage-item-actions">' +
+                    '<button type="button" class="btn-manage-play" title="Play Mix">▶ Play</button>' +
+                    '<button type="button" class="btn-manage-fav-toggle" title="' + (isStarred ? 'Remove from Quick Bar' : 'Pin to Quick Bar') + '">' + (isStarred ? '★' : '☆') + '</button>' +
+                    '<button type="button" class="btn-manage-delete" title="Delete Mix">🗑️</button>' +
+                    '</div>';
+
+                var playBtn = item.querySelector('.btn-manage-play');
+                var starBtn = item.querySelector('.btn-manage-fav-toggle');
+                var delBtn = item.querySelector('.btn-manage-delete');
+
+                if (playBtn) {
+                    playBtn.addEventListener('click', function() {
+                        playMixObject(m);
+                        var modal = document.getElementById('manageMixesModal');
+                        if (modal) {
+                            modal.setAttribute('hidden', '');
+                            modal.style.display = 'none';
+                        }
+                    });
+                }
+
+                if (starBtn) {
+                    starBtn.addEventListener('click', function() {
+                        if (typeof toggleQuickFavorite === 'function') {
+                            toggleQuickFavorite('custom-' + m.id);
+                            renderManageMixesModal();
+                            renderConsumerFavorites();
+                        }
+                    });
+                }
+
+                if (delBtn) {
+                    delBtn.addEventListener('click', function() {
+                        if (confirm('Delete custom mix "' + m.name + '"?')) {
+                            deleteSavedConsumerMix(m.id);
+                        }
+                    });
+                }
+
+                createdList.appendChild(item);
+            });
+        }
+    }
 }
 
 function renderConsumerFavorites() {
@@ -12044,13 +12316,14 @@ function renderConsumerFavorites() {
     var savedCount = document.getElementById('quickMixSavedCount');
 
     var customMixes = getAllSavedMixes();
+    var quickFavIds = (typeof getQuickFavorites === 'function') ? getQuickFavorites() : [];
 
     // 1. Render in Quick Mix Modal if element exists
     if (savedList) {
         savedList.innerHTML = '';
         if (savedCount) savedCount.textContent = customMixes.length + ' saved';
         if (customMixes.length === 0) {
-            savedList.innerHTML = '<div style="font-size: 11px; color: var(--text-muted); padding: 4px;">No saved mixes yet. Toggle layers below and tap "Save to Favorites".</div>';
+            savedList.innerHTML = '<div style="font-size: 11px; color: var(--text-muted); padding: 4px;">No saved mixes yet. Customize layers in Sound Therapy Suite and tap "Save Your Mix".</div>';
         } else {
             customMixes.forEach(function(m) {
                 var item = document.createElement('div');
@@ -12066,27 +12339,31 @@ function renderConsumerFavorites() {
                 var playBtn = item.querySelector('.btn-saved-mix-play');
                 var delBtn = item.querySelector('.btn-saved-mix-delete');
 
-                playBtn.addEventListener('click', function() {
-                    playMixObject(m);
-                    var modal = document.getElementById('quickMixModal');
-                    if (modal) {
-                        modal.setAttribute('hidden', '');
-                        modal.style.display = 'none';
-                    }
-                });
+                if (playBtn) {
+                    playBtn.addEventListener('click', function() {
+                        playMixObject(m);
+                        var modal = document.getElementById('quickMixModal');
+                        if (modal) {
+                            modal.setAttribute('hidden', '');
+                            modal.style.display = 'none';
+                        }
+                    });
+                }
 
-                delBtn.addEventListener('click', function() {
-                    if (confirm('Delete saved mix "' + m.name + '"?')) {
-                        deleteSavedConsumerMix(m.id);
-                    }
-                });
+                if (delBtn) {
+                    delBtn.addEventListener('click', function() {
+                        if (confirm('Delete saved mix "' + m.name + '"?')) {
+                            deleteSavedConsumerMix(m.id);
+                        }
+                    });
+                }
 
                 savedList.appendChild(item);
             });
         }
     }
 
-    // 2. Render in Main Screen row
+    // 2. Render in Main Screen row (capped to max 4 items + Create Mix)
     if (!container) return;
 
     try {
@@ -12097,33 +12374,73 @@ function renderConsumerFavorites() {
             { id: 'def_4', name: '🌊 Deep Reset', noiseType: 'brown', noiseOn: true, crOn: true, binOn: false, gammaOn: false }
         ];
 
-        // Combine base pills and custom user mixes
-        var allDisplay = basePills.concat(customMixes);
+        var displayItems = [];
+
+        // Priority 1: User's custom created mixes
+        customMixes.forEach(function(m) {
+            displayItems.push({
+                id: m.id,
+                name: '🛠 ' + m.name,
+                isCustom: true,
+                mixObj: m
+            });
+        });
+
+        // Priority 2: Starred favorites
+        quickFavIds.forEach(function(favId) {
+            if (displayItems.length >= 4) return;
+            var meta = (typeof JOURNEY_METADATA_MAP !== 'undefined') ? JOURNEY_METADATA_MAP[favId] : null;
+            if (meta && !displayItems.some(function(d) { return d.id === favId; })) {
+                displayItems.push({
+                    id: favId,
+                    name: '⭐ ' + meta.title,
+                    isPreset: true,
+                    presetKey: favId
+                });
+            }
+        });
+
+        // Priority 3: Fallback base pills if under 4
+        basePills.forEach(function(bp) {
+            if (displayItems.length < 4 && !displayItems.some(function(d) { return d.name === bp.name; })) {
+                displayItems.push({
+                    id: bp.id,
+                    name: bp.name,
+                    isBase: true,
+                    mixObj: bp
+                });
+            }
+        });
+
+        // Strictly cap at max 4 items for a clean single-row appearance
+        displayItems = displayItems.slice(0, 4);
 
         container.innerHTML = '';
-        allDisplay.forEach(function(f) {
+        displayItems.forEach(function(item) {
             var btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'quick-fav-pill-btn';
-            btn.innerHTML = '<span>' + escapeHTML(f.name) + '</span>';
+            btn.innerHTML = '<span>' + escapeHTML(item.name) + '</span>';
             btn.addEventListener('click', function() {
-                playMixObject(f);
+                if (item.isPreset && typeof applyInstantTherapyPreset === 'function') {
+                    applyInstantTherapyPreset(item.presetKey);
+                } else if (item.mixObj) {
+                    playMixObject(item.mixObj);
+                }
             });
             container.appendChild(btn);
         });
 
-        // Add the create mix trigger button at the end
+        // Add the create mix trigger button at the end -> Opens Sound Therapy Suite (3 modules) directly!
         var createBtn = document.createElement('button');
         createBtn.type = 'button';
         createBtn.className = 'btn-create-mix-trigger';
         createBtn.id = 'btnOpenQuickMix';
         createBtn.innerHTML = '<span>+ Create Mix</span>';
-        createBtn.addEventListener('click', function() {
-            var modal = document.getElementById('quickMixModal');
-            if (modal) {
-                modal.removeAttribute('hidden');
-                modal.style.display = 'flex';
-                renderConsumerFavorites();
+        createBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (typeof switchAppView === 'function') {
+                switchAppView('viewTherapySuite');
             }
         });
         container.appendChild(createBtn);
@@ -12135,6 +12452,7 @@ if (typeof window !== 'undefined') {
     window.playAtmosphereWithNotch = playAtmosphereWithNotch;
     window.toggleSleepPlaybackWithNotch = toggleSleepPlaybackWithNotch;
     window.saveCustomMixToFavorites = saveCustomMixToFavorites;
+    window.deleteSavedConsumerMix = deleteSavedConsumerMix;
     window.playConsumerNoiseWithNotch = playConsumerNoiseWithNotch;
     window.initMainVisualizerToggle = initMainVisualizerToggle;
     window.initConsumerSettings = initConsumerSettings;
@@ -12238,15 +12556,13 @@ function initNowPlayingIslandController() {
         });
     }
 
-    // Universal Document Click Delegation for "Create Mix" button
+    // Universal Document Click Delegation for "Create Mix" button -> Directly to the 3-module Suite
     document.addEventListener('click', function(e) {
         if (e.target.closest('#btnOpenQuickMix') || e.target.closest('.btn-create-mix-trigger')) {
             e.preventDefault();
             e.stopPropagation();
-            var modal = document.getElementById('quickMixModal');
-            if (modal) {
-                modal.removeAttribute('hidden');
-                modal.style.display = 'flex';
+            if (typeof switchAppView === 'function') {
+                switchAppView('viewTherapySuite');
             }
         }
     });
@@ -12326,9 +12642,12 @@ if (typeof window !== 'undefined') {
     window.initQuickMixSystem = initQuickMixSystem;
     window.initMainVisualizerToggle = initMainVisualizerToggle;
     window.saveCustomMixToFavorites = saveCustomMixToFavorites;
+    window.deleteSavedConsumerMix = deleteSavedConsumerMix;
     window.playConsumerNoiseWithNotch = playConsumerNoiseWithNotch;
     window.playMixObject = playMixObject;
     window.getAllSavedMixes = getAllSavedMixes;
     window.renderConsumerFavorites = renderConsumerFavorites;
+    window.renderManageMixesModal = renderManageMixesModal;
     window.formatCRRange = formatCRRange;
+    window.syncToneMode = syncToneMode;
 }

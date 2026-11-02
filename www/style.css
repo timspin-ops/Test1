@@ -12847,3 +12847,241 @@ body[data-atmo="focus"] .hearth-circle-btn.playing {
     color: #ff4757;
     border-color: #ff4757;
 }
+
+/* Quick Mix Module Setting Bridges */
+.mix-layer-action-strip {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn-tune-module-link {
+    background: transparent;
+    border: none;
+    color: var(--accent-cyan, #00f0ff);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 3px 6px;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.btn-tune-module-link:hover {
+    background: rgba(0, 240, 255, 0.12);
+    text-decoration: underline;
+}
+
+.mix-suite-bridge-card {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.8) 0%, rgba(15, 23, 42, 0.95) 100%);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: var(--radius-md, 12px);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 4px;
+    margin-bottom: 8px;
+}
+
+.btn-tune-suite-primary {
+    background: rgba(0, 240, 255, 0.15) !important;
+    border: 1px solid var(--accent-cyan, #00f0ff) !important;
+    color: #fff !important;
+    padding: 7px 12px !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    white-space: nowrap;
+}
+
+.btn-tune-suite-primary:hover {
+    background: var(--accent-cyan, #00f0ff) !important;
+    color: #000 !important;
+}
+
+/* Sound Therapy Suite Top Save Strip */
+.suite-save-mix-header-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 41, 59, 0.8) 100%);
+    border: 1px solid rgba(0, 240, 255, 0.2);
+    border-radius: var(--radius-md, 12px);
+    padding: 10px 14px;
+    margin: 8px 0 14px 0;
+    gap: 12px;
+}
+
+.suite-save-header-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.suite-save-pill-tag {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: var(--accent-cyan, #00f0ff);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+.suite-save-desc {
+    font-size: 11.5px;
+    color: var(--text-muted, #94a3b8);
+}
+
+.btn-save-suite-top {
+    padding: 8px 16px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0;
+}
+
+/* Manage Favorites & Mixes Bar Pill */
+.btn-manage-bar-pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: var(--text-muted, #94a3b8);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-manage-bar-pill:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Manage Mixes Modal */
+.manage-mixes-card {
+    max-width: 520px;
+    width: 95%;
+}
+
+.manage-mixes-body {
+    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: 65vh;
+    overflow-y: auto;
+}
+
+.manage-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    font-size: 12.5px;
+    color: #fff;
+}
+
+.manage-count {
+    font-size: 11px;
+    color: var(--text-muted, #94a3b8);
+}
+
+.manage-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.manage-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(30, 41, 59, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 8px 12px;
+}
+
+.manage-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.manage-item-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.manage-item-sub {
+    font-size: 10.5px;
+    color: var(--text-muted, #94a3b8);
+}
+
+.manage-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-manage-play {
+    background: var(--accent-cyan, #00f0ff);
+    color: #000;
+    border: none;
+    font-weight: 700;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.btn-manage-remove {
+    background: transparent;
+    color: var(--text-muted, #94a3b8);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.btn-manage-remove:hover {
+    color: #ff4757;
+    border-color: #ff4757;
+}
+
+.btn-manage-fav-toggle {
+    background: transparent;
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    font-size: 13px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-manage-fav-toggle:hover {
+    background: rgba(251, 191, 36, 0.15);
+    border-color: #fbbf24;
+}
+
+.btn-manage-delete {
+    background: transparent;
+    color: var(--text-muted, #94a3b8);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-manage-delete:hover {
+    color: #ff4757;
+    border-color: #ff4757;
+}
