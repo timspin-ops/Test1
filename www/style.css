@@ -180,10 +180,9 @@ body.visualizer-hidden .container {
 }
 
 #analyzer {
-    height: var(--waterfallH, 95px) !important;
-    min-height: 20px !important;
-    max-height: 400px !important;
-    flex: none !important;
+    flex: 1 1 auto !important;
+    min-height: 40px !important;
+    height: auto !important;
     width: 100%;
     background: #02060d;
     border-radius: var(--radius-sm);
@@ -289,9 +288,8 @@ body.visualizer-hidden .container {
 }
 
 #spectrumLine {
-    height: var(--spectrumH, 70px) !important;
-    min-height: 20px !important;
-    max-height: 350px !important;
+    height: var(--spectrumH, 76px) !important;
+    min-height: 36px !important;
     flex: none !important;
     width: 100%;
     background: #02060d;
@@ -439,9 +437,13 @@ body.visualizer-hidden .container {
     max-width: 1080px;
     margin: 0 auto;
     padding: 16px 16px 80px 16px;
-    padding-top: calc(var(--analyzerH) + 16px);
-    transition: padding-top 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+    padding-top: calc(var(--analyzerH, 255px) + 16px);
+    transition: padding-top 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: padding-top;
+}
+
+body.is-resizing-visualizer .container {
+    transition: none !important;
 }
 
 #matchToneBtn.return-home-btn {
@@ -4022,9 +4024,8 @@ body.mode-simple #analyzer.viz-waterfall-hidden,
 }
 
 body.mode-simple #spectrumLine {
-    height: var(--spectrumH, 70px) !important;
-    min-height: 20px !important;
-    max-height: 350px !important;
+    height: var(--spectrumH, 76px) !important;
+    min-height: 36px !important;
     flex: none !important;
     width: 100%;
     background: #02060d;
@@ -11902,6 +11903,13 @@ body.oled-amber-mode {
     justify-content: space-between;
     align-items: center;
     gap: 14px;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.acoustic-studio-gateway-card:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.3);
 }
 
 .gateway-text strong {
@@ -13749,6 +13757,101 @@ body[data-atmo="sleep"] .hearth-circle-btn.playing {
 .reassurance-icon {
     font-size: 15px;
     flex: none;
+}
+
+/* Upfront Tone Discovery Intake Grid */
+.detailed-intake-section {
+    margin-bottom: 12px;
+}
+
+.intake-tone-count-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.intake-tone-count-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1.5px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    width: 100%;
+    color: inherit;
+    box-sizing: border-box;
+}
+
+.intake-tone-count-card:hover,
+.intake-tone-count-card.active {
+    border-color: var(--primary-cyan);
+    background: rgba(0, 240, 255, 0.08);
+    box-shadow: 0 0 16px rgba(0, 240, 255, 0.2);
+}
+
+.intake-card-icon {
+    font-size: 22px;
+    flex: none;
+}
+
+.intake-card-text {
+    flex: 1;
+}
+
+.intake-card-text strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 2px;
+}
+
+.intake-card-text span {
+    display: block;
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.3;
+}
+
+.intake-card-radio {
+    font-size: 16px;
+    color: var(--primary-cyan);
+    flex: none;
+}
+
+/* Intermediate Multi-Tone Advance Transition Card */
+.detailed-transition-card {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(0, 240, 255, 0.12));
+    border: 1.5px solid rgba(0, 240, 255, 0.35);
+    border-radius: 18px;
+    padding: 22px 18px;
+    text-align: center;
+    margin-bottom: 14px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+}
+
+.transition-icon-bubble {
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.transition-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 6px 0;
+}
+
+.transition-desc {
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.45;
+    margin: 0 0 18px 0;
 }
 
 /* Sound Sequence Visualizer */
