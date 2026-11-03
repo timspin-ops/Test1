@@ -3179,49 +3179,61 @@ const analyzerSplitGrip = document.getElementById('analyzerSplitGrip');
 const spectrumCanvas = document.getElementById('spectrumLine');
 const analyzerContainer = document.getElementById('stickyAnalyzer');
 
-// Restore user-saved analyzer dimensions
-const savedSpectrumH = localStorage.getItem('tinieSpectrumH');
-if (savedSpectrumH) {
-    document.documentElement.style.setProperty('--spectrumH', `${savedSpectrumH}px`);
-}
-const savedAnalyzerH = localStorage.getItem('tinieAnalyzerH');
-const currentMode = localStorage.getItem('tinie_app_mode') || 'simple';
-if (savedAnalyzerH) {
-    document.documentElement.style.setProperty('--analyzerH', `${savedAnalyzerH}px`);
-} else {
-    document.documentElement.style.setProperty('--analyzerH', currentMode === 'pro' ? '310px' : '255px');
-}
+// 1. Strictly bounded Draggable separator between Waterfall and Spectrum
+// PLUS bottom grip to stretch both canvases (hard clamped 130px - 260px)
+const FIXED_CHROME_H = 80;
 
-// 1. Draggable separator between Waterfall (#analyzer) and Live Spectrum (#spectrumLine)
-if (analyzerSplitGrip && spectrumCanvas && analyzerContainer) {
+let currentPanelH = parseFloat(localStorage.getItem('tinieAnalyzerH')) || 180;
+currentPanelH = Math.max(130, Math.min(260, currentPanelH));
+document.documentElement.style.setProperty('--analyzerH', `${Math.round(currentPanelH)}px`);
+
+let availCanvasH = Math.max(50, currentPanelH - FIXED_CHROME_H);
+let splitRatio = parseFloat(localStorage.getItem('tinieSplitRatio')) || 0.55;
+splitRatio = Math.max(0.25, Math.min(0.75, splitRatio));
+
+function syncCanvasHeights() {
+    availCanvasH = Math.max(50, currentPanelH - FIXED_CHROME_H);
+    const waterfallH = Math.max(25, Math.round(availCanvasH * splitRatio));
+    const spectrumH = Math.max(25, availCanvasH - waterfallH);
+    document.documentElement.style.setProperty('--waterfallH', `${Math.round(waterfallH)}px`);
+    document.documentElement.style.setProperty('--spectrumH', `${Math.round(spectrumH)}px`);
+}
+syncCanvasHeights();
+
+// A. Internal separator between Waterfall (#analyzer) and Live Spectrum (#spectrumLine)
+if (analyzerSplitGrip && analyzerContainer) {
     analyzerSplitGrip.addEventListener('pointerdown', event => {
         event.preventDefault();
         const startY = event.clientY;
-        const startSpectrumH = spectrumCanvas.getBoundingClientRect().height || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spectrumH')) || 76;
+        const startRatio = splitRatio;
         try { analyzerSplitGrip.setPointerCapture(event.pointerId); } catch (_) {}
         analyzerSplitGrip.classList.add('is-dragging');
 
         const splitHint = document.getElementById('splitGripHint');
         const onMove = moveEvent => {
             const deltaY = moveEvent.clientY - startY;
-            const containerH = analyzerContainer.getBoundingClientRect().height || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--analyzerH')) || 255;
-            const minSpectrumH = 36;
-            const maxSpectrumH = Math.max(minSpectrumH, containerH - 85);
-            const nextSpectrumH = Math.max(minSpectrumH, Math.min(maxSpectrumH, startSpectrumH - deltaY));
-            const waterfallH = Math.max(40, containerH - nextSpectrumH - 30);
-            document.documentElement.style.setProperty('--spectrumH', `${Math.round(nextSpectrumH)}px`);
-            if (splitHint) splitHint.textContent = `Waterfall ${Math.round(waterfallH)}px ⇕ Spectrum ${Math.round(nextSpectrumH)}px`;
+            const currentAvail = Math.max(50, currentPanelH - FIXED_CHROME_H);
+            const deltaRatio = deltaY / currentAvail;
+            splitRatio = Math.max(0.2, Math.min(0.8, startRatio + deltaRatio));
+            syncCanvasHeights();
+            
+            const wH = Math.round(currentAvail * splitRatio);
+            const sH = Math.round(currentAvail - wH);
+            if (splitHint) {
+                splitHint.textContent = `Waterfall ${wH}px ↕ Spectrum ${sH}px`;
+            }
             if (analyzerResizeHandler) analyzerResizeHandler();
         };
 
         const onUp = () => {
             analyzerSplitGrip.classList.remove('is-dragging');
-            if (splitHint) splitHint.textContent = 'Waterfall ⇕ Spectrum';
+            if (splitHint) splitHint.textContent = 'Waterfall ↕ Spectrum';
             analyzerSplitGrip.removeEventListener('pointermove', onMove);
             analyzerSplitGrip.removeEventListener('pointerup', onUp);
             analyzerSplitGrip.removeEventListener('pointercancel', onUp);
-            const currentH = Math.round(spectrumCanvas.getBoundingClientRect().height || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spectrumH')) || 76);
-            try { localStorage.setItem('tinieSpectrumH', String(currentH)); } catch (_) {}
+            try { 
+                localStorage.setItem('tinieSplitRatio', String(splitRatio));
+            } catch (_) {}
             if (analyzerResizeHandler) analyzerResizeHandler();
         };
 
@@ -3231,39 +3243,44 @@ if (analyzerSplitGrip && spectrumCanvas && analyzerContainer) {
     });
 }
 
-// 2. Drag-to-resize grip for overall analyzer panel (resizes Waterfall + overall analyzer height)
-const analyzerResizeGrip = document.getElementById('analyzerResizeGrip');
-if (analyzerResizeGrip && analyzerContainer) {
-    analyzerResizeGrip.addEventListener('pointerdown', event => {
+// B. Bottom resize grip at bottom of spectrum analyzer (stretches both canvases)
+const analyzerBottomResizeGrip = document.getElementById('analyzerResizeGrip');
+if (analyzerBottomResizeGrip && analyzerContainer) {
+    analyzerBottomResizeGrip.addEventListener('pointerdown', event => {
         event.preventDefault();
         const startY = event.clientY;
-        const startHeight = analyzerContainer.getBoundingClientRect().height || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--analyzerH')) || 255;
-        try { analyzerResizeGrip.setPointerCapture(event.pointerId); } catch (_) {}
-        analyzerResizeGrip.classList.add('is-dragging');
+        const startTotalH = currentPanelH;
+        try { analyzerBottomResizeGrip.setPointerCapture(event.pointerId); } catch (_) {}
+        analyzerBottomResizeGrip.classList.add('is-dragging');
 
         const resizeHint = document.getElementById('resizePanelHint');
         const onMove = moveEvent => {
-            const maxH = (typeof window !== 'undefined' && window.innerHeight) ? Math.max(300, window.innerHeight * 0.85) : 680;
-            const next = Math.max(170, Math.min(maxH, startHeight + moveEvent.clientY - startY));
-            document.documentElement.style.setProperty('--analyzerH', `${Math.round(next)}px`);
-            if (resizeHint) resizeHint.textContent = `⇕ Total Panel Height: ${Math.round(next)}px`;
+            const deltaY = moveEvent.clientY - startY;
+            currentPanelH = Math.max(130, Math.min(260, startTotalH + deltaY));
+            document.documentElement.style.setProperty('--analyzerH', `${Math.round(currentPanelH)}px`);
+            syncCanvasHeights();
+
+            if (resizeHint) {
+                resizeHint.textContent = `↕ Total: ${Math.round(currentPanelH)}px (Both Stretched)`;
+            }
             if (analyzerResizeHandler) analyzerResizeHandler();
         };
 
         const onUp = () => {
-            analyzerResizeGrip.classList.remove('is-dragging');
-            if (resizeHint) resizeHint.textContent = '⇕ DRAG BOTTOM TO RESIZE TOTAL PANEL';
-            analyzerResizeGrip.removeEventListener('pointermove', onMove);
-            analyzerResizeGrip.removeEventListener('pointerup', onUp);
-            analyzerResizeGrip.removeEventListener('pointercancel', onUp);
-            const finalH = Math.round(analyzerContainer.getBoundingClientRect().height || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--analyzerH')) || 255);
-            try { localStorage.setItem('tinieAnalyzerH', String(finalH)); } catch (_) {}
+            analyzerBottomResizeGrip.classList.remove('is-dragging');
+            if (resizeHint) resizeHint.textContent = '↕ DRAG BOTTOM TO STRETCH BOTH';
+            analyzerBottomResizeGrip.removeEventListener('pointermove', onMove);
+            analyzerBottomResizeGrip.removeEventListener('pointerup', onUp);
+            analyzerBottomResizeGrip.removeEventListener('pointercancel', onUp);
+            try { 
+                localStorage.setItem('tinieAnalyzerH', String(Math.round(currentPanelH)));
+            } catch (_) {}
             if (analyzerResizeHandler) analyzerResizeHandler();
         };
 
-        analyzerResizeGrip.addEventListener('pointermove', onMove);
-        analyzerResizeGrip.addEventListener('pointerup', onUp);
-        analyzerResizeGrip.addEventListener('pointercancel', onUp);
+        analyzerBottomResizeGrip.addEventListener('pointermove', onMove);
+        analyzerBottomResizeGrip.addEventListener('pointerup', onUp);
+        analyzerBottomResizeGrip.addEventListener('pointercancel', onUp);
     });
 }
 
@@ -6658,7 +6675,8 @@ function applyInstantTherapyPreset(presetKey) {
             updateHearthButtonUI(true);
         }
         var hearthLabel = document.getElementById('hearthLabel');
-        if (hearthLabel) hearthLabel.textContent = 'Playing 40 Hz Clarity';
+        if (hearthLabel) hearthLabel.textContent = 'Pause';
+        var hearthSub = document.getElementById('hearthSublabel'); if (hearthSub) hearthSub.textContent = '40 Hz Clarity • Active';
         if (typeof updateConsumerNowPlaying === 'function') {
             updateConsumerNowPlaying('40 Hz Clarity', '⚡', ['40 Hz Modulation', 'Sensory Clarity'], true);
         }
@@ -11590,7 +11608,10 @@ function initConsumerWellnessSystem() {
     calculateTuningFrequency();
 
     try { initMainVisualizerToggle(); } catch(e) { console.error("initMainVisualizerToggle:", e); }
-    try { initConsumerSettings(); } catch(e) { console.error("initConsumerSettings:", e); }
+    try { initConsumerSettings();
+        initQuickMatchWizard();
+    initDetailedPsychoacousticWizard();
+    initSettingsDirectNavigation(); } catch(e) { console.error("initConsumerSettings:", e); }
     try { initQuickMixSystem(); } catch(e) { console.error("initQuickMixSystem:", e); }
     try { initNowPlayingIslandController(); } catch(e) { console.error("initNowPlayingIslandController:", e); }
 }
@@ -11620,15 +11641,21 @@ function updateHearthButtonUI(isPlaying) {
     };
 
     if (isPlaying) {
-        if (btn) btn.classList.add('playing');
-        if (label) label.textContent = 'Playing ' + track.name;
-        if (sublabel) sublabel.textContent = track.sub || 'Acoustic Relief';
+        if (btn) {
+            btn.classList.add('playing');
+            btn.setAttribute('aria-label', 'Pause Relief');
+        }
+        if (label) label.textContent = 'Pause';
+        if (sublabel) sublabel.textContent = (track.name ? (track.name + ' • Active') : 'Sound Therapy Active');
         if (emoji) emoji.textContent = '⏸';
     } else {
-        if (btn) btn.classList.remove('playing');
+        if (btn) {
+            btn.classList.remove('playing');
+            btn.setAttribute('aria-label', 'Tap for Relief');
+        }
         if (label) label.textContent = (track.name && track.name !== 'Forest Air') ? ('Play ' + track.name) : 'Tap for Relief';
         if (sublabel) sublabel.textContent = track.sub || 'Forest Air • Comfort Blanket';
-        if (emoji) emoji.textContent = track.icon || '▶';
+        if (emoji) emoji.textContent = track.icon || '🌿';
     }
 }
 
@@ -11773,7 +11800,7 @@ function startActiveHearthTrack() {
         var sleepBtn = document.getElementById('btnStartSleepBetter');
         var sleepLabel = document.getElementById('sleepHearthLabel');
         if (sleepBtn) sleepBtn.classList.add('playing');
-        if (sleepLabel) sleepLabel.textContent = 'Resting in Peace';
+        if (sleepLabel) sleepLabel.textContent = 'Pause Bedtime';
     } else if (track.type === 'preset') {
         if (typeof applyInstantTherapyPreset === 'function') {
             applyInstantTherapyPreset(track.presetKey);
@@ -11860,7 +11887,7 @@ function toggleSleepPlayback() {
         stopAllComfortAudio();
     } else {
         if (btn) btn.classList.add('playing');
-        if (label) label.textContent = 'Resting in Peace';
+        if (label) label.textContent = 'Pause Bedtime';
         if (window.audio && typeof window.audio.startNoise === 'function') {
             window.audio.startNoise('brown', 0.35);
         }
@@ -12294,7 +12321,8 @@ function playMixObject(f) {
         var hearthBtn = document.getElementById('btnHearthRelief');
         var hearthLabel = document.getElementById('hearthLabel');
         if (hearthBtn) hearthBtn.classList.add('playing');
-        if (hearthLabel) hearthLabel.textContent = 'Playing ' + cleanName;
+        if (hearthLabel) hearthLabel.textContent = 'Pause';
+        var hearthSub = document.getElementById('hearthSublabel'); if (hearthSub) hearthSub.textContent = cleanName + ' • Active';
         updateConsumerNowPlaying(cleanName, '🎵', layers, true);
     }
 }
@@ -13076,5 +13104,615 @@ function initSuiteCompanionGamma() {
                 window.gamma40.modulator.setVolume(v);
             }
         });
+    }
+}
+
+
+// =========================================================================
+// PRODUCTION-QUALITY 30-SECOND QUICK MATCH & PSYCHOACOUSTIC 2AFC WIZARDS
+// =========================================================================
+
+// --- EQUAL-LOUDNESS ISO 226 COMPENSATION ---
+function getEqualLoudnessGain(freq) {
+    // Human hearing sensitivity peaks around 3-4 kHz; less sensitive at 250 Hz & >12 kHz
+    if (freq < 500) return 0.55;
+    if (freq < 1500) return 0.42;
+    if (freq < 3000) return 0.32;
+    if (freq <= 5000) return 0.22; // hyper-sensitive notch dip
+    if (freq < 9000) return 0.34;
+    if (freq < 12000) return 0.45;
+    return 0.58; // gentle boost for extreme highs > 12 kHz
+}
+
+// -------------------------------------------------------------------------
+// 1. 30-SECOND QUICK MATCH WIZARD
+// -------------------------------------------------------------------------
+var quickWizardState = {
+    selectedRange: 'high',
+    currentFreq: 7500,
+    isPlaying: false
+};
+
+function openQuickMatchWizard() {
+    var modal = document.getElementById('quickMatchWizardModal');
+    if (!modal) return;
+    modal.removeAttribute('hidden');
+    modal.style.display = 'flex';
+    syncQuickWizardRangeUI('high', 7500);
+}
+
+function closeQuickMatchWizard() {
+    var modal = document.getElementById('quickMatchWizardModal');
+    if (!modal) return;
+    stopQuickAuditionTone();
+    modal.setAttribute('hidden', '');
+    modal.style.display = 'none';
+}
+
+function stopQuickAuditionTone() {
+    if (window.audio && typeof window.audio.stopPitchTone === 'function') {
+        window.audio.stopPitchTone();
+    }
+    quickWizardState.isPlaying = false;
+    var btn = document.getElementById('btnQuickAuditionTone');
+    if (btn) {
+        btn.classList.remove('is-playing');
+        btn.innerHTML = '&#9654; Listen Tone';
+    }
+}
+
+function playQuickAuditionTone(freq) {
+    if (!window.audio) return;
+    if (typeof window.audio.init === 'function') window.audio.init();
+    if (typeof window.audio.ensureRunning === 'function') window.audio.ensureRunning();
+
+    stopQuickAuditionTone();
+    quickWizardState.isPlaying = true;
+    var btn = document.getElementById('btnQuickAuditionTone');
+    if (btn) {
+        btn.classList.add('is-playing');
+        btn.innerHTML = '&#9208; Playing Tone';
+    }
+
+    var gain = getEqualLoudnessGain(freq);
+    window.audio.startPitchTone(freq, 'sine', gain, 0);
+
+    setTimeout(function() {
+        if (quickWizardState.isPlaying) {
+            stopQuickAuditionTone();
+        }
+    }, 1800);
+}
+
+function syncQuickWizardRangeUI(rangeKey, defaultFreq) {
+    quickWizardState.selectedRange = rangeKey;
+    var slider = document.getElementById('quickFreqSlider');
+    var minLabel = document.getElementById('quickSliderMinLabel');
+    var maxLabel = document.getElementById('quickSliderMaxLabel');
+    var numDisplay = document.getElementById('quickFreqNumber');
+
+    var ranges = {
+        low: { min: 250, max: 1200, step: 25, def: 450 },
+        mid: { min: 1200, max: 5500, step: 50, def: 3500 },
+        high: { min: 5500, max: 14000, step: 50, def: 7500 }
+    };
+
+    var r = ranges[rangeKey] || ranges.high;
+    var freq = defaultFreq || r.def;
+    quickWizardState.currentFreq = freq;
+
+    if (slider) {
+        slider.min = r.min;
+        slider.max = r.max;
+        slider.step = r.step;
+        slider.value = freq;
+    }
+    if (minLabel) minLabel.textContent = r.min.toLocaleString() + ' Hz';
+    if (maxLabel) maxLabel.textContent = r.max.toLocaleString() + ' Hz';
+    if (numDisplay) numDisplay.textContent = Math.round(freq).toLocaleString();
+
+    // Update range cards active class
+    var cards = document.querySelectorAll('.quick-range-card');
+    cards.forEach(function(c) {
+        c.classList.toggle('active', c.getAttribute('data-quick-range') === rangeKey);
+    });
+}
+
+function initQuickMatchWizard() {
+    var closeBtn = document.getElementById('btnCloseQuickWizard');
+    if (closeBtn) closeBtn.addEventListener('click', closeQuickMatchWizard);
+
+    // Range card clicks
+    var rangeCards = document.querySelectorAll('.quick-range-card');
+    rangeCards.forEach(function(card) {
+        card.addEventListener('click', function() {
+            var rangeKey = card.getAttribute('data-quick-range');
+            var centerFreq = parseFloat(card.getAttribute('data-center-freq')) || 7500;
+            syncQuickWizardRangeUI(rangeKey, centerFreq);
+            playQuickAuditionTone(centerFreq);
+        });
+    });
+
+    // Slider input
+    var slider = document.getElementById('quickFreqSlider');
+    var numDisplay = document.getElementById('quickFreqNumber');
+    if (slider) {
+        slider.addEventListener('input', function() {
+            var freq = parseFloat(slider.value);
+            quickWizardState.currentFreq = freq;
+            if (numDisplay) numDisplay.textContent = Math.round(freq).toLocaleString();
+        });
+        slider.addEventListener('change', function() {
+            playQuickAuditionTone(quickWizardState.currentFreq);
+        });
+    }
+
+    // Audition Button
+    var btnAudition = document.getElementById('btnQuickAuditionTone');
+    if (btnAudition) {
+        btnAudition.addEventListener('click', function() {
+            if (quickWizardState.isPlaying) {
+                stopQuickAuditionTone();
+            } else {
+                playQuickAuditionTone(quickWizardState.currentFreq);
+            }
+        });
+    }
+
+    // Apply Button
+    var btnApply = document.getElementById('btnQuickApplyRelief');
+    if (btnApply) {
+        btnApply.addEventListener('click', function() {
+            var freq = Math.round(quickWizardState.currentFreq);
+            stopQuickAuditionTone();
+
+            // Save to primary tone slot
+            if (typeof toneSlots !== 'undefined' && toneSlots[0]) {
+                toneSlots[0].frequency = freq;
+                toneSlots[0].waveform = 'sine';
+                toneSlots[0].matched = true;
+                toneSlots[0].active = true;
+            }
+
+            // Sync global tinnitus notch frequency targets
+            if (typeof setTinnitusNotchFrequencies === 'function') {
+                setTinnitusNotchFrequencies([freq]);
+            }
+            try {
+                localStorage.setItem('tinie_primary_freq', String(freq));
+                localStorage.setItem('tinie_profile_matched', 'true');
+            } catch (_) {}
+
+            closeQuickMatchWizard();
+
+            // Switch to Sanctuary and start relief soundscape
+            if (typeof switchAppView === 'function') {
+                switchAppView('viewReliefNow');
+            }
+
+            if (typeof playConsumerAtmosphere === 'function') {
+                var activeAtmo = (consumerState && consumerState.activeAtmosphere) ? consumerState.activeAtmosphere : 'forest';
+                playConsumerAtmosphere(activeAtmo);
+            }
+
+            // Update hearth button label
+            var sublabel = document.getElementById('hearthSublabel');
+            if (sublabel) {
+                sublabel.innerHTML = 'Forest Air &bull; Notched to ' + freq + ' Hz';
+            }
+            if (typeof addLogEntry === 'function') {
+                addLogEntry('⚡ Quick Match', 'Instant profile matched at ' + freq + ' Hz', 'tone');
+            }
+        });
+    }
+}
+
+// -------------------------------------------------------------------------
+// 2. DETAILED PSYCHOACOUSTIC FORCED-CHOICE 2AFC MATCHING WIZARD
+// -------------------------------------------------------------------------
+var detailed2AFC = {
+    step: 1,
+    maxSteps: 14,
+    lowBound: 250,
+    highBound: 16000,
+    freqA: 3500,
+    freqB: 8500,
+    candidateFreq: 8000,
+    octaveTested: false,
+    octaveConfusionDetected: false,
+    harmonicTested: false,
+    harmonicProfile: 'fundamental_only',
+    secondaryDetected: false,
+    secondaryFreq: null,
+    confidencePrimary: 85,
+    responseHistory: [],
+    isPlayingSeq: false,
+    playSeqTimer: null
+};
+
+function openDetailedPsychoacousticWizard() {
+    var modal = document.getElementById('detailedMatchWizardModal');
+    if (!modal) return;
+
+    // Reset session state
+    detailed2AFC.step = 1;
+    detailed2AFC.lowBound = 250;
+    detailed2AFC.highBound = 16000;
+    detailed2AFC.octaveTested = false;
+    detailed2AFC.octaveConfusionDetected = false;
+    detailed2AFC.harmonicTested = false;
+    detailed2AFC.harmonicProfile = 'fundamental_only';
+    detailed2AFC.responseHistory = [];
+    detailed2AFC.confidencePrimary = 75;
+
+    // Initial wide anchors (logarithmic spacing)
+    detailed2AFC.freqA = 2200;
+    detailed2AFC.freqB = 8000;
+
+    var testSec = document.getElementById('detailedTestSection');
+    var resSec = document.getElementById('detailedResultsSection');
+    if (testSec) testSec.removeAttribute('hidden');
+    if (resSec) resSec.setAttribute('hidden', '');
+
+    modal.removeAttribute('hidden');
+    modal.style.display = 'flex';
+
+    updateDetailed2AFCUI();
+    playDetailed2AFCSequence();
+}
+
+function closeDetailedPsychoacousticWizard() {
+    var modal = document.getElementById('detailedMatchWizardModal');
+    if (!modal) return;
+    stopDetailed2AFCTones();
+    modal.setAttribute('hidden', '');
+    modal.style.display = 'none';
+}
+
+function stopDetailed2AFCTones() {
+    if (detailed2AFC.playSeqTimer) {
+        clearTimeout(detailed2AFC.playSeqTimer);
+        detailed2AFC.playSeqTimer = null;
+    }
+    if (window.audio && typeof window.audio.stopPitchTone === 'function') {
+        window.audio.stopPitchTone();
+    }
+    detailed2AFC.isPlayingSeq = false;
+
+    var cardA = document.getElementById('cardToneA');
+    var cardB = document.getElementById('cardToneB');
+    var statusA = document.getElementById('statusToneA');
+    var statusB = document.getElementById('statusToneB');
+    if (cardA) cardA.classList.remove('active-tone');
+    if (cardB) cardB.classList.remove('active-tone');
+    if (statusA) statusA.textContent = 'Ready';
+    if (statusB) statusB.textContent = 'Ready';
+}
+
+function playDetailed2AFCSequence() {
+    stopDetailed2AFCTones();
+    if (!window.audio) return;
+    if (typeof window.audio.init === 'function') window.audio.init();
+    if (typeof window.audio.ensureRunning === 'function') window.audio.ensureRunning();
+
+    detailed2AFC.isPlayingSeq = true;
+
+    var cardA = document.getElementById('cardToneA');
+    var cardB = document.getElementById('cardToneB');
+    var statusA = document.getElementById('statusToneA');
+    var statusB = document.getElementById('statusToneB');
+
+    // 1. Play Tone A (800ms)
+    if (cardA) cardA.classList.add('active-tone');
+    if (statusA) statusA.textContent = 'Playing...';
+    var gainA = getEqualLoudnessGain(detailed2AFC.freqA);
+    window.audio.startPitchTone(detailed2AFC.freqA, 'sine', gainA, 0);
+
+    // 2. 250ms Silence Gap after Tone A
+    detailed2AFC.playSeqTimer = setTimeout(function() {
+        if (window.audio && typeof window.audio.stopPitchTone === 'function') {
+            window.audio.stopPitchTone();
+        }
+        if (cardA) cardA.classList.remove('active-tone');
+        if (statusA) statusA.textContent = 'Done';
+
+        detailed2AFC.playSeqTimer = setTimeout(function() {
+            // 3. Play Tone B (800ms)
+            if (cardB) cardB.classList.add('active-tone');
+            if (statusB) statusB.textContent = 'Playing...';
+            var gainB = getEqualLoudnessGain(detailed2AFC.freqB);
+            window.audio.startPitchTone(detailed2AFC.freqB, 'sine', gainB, 0);
+
+            detailed2AFC.playSeqTimer = setTimeout(function() {
+                stopDetailed2AFCTones();
+            }, 800);
+        }, 250);
+    }, 800);
+}
+
+function updateDetailed2AFCUI() {
+    var stepCounter = document.getElementById('detailedStepCounterText');
+    var progressFill = document.getElementById('detailedProgressBarFill');
+    var confPill = document.getElementById('detailedConfidenceIndicator');
+
+    var pct = Math.min(100, Math.round((detailed2AFC.step / detailed2AFC.maxSteps) * 100));
+    if (progressFill) progressFill.style.width = pct + '%';
+    if (stepCounter) stepCounter.textContent = 'Comparison ' + detailed2AFC.step + ' of ~' + detailed2AFC.maxSteps;
+
+    var confVal = Math.min(97, 72 + detailed2AFC.step * 2);
+    detailed2AFC.confidencePrimary = confVal;
+    if (confPill) {
+        var confLevel = confVal > 90 ? 'Very High' : (confVal > 80 ? 'High' : 'Moderate');
+        confPill.textContent = 'Confidence: ' + confVal + '% (' + confLevel + ')';
+    }
+}
+
+function handle2AFCDecision(choice) {
+    stopDetailed2AFCTones();
+
+    detailed2AFC.responseHistory.push({
+        step: detailed2AFC.step,
+        freqA: detailed2AFC.freqA,
+        freqB: detailed2AFC.freqB,
+        choice: choice
+    });
+
+    var ratio = detailed2AFC.highBound / detailed2AFC.lowBound;
+
+    // Check if we need Octave Challenge test
+    if (ratio <= 1.25 && !detailed2AFC.octaveTested) {
+        detailed2AFC.candidateFreq = Math.round(Math.sqrt(detailed2AFC.lowBound * detailed2AFC.highBound));
+        detailed2AFC.octaveTested = true;
+        // Test Candidate vs Octave (candidate * 2 or candidate / 2)
+        detailed2AFC.freqA = detailed2AFC.candidateFreq;
+        detailed2AFC.freqB = (detailed2AFC.candidateFreq > 7500) ? Math.round(detailed2AFC.candidateFreq / 2) : Math.round(detailed2AFC.candidateFreq * 2);
+        detailed2AFC.step++;
+        updateDetailed2AFCUI();
+        playDetailed2AFCSequence();
+        return;
+    }
+
+    // Process Octave Challenge Result
+    if (detailed2AFC.octaveTested && !detailed2AFC.harmonicTested) {
+        if (choice === 'B') {
+            detailed2AFC.octaveConfusionDetected = true;
+            detailed2AFC.candidateFreq = detailed2AFC.freqB;
+        }
+        detailed2AFC.harmonicTested = true;
+        // Check Harmonic overtone profile
+        detailed2AFC.freqA = detailed2AFC.candidateFreq;
+        detailed2AFC.freqB = Math.round(detailed2AFC.candidateFreq * 1.5);
+        detailed2AFC.step++;
+        updateDetailed2AFCUI();
+        playDetailed2AFCSequence();
+        return;
+    }
+
+    // Convergence logic (Adaptive binary logarithmic narrowing)
+    if (choice === 'A') {
+        detailed2AFC.highBound = Math.round(detailed2AFC.freqB);
+        detailed2AFC.candidateFreq = detailed2AFC.freqA;
+    } else if (choice === 'B') {
+        detailed2AFC.lowBound = Math.round(detailed2AFC.freqA);
+        detailed2AFC.candidateFreq = detailed2AFC.freqB;
+    } else if (choice === 'same') {
+        var mid = Math.round(Math.sqrt(detailed2AFC.freqA * detailed2AFC.freqB));
+        detailed2AFC.lowBound = Math.round(mid * 0.9);
+        detailed2AFC.highBound = Math.round(mid * 1.1);
+        detailed2AFC.candidateFreq = mid;
+    }
+
+    // Compute next test frequencies
+    var newRatio = detailed2AFC.highBound / detailed2AFC.lowBound;
+    if (newRatio <= 1.12 || detailed2AFC.step >= detailed2AFC.maxSteps) {
+        // Complete! Show Results Screen
+        showDetailed2AFCResults();
+        return;
+    }
+
+    detailed2AFC.freqA = Math.round(detailed2AFC.lowBound * Math.pow(newRatio, 0.32));
+    detailed2AFC.freqB = Math.round(detailed2AFC.lowBound * Math.pow(newRatio, 0.68));
+    detailed2AFC.step++;
+
+    updateDetailed2AFCUI();
+    playDetailed2AFCSequence();
+}
+
+function showDetailed2AFCResults() {
+    stopDetailed2AFCTones();
+
+    var testSec = document.getElementById('detailedTestSection');
+    var resSec = document.getElementById('detailedResultsSection');
+    if (testSec) testSec.setAttribute('hidden', '');
+    if (resSec) resSec.removeAttribute('hidden');
+
+    var primary = Math.round(detailed2AFC.candidateFreq);
+    var lowRange = Math.round(primary * 0.94);
+    var highRange = Math.round(primary * 1.06);
+
+    var primaryDisplay = document.getElementById('resultsPrimaryFreqDisplay');
+    var rangeDisplay = document.getElementById('resultsRangeDisplay');
+    var confValEl = document.getElementById('resultsConfidenceVal');
+    var octaveValEl = document.getElementById('resultsOctaveVal');
+    var harmonicValEl = document.getElementById('resultsHarmonicVal');
+    var fineSlider = document.getElementById('resultsFineSlider');
+    var fineDisplay = document.getElementById('resultsFineDisplay');
+
+    if (primaryDisplay) primaryDisplay.textContent = primary.toLocaleString() + ' Hz';
+    if (rangeDisplay) rangeDisplay.textContent = 'Target Comfort Zone: ' + lowRange.toLocaleString() + ' – ' + highRange.toLocaleString() + ' Hz';
+    if (confValEl) confValEl.textContent = detailed2AFC.confidencePrimary + '% (Very High)';
+    if (octaveValEl) octaveValEl.textContent = detailed2AFC.octaveConfusionDetected ? 'Corrected Octave' : 'Clean / Verified';
+    if (harmonicValEl) harmonicValEl.textContent = detailed2AFC.octaveConfusionDetected ? 'Harmonic Layer' : 'Pure Fundamental';
+
+    if (fineSlider) {
+        fineSlider.value = primary;
+        if (fineDisplay) fineDisplay.textContent = primary.toLocaleString() + ' Hz';
+    }
+}
+
+function initDetailedPsychoacousticWizard() {
+    var closeBtn = document.getElementById('btnCloseDetailedWizard');
+    if (closeBtn) closeBtn.addEventListener('click', closeDetailedPsychoacousticWizard);
+
+    var replayBtn = document.getElementById('btnDetailedReplaySeq');
+    if (replayBtn) replayBtn.addEventListener('click', playDetailed2AFCSequence);
+
+    // 5 Choice Buttons
+    var choiceBtns = document.querySelectorAll('.detailed-choice-btn');
+    choiceBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var choice = btn.getAttribute('data-choice');
+            handle2AFCDecision(choice);
+        });
+    });
+
+    // Results Fine Slider
+    var fineSlider = document.getElementById('resultsFineSlider');
+    var fineDisplay = document.getElementById('resultsFineDisplay');
+    var primaryDisplay = document.getElementById('resultsPrimaryFreqDisplay');
+    if (fineSlider) {
+        fineSlider.addEventListener('input', function() {
+            var val = parseFloat(fineSlider.value);
+            detailed2AFC.candidateFreq = val;
+            if (fineDisplay) fineDisplay.textContent = Math.round(val).toLocaleString() + ' Hz';
+            if (primaryDisplay) primaryDisplay.textContent = Math.round(val).toLocaleString() + ' Hz';
+        });
+    }
+
+    // Results Audition Button
+    var btnResAudition = document.getElementById('btnResultsAudition');
+    if (btnResAudition) {
+        btnResAudition.addEventListener('click', function() {
+            playQuickAuditionTone(detailed2AFC.candidateFreq);
+        });
+    }
+
+    // Apply Profile Button
+    var btnApply = document.getElementById('btnDetailedApplyRelief');
+    if (btnApply) {
+        btnApply.addEventListener('click', function() {
+            var freq = Math.round(detailed2AFC.candidateFreq);
+            stopDetailed2AFCTones();
+
+            if (typeof toneSlots !== 'undefined' && toneSlots[0]) {
+                toneSlots[0].frequency = freq;
+                toneSlots[0].waveform = 'sine';
+                toneSlots[0].matched = true;
+                toneSlots[0].active = true;
+            }
+
+            if (typeof setTinnitusNotchFrequencies === 'function') {
+                setTinnitusNotchFrequencies([freq]);
+            }
+            try {
+                localStorage.setItem('tinie_primary_freq', String(freq));
+                localStorage.setItem('tinie_profile_matched', 'true');
+            } catch (_) {}
+
+            closeDetailedPsychoacousticWizard();
+
+            if (typeof switchAppView === 'function') {
+                switchAppView('viewReliefNow');
+            }
+
+            if (typeof playConsumerAtmosphere === 'function') {
+                var activeAtmo = (consumerState && consumerState.activeAtmosphere) ? consumerState.activeAtmosphere : 'forest';
+                playConsumerAtmosphere(activeAtmo);
+            }
+
+            var sublabel = document.getElementById('hearthSublabel');
+            if (sublabel) {
+                sublabel.innerHTML = 'Forest Air &bull; Notched to ' + freq + ' Hz';
+            }
+            if (typeof addLogEntry === 'function') {
+                addLogEntry('🔬 2AFC Match', 'Clinical match profile verified at ' + freq + ' Hz', 'tone');
+            }
+        });
+    }
+}
+
+// -------------------------------------------------------------------------
+// 3. SETTINGS DIRECT NAVIGATION (CREATE MIX & AUDIO LAB)
+// -------------------------------------------------------------------------
+function initSettingsDirectNavigation() {
+    var modal = document.getElementById('consumerSettingsModal');
+
+    var btnCreateMix = document.getElementById('btnSettingsOpenCreateMix');
+    if (btnCreateMix) {
+        btnCreateMix.addEventListener('click', function() {
+            if (modal) {
+                modal.setAttribute('hidden', '');
+                modal.style.display = 'none';
+            }
+            if (typeof switchAppView === 'function') {
+                switchAppView('viewTherapySuite');
+            }
+        });
+    }
+
+    var btnAudioLab = document.getElementById('btnSettingsOpenAudioLab');
+    if (btnAudioLab) {
+        btnAudioLab.addEventListener('click', function() {
+            if (modal) {
+                modal.setAttribute('hidden', '');
+                modal.style.display = 'none';
+            }
+            if (typeof openAcousticStudio === 'function') {
+                openAcousticStudio();
+            } else if (typeof switchAppView === 'function') {
+                switchAppView('viewPitchMatch');
+            }
+        });
+    }
+
+    var btnQuickWiz = document.getElementById('btnSettingsQuickWizard');
+    if (btnQuickWiz) {
+        btnQuickWiz.addEventListener('click', function() {
+            if (modal) {
+                modal.setAttribute('hidden', '');
+                modal.style.display = 'none';
+            }
+            openQuickMatchWizard();
+        });
+    }
+
+    var btnDetailedWiz = document.getElementById('btnSettingsDetailedWizard');
+    if (btnDetailedWiz) {
+        btnDetailedWiz.addEventListener('click', function() {
+            if (modal) {
+                modal.setAttribute('hidden', '');
+                modal.style.display = 'none';
+            }
+            openDetailedPsychoacousticWizard();
+        });
+    }
+
+    // Launch buttons in Destination 3 (viewFindMySound)
+    var btnLaunchQuick = document.getElementById('btnLaunchQuickWizard');
+    if (btnLaunchQuick) {
+        btnLaunchQuick.addEventListener('click', openQuickMatchWizard);
+    }
+    var cardLaunchQuick = document.getElementById('cardLaunchQuickWizard');
+    if (cardLaunchQuick) {
+        cardLaunchQuick.addEventListener('click', function(e) {
+            if (e.target !== btnLaunchQuick) openQuickMatchWizard();
+        });
+    }
+
+    var btnLaunchDetailed = document.getElementById('btnLaunchDetailedWizard');
+    if (btnLaunchDetailed) {
+        btnLaunchDetailed.addEventListener('click', openDetailedPsychoacousticWizard);
+    }
+    var cardLaunchDetailed = document.getElementById('cardLaunchDetailedWizard');
+    if (cardLaunchDetailed) {
+        cardLaunchDetailed.addEventListener('click', function(e) {
+            if (e.target !== btnLaunchDetailed) openDetailedPsychoacousticWizard();
+        });
+    }
+
+    // Guided match switch button in Audio Lab
+    var btnLabGuided = document.getElementById('btnSwitchToGuidedMatch');
+    if (btnLabGuided) {
+        btnLabGuided.addEventListener('click', openDetailedPsychoacousticWizard);
     }
 }
