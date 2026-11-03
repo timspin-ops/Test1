@@ -80,9 +80,3 @@ jobs:
           name: Tinie-iOS-IPA
           path: build/App/*.ipa
           if-no-files-found: warn
-            --apiKey "$APP_STORE_CONNECT_KEY_ID" \
-            --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID" || \
-          xcrun altool --upload-package "$IPA_FILE" \
-            --type ios \
-            --apiKey "$APP_STORE_CONNECT_KEY_ID" \
-            --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
