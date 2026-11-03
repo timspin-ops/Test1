@@ -21,7 +21,13 @@ platform :ios do
       app_identifier: "com.timsp.tinie"
     )
 
-    # 3. Build & Archive IPA
+    # 3. Set Development Team on the Xcode Project
+    update_project_team(
+      path: "ios/App/App.xcodeproj",
+      teamid: ENV["APPLE_TEAM_ID"]
+    )
+
+    # 4. Build & Archive IPA
     build_app(
       project: "ios/App/App.xcodeproj",
       scheme: "App",
@@ -29,12 +35,14 @@ platform :ios do
       export_method: "app-store",
       output_directory: "build/App",
       output_name: "App.ipa",
+      xcargs: "DEVELOPMENT_TEAM=#{ENV['APPLE_TEAM_ID']}",
       export_options: {
-        signingStyle: "manual"
+        signingStyle: "manual",
+        teamID: ENV["APPLE_TEAM_ID"]
       }
     )
 
-    # 4. Upload to Apple TestFlight
+    # 5. Upload to Apple TestFlight
     upload_to_testflight(
       api_key: api_key,
       ipa: "build/App/App.ipa",
