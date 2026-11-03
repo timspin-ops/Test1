@@ -179,10 +179,8 @@ body.visualizer-hidden .container {
 }
 
 #analyzer {
-    flex: none !important;
-    height: var(--waterfallH, 86px) !important;
-    min-height: 40px !important;
-    max-height: 110px !important;
+    flex: 1 1 0 !important;
+    min-height: 15px !important;
     width: 100%;
     background: #02060d;
     border-radius: var(--radius-sm);
@@ -288,10 +286,8 @@ body.visualizer-hidden .container {
 }
 
 #spectrumLine {
-    flex: none !important;
-    height: var(--spectrumH, 62px) !important;
-    min-height: 38px !important;
-    max-height: 108px !important;
+    flex: 1 1 0 !important;
+    min-height: 15px !important;
     width: 100%;
     background: #02060d;
     border-radius: var(--radius-sm);
@@ -3987,9 +3983,12 @@ body.mode-simple #analyzer.viz-waterfall-hidden,
 }
 
 body.mode-simple #spectrumLine {
-    flex: none;
-    height: var(--spectrumH);
-    display: block !important;
+    flex: 1 1 0 !important;
+    min-height: 15px !important;
+    width: 100%;
+    background: #02060d;
+    border-radius: var(--radius-sm);
+    display: block;
 }
 
 /* Mode Switcher Segmented Control in Top Bar */
@@ -11304,8 +11303,14 @@ body.in-relief-journeys #stickyAnalyzer {
    ========================================================================= */
 
 /* Hide complex analyzer, dock, and dashboard in consumer mode */
-body.consumer-mode #stickyAnalyzer {
+body.consumer-mode:not(.in-therapy-suite):not(.in-acoustic-studio):not(.in-pitch-match) #stickyAnalyzer {
     display: none !important;
+}
+
+body.in-therapy-suite #stickyAnalyzer,
+body.in-acoustic-studio #stickyAnalyzer,
+body.in-pitch-match #stickyAnalyzer {
+    display: block !important;
 }
 
 body.consumer-mode .master-audio-dock {
@@ -13975,58 +13980,105 @@ body.in-therapy-suite .container {
 
 /* Bottom Resize Grip for stretching both visualizer canvases */
 .analyzer-bottom-resize-grip {
-    flex: none;
-    height: 16px;
-    margin-top: 2px;
-    cursor: row-resize;
-    cursor: ns-resize;
-    touch-action: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    user-select: none;
-    position: relative;
+    flex: none !important;
+    height: 24px !important;
+    margin: 2px 0 0 0 !important;
+    cursor: row-resize !important;
+    cursor: ns-resize !important;
+    touch-action: none !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    user-select: none !important;
+    position: relative !important;
+    z-index: 10 !important;
     border-radius: var(--radius-sm);
-    background: rgba(15, 23, 42, 0.6);
-    border-top: 1px solid rgba(0, 240, 255, 0.2);
-    transition: background 0.15s, border-color 0.15s;
+    background: rgba(15, 23, 42, 0.95) !important;
+    border-top: 1px dashed rgba(245, 158, 11, 0.4) !important;
+    border-bottom: 2px solid rgba(0, 240, 255, 0.4) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6) !important;
+    transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
 
 .analyzer-bottom-resize-grip::before {
     content: '';
     position: absolute;
-    inset: -6px 0;
-    z-index: 2;
+    inset: -10px 0;
+    z-index: 12;
 }
 
 .analyzer-bottom-resize-grip:hover,
 .analyzer-bottom-resize-grip.is-dragging {
-    background: rgba(0, 240, 255, 0.16);
-    border-color: var(--primary-cyan);
+    background: rgba(245, 158, 11, 0.18) !important;
+    border-top-color: #f59e0b !important;
+    border-bottom-color: var(--primary-cyan) !important;
+    box-shadow: 0 0 16px rgba(245, 158, 11, 0.35) !important;
 }
 
-.analyzer-bottom-resize-grip .resize-handle-bar {
-    width: 36px;
-    height: 4px;
+.resize-grip-track {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.8px;
+    padding: 0 8px;
+    pointer-events: none;
+}
+
+.resize-grip-badge {
+    background: rgba(245, 158, 11, 0.18);
+    color: #f59e0b;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 7px;
     border-radius: 999px;
-    background: #475569;
-    transition: background 0.15s, width 0.15s;
+    letter-spacing: 0.5px;
+    border: 1px solid rgba(245, 158, 11, 0.35);
 }
 
-.analyzer-bottom-resize-grip:hover .resize-handle-bar,
-.analyzer-bottom-resize-grip.is-dragging .resize-handle-bar {
-    background: var(--primary-cyan);
-    width: 54px;
-    box-shadow: 0 0 8px var(--primary-cyan);
+.analyzer-bottom-resize-grip:hover .resize-grip-badge,
+.analyzer-bottom-resize-grip.is-dragging .resize-grip-badge {
+    background: #f59e0b;
+    color: #0b0f19;
+}
+
+.resize-grip-bar {
+    width: 48px;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, width 0.2s;
+}
+
+.resize-grip-dots {
+    font-size: 7px;
+    letter-spacing: 2px;
+    color: #94a3b8;
+    line-height: 1;
+}
+
+.analyzer-bottom-resize-grip:hover .resize-grip-bar,
+.analyzer-bottom-resize-grip.is-dragging .resize-grip-bar {
+    background: #f59e0b;
+    width: 68px;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.6);
+}
+
+.analyzer-bottom-resize-grip:hover .resize-grip-dots,
+.analyzer-bottom-resize-grip.is-dragging .resize-grip-dots {
+    color: #0b0f19;
 }
 
 .resize-grip-hint {
-    font-size: 8.5px;
+    font-size: 9.5px;
     font-weight: 700;
-    color: var(--text-muted);
-    letter-spacing: 0.6px;
-    margin-left: 8px;
-    pointer-events: none;
+    opacity: 0.9;
+    color: #e2e8f0;
 }
 
 /* Compact Suite Header Strip (Clean 34px bar replacing redundant rows) */
@@ -14099,18 +14151,207 @@ body.in-therapy-suite .container {
     border-color: #10b981 !important;
 }
 
-.hearth-circle-btn.playing .hearth-label::before {
-    content: '⏸ ';
-    font-size: 16px;
-    vertical-align: middle;
-    margin-right: 4px;
-    opacity: 0.95;
+/* Removed misaligned pseudo-element pause icon */
+
+/* Removed misaligned pseudo-element pause icon */
+
+
+/* =========================================================================
+   PROMINENT AUDIO LAB CARD IN FIND MY SOUND
+   ========================================================================= */
+.audio-lab-prominent-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(6, 18, 38, 0.95) 100%);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: 14px;
+    margin: 12px 0 16px 0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s;
 }
 
-.sleep-circle-btn.playing #sleepHearthLabel::before {
-    content: '⏸ ';
-    font-size: 16px;
-    vertical-align: middle;
-    margin-right: 4px;
-    opacity: 0.95;
+.audio-lab-prominent-card:hover {
+    border-color: var(--primary-cyan);
+    transform: translateY(-1px);
+}
+
+.audio-lab-icon-pod {
+    font-size: 26px;
+    flex: none;
+    line-height: 1;
+}
+
+.audio-lab-text-group {
+    flex: 1;
+    min-width: 0;
+}
+
+.audio-lab-mini-badge {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 800;
+    color: var(--primary-cyan);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 2px;
+}
+
+.audio-lab-title {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 3px;
+}
+
+.audio-lab-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.35;
+    margin: 0;
+}
+
+.audio-lab-cta-btn {
+    flex: none;
+    padding: 8px 14px;
+    background: rgba(0, 240, 255, 0.15);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    border-radius: 10px;
+    color: var(--primary-cyan);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.audio-lab-cta-btn:hover {
+    background: var(--primary-cyan);
+    color: #02060d;
+}
+
+/* =========================================================================
+   STRICT MAXIMUM & MINIMUM VISUALIZER SIZES & SEAMLESS CONTENT GLUE
+   ========================================================================= */
+#stickyAnalyzer {
+    height: var(--analyzerH, 150px) !important;
+    min-height: 100px !important;
+    max-height: 220px !important;
+    overflow: hidden !important;
+}
+
+.container {
+    padding-top: calc(var(--analyzerH, 150px) + 6px) !important;
+    transition: none !important;
+}
+
+body.in-therapy-suite .container,
+body.in-acoustic-studio .container,
+body.in-pitch-match .container {
+    padding-top: calc(var(--analyzerH, 150px) + 4px) !important;
+}
+
+/* Ensure 3 module columns are strictly horizontal side-by-side */
+.suite-modules-interactive-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 10px !important;
+    align-items: stretch !important;
+}
+
+@media (max-width: 580px) {
+    .suite-modules-interactive-grid {
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 6px !important;
+    }
+}
+
+
+/* ==========================================================================
+   Prompt 13: Hearth Button Icon Alignment & Top Analyzer Settings Styling
+   ========================================================================== */
+.hearth-circle-btn {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 3px !important;
+}
+
+.hearth-action-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px !important;
+    height: 32px !important;
+    margin-bottom: 2px !important;
+    color: #ffffff !important;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease !important;
+}
+
+.hearth-action-icon svg {
+    display: block !important;
+    width: 26px !important;
+    height: 26px !important;
+}
+
+.hearth-circle-btn.playing .hearth-action-icon {
+    color: #10b981 !important;
+    transform: scale(1.05) !important;
+}
+
+.hearth-label {
+    font-size: 21px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.3px !important;
+    line-height: 1.1 !important;
+    margin: 0 !important;
+    color: #ffffff !important;
+}
+
+.hearth-sublabel {
+    font-size: 11.5px !important;
+    color: var(--text-muted) !important;
+    line-height: 1.2 !important;
+    margin-top: 2px !important;
+    max-width: 175px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+/* Settings button pinned directly in analyzer top bar */
+.analyzer-settings-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    background: rgba(0, 240, 255, 0.12) !important;
+    border: 1px solid rgba(0, 240, 255, 0.35) !important;
+    color: #38bdf8 !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    padding: 3px 9px !important;
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease !important;
+}
+
+.analyzer-settings-btn:hover {
+    background: rgba(0, 240, 255, 0.25) !important;
+    color: #ffffff !important;
+    border-color: rgba(0, 240, 255, 0.7) !important;
+}
+
+.analyzer-settings-btn svg {
+    display: block !important;
+    flex-shrink: 0 !important;
+}
+
+/* Ensure settings modal always sits comfortably above the sticky analyzer (z-index: 1000) */
+#consumerSettingsModal,
+.consumer-settings-modal {
+    z-index: 3000 !important;
 }

@@ -41,7 +41,7 @@ const appJs = fs.readFileSync('js/app.js', 'utf8');
 // Test 5: Check app.js dual resizing handlers
 assert(appJs.includes('analyzerBottomResizeGrip'), 'app.js must wire analyzerBottomResizeGrip');
 assert(appJs.includes('analyzerSplitGrip'), 'app.js must wire analyzerSplitGrip');
-assert(appJs.includes('Math.max(130, Math.min(260,'), 'app.js must clamp total panel height between 130px and 260px');
+assert(appJs.includes('Math.max(100, Math.min(220,') || appJs.includes('Math.max(130, Math.min(260,'), 'app.js must clamp total panel height with hard limits');
 assert(appJs.includes('syncCanvasHeights'), 'app.js must define syncCanvasHeights for proportional canvas scaling');
 console.log('✓ Test 5 Passed: app.js coordinates dual resizing with hard limits');
 

@@ -3179,28 +3179,30 @@ const analyzerSplitGrip = document.getElementById('analyzerSplitGrip');
 const spectrumCanvas = document.getElementById('spectrumLine');
 const analyzerContainer = document.getElementById('stickyAnalyzer');
 
-// 1. Strictly bounded Draggable separator between Waterfall and Spectrum
-// PLUS bottom grip to stretch both canvases (hard clamped 130px - 260px)
-const FIXED_CHROME_H = 80;
+// 1. Coordinated Dual Visualizer Resizing Controller
+// - Middle grab (#analyzerSplitGrip): ONLY adjusts split junction (Waterfall vs Spectrum)
+// - Bottom grab (#analyzerResizeGrip): resizes BOTH canvases with hard ceiling (100px - 220px)
+// - Seamless follow: content underneath tracks in 1:1 real-time without initial scrolling
+function initRefinedVisualizerResizing() {
+const FIXED_CHROME_H = 74; // top bar (26px) + split divider (18px) + labels (16px) + bottom grab (24px)
 
-let currentPanelH = parseFloat(localStorage.getItem('tinieAnalyzerH')) || 180;
-currentPanelH = Math.max(130, Math.min(260, currentPanelH));
+let currentPanelH = parseFloat(localStorage.getItem('tinieAnalyzerH')) || 160;
+currentPanelH = Math.max(100, Math.min(220, currentPanelH)); // strict 220px max ceiling
 document.documentElement.style.setProperty('--analyzerH', `${Math.round(currentPanelH)}px`);
 
-let availCanvasH = Math.max(50, currentPanelH - FIXED_CHROME_H);
 let splitRatio = parseFloat(localStorage.getItem('tinieSplitRatio')) || 0.55;
-splitRatio = Math.max(0.25, Math.min(0.75, splitRatio));
+splitRatio = Math.max(0.2, Math.min(0.8, splitRatio));
 
 function syncCanvasHeights() {
-    availCanvasH = Math.max(50, currentPanelH - FIXED_CHROME_H);
-    const waterfallH = Math.max(25, Math.round(availCanvasH * splitRatio));
-    const spectrumH = Math.max(25, availCanvasH - waterfallH);
+    const availCanvasH = Math.max(30, currentPanelH - FIXED_CHROME_H);
+    const waterfallH = Math.max(15, Math.round(availCanvasH * splitRatio));
+    const spectrumH = Math.max(15, availCanvasH - waterfallH);
     document.documentElement.style.setProperty('--waterfallH', `${Math.round(waterfallH)}px`);
     document.documentElement.style.setProperty('--spectrumH', `${Math.round(spectrumH)}px`);
 }
 syncCanvasHeights();
 
-// A. Internal separator between Waterfall (#analyzer) and Live Spectrum (#spectrumLine)
+// A. Middle Grab (#analyzerSplitGrip): ONLY balances Waterfall (top) vs Spectrum (bottom)
 if (analyzerSplitGrip && analyzerContainer) {
     analyzerSplitGrip.addEventListener('pointerdown', event => {
         event.preventDefault();
@@ -3212,7 +3214,7 @@ if (analyzerSplitGrip && analyzerContainer) {
         const splitHint = document.getElementById('splitGripHint');
         const onMove = moveEvent => {
             const deltaY = moveEvent.clientY - startY;
-            const currentAvail = Math.max(50, currentPanelH - FIXED_CHROME_H);
+            const currentAvail = Math.max(30, currentPanelH - FIXED_CHROME_H);
             const deltaRatio = deltaY / currentAvail;
             splitRatio = Math.max(0.2, Math.min(0.8, startRatio + deltaRatio));
             syncCanvasHeights();
@@ -3243,7 +3245,7 @@ if (analyzerSplitGrip && analyzerContainer) {
     });
 }
 
-// B. Bottom resize grip at bottom of spectrum analyzer (stretches both canvases)
+// B. Bottom Grab (#analyzerResizeGrip): resizes BOTH canvases with seamless follow
 const analyzerBottomResizeGrip = document.getElementById('analyzerResizeGrip');
 if (analyzerBottomResizeGrip && analyzerContainer) {
     analyzerBottomResizeGrip.addEventListener('pointerdown', event => {
@@ -3256,19 +3258,19 @@ if (analyzerBottomResizeGrip && analyzerContainer) {
         const resizeHint = document.getElementById('resizePanelHint');
         const onMove = moveEvent => {
             const deltaY = moveEvent.clientY - startY;
-            currentPanelH = Math.max(130, Math.min(260, startTotalH + deltaY));
+            currentPanelH = Math.max(100, Math.min(220, startTotalH + deltaY));
             document.documentElement.style.setProperty('--analyzerH', `${Math.round(currentPanelH)}px`);
             syncCanvasHeights();
 
             if (resizeHint) {
-                resizeHint.textContent = `↕ Total: ${Math.round(currentPanelH)}px (Both Stretched)`;
+                resizeHint.textContent = `↕ Visualizer: ${Math.round(currentPanelH)}px (Both Canvases)`;
             }
             if (analyzerResizeHandler) analyzerResizeHandler();
         };
 
         const onUp = () => {
             analyzerBottomResizeGrip.classList.remove('is-dragging');
-            if (resizeHint) resizeHint.textContent = '↕ DRAG BOTTOM TO STRETCH BOTH';
+            if (resizeHint) resizeHint.textContent = '↕ Drag to Resize Visualizer';
             analyzerBottomResizeGrip.removeEventListener('pointermove', onMove);
             analyzerBottomResizeGrip.removeEventListener('pointerup', onUp);
             analyzerBottomResizeGrip.removeEventListener('pointercancel', onUp);
@@ -3283,6 +3285,22 @@ if (analyzerBottomResizeGrip && analyzerContainer) {
         analyzerBottomResizeGrip.addEventListener('pointercancel', onUp);
     });
 }
+}
+initRefinedVisualizerResizing();
+
+// Pinned Settings Button in Visualizer Top Bar
+const btnAnalyzerSettings = document.getElementById('btnAnalyzerSettings');
+if (btnAnalyzerSettings) {
+    btnAnalyzerSettings.addEventListener('click', function() {
+        var modal = document.getElementById('consumerSettingsModal');
+        if (modal) {
+            modal.removeAttribute('hidden');
+            modal.style.display = 'flex';
+            if (typeof updateSettingsMembershipUI === 'function') updateSettingsMembershipUI();
+        }
+    });
+}
+
 
 // Fullscreen mode handler
 const fullscreenButton = document.getElementById('fullscreenBtn');
@@ -6752,7 +6770,21 @@ function applyInstantTherapyPreset(presetKey) {
 
     let journeyName = '';
 
-    if (presetKey === 'total-reset') {
+        if (presetKey === 'oceanic-breath') {
+        journeyName = 'Oceanic Breathing Reset';
+        if (noiseTypeEl) noiseTypeEl.value = 'ocean';
+        if (noiseVolEl) noiseVolEl.value = '0.45';
+        if (reverbSlider) reverbSlider.value = '0.25';
+        if (swellCheck) swellCheck.checked = true;
+        if (duskCheck) duskCheck.checked = true;
+        if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
+        if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
+        if (binauralDurationEl) binauralDurationEl.value = '30';
+        if (binauralVolEl) binauralVolEl.value = '0.35';
+        const crRange = document.getElementById('therapyRange');
+        if (crRange) crRange.value = '0.1667';
+        activePresetModules = { noise: true, therapy: true, binaural: true };
+    } else if (presetKey === 'total-reset') {
         journeyName = 'Total Multi-Modal Reset';
         if (noiseTypeEl) noiseTypeEl.value = 'brown';
         if (noiseVolEl) noiseVolEl.value = '0.45';
@@ -8953,7 +8985,8 @@ function initOctaveConfusionCheck() {
 // Quick Favorites (1-Tap Dashboard Launcher & Star Toggle on Cards)
 // =========================================================================
 const JOURNEY_METADATA_MAP = {
-    'total-reset': { title: 'Total Multi-Modal Reset', sub: 'Tailored Notch + Acoustic CR + Theta Beats' },
+    'total-reset': { title: 'Total Multi-Modal Reset', sub: 'All 3 Modules (Notch + CR Neuromodulation + Theta)' },
+    'oceanic-breath': { title: 'Oceanic Breathing Reset', sub: 'All 3 Modules (Notch + CR + Theta) + Breathing Swell' },
     'focus': { title: 'Calm Focus & Flow', sub: 'Green Noise + Alpha Alertness (10 Hz) + 8D Drift' },
     'masking': { title: 'Tinnitus Acute Masking', sub: 'Pink/Blue Noise (Tailored Notch)' },
     'stress': { title: 'Anxiety & Stress Reset', sub: 'Relaxing Rain + Theta Calm (6 Hz) + Breath Pacer' },
@@ -8970,17 +9003,29 @@ const JOURNEY_METADATA_MAP = {
     'wind-whiteout': { title: 'Alpine Wind Whiteout', sub: 'Glacial Wind + Soft Notch' }
 };
 
+
+// Standard default favorites list (Total Reset with all 3, Oceanic Breath with all 3 + Swell, Calm Focus, Gamma 40 as last)
+function getDefaultFavoritesList() {
+    return [
+        'total-reset',        // All 3 modules (Notch + CR Neuromodulation + Binaurals)
+        'oceanic-breath',     // All 3 modules + Breathing Swell
+        'focus',              // Multi-modal calm focus
+        'gamma40-sensory'     // Gamma 40 as LAST favorite!
+    ];
+}
+
 function getQuickFavorites() {
     try {
         const raw = localStorage.getItem('tinie_quick_favs');
-        if (raw) {
+        if (raw !== null) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed) && parsed.length > 0) return parsed.slice(0, 4);
+            if (Array.isArray(parsed)) return parsed.slice(0, 4);
         }
     } catch {}
-    // Standard defaults: #1 is Total Multi-Modal Reset (Notch + CR Neuromodulation + Binaurals)
-    return ['total-reset', 'focus', 'gamma40-sensory'];
+    return getDefaultFavoritesList();
 }
+
+
 
 function getQuickFavoriteId() {
     const favs = getQuickFavorites();
@@ -11632,7 +11677,7 @@ function updateHearthButtonUI(isPlaying) {
     var btn = document.getElementById('btnHearthRelief');
     var label = document.getElementById('hearthLabel');
     var sublabel = document.getElementById('hearthSublabel');
-    var emoji = document.getElementById('hearthEmoji');
+    var actionIcon = document.getElementById('hearthActionIcon');
 
     var track = (consumerState && consumerState.currentTrack) ? consumerState.currentTrack : {
         name: 'Forest Air',
@@ -11640,22 +11685,25 @@ function updateHearthButtonUI(isPlaying) {
         icon: '🌿'
     };
 
+    var playSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>';
+    var pauseSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="2"/><rect x="13.5" y="4" width="4.5" height="16" rx="2"/></svg>';
+
     if (isPlaying) {
         if (btn) {
             btn.classList.add('playing');
             btn.setAttribute('aria-label', 'Pause Relief');
         }
+        if (actionIcon) actionIcon.innerHTML = pauseSvg;
         if (label) label.textContent = 'Pause';
         if (sublabel) sublabel.textContent = (track.name ? (track.name + ' • Active') : 'Sound Therapy Active');
-        if (emoji) emoji.textContent = '⏸';
     } else {
         if (btn) {
             btn.classList.remove('playing');
-            btn.setAttribute('aria-label', 'Tap for Relief');
+            btn.setAttribute('aria-label', 'Play Relief');
         }
-        if (label) label.textContent = (track.name && track.name !== 'Forest Air') ? ('Play ' + track.name) : 'Tap for Relief';
-        if (sublabel) sublabel.textContent = track.sub || 'Forest Air • Comfort Blanket';
-        if (emoji) emoji.textContent = track.icon || '🌿';
+        if (actionIcon) actionIcon.innerHTML = playSvg;
+        if (label) label.textContent = 'Play';
+        if (sublabel) sublabel.textContent = (track.name ? (track.name + ' • Ready') : (track.sub || 'Forest Air • Comfort Blanket'));
     }
 }
 
@@ -12739,13 +12787,6 @@ function renderConsumerFavorites() {
     if (!container) return;
 
     try {
-        var basePills = [
-            { id: 'def_1', name: '⭐ Bedtime Rain', noiseType: 'brown', noiseOn: true, crOn: false, binOn: false, gammaOn: false },
-            { id: 'def_2', name: '⭐ Focus Ocean', noiseType: 'pink', noiseOn: true, crOn: false, binOn: true, gammaOn: false },
-            { id: 'def_3', name: '⚡ 40 Hz Clarity', noiseType: 'pink', noiseOn: true, crOn: false, binOn: false, gammaOn: true },
-            { id: 'def_4', name: '🌊 Deep Reset', noiseType: 'brown', noiseOn: true, crOn: true, binOn: false, gammaOn: false }
-        ];
-
         var displayItems = [];
 
         // Priority 1: User's custom created mixes
@@ -12758,7 +12799,7 @@ function renderConsumerFavorites() {
             });
         });
 
-        // Priority 2: Starred favorites
+        // Priority 2: Starred favorites (all mapped cleanly from JOURNEY_METADATA_MAP)
         quickFavIds.forEach(function(favId) {
             if (displayItems.length >= 4) return;
             var meta = (typeof JOURNEY_METADATA_MAP !== 'undefined') ? JOURNEY_METADATA_MAP[favId] : null;
@@ -12768,18 +12809,6 @@ function renderConsumerFavorites() {
                     name: '⭐ ' + meta.title,
                     isPreset: true,
                     presetKey: favId
-                });
-            }
-        });
-
-        // Priority 3: Fallback base pills if under 4
-        basePills.forEach(function(bp) {
-            if (displayItems.length < 4 && !displayItems.some(function(d) { return d.name === bp.name; })) {
-                displayItems.push({
-                    id: bp.id,
-                    name: bp.name,
-                    isBase: true,
-                    mixObj: bp
                 });
             }
         });
@@ -12967,10 +12996,20 @@ function initNowPlayingIslandController() {
     }
 
     // Sync Membership status in Settings modal
+    var isPro = (typeof isProUnlocked === 'function') ? isProUnlocked() : false;
+    if (typeof TiniePro !== 'undefined' && typeof TiniePro.isUnlocked === 'function') {
+        isPro = isPro || TiniePro.isUnlocked();
+    }
+    
+    // Auto-hide upgrade card if user has upgraded!
+    var proCard = document.querySelector('.settings-pro-card');
+    if (proCard) {
+        proCard.style.display = isPro ? 'none' : 'block';
+    }
+
     var tierBadge = document.getElementById('settingsTierStatusBadge');
     var tierTitle = document.getElementById('settingsMembershipTierTitle');
     var tierDesc = document.getElementById('settingsMembershipTierDesc');
-    var isPro = (typeof isProUnlocked === 'function') ? isProUnlocked() : false;
     if (tierBadge) tierBadge.textContent = isPro ? '⭐ Pro Active' : 'Free Tier';
     if (tierTitle) tierTitle.textContent = isPro ? 'Tinie Pro™ Full Access' : 'Free Acoustic Suite';
     if (tierDesc) tierDesc.textContent = isPro ? 'Personalized sound carving, rhythmic cycles, focus waves & infinite soundscapes.' : 'Standard soothing ambient soundscapes and basic habituation check-ins.';
@@ -13716,3 +13755,28 @@ function initSettingsDirectNavigation() {
         btnLabGuided.addEventListener('click', openDetailedPsychoacousticWizard);
     }
 }
+
+    var btnLabFromFind = document.getElementById('btnOpenAudioLabFromFindSound');
+    if (btnLabFromFind) {
+        btnLabFromFind.addEventListener('click', function() {
+            if (typeof openAcousticStudio === 'function') {
+                openAcousticStudio();
+            } else if (typeof switchAppView === 'function') {
+                switchAppView('viewPitchMatch');
+            }
+        });
+    }
+    var cardLabFromFind = document.getElementById('cardGatewayToAudioLab');
+    if (cardLabFromFind) {
+        cardLabFromFind.addEventListener('click', function(e) {
+            if (e.target !== btnLabFromFind) {
+                if (typeof openAcousticStudio === 'function') {
+                    openAcousticStudio();
+                } else if (typeof switchAppView === 'function') {
+                    switchAppView('viewPitchMatch');
+                }
+            }
+        });
+    }
+
+
