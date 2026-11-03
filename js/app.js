@@ -1529,12 +1529,13 @@ function drawSpectrumAnalyzer() {
             analyzerRangeKey = rangeKey;
         }
 
-        const noiseActive = Boolean(document.getElementById('masterNoiseToggle')?.checked);
+        const isEngineNotched = Boolean(audio && audio.noiseFilter) || (Boolean(audio && audio.noiseGain) && targetFrequencies.length > 0);
+        const noiseActive = Boolean(document.getElementById('masterNoiseToggle')?.checked) || Boolean(audio && audio.noiseGain);
         const gammaActive = typeof window !== 'undefined' && window.gamma40 && window.gamma40.session && window.gamma40.session.isRunning;
         const gammaNotchActive = gammaActive && Boolean(window.gamma40.modulator && window.gamma40.modulator.notchEnabled);
-        const notchActive = (noiseActive && Boolean(document.getElementById('notchEnabled')?.checked)) || gammaNotchActive;
-        const crActive = Boolean(document.getElementById('masterTherapyToggle')?.checked);
-        const shouldVisualCarveNotch = notchActive && !crActive;
+        const notchActive = isEngineNotched || (noiseActive && Boolean(document.getElementById('notchEnabled')?.checked)) || gammaNotchActive;
+        const crActive = Boolean(document.getElementById('masterTherapyToggle')?.checked) || Boolean(audio && audio.crIntervalId);
+        const shouldVisualCarveNotch = (notchActive || isEngineNotched) && !crActive;
 
         if (analyzerHistoryContext && !canvas.classList.contains('viz-waterfall-hidden')) {
             const previousRows = analyzerHistoryContext.getImageData(0, 1, canvas.width, canvas.height - 1);
@@ -1556,7 +1557,7 @@ function drawSpectrumAnalyzer() {
                     for (let t = 0; t < targetFrequencies.length; t++) {
                         const targetF = targetFrequencies[t];
                         if (frequency >= targetF / halfW && frequency <= targetF * halfW) {
-                            if (level < 55) level = 0;
+                            level = 0;
                             break;
                         }
                     }
@@ -1642,8 +1643,8 @@ function drawSpectrumAnalyzer() {
                 for (let t = 0; t < targetFrequencies.length; t++) {
                     const targetF = targetFrequencies[t];
                     if (frequency >= targetF / halfW && frequency <= targetF * halfW) {
-                        if (levelL < 55) levelL = 0;
-                        if (levelR < 55) levelR = 0;
+                        levelL = 0;
+                        levelR = 0;
                         break;
                     }
                 }
@@ -3200,18 +3201,22 @@ if (analyzerSplitGrip && spectrumCanvas && analyzerContainer) {
         try { analyzerSplitGrip.setPointerCapture(event.pointerId); } catch (_) {}
         analyzerSplitGrip.classList.add('is-dragging');
 
+        const splitHint = document.getElementById('splitGripHint');
         const onMove = moveEvent => {
             const deltaY = moveEvent.clientY - startY;
             const containerH = analyzerContainer.getBoundingClientRect().height || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--analyzerH')) || 255;
             const minSpectrumH = 36;
             const maxSpectrumH = Math.max(minSpectrumH, containerH - 85);
             const nextSpectrumH = Math.max(minSpectrumH, Math.min(maxSpectrumH, startSpectrumH - deltaY));
+            const waterfallH = Math.max(40, containerH - nextSpectrumH - 30);
             document.documentElement.style.setProperty('--spectrumH', `${Math.round(nextSpectrumH)}px`);
+            if (splitHint) splitHint.textContent = `Waterfall ${Math.round(waterfallH)}px ⇕ Spectrum ${Math.round(nextSpectrumH)}px`;
             if (analyzerResizeHandler) analyzerResizeHandler();
         };
 
         const onUp = () => {
             analyzerSplitGrip.classList.remove('is-dragging');
+            if (splitHint) splitHint.textContent = 'Waterfall ⇕ Spectrum';
             analyzerSplitGrip.removeEventListener('pointermove', onMove);
             analyzerSplitGrip.removeEventListener('pointerup', onUp);
             analyzerSplitGrip.removeEventListener('pointercancel', onUp);
@@ -3236,15 +3241,18 @@ if (analyzerResizeGrip && analyzerContainer) {
         try { analyzerResizeGrip.setPointerCapture(event.pointerId); } catch (_) {}
         analyzerResizeGrip.classList.add('is-dragging');
 
+        const resizeHint = document.getElementById('resizePanelHint');
         const onMove = moveEvent => {
             const maxH = (typeof window !== 'undefined' && window.innerHeight) ? Math.max(300, window.innerHeight * 0.85) : 680;
             const next = Math.max(170, Math.min(maxH, startHeight + moveEvent.clientY - startY));
             document.documentElement.style.setProperty('--analyzerH', `${Math.round(next)}px`);
+            if (resizeHint) resizeHint.textContent = `⇕ Total Panel Height: ${Math.round(next)}px`;
             if (analyzerResizeHandler) analyzerResizeHandler();
         };
 
         const onUp = () => {
             analyzerResizeGrip.classList.remove('is-dragging');
+            if (resizeHint) resizeHint.textContent = '⇕ DRAG BOTTOM TO RESIZE TOTAL PANEL';
             analyzerResizeGrip.removeEventListener('pointermove', onMove);
             analyzerResizeGrip.removeEventListener('pointerup', onUp);
             analyzerResizeGrip.removeEventListener('pointercancel', onUp);
@@ -8949,12 +8957,11 @@ function getQuickFavorites() {
         const raw = localStorage.getItem('tinie_quick_favs');
         if (raw) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) return parsed.slice(0, 3);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed.slice(0, 4);
         }
-        return [];
-    } catch {
-        return [];
-    }
+    } catch {}
+    // Standard defaults: #1 is Total Multi-Modal Reset (Notch + CR Neuromodulation + Binaurals)
+    return ['total-reset', 'focus', 'gamma40-sensory'];
 }
 
 function getQuickFavoriteId() {
@@ -11739,17 +11746,34 @@ function loadAndPlayPresetInHearth(presetKey) {
 }
 
 function startActiveHearthTrack() {
-    var track = (consumerState && consumerState.currentTrack);
+    var state = (typeof consumerState !== 'undefined' && consumerState) ? consumerState : (typeof window !== 'undefined' ? window.consumerState : null);
+    var track = (state && state.currentTrack);
     if (!track) {
-        selectAtmosphere((consumerState && consumerState.activeAtmosphere) || 'forest', true);
+        selectAtmosphere((state && state.activeAtmosphere) || 'forest', true);
         return;
     }
 
     stopAllComfortAudio();
-    consumerState.isPlayingHearth = true;
+    if (state) state.isPlayingHearth = true;
+    if (typeof window !== 'undefined' && window.consumerState) window.consumerState.isPlayingHearth = true;
 
     if (track.type === 'atmosphere') {
         playAtmosphereWithNotch(track.atmosphere);
+    } else if (track.type === 'sleep') {
+        playConsumerNoiseWithNotch('brown', 0.35);
+        var mins = (consumerState && consumerState.sleepTimerMinutes !== undefined) ? consumerState.sleepTimerMinutes : 45;
+        if (mins > 0) {
+            clearTimeout(window._sleepFadeTimer);
+            window._sleepFadeTimer = setTimeout(function() {
+                toggleSleepPlaybackWithNotch();
+            }, mins * 60 * 1000);
+        }
+        var fadeSub = (mins === 0) ? 'All Night' : (mins + 'm Fade');
+        updateConsumerNowPlaying('Bedtime Sleep Staging', '🌙', ['🌧️ Night Rain', '⏱️ ' + fadeSub], true);
+        var sleepBtn = document.getElementById('btnStartSleepBetter');
+        var sleepLabel = document.getElementById('sleepHearthLabel');
+        if (sleepBtn) sleepBtn.classList.add('playing');
+        if (sleepLabel) sleepLabel.textContent = 'Resting in Peace';
     } else if (track.type === 'preset') {
         if (typeof applyInstantTherapyPreset === 'function') {
             applyInstantTherapyPreset(track.presetKey);
@@ -11786,8 +11810,12 @@ function playRawMixLayers(f) {
 }
 
 function toggleHearthPlayback() {
-    if (consumerState.isPlayingHearth) {
-        consumerState.isPlayingHearth = false;
+    var state = (typeof consumerState !== 'undefined' && consumerState) ? consumerState : (typeof window !== 'undefined' ? window.consumerState : null);
+    if (state && state.isPlayingHearth) {
+        state.isPlayingHearth = false;
+        if (typeof window !== 'undefined' && window.consumerState) {
+            window.consumerState.isPlayingHearth = false;
+        }
         stopAllComfortAudio();
         updateHearthButtonUI(false);
         updateConsumerNowPlaying('', '', [], false);
@@ -12012,6 +12040,17 @@ function playAtmosphereWithNotch(atmosphere) {
         }
         playConsumerNoiseWithNotch('pink', 0.35);
     }
+
+    // Acoustic CR Neuromodulation with Nature Soundscapes (Default: ON when pitch matched)
+    var targets = (typeof getTinnitusNotchFrequencies === 'function') ? getTinnitusNotchFrequencies() : [];
+    if (targets.length > 0 && window.audio && typeof window.audio.startCRTherapy === 'function') {
+        var atmoCRCheck = document.getElementById('toggleAtmoCRSetting');
+        var crPref = (typeof localStorage !== 'undefined') ? localStorage.getItem('tinie_atmo_cr_enabled') : null;
+        var crEnabled = (crPref !== null) ? (crPref === 'true') : (atmoCRCheck ? atmoCRCheck.checked : true);
+        if (crEnabled) {
+            window.audio.startCRTherapy(targets, 0.1667, 0.35, { mode: 'fixed', fixed: 2 }, { voiceCount: 1, sweepDirection: 'straight', tonePans: [0], notchOctaves: 0.1667 });
+        }
+    }
 }
 
 // Override toggleSleepPlayback to enforce notch filtering in Sleep Better
@@ -12023,18 +12062,57 @@ function toggleSleepPlaybackWithNotch() {
         btn.classList.remove('playing');
         if (label) label.textContent = 'Start Bedtime';
         stopAllComfortAudio();
+        var state = (typeof consumerState !== 'undefined' && consumerState) ? consumerState : (typeof window !== 'undefined' ? window.consumerState : null);
+        if (state) {
+            state.isPlayingHearth = false;
+        }
+        if (typeof window !== 'undefined' && window.consumerState) {
+            window.consumerState.isPlayingHearth = false;
+        }
+        if (typeof updateHearthButtonUI === 'function') {
+            updateHearthButtonUI(false);
+        }
+        updateConsumerNowPlaying('', '', [], false);
     } else {
         if (btn) btn.classList.add('playing');
         if (label) label.textContent = 'Resting in Peace';
         playConsumerNoiseWithNotch('brown', 0.35);
 
-        // Handle auto-fade timer if set
-        if (consumerState.sleepTimerMinutes > 0) {
+        var state = (typeof consumerState !== 'undefined' && consumerState) ? consumerState : (typeof window !== 'undefined' ? window.consumerState : null);
+        var mins = (state && state.sleepTimerMinutes !== undefined) ? state.sleepTimerMinutes : 45;
+        var fadeSub = (mins === 0) ? 'All Night' : (mins + 'm Fade');
+
+        if (mins > 0) {
             clearTimeout(window._sleepFadeTimer);
             window._sleepFadeTimer = setTimeout(function() {
                 toggleSleepPlaybackWithNotch();
-            }, consumerState.sleepTimerMinutes * 60 * 1000);
+            }, mins * 60 * 1000);
         }
+
+        if (state) {
+            state.isPlayingHearth = true;
+            state.currentTrack = {
+                type: 'sleep',
+                name: 'Bedtime Rest',
+                sub: 'Gentle Rain · ' + fadeSub,
+                icon: '🌙',
+                atmoAttr: 'sleep'
+            };
+        }
+        if (typeof window !== 'undefined' && window.consumerState && state) {
+            window.consumerState.isPlayingHearth = true;
+            window.consumerState.currentTrack = state.currentTrack;
+        }
+
+        if (document.body && document.body.setAttribute) {
+            document.body.setAttribute('data-atmo', 'sleep');
+        }
+
+        if (typeof updateHearthButtonUI === 'function') {
+            updateHearthButtonUI(true);
+        }
+
+        updateConsumerNowPlaying('Bedtime Sleep Staging', '🌙', ['🌧️ Night Rain', '⏱️ ' + fadeSub], true);
     }
 }
 
@@ -12934,6 +13012,7 @@ if (typeof window !== 'undefined') {
     window.updateHearthButtonUI = updateHearthButtonUI;
     window.updateQuickFavPillHighlight = updateQuickFavPillHighlight;
     window.toggleHearthPlayback = toggleHearthPlayback;
+    window.getQuickFavorites = getQuickFavorites;
 }
 
 // =========================================================================

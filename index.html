@@ -54,11 +54,11 @@
     <canvas id="analyzer" width="1600" height="140" aria-label="Waterfall spectrogram"></canvas>
 
     <!-- Draggable Divider between Waterfall and Live Spectrum -->
-    <div id="analyzerSplitGrip" class="analyzer-split-grip" role="separator" aria-orientation="horizontal" title="Drag up or down to resize Waterfall vs Live Frequency Analyzer">
+    <div id="analyzerSplitGrip" class="analyzer-split-grip" role="separator" aria-orientation="horizontal" title="Drag up or down to balance Waterfall (top) vs Spectrum (bottom)">
         <div class="split-grip-track">
-            <span class="split-grip-title">LIVE FREQUENCY ANALYZER</span>
-            <span class="split-grip-bar"></span>
-            <span class="split-grip-hint">↕ DRAG TO RESIZE WATERFALL / ANALYZER</span>
+            <span class="split-grip-badge">SPLIT DIVIDER</span>
+            <span class="split-grip-bar"><span class="split-grip-dots">•••</span></span>
+            <span class="split-grip-hint" id="splitGripHint">Waterfall ⇕ Spectrum</span>
         </div>
     </div>
 
@@ -76,9 +76,9 @@
     </div>
 
     <!-- Overall Sticky Panel Resize Grip -->
-    <div id="analyzerResizeGrip" title="Drag up or down to resize overall Waterfall &amp; Frequency Analyzer height">
+    <div id="analyzerResizeGrip" class="analyzer-bottom-resize-grip" title="Drag bottom edge up or down to resize entire visualizer panel height">
         <div class="resize-handle-bar"></div>
-        <span class="resize-grip-hint">↕ DRAG TO RESIZE</span>
+        <span class="resize-grip-hint" id="resizePanelHint">⇕ DRAG BOTTOM TO RESIZE TOTAL PANEL</span>
     </div>
 </div>
 
@@ -4133,6 +4133,20 @@
                     </div>
                     <label class="ios-switch">
                         <input type="checkbox" id="toggleMainVisualizerSetting">
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 2b. Acoustic CR Reset Tones with Nature Atmospheres Option -->
+            <div class="settings-group-card">
+                <div class="settings-row-toggle">
+                    <div>
+                        <strong class="settings-item-title">Acoustic Reset Tones with Nature</strong>
+                        <p class="settings-item-sub">Blend gentle coordinated reset tones with Forest Air, Rain, and Surf when your sound profile is matched.</p>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" id="toggleAtmoCRSetting" checked>
                         <span class="ios-slider"></span>
                     </label>
                 </div>

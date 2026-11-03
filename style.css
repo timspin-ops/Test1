@@ -187,8 +187,8 @@ body.visualizer-hidden .container {
 /* Draggable Split Grip between Waterfall and Spectrum */
 .analyzer-split-grip {
     flex: none;
-    height: 18px;
-    margin: 3px 0;
+    height: 22px;
+    margin: 4px 0;
     cursor: row-resize;
     cursor: ns-resize;
     touch-action: none;
@@ -198,27 +198,47 @@ body.visualizer-hidden .container {
     user-select: none;
     position: relative;
     border-radius: var(--radius-sm);
-    background: rgba(15, 23, 42, 0.6);
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-    transition: background 0.2s, border-color 0.2s;
+    background: rgba(15, 23, 42, 0.85);
+    border-top: 1px dashed rgba(0, 240, 255, 0.2);
+    border-bottom: 1px dashed rgba(0, 240, 255, 0.2);
+    transition: background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.analyzer-split-grip::before {
+    content: '';
+    position: absolute;
+    inset: -8px 0;
+    z-index: 2;
 }
 
 .analyzer-split-grip:hover,
 .analyzer-split-grip.is-dragging {
-    background: rgba(0, 240, 255, 0.12);
+    background: rgba(0, 240, 255, 0.18);
     border-color: var(--primary-cyan);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
 }
 
 .split-grip-track {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     font-size: 10px;
     font-weight: 700;
     color: var(--text-muted);
     letter-spacing: 0.8px;
     padding: 0 8px;
+    pointer-events: none;
+}
+
+.split-grip-badge {
+    background: rgba(0, 240, 255, 0.15);
+    color: var(--primary-cyan);
+    font-size: 9px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    border: 1px solid rgba(0, 240, 255, 0.3);
 }
 
 .analyzer-split-grip:hover .split-grip-track,
@@ -227,23 +247,39 @@ body.visualizer-hidden .container {
 }
 
 .split-grip-bar {
-    width: 44px;
-    height: 4px;
+    width: 48px;
+    height: 6px;
     border-radius: var(--radius-pill);
     background: #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     transition: background 0.2s, width 0.2s;
+}
+
+.split-grip-dots {
+    font-size: 7px;
+    letter-spacing: 2px;
+    color: #64748b;
+    line-height: 1;
 }
 
 .analyzer-split-grip:hover .split-grip-bar,
 .analyzer-split-grip.is-dragging .split-grip-bar {
     background: var(--primary-cyan);
-    width: 60px;
+    width: 68px;
     box-shadow: 0 0 8px var(--primary-cyan);
 }
 
+.analyzer-split-grip:hover .split-grip-dots,
+.analyzer-split-grip.is-dragging .split-grip-dots {
+    color: #02060d;
+}
+
 .split-grip-hint {
-    font-size: 9px;
-    opacity: 0.75;
+    font-size: 9.5px;
+    font-weight: 600;
+    opacity: 0.85;
 }
 
 #spectrumLine {
@@ -317,40 +353,50 @@ body.visualizer-hidden .container {
 /* Bottom Overall Resize Grip */
 #analyzerResizeGrip {
     flex: none;
-    height: 15px;
-    margin: 2px -14px 0 -14px;
+    height: 22px;
+    margin: 4px -14px 0 -14px;
     cursor: row-resize;
     cursor: ns-resize;
     touch-action: none;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
-    background: linear-gradient(to bottom, transparent, rgba(0, 240, 255, 0.05));
-    transition: background 0.2s;
+    gap: 10px;
+    border-top: 1px solid rgba(0, 240, 255, 0.22);
+    background: linear-gradient(to bottom, rgba(15, 23, 42, 0.8), rgba(0, 240, 255, 0.08));
+    transition: background 0.2s, border-color 0.2s;
     user-select: none;
+    position: relative;
+}
+
+#analyzerResizeGrip::before {
+    content: '';
+    position: absolute;
+    inset: -8px 0;
+    z-index: 2;
 }
 
 #analyzerResizeGrip:hover,
 #analyzerResizeGrip.is-dragging {
-    background: rgba(0, 240, 255, 0.14);
+    background: rgba(0, 240, 255, 0.2);
+    border-color: var(--primary-cyan);
+    box-shadow: 0 0 14px rgba(0, 240, 255, 0.3);
 }
 
 .resize-handle-bar {
-    width: 36px;
-    height: 3.5px;
-    background: #334155;
+    width: 48px;
+    height: 5px;
+    background: #475569;
     border-radius: var(--radius-pill);
     transition: background 0.2s, width 0.2s;
 }
 
 .resize-grip-hint {
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.7px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
     color: var(--text-muted);
-    opacity: 0.72;
+    opacity: 0.85;
 }
 
 #analyzerResizeGrip:hover .resize-grip-hint,
@@ -362,8 +408,8 @@ body.visualizer-hidden .container {
 #analyzerResizeGrip:hover .resize-handle-bar,
 #analyzerResizeGrip.is-dragging .resize-handle-bar {
     background: var(--primary-cyan);
-    width: 52px;
-    box-shadow: 0 0 8px var(--primary-cyan);
+    width: 72px;
+    box-shadow: 0 0 10px var(--primary-cyan);
 }
 
 #stickyAnalyzer.fullscreen-active {
@@ -11388,7 +11434,7 @@ body.in-acoustic-studio .master-audio-dock {
     inset: -12px;
     border-radius: 50%;
     border: 1px solid rgba(0, 240, 255, 0.25);
-    animation: hearthPulseAnim 3.2s infinite cubic-bezier(0.4, 0, 0.6, 1);
+    animation: hearthPulseAnim 5.6s infinite cubic-bezier(0.4, 0, 0.6, 1);
     pointer-events: none;
 }
 
@@ -12131,6 +12177,19 @@ body[data-atmo="mix"] .hearth-ring-pulse {
 body[data-atmo="mix"] .hearth-circle-btn.playing {
     border-color: #f59e0b;
     box-shadow: 0 0 50px rgba(245, 158, 11, 0.45);
+}
+
+body[data-atmo="sleep"] .hearth-circle-btn {
+    background: radial-gradient(circle at 40% 30%, rgba(99, 102, 241, 0.32) 0%, rgba(15, 23, 42, 0.98) 75%);
+    border-color: rgba(99, 102, 241, 0.48);
+    box-shadow: 0 0 38px rgba(99, 102, 241, 0.28);
+}
+body[data-atmo="sleep"] .hearth-ring-pulse {
+    border-color: rgba(129, 140, 248, 0.38);
+}
+body[data-atmo="sleep"] .hearth-circle-btn.playing {
+    border-color: #818cf8;
+    box-shadow: 0 0 55px rgba(99, 102, 241, 0.5);
 }
 
 /* Enhanced breathing pulse */
