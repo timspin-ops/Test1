@@ -3317,6 +3317,8 @@ function initRefinedVisualizerResizing() {
     const spectrum = document.getElementById('spectrumLine');
     const container = document.getElementById('stickyAnalyzer');
 
+    if (!container) return;
+
     // Restore saved heights
     const savedSpectrumH = parseFloat(localStorage.getItem('tinieSpectrumH')) || 76;
     document.documentElement.style.setProperty('--spectrumH', `${savedSpectrumH}px`);
@@ -3329,18 +3331,18 @@ function initRefinedVisualizerResizing() {
 
     // 1. Draggable separator between Waterfall and Live Spectrum (Middle grip)
     // ONLY balances Waterfall vs Spectrum at this junction (total height doesn't change)
-    if (splitGrip && spectrum && container) {
-        splitGrip.addEventListener('pointerdown', event => {
-            event.preventDefault();
-            const startY = event.clientY;
+    if (splitGrip && spectrum && container && !splitGrip._resizeBound) {
+        splitGrip._resizeBound = true;
+
+        const handleSplitStart = (startY) => {
             const startSpectrumH = spectrum.getBoundingClientRect().height || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spectrumH')) || 76;
-            try { splitGrip.setPointerCapture(event.pointerId); } catch (_) {}
             splitGrip.classList.add('is-dragging');
             document.body.classList.add('is-resizing-visualizer');
 
             const splitHint = document.getElementById('splitGripHint');
-            const onMove = moveEvent => {
-                const deltaY = moveEvent.clientY - startY;
+
+            const handleSplitMove = (currentY) => {
+                const deltaY = currentY - startY;
                 const containerH = container.getBoundingClientRect().height || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--analyzerH')) || 255;
                 const minSpectrumH = 36;
                 const maxSpectrumH = Math.max(minSpectrumH, containerH - 85);
@@ -3353,46 +3355,73 @@ function initRefinedVisualizerResizing() {
                 if (typeof analyzerResizeHandler === 'function') analyzerResizeHandler();
             };
 
-            const onUp = () => {
+            const handleSplitEnd = () => {
                 splitGrip.classList.remove('is-dragging');
                 document.body.classList.remove('is-resizing-visualizer');
                 if (splitHint) splitHint.textContent = 'Waterfall ↕ Spectrum';
-                splitGrip.removeEventListener('pointermove', onMove);
-                splitGrip.removeEventListener('pointerup', onUp);
-                splitGrip.removeEventListener('pointercancel', onUp);
-                window.removeEventListener('pointermove', onMove);
-                window.removeEventListener('pointerup', onUp);
-                window.removeEventListener('pointercancel', onUp);
+                cleanupSplit();
                 const currentH = Math.round(spectrum.getBoundingClientRect().height || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spectrumH')) || 76);
                 try { localStorage.setItem('tinieSpectrumH', String(currentH)); } catch (_) {}
                 if (typeof analyzerResizeHandler === 'function') analyzerResizeHandler();
             };
 
-            splitGrip.addEventListener('pointermove', onMove);
-            splitGrip.addEventListener('pointerup', onUp);
-            splitGrip.addEventListener('pointercancel', onUp);
-            window.addEventListener('pointermove', onMove, { passive: false });
-            window.addEventListener('pointerup', onUp);
-            window.addEventListener('pointercancel', onUp);
+            const onPointerMove = (e) => { handleSplitMove(e.clientY); };
+            const onPointerUp = () => { handleSplitEnd(); };
+            const onTouchMove = (e) => {
+                if (e.touches && e.touches[0]) {
+                    e.preventDefault();
+                    handleSplitMove(e.touches[0].clientY);
+                }
+            };
+            const onTouchEnd = () => { handleSplitEnd(); };
+
+            const cleanupSplit = () => {
+                window.removeEventListener('pointermove', onPointerMove);
+                window.removeEventListener('pointerup', onPointerUp);
+                window.removeEventListener('pointercancel', onPointerUp);
+                window.removeEventListener('touchmove', onTouchMove);
+                window.removeEventListener('touchend', onTouchEnd);
+                window.removeEventListener('touchcancel', onTouchEnd);
+            };
+
+            window.addEventListener('pointermove', onPointerMove, { passive: false });
+            window.addEventListener('pointerup', onPointerUp);
+            window.addEventListener('pointercancel', onPointerUp);
+            window.addEventListener('touchmove', onTouchMove, { passive: false });
+            window.addEventListener('touchend', onTouchEnd);
+            window.addEventListener('touchcancel', onTouchEnd);
+        };
+
+        splitGrip.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            try { splitGrip.setPointerCapture(e.pointerId); } catch (_) {}
+            handleSplitStart(e.clientY);
         });
+
+        splitGrip.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches[0]) {
+                e.preventDefault();
+                handleSplitStart(e.touches[0].clientY);
+            }
+        }, { passive: false });
     }
 
     // 2. Drag-to-resize grip for overall visualizer panel (Bottom grip)
     // Resizes both canvases, expanding panel height seamlessly with UI underneath following 1:1
-    if (bottomGrip && container) {
-        bottomGrip.addEventListener('pointerdown', event => {
-            event.preventDefault();
-            const startY = event.clientY;
+    if (bottomGrip && container && !bottomGrip._resizeBound) {
+        bottomGrip._resizeBound = true;
+
+        const handleBottomStart = (startY) => {
             const startHeight = container.getBoundingClientRect().height || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--analyzerH')) || 255;
-            try { bottomGrip.setPointerCapture(event.pointerId); } catch (_) {}
             bottomGrip.classList.add('is-dragging');
             document.body.classList.add('is-resizing-visualizer');
 
             const resizeHint = document.getElementById('resizePanelHint');
-            const onMove = moveEvent => {
+
+            const handleBottomMove = (currentY) => {
                 const maxH = getMaxH();
                 const minH = getMinH();
-                const next = Math.max(minH, Math.min(maxH, startHeight + moveEvent.clientY - startY));
+                const next = Math.max(minH, Math.min(maxH, startHeight + currentY - startY));
                 document.documentElement.style.setProperty('--analyzerH', `${Math.round(next)}px`);
                 if (resizeHint) {
                     resizeHint.textContent = `↕ Visualizer: ${Math.round(next)}px`;
@@ -3400,28 +3429,64 @@ function initRefinedVisualizerResizing() {
                 if (typeof analyzerResizeHandler === 'function') analyzerResizeHandler();
             };
 
-            const onUp = () => {
+            const handleBottomEnd = () => {
                 bottomGrip.classList.remove('is-dragging');
                 document.body.classList.remove('is-resizing-visualizer');
                 if (resizeHint) resizeHint.textContent = '↕ Drag to Resize Visualizer';
-                bottomGrip.removeEventListener('pointermove', onMove);
-                bottomGrip.removeEventListener('pointerup', onUp);
-                bottomGrip.removeEventListener('pointercancel', onUp);
-                window.removeEventListener('pointermove', onMove);
-                window.removeEventListener('pointerup', onUp);
-                window.removeEventListener('pointercancel', onUp);
+                cleanupBottom();
                 const finalH = Math.round(container.getBoundingClientRect().height || parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--analyzerH')) || 255);
                 try { localStorage.setItem('tinieAnalyzerH', String(finalH)); } catch (_) {}
                 if (typeof analyzerResizeHandler === 'function') analyzerResizeHandler();
             };
 
-            bottomGrip.addEventListener('pointermove', onMove);
-            bottomGrip.addEventListener('pointerup', onUp);
-            bottomGrip.addEventListener('pointercancel', onUp);
-            window.addEventListener('pointermove', onMove, { passive: false });
-            window.addEventListener('pointerup', onUp);
-            window.addEventListener('pointercancel', onUp);
+            const onPointerMove = (e) => { handleBottomMove(e.clientY); };
+            const onPointerUp = () => { handleBottomEnd(); };
+            const onTouchMove = (e) => {
+                if (e.touches && e.touches[0]) {
+                    e.preventDefault();
+                    handleBottomMove(e.touches[0].clientY);
+                }
+            };
+            const onTouchEnd = () => { handleBottomEnd(); };
+
+            const cleanupBottom = () => {
+                window.removeEventListener('pointermove', onPointerMove);
+                window.removeEventListener('pointerup', onPointerUp);
+                window.removeEventListener('pointercancel', onPointerUp);
+                window.removeEventListener('touchmove', onTouchMove);
+                window.removeEventListener('touchend', onTouchEnd);
+                window.removeEventListener('touchcancel', onTouchEnd);
+            };
+
+            window.addEventListener('pointermove', onPointerMove, { passive: false });
+            window.addEventListener('pointerup', onPointerUp);
+            window.addEventListener('pointercancel', onPointerUp);
+            window.addEventListener('touchmove', onTouchMove, { passive: false });
+            window.addEventListener('touchend', onTouchEnd);
+            window.addEventListener('touchcancel', onTouchEnd);
+        };
+
+        bottomGrip.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            try { bottomGrip.setPointerCapture(e.pointerId); } catch (_) {}
+            handleBottomStart(e.clientY);
         });
+
+        bottomGrip.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches[0]) {
+                e.preventDefault();
+                handleBottomStart(e.touches[0].clientY);
+            }
+        }, { passive: false });
+    }
+}
+
+// Auto-run on script load and DOM ready
+if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initRefinedVisualizerResizing);
+    } else {
+        initRefinedVisualizerResizing();
     }
 }
 

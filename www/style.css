@@ -378,7 +378,7 @@ body.visualizer-hidden .container {
 #analyzerResizeGrip::before {
     content: '';
     position: absolute;
-    inset: -8px 0;
+    inset: -12px 0;
     z-index: 2;
 }
 
@@ -442,7 +442,8 @@ body.visualizer-hidden .container {
     will-change: padding-top;
 }
 
-body.is-resizing-visualizer .container {
+body.is-resizing-visualizer .container,
+body.is-resizing-visualizer #stickyAnalyzer {
     transition: none !important;
 }
 
@@ -11352,7 +11353,8 @@ body.consumer-mode:not(.in-therapy-suite):not(.in-acoustic-studio):not(.in-pitch
 body.in-therapy-suite #stickyAnalyzer,
 body.in-acoustic-studio #stickyAnalyzer,
 body.in-pitch-match #stickyAnalyzer {
-    display: block !important;
+    display: flex !important;
+    flex-direction: column !important;
 }
 
 body.consumer-mode .master-audio-dock {
@@ -11364,7 +11366,8 @@ body.consumer-mode #viewDashboard {
 }
 
 body.in-acoustic-studio #stickyAnalyzer {
-    display: block !important;
+    display: flex !important;
+    flex-direction: column !important;
 }
 
 body.in-acoustic-studio .master-audio-dock {
