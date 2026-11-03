@@ -84,18 +84,19 @@ html, body {
     left: 0;
     right: 0;
     z-index: 1000;
-    height: var(--analyzerH, 180px);
-    min-height: 130px;
-    max-height: 260px;
+    height: var(--analyzerH, 240px);
+    min-height: 120px;
+    max-height: 75vh;
     overflow: hidden;
     background: rgba(7, 12, 22, 0.96);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border-cyan);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
-    padding: 6px 14px 2px 14px;
+    padding: 6px 14px 4px 14px;
     display: flex;
     flex-direction: column;
+    box-sizing: border-box;
     transform: translateY(0);
     opacity: 1;
     pointer-events: auto;
@@ -179,12 +180,14 @@ body.visualizer-hidden .container {
 }
 
 #analyzer {
-    flex: 1 1 0 !important;
-    min-height: 15px !important;
+    height: var(--waterfallH, 95px) !important;
+    min-height: 20px !important;
+    max-height: 400px !important;
+    flex: none !important;
     width: 100%;
     background: #02060d;
     border-radius: var(--radius-sm);
-    display: block;
+    display: block !important;
 }
 
 /* Draggable Split Grip between Waterfall and Spectrum */
@@ -286,12 +289,14 @@ body.visualizer-hidden .container {
 }
 
 #spectrumLine {
-    flex: 1 1 0 !important;
-    min-height: 15px !important;
+    height: var(--spectrumH, 70px) !important;
+    min-height: 20px !important;
+    max-height: 350px !important;
+    flex: none !important;
     width: 100%;
     background: #02060d;
     border-radius: var(--radius-sm);
-    display: block;
+    display: block !important;
 }
 
 #stickyAnalyzerLabels {
@@ -2714,11 +2719,44 @@ input[type="range"]::-moz-range-thumb {
     color: #fff;
 }
 
-.binaural-step-chip.active {
-    background: rgba(0, 240, 255, 0.25);
-    border-color: var(--primary-cyan);
+.binaural-step-chip.active,
+.binaural-step-chip.selected {
+    background: rgba(0, 240, 255, 0.28);
+    border-color: #00f0ff;
     color: #fff;
-    box-shadow: 0 0 8px rgba(0, 240, 255, 0.3);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
+}
+
+.btn-step-chip-delete {
+    background: transparent;
+    border: none;
+    color: #f87171;
+    cursor: pointer;
+    padding: 0 2px 0 4px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    border-radius: 3px;
+    opacity: 0.8;
+    transition: all 0.15s ease;
+}
+
+.btn-step-chip-delete:hover {
+    opacity: 1;
+    color: #ef4444;
+    transform: scale(1.15);
+}
+
+.analyzer-action-btn.danger {
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.4);
+    background: rgba(239, 68, 68, 0.12);
+}
+
+.analyzer-action-btn.danger:hover {
+    color: #ffffff;
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.28);
 }
 
 .filter-box-panel {
@@ -3972,8 +4010,9 @@ body.mode-simple #stickyAnalyzer {
 }
 
 body.mode-simple #analyzer:not(.viz-waterfall-hidden) {
-    flex: 1 1 auto;
-    min-height: 40px;
+    height: var(--waterfallH, 95px) !important;
+    min-height: 20px !important;
+    flex: none !important;
     display: block !important;
 }
 
@@ -3983,12 +4022,14 @@ body.mode-simple #analyzer.viz-waterfall-hidden,
 }
 
 body.mode-simple #spectrumLine {
-    flex: 1 1 0 !important;
-    min-height: 15px !important;
+    height: var(--spectrumH, 70px) !important;
+    min-height: 20px !important;
+    max-height: 350px !important;
+    flex: none !important;
     width: 100%;
     background: #02060d;
     border-radius: var(--radius-sm);
-    display: block;
+    display: block !important;
 }
 
 /* Mode Switcher Segmented Control in Top Bar */
@@ -14236,21 +14277,21 @@ body.in-therapy-suite .container {
    STRICT MAXIMUM & MINIMUM VISUALIZER SIZES & SEAMLESS CONTENT GLUE
    ========================================================================= */
 #stickyAnalyzer {
-    height: var(--analyzerH, 150px) !important;
-    min-height: 100px !important;
-    max-height: 220px !important;
+    height: var(--analyzerH, 240px) !important;
+    min-height: 120px !important;
+    max-height: 75vh !important;
     overflow: hidden !important;
 }
 
 .container {
-    padding-top: calc(var(--analyzerH, 150px) + 6px) !important;
+    padding-top: calc(var(--analyzerH, 240px) + 6px) !important;
     transition: none !important;
 }
 
 body.in-therapy-suite .container,
 body.in-acoustic-studio .container,
 body.in-pitch-match .container {
-    padding-top: calc(var(--analyzerH, 150px) + 4px) !important;
+    padding-top: calc(var(--analyzerH, 240px) + 4px) !important;
 }
 
 /* Ensure 3 module columns are strictly horizontal side-by-side */
@@ -14354,4 +14395,310 @@ body.in-pitch-match .container {
 #consumerSettingsModal,
 .consumer-settings-modal {
     z-index: 3000 !important;
+}
+
+
+/* ==========================================================================
+   Prompt 15: Clickable A/B Boxes, Multi-Tone Wizard & Micro-Adjustment Styles
+   ========================================================================== */
+.detailed-decision-prompt {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #e2e8f0;
+    text-align: center;
+    margin-bottom: 12px;
+}
+
+.ab-sequence-card.detailed-tone-box {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 18px 14px !important;
+    border-radius: 14px !important;
+    background: rgba(15, 23, 42, 0.85) !important;
+    border: 2px solid rgba(0, 240, 255, 0.28) !important;
+    cursor: pointer !important;
+    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    touch-action: manipulation !important;
+    text-align: center !important;
+    width: 100% !important;
+}
+
+.ab-sequence-card.detailed-tone-box:hover,
+.ab-sequence-card.detailed-tone-box:focus-visible {
+    border-color: #38bdf8 !important;
+    background: rgba(0, 240, 255, 0.12) !important;
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(0, 240, 255, 0.22) !important;
+}
+
+.ab-sequence-card.detailed-tone-box:active {
+    transform: scale(0.97) !important;
+}
+
+.ab-sequence-card.detailed-tone-box.is-playing {
+    border-color: #f59e0b !important;
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.4) !important;
+    background: rgba(245, 158, 11, 0.08) !important;
+}
+
+.ab-box-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 6px;
+}
+
+.ab-tap-hint {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.ab-tone-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffffff;
+    margin: 6px 0 2px 0;
+}
+
+.detailed-other-options-wrap {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.detailed-other-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    display: block;
+    margin-bottom: 8px;
+    text-align: center;
+}
+
+.detailed-other-buttons-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.detailed-secondary-choice-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--text-secondary);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.detailed-secondary-choice-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.detailed-secondary-choice-btn.detailed-replay-chip {
+    border-color: rgba(0, 240, 255, 0.35);
+    color: var(--primary-cyan);
+}
+
+/* Micro-adjustment controls */
+.micro-adjust-controls-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0;
+}
+
+.micro-nudge-btn {
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    color: #38bdf8;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    touch-action: manipulation;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.micro-nudge-btn:hover {
+    background: rgba(0, 240, 255, 0.22);
+    color: #ffffff;
+}
+
+/* Multi-Tone Discovery Card */
+.wizard-multi-tone-panel {
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(0, 240, 255, 0.2);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin: 12px 0;
+}
+
+.multi-tone-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.multi-tone-badge {
+    font-size: 10px;
+    font-weight: 800;
+    color: #f59e0b;
+    letter-spacing: 0.6px;
+}
+
+.multi-tone-subtitle {
+    font-size: 10.5px;
+    color: var(--text-muted);
+}
+
+.multi-tone-slots-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.multi-tone-slot {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.multi-tone-slot.active {
+    border-color: rgba(0, 240, 255, 0.4);
+    background: rgba(0, 240, 255, 0.08);
+}
+
+.multi-tone-slot .slot-idx {
+    font-size: 9px;
+    color: var(--text-muted);
+    font-weight: 700;
+}
+
+.multi-tone-slot .slot-freq {
+    font-size: 12px;
+    color: #ffffff;
+}
+
+.btn-add-secondary-tone {
+    width: 100%;
+    padding: 7px 10px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px dashed rgba(245, 158, 11, 0.4);
+    color: #f59e0b;
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.btn-add-secondary-tone:hover {
+    background: rgba(245, 158, 11, 0.22);
+    color: #ffffff;
+}
+
+
+/* ==========================================================================
+   Prompt 16: That's It! That's My Match & Stage Explainer Styling
+   ========================================================================== */
+.detailed-stage-explainer-card {
+    background: rgba(0, 240, 255, 0.06);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+}
+
+.stage-explainer-badge {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--primary-cyan);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+
+.stage-explainer-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 4px;
+}
+
+.stage-explainer-desc {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+.direct-match-cta-wrap {
+    text-align: center;
+    margin: 4px 0 14px 0;
+}
+
+.btn-direct-match-found {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 10px 16px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(6, 182, 212, 0.25) 100%);
+    border: 1.5px solid #10b981;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 800;
+    border-radius: 10px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25);
+    transition: all 0.2s ease;
+    touch-action: manipulation;
+}
+
+.btn-direct-match-found:hover {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.4) 0%, rgba(6, 182, 212, 0.4) 100%);
+    border-color: #34d399;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+}
+
+.btn-card-exact-shortcut {
+    margin-top: 8px;
+    padding: 4px 8px;
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #34d399;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.btn-card-exact-shortcut:hover {
+    background: rgba(16, 185, 129, 0.3);
+    color: #ffffff;
 }

@@ -1249,7 +1249,9 @@ class TinnitusAudioEngine {
         this.noiseFilters = [];
         if (this.noiseGain) {
             try { this.noiseGain.disconnect(); } catch (e) {}
+            this.noiseGain = null;
         }
+        this.activeNoiseType = null;
         if (this.reverbGain) {
             try { this.reverbGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.02); } catch(e) {}
         }

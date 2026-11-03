@@ -3184,109 +3184,116 @@ const analyzerContainer = document.getElementById('stickyAnalyzer');
 // - Bottom grab (#analyzerResizeGrip): resizes BOTH canvases with hard ceiling (100px - 220px)
 // - Seamless follow: content underneath tracks in 1:1 real-time without initial scrolling
 function initRefinedVisualizerResizing() {
-const FIXED_CHROME_H = 74; // top bar (26px) + split divider (18px) + labels (16px) + bottom grab (24px)
+    const FIXED_CHROME_H = 106; // top bar (30px) + split grip (22px) + labels (18px) + bottom grip (26px) + padding (10px)
 
-let currentPanelH = parseFloat(localStorage.getItem('tinieAnalyzerH')) || 160;
-currentPanelH = Math.max(100, Math.min(220, currentPanelH)); // strict 220px max ceiling
-document.documentElement.style.setProperty('--analyzerH', `${Math.round(currentPanelH)}px`);
+    const getMinPanelH = () => 130;
+    const getMaxPanelH = () => Math.min(Math.round(window.innerHeight * 0.65), 520);
 
-let splitRatio = parseFloat(localStorage.getItem('tinieSplitRatio')) || 0.55;
-splitRatio = Math.max(0.2, Math.min(0.8, splitRatio));
+    // Initial panel height: read saved height or default to comfortable 240px
+    let savedH = parseFloat(localStorage.getItem('tinieAnalyzerH')) || 240;
+    let currentPanelH = Math.max(getMinPanelH(), Math.min(getMaxPanelH(), savedH));
+    document.documentElement.style.setProperty('--analyzerH', `${Math.round(currentPanelH)}px`);
 
-function syncCanvasHeights() {
-    const availCanvasH = Math.max(30, currentPanelH - FIXED_CHROME_H);
-    const waterfallH = Math.max(15, Math.round(availCanvasH * splitRatio));
-    const spectrumH = Math.max(15, availCanvasH - waterfallH);
-    document.documentElement.style.setProperty('--waterfallH', `${Math.round(waterfallH)}px`);
-    document.documentElement.style.setProperty('--spectrumH', `${Math.round(spectrumH)}px`);
+    let splitRatio = parseFloat(localStorage.getItem('tinieSplitRatio')) || 0.58;
+    splitRatio = Math.max(0.15, Math.min(0.85, splitRatio));
+
+    function syncCanvasHeights() {
+        const availCanvasH = Math.max(40, currentPanelH - FIXED_CHROME_H);
+        const waterfallH = Math.max(20, Math.round(availCanvasH * splitRatio));
+        const spectrumH = Math.max(20, availCanvasH - waterfallH);
+        document.documentElement.style.setProperty('--waterfallH', `${Math.round(waterfallH)}px`);
+        document.documentElement.style.setProperty('--spectrumH', `${Math.round(spectrumH)}px`);
+        document.documentElement.style.setProperty('--analyzerH', `${Math.round(currentPanelH)}px`);
+    }
+    syncCanvasHeights();
+
+    // A. Middle Grab (#analyzerSplitGrip): ONLY balances Waterfall (top) vs Spectrum (bottom)
+    const splitGrip = document.getElementById('analyzerSplitGrip');
+    if (splitGrip) {
+        splitGrip.addEventListener('pointerdown', event => {
+            event.preventDefault();
+            const startY = event.clientY;
+            const startRatio = splitRatio;
+            try { splitGrip.setPointerCapture(event.pointerId); } catch (_) {}
+            splitGrip.classList.add('is-dragging');
+
+            const splitHint = document.getElementById('splitGripHint');
+            const onMove = moveEvent => {
+                const deltaY = moveEvent.clientY - startY;
+                const currentAvail = Math.max(40, currentPanelH - FIXED_CHROME_H);
+                const deltaRatio = deltaY / currentAvail;
+                splitRatio = Math.max(0.15, Math.min(0.85, startRatio + deltaRatio));
+                syncCanvasHeights();
+                
+                const wH = Math.round(currentAvail * splitRatio);
+                const sH = Math.round(currentAvail - wH);
+                if (splitHint) {
+                    splitHint.textContent = `Waterfall ${wH}px ↕ Spectrum ${sH}px`;
+                }
+                if (typeof analyzerResizeHandler === 'function') analyzerResizeHandler();
+            };
+
+            const onUp = () => {
+                splitGrip.classList.remove('is-dragging');
+                if (splitHint) splitHint.textContent = 'Waterfall ↕ Spectrum';
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onUp);
+                window.removeEventListener('pointercancel', onUp);
+                try { 
+                    localStorage.setItem('tinieSplitRatio', String(splitRatio));
+                } catch (_) {}
+                if (typeof analyzerResizeHandler === 'function') analyzerResizeHandler();
+            };
+
+            window.addEventListener('pointermove', onMove, { passive: false });
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onUp);
+        });
+    }
+
+    // B. Bottom Grab (#analyzerResizeGrip): Resizes BOTH canvases (stretches visualizer down/up)
+    const bottomGrip = document.getElementById('analyzerResizeGrip');
+    if (bottomGrip) {
+        bottomGrip.addEventListener('pointerdown', event => {
+            event.preventDefault();
+            const startY = event.clientY;
+            const startTotalH = currentPanelH;
+            const maxH = getMaxPanelH();
+            const minH = getMinPanelH();
+            try { bottomGrip.setPointerCapture(event.pointerId); } catch (_) {}
+            bottomGrip.classList.add('is-dragging');
+
+            const resizeHint = document.getElementById('resizePanelHint');
+            const onMove = moveEvent => {
+                const deltaY = moveEvent.clientY - startY;
+                currentPanelH = Math.max(minH, Math.min(maxH, startTotalH + deltaY));
+                syncCanvasHeights();
+
+                if (resizeHint) {
+                    resizeHint.textContent = `↕ Visualizer: ${Math.round(currentPanelH)}px`;
+                }
+                if (typeof analyzerResizeHandler === 'function') analyzerResizeHandler();
+            };
+
+            const onUp = () => {
+                bottomGrip.classList.remove('is-dragging');
+                if (resizeHint) resizeHint.textContent = '↕ Drag to Resize Visualizer';
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onUp);
+                window.removeEventListener('pointercancel', onUp);
+                try { 
+                    localStorage.setItem('tinieAnalyzerH', String(Math.round(currentPanelH)));
+                } catch (_) {}
+                if (typeof analyzerResizeHandler === 'function') analyzerResizeHandler();
+            };
+
+            window.addEventListener('pointermove', onMove, { passive: false });
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onUp);
+        });
+    }
 }
-syncCanvasHeights();
 
-// A. Middle Grab (#analyzerSplitGrip): ONLY balances Waterfall (top) vs Spectrum (bottom)
-if (analyzerSplitGrip && analyzerContainer) {
-    analyzerSplitGrip.addEventListener('pointerdown', event => {
-        event.preventDefault();
-        const startY = event.clientY;
-        const startRatio = splitRatio;
-        try { analyzerSplitGrip.setPointerCapture(event.pointerId); } catch (_) {}
-        analyzerSplitGrip.classList.add('is-dragging');
-
-        const splitHint = document.getElementById('splitGripHint');
-        const onMove = moveEvent => {
-            const deltaY = moveEvent.clientY - startY;
-            const currentAvail = Math.max(30, currentPanelH - FIXED_CHROME_H);
-            const deltaRatio = deltaY / currentAvail;
-            splitRatio = Math.max(0.2, Math.min(0.8, startRatio + deltaRatio));
-            syncCanvasHeights();
-            
-            const wH = Math.round(currentAvail * splitRatio);
-            const sH = Math.round(currentAvail - wH);
-            if (splitHint) {
-                splitHint.textContent = `Waterfall ${wH}px ↕ Spectrum ${sH}px`;
-            }
-            if (analyzerResizeHandler) analyzerResizeHandler();
-        };
-
-        const onUp = () => {
-            analyzerSplitGrip.classList.remove('is-dragging');
-            if (splitHint) splitHint.textContent = 'Waterfall ↕ Spectrum';
-            analyzerSplitGrip.removeEventListener('pointermove', onMove);
-            analyzerSplitGrip.removeEventListener('pointerup', onUp);
-            analyzerSplitGrip.removeEventListener('pointercancel', onUp);
-            try { 
-                localStorage.setItem('tinieSplitRatio', String(splitRatio));
-            } catch (_) {}
-            if (analyzerResizeHandler) analyzerResizeHandler();
-        };
-
-        analyzerSplitGrip.addEventListener('pointermove', onMove);
-        analyzerSplitGrip.addEventListener('pointerup', onUp);
-        analyzerSplitGrip.addEventListener('pointercancel', onUp);
-    });
-}
-
-// B. Bottom Grab (#analyzerResizeGrip): resizes BOTH canvases with seamless follow
-const analyzerBottomResizeGrip = document.getElementById('analyzerResizeGrip');
-if (analyzerBottomResizeGrip && analyzerContainer) {
-    analyzerBottomResizeGrip.addEventListener('pointerdown', event => {
-        event.preventDefault();
-        const startY = event.clientY;
-        const startTotalH = currentPanelH;
-        try { analyzerBottomResizeGrip.setPointerCapture(event.pointerId); } catch (_) {}
-        analyzerBottomResizeGrip.classList.add('is-dragging');
-
-        const resizeHint = document.getElementById('resizePanelHint');
-        const onMove = moveEvent => {
-            const deltaY = moveEvent.clientY - startY;
-            currentPanelH = Math.max(100, Math.min(220, startTotalH + deltaY));
-            document.documentElement.style.setProperty('--analyzerH', `${Math.round(currentPanelH)}px`);
-            syncCanvasHeights();
-
-            if (resizeHint) {
-                resizeHint.textContent = `↕ Visualizer: ${Math.round(currentPanelH)}px (Both Canvases)`;
-            }
-            if (analyzerResizeHandler) analyzerResizeHandler();
-        };
-
-        const onUp = () => {
-            analyzerBottomResizeGrip.classList.remove('is-dragging');
-            if (resizeHint) resizeHint.textContent = '↕ Drag to Resize Visualizer';
-            analyzerBottomResizeGrip.removeEventListener('pointermove', onMove);
-            analyzerBottomResizeGrip.removeEventListener('pointerup', onUp);
-            analyzerBottomResizeGrip.removeEventListener('pointercancel', onUp);
-            try { 
-                localStorage.setItem('tinieAnalyzerH', String(Math.round(currentPanelH)));
-            } catch (_) {}
-            if (analyzerResizeHandler) analyzerResizeHandler();
-        };
-
-        analyzerBottomResizeGrip.addEventListener('pointermove', onMove);
-        analyzerBottomResizeGrip.addEventListener('pointerup', onUp);
-        analyzerBottomResizeGrip.addEventListener('pointercancel', onUp);
-    });
-}
-}
-initRefinedVisualizerResizing();
 
 // Pinned Settings Button in Visualizer Top Bar
 const btnAnalyzerSettings = document.getElementById('btnAnalyzerSettings');
@@ -3387,6 +3394,19 @@ let activeBinauralDragIndex = -1;
 let hoverBinauralPointIndex = -1;
 let hoverBinauralLineTime = -1;
 let hoverBinauralLineBeat = -1;
+let selectedBinauralPointIndex = -1;
+
+function updateBinauralDeletePointBtn() {
+    const btn = document.getElementById('binauralDeleteWaypointBtn');
+    if (!btn) return;
+    if (selectedBinauralPointIndex > 0 && selectedBinauralPointIndex < binauralWaypoints.length - 1) {
+        btn.style.display = 'inline-flex';
+        btn.textContent = '× Delete Point ' + (selectedBinauralPointIndex + 1);
+        btn.title = 'Remove selected waypoint (' + binauralWaypoints[selectedBinauralPointIndex].beat.toFixed(1) + ' Hz)';
+    } else {
+        btn.style.display = 'none';
+    }
+}
 let binauralCanvasListenersAttached = false;
 
 function resetBinauralWaypointsForProgram(program) {
@@ -3479,14 +3499,25 @@ function drawBinauralCurveGraph() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    if (canvas.width !== 560 || canvas.height !== 135) {
-        canvas.width = 560;
-        canvas.height = 135;
+    // High-DPI (Retina) scaling for crystal-sharp rendering
+    const dpr = Math.max(window.devicePixelRatio || 1, 1);
+    const rect = canvas.getBoundingClientRect();
+    const cssWidth = (rect && rect.width > 50) ? Math.round(rect.width) : (canvas.clientWidth || 560);
+    const cssHeight = 135;
+
+    const physicalWidth = Math.round(cssWidth * dpr);
+    const physicalHeight = Math.round(cssHeight * dpr);
+
+    if (canvas.width !== physicalWidth || canvas.height !== physicalHeight) {
+        canvas.width = physicalWidth;
+        canvas.height = physicalHeight;
     }
 
-    const width = canvas.width;
-    const height = canvas.height;
-    ctx.clearRect(0, 0, width, height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+    const width = cssWidth;
+    const height = cssHeight;
 
     const { program, duration, curveType, baseCarrier, startBeat, endBeat, progName } = getBinauralProgramParams();
 
@@ -3525,11 +3556,11 @@ function drawBinauralCurveGraph() {
     const pRight = 18;
     const pTop = 14;
     const pBottom = 22;
-    const plotW = width - pLeft - pRight;
-    const plotH = height - pTop - pBottom;
+    const plotW = Math.max(10, width - pLeft - pRight);
+    const plotH = Math.max(10, height - pTop - pBottom);
 
     // 1. Draw Brainwave Background Bands & Guides
-    ctx.font = "bold 9px Consolas, monospace";
+    ctx.font = "bold 9px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
     BRAINWAVE_BANDS.forEach(band => {
         const yTopBand = binauralBeatToY(band.max, pTop, plotH);
         const yBottomBand = binauralBeatToY(band.min, pTop, plotH);
@@ -3555,12 +3586,12 @@ function drawBinauralCurveGraph() {
     // 2. Draw Vertical Time Grid Lines
     const timeDivisions = [0, 0.25, 0.5, 0.75, 1.0];
     ctx.textAlign = "center";
-    ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
-    ctx.font = "9px Consolas, monospace";
+    ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
+    ctx.font = "9px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
 
     timeDivisions.forEach(frac => {
         const gx = pLeft + frac * plotW;
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.07)";
         ctx.lineWidth = 1;
         ctx.setLineDash([2, 3]);
         ctx.beginPath();
@@ -3574,7 +3605,7 @@ function drawBinauralCurveGraph() {
     });
 
     // 3. Compute High-Resolution Multi-Segment Curve Points
-    const curveSamples = 120;
+    const curveSamples = Math.max(120, Math.round(plotW / 2));
     const curvePoints = [];
     for (let i = 0; i <= curveSamples; i++) {
         const t = i / curveSamples;
@@ -3586,7 +3617,7 @@ function drawBinauralCurveGraph() {
 
     // 4. Fill Area Under Curve
     const fillGrad = ctx.createLinearGradient(0, pTop, 0, pTop + plotH);
-    fillGrad.addColorStop(0, "rgba(0, 240, 255, 0.26)");
+    fillGrad.addColorStop(0, "rgba(0, 240, 255, 0.25)");
     fillGrad.addColorStop(0.65, "rgba(52, 211, 153, 0.12)");
     fillGrad.addColorStop(1, "rgba(0, 240, 255, 0.01)");
 
@@ -3614,8 +3645,8 @@ function drawBinauralCurveGraph() {
     }
     ctx.strokeStyle = strokeGrad;
     ctx.lineWidth = 2.5;
-    ctx.shadowColor = "rgba(0, 240, 255, 0.55)";
-    ctx.shadowBlur = 8;
+    ctx.shadowColor = "rgba(0, 240, 255, 0.5)";
+    ctx.shadowBlur = 6;
     ctx.stroke();
     ctx.shadowBlur = 0;
 
@@ -3624,7 +3655,7 @@ function drawBinauralCurveGraph() {
         const ghostX = pLeft + hoverBinauralLineTime * plotW;
         const ghostY = binauralBeatToY(hoverBinauralLineBeat, pTop, plotH);
 
-        ctx.strokeStyle = "rgba(0, 240, 255, 0.85)";
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.9)";
         ctx.lineWidth = 1.5;
         ctx.setLineDash([2, 2]);
         ctx.beginPath();
@@ -3637,8 +3668,8 @@ function drawBinauralCurveGraph() {
         ctx.arc(ghostX, ghostY, 3.5, 0, Math.PI * 2);
         ctx.fill();
 
-        const hintText = `+ Click to add step (${hoverBinauralLineBeat.toFixed(1)} Hz)`;
-        ctx.font = "bold 9px Consolas, monospace";
+        const hintText = `+ Tap to add point (${hoverBinauralLineBeat.toFixed(1)} Hz)`;
+        ctx.font = "bold 9px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
         ctx.fillStyle = "#00f0ff";
         ctx.textAlign = "center";
         const hintY = ghostY > pTop + 24 ? ghostY - 12 : ghostY + 18;
@@ -3651,55 +3682,73 @@ function drawBinauralCurveGraph() {
         const py = binauralBeatToY(pt.beat, pTop, plotH);
         const band = getBrainwaveBand(pt.beat);
         const isHovered = (idx === hoverBinauralPointIndex) || (idx === activeBinauralDragIndex);
+        const isSelected = (idx === selectedBinauralPointIndex);
 
-        // Outer Halo Ring
-        ctx.beginPath();
-        ctx.arc(px, py, isHovered ? 9 : 6.5, 0, Math.PI * 2);
-        ctx.fillStyle = isHovered ? "rgba(0, 240, 255, 0.35)" : "rgba(0, 240, 255, 0.15)";
-        ctx.fill();
+        if (isSelected) {
+            // Selected glowing pulsing accent ring
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(px, py, 11, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 240, 255, 0.35)";
+            ctx.fill();
+            ctx.strokeStyle = "#00f0ff";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([3, 2]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+        } else {
+            // Outer Halo Ring
+            ctx.beginPath();
+            ctx.arc(px, py, isHovered ? 9 : 6.5, 0, Math.PI * 2);
+            ctx.fillStyle = isHovered ? "rgba(0, 240, 255, 0.35)" : "rgba(0, 240, 255, 0.15)";
+            ctx.fill();
+        }
 
         // Solid Boundary Ring
         ctx.beginPath();
-        ctx.arc(px, py, isHovered ? 5.5 : 4.5, 0, Math.PI * 2);
-        ctx.strokeStyle = isHovered ? "#ffffff" : band.color;
-        ctx.lineWidth = 2;
+        ctx.arc(px, py, isSelected ? 6.5 : (isHovered ? 5.5 : 4.5), 0, Math.PI * 2);
+        ctx.strokeStyle = isSelected ? "#00f0ff" : (isHovered ? "#ffffff" : band.color);
+        ctx.lineWidth = isSelected ? 2.5 : 2;
         ctx.stroke();
 
         // Inner Dot
         ctx.beginPath();
-        ctx.arc(px, py, 2.5, 0, Math.PI * 2);
-        ctx.fillStyle = isHovered ? "#00f0ff" : "#ffffff";
+        ctx.arc(px, py, isSelected ? 3.5 : 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = isSelected ? "#ffffff" : (isHovered ? "#00f0ff" : "#ffffff");
         ctx.fill();
 
         // Label above or below handle
-        ctx.font = "bold 9px Consolas, monospace";
-        ctx.fillStyle = band.color;
+        ctx.font = "bold 9px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+        ctx.fillStyle = isSelected ? "#00f0ff" : band.color;
         ctx.textAlign = "center";
-        const labelY = py > pTop + 20 ? py - 8 : py + 15;
+        const labelY = py > pTop + 20 ? py - (isSelected ? 10 : 8) : py + (isSelected ? 17 : 15);
         ctx.fillText(`${pt.beat.toFixed(1)} Hz`, px, labelY);
 
-        // Tooltip pill for actively hovered or dragged waypoint
-        if (isHovered) {
+        // Tooltip pill for actively hovered, dragged or selected waypoint
+        if (isHovered || isSelected) {
             const minAtPoint = (pt.time * duration).toFixed(1);
-            const tooltipStr = `Point ${idx + 1}: ${minAtPoint}m · ${pt.beat.toFixed(1)} Hz (${band.name})`;
-            const tooltipY = py > pTop + 36 ? py - 20 : py + 26;
+            const tooltipStr = isSelected
+                ? `Selected Pt ${idx + 1}: ${minAtPoint}m · ${pt.beat.toFixed(1)} Hz (${band.name}) · Tap again to deselect`
+                : `Point ${idx + 1}: ${minAtPoint}m · ${pt.beat.toFixed(1)} Hz (${band.name})`;
+            const tooltipY = py > pTop + 36 ? py - 22 : py + 26;
 
             ctx.save();
-            ctx.font = "bold 10px Consolas, monospace";
+            ctx.font = "bold 10px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
             const textW = ctx.measureText(tooltipStr).width;
             const tX = Math.max(pLeft + textW / 2 + 4, Math.min(width - textW / 2 - 8, px));
 
-            ctx.fillStyle = "rgba(4, 10, 18, 0.92)";
-            ctx.strokeStyle = "rgba(0, 240, 255, 0.6)";
-            ctx.lineWidth = 1;
+            ctx.fillStyle = "rgba(4, 10, 18, 0.94)";
+            ctx.strokeStyle = isSelected ? "#00f0ff" : "rgba(0, 240, 255, 0.6)";
+            ctx.lineWidth = isSelected ? 1.5 : 1;
             ctx.beginPath();
-            ctx.roundRect(tX - textW / 2 - 6, tooltipY - 11, textW + 12, 18, 4);
+            ctx.roundRect(tX - textW / 2 - 6, tooltipY - 11, textW + 12, 19, 4);
             ctx.fill();
             ctx.stroke();
 
-            ctx.fillStyle = "#ffffff";
+            ctx.fillStyle = isSelected ? "#00f0ff" : "#ffffff";
             ctx.textAlign = "center";
-            ctx.fillText(tooltipStr, tX, tooltipY + 2);
+            ctx.fillText(tooltipStr, tX, tooltipY + 2.5);
             ctx.restore();
         }
     });
@@ -3707,13 +3756,11 @@ function drawBinauralCurveGraph() {
     // 8. Update Step Breakdown Chips below canvas
     updateBinauralStepChips(duration);
 
-    // 9. Attach Interactive Handlers if not already done
-    setupBinauralCanvasInteractions(canvas);
+    // 9. Update Delete Point Button state
+    updateBinauralDeletePointBtn();
 
-    // Keep spacious workshop canvas in sync if present
-    if (typeof drawCustomBinauralBigCanvas === 'function') {
-        drawCustomBinauralBigCanvas();
-    }
+    // 10. Attach Interactive Handlers if not already done
+    setupBinauralCanvasInteractions(canvas);
 }
 
 function updateBinauralStepChips(duration) {
@@ -3734,18 +3781,59 @@ function updateBinauralStepChips(duration) {
         const b0 = getBrainwaveBand(p0.beat);
         const b1 = getBrainwaveBand(p1.beat);
         const spanMin = t1 - t0;
+        const isSelected = (selectedBinauralPointIndex === i || selectedBinauralPointIndex === i + 1);
 
         html += `
-            <div class="binaural-step-chip" data-step="${i}" title="Step ${i + 1}: ${t0} to ${t1} min (${spanMin}m) · Glides from ${p0.beat.toFixed(1)} Hz (${b0.name}) to ${p1.beat.toFixed(1)} Hz (${b1.name})">
+            <div class="binaural-step-chip ${isSelected ? 'selected active' : ''}" data-step="${i}" title="Step ${i + 1}: ${t0} to ${t1} min (${spanMin}m) · Tap to select waypoint">
                 <span style="font-weight: 700; color: #fff;">Step ${i + 1}</span>
                 <span style="color: var(--text-muted);">${t0}–${t1}m</span>
-                <span style="color: ${b0.color};">${p0.beat.toFixed(1)}</span>
+                <span style="color: ${b0.color};" class="chip-pt-label" data-point-idx="${i}">${p0.beat.toFixed(1)}</span>
                 <span style="color: var(--text-muted);">→</span>
-                <span style="color: ${b1.color};">${p1.beat.toFixed(1)} Hz</span>
+                <span style="color: ${b1.color};" class="chip-pt-label" data-point-idx="${i + 1}">${p1.beat.toFixed(1)} Hz</span>
+                ${(i > 0) ? `<button type="button" class="btn-step-chip-delete" data-del-point="${i}" title="Delete Point ${i + 1}">&times;</button>` : ''}
             </div>
         `;
     }
     container.innerHTML = html;
+
+    if (!container.__wired) {
+        container.__wired = true;
+        container.addEventListener('click', (e) => {
+            const delBtn = e.target.closest('.btn-step-chip-delete');
+            if (delBtn) {
+                e.stopPropagation();
+                const delIdx = parseInt(delBtn.getAttribute('data-del-point'), 10);
+                if (delIdx > 0 && delIdx < binauralWaypoints.length - 1) {
+                    binauralWaypoints.splice(delIdx, 1);
+                    selectedBinauralPointIndex = -1;
+                    updateBinauralDeletePointBtn();
+                    drawBinauralCurveGraph();
+                    updateTherapyMix();
+                }
+                return;
+            }
+
+            const ptLabel = e.target.closest('.chip-pt-label');
+            if (ptLabel) {
+                const ptIdx = parseInt(ptLabel.getAttribute('data-point-idx'), 10);
+                if (!isNaN(ptIdx)) {
+                    selectedBinauralPointIndex = (selectedBinauralPointIndex === ptIdx) ? -1 : ptIdx;
+                    updateBinauralDeletePointBtn();
+                    drawBinauralCurveGraph();
+                    return;
+                }
+            }
+
+            const chip = e.target.closest('.binaural-step-chip');
+            if (chip) {
+                const stepIdx = parseInt(chip.getAttribute('data-step'), 10);
+                const targetPt = (stepIdx + 1 < binauralWaypoints.length) ? stepIdx + 1 : stepIdx;
+                selectedBinauralPointIndex = (selectedBinauralPointIndex === targetPt) ? -1 : targetPt;
+                updateBinauralDeletePointBtn();
+                drawBinauralCurveGraph();
+            }
+        });
+    }
 }
 
 function setupBinauralCanvasInteractions(canvas) {
@@ -3761,17 +3849,20 @@ function setupBinauralCanvasInteractions(canvas) {
         const rect = canvas.getBoundingClientRect();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        const scaleX = canvas.width / rect.width;
-        const scaleY = canvas.height / rect.height;
+        const curW = (rect && rect.width > 50) ? rect.width : (canvas.clientWidth || 560);
+        const curH = (rect && rect.height > 50) ? rect.height : 135;
         return {
-            x: (clientX - rect.left) * scaleX,
-            y: (clientY - rect.top) * scaleY
+            x: Math.max(0, Math.min(curW, clientX - rect.left)),
+            y: Math.max(0, Math.min(curH, clientY - rect.top))
         };
     };
 
-    const findWaypointAt = (pos, hitRadius = 12) => {
-        const plotW = canvas.width - pLeft - pRight;
-        const plotH = canvas.height - pTop - pBottom;
+    const findWaypointAt = (pos, hitRadius = 15) => {
+        const rect = canvas.getBoundingClientRect();
+        const curW = (rect && rect.width > 50) ? rect.width : (canvas.clientWidth || 560);
+        const curH = (rect && rect.height > 50) ? rect.height : 135;
+        const plotW = Math.max(10, curW - pLeft - pRight);
+        const plotH = Math.max(10, curH - pTop - pBottom);
         for (let i = 0; i < binauralWaypoints.length; i++) {
             const pt = binauralWaypoints[i];
             const px = pLeft + pt.time * plotW;
@@ -3783,8 +3874,11 @@ function setupBinauralCanvasInteractions(canvas) {
     };
 
     const handlePointerMove = (pos) => {
-        const plotW = canvas.width - pLeft - pRight;
-        const plotH = canvas.height - pTop - pBottom;
+        const rect = canvas.getBoundingClientRect();
+        const curW = (rect && rect.width > 50) ? rect.width : (canvas.clientWidth || 560);
+        const curH = (rect && rect.height > 50) ? rect.height : 135;
+        const plotW = Math.max(10, curW - pLeft - pRight);
+        const plotH = Math.max(10, curH - pTop - pBottom);
         const curveType = document.getElementById('binauralCurveType')?.value || 'relaxed';
 
         if (activeBinauralDragIndex >= 0) {
@@ -3807,7 +3901,7 @@ function setupBinauralCanvasInteractions(canvas) {
             return;
         }
 
-        const hitIdx = findWaypointAt(pos, 10);
+        const hitIdx = findWaypointAt(pos, 12);
         if (hitIdx >= 0) {
             hoverBinauralPointIndex = hitIdx;
             hoverBinauralLineTime = -1;
@@ -3824,7 +3918,7 @@ function setupBinauralCanvasInteractions(canvas) {
             const cy = binauralBeatToY(beatAtT, pTop, plotH);
             const distToLine = Math.abs(pos.y - cy);
 
-            if (distToLine <= 14) {
+            if (distToLine <= 16) {
                 hoverBinauralLineTime = t;
                 hoverBinauralLineBeat = beatAtT;
                 canvas.style.cursor = 'crosshair';
@@ -3849,36 +3943,62 @@ function setupBinauralCanvasInteractions(canvas) {
             return;
         }
 
-        const plotW = canvas.width - pLeft - pRight;
-        const plotH = canvas.height - pTop - pBottom;
+        const rect = canvas.getBoundingClientRect();
+        const curW = (rect && rect.width > 50) ? rect.width : (canvas.clientWidth || 560);
+        const curH = (rect && rect.height > 50) ? rect.height : 135;
+        const plotW = Math.max(10, curW - pLeft - pRight);
+        const plotH = Math.max(10, curH - pTop - pBottom);
 
-        const hitIdx = findWaypointAt(pos, 12);
+        const hitIdx = findWaypointAt(pos, 15);
         if (hitIdx >= 0) {
+            // Selecting / deselecting waypoint
+            if (selectedBinauralPointIndex === hitIdx) {
+                selectedBinauralPointIndex = -1;
+            } else {
+                selectedBinauralPointIndex = hitIdx;
+            }
             activeBinauralDragIndex = hitIdx;
             canvas.style.cursor = 'grabbing';
+            updateBinauralDeletePointBtn();
             drawBinauralCurveGraph();
             return;
         }
 
-        if (pos.x >= pLeft && pos.x <= pLeft + plotW) {
-            const t = Math.max(0.04, Math.min(0.96, (pos.x - pLeft) / plotW));
-            const newBeat = yToBinauralBeat(pos.y, pTop, plotH);
-            const newPt = { time: Math.round(t * 1000) / 1000, beat: newBeat };
-
-            binauralWaypoints.push(newPt);
-            binauralWaypoints.sort((a, b) => a.time - b.time);
-            activeBinauralDragIndex = binauralWaypoints.indexOf(newPt);
-            canvas.style.cursor = 'grabbing';
-
-            const progSel = document.getElementById('binauralProgramSelect');
-            if (progSel && progSel.value !== 'custom') {
-                progSel.value = 'custom';
-                const customBox = document.getElementById('binauralCustomInputs');
-                if (customBox) customBox.hidden = false;
-            }
-
+        // Tapped outside any waypoint: deselect currently selected point
+        if (selectedBinauralPointIndex >= 0) {
+            selectedBinauralPointIndex = -1;
+            updateBinauralDeletePointBtn();
             drawBinauralCurveGraph();
-            updateTherapyMix();
+        }
+
+        // If tapping along curve, add a new waypoint
+        if (pos.x >= pLeft && pos.x <= pLeft + plotW) {
+            const curveType = document.getElementById('binauralCurveType')?.value || 'relaxed';
+            const t = Math.max(0.04, Math.min(0.96, (pos.x - pLeft) / plotW));
+            const beatAtT = evaluateBinauralCurveAt(t, binauralWaypoints, curveType);
+            const cy = binauralBeatToY(beatAtT, pTop, plotH);
+            const distToLine = Math.abs(pos.y - cy);
+
+            if (distToLine <= 24) {
+                const newBeat = yToBinauralBeat(pos.y, pTop, plotH);
+                const newPt = { time: Math.round(t * 1000) / 1000, beat: newBeat };
+
+                binauralWaypoints.push(newPt);
+                binauralWaypoints.sort((a, b) => a.time - b.time);
+                const newIdx = binauralWaypoints.indexOf(newPt);
+                selectedBinauralPointIndex = newIdx;
+                activeBinauralDragIndex = newIdx;
+                canvas.style.cursor = 'grabbing';
+
+                const progSel = document.getElementById('binauralProgramSelect');
+                if (progSel && progSel.value !== 'custom') {
+                    progSel.value = 'custom';
+                }
+
+                updateBinauralDeletePointBtn();
+                drawBinauralCurveGraph();
+                updateTherapyMix();
+            }
         }
     };
 
@@ -3910,10 +4030,12 @@ function setupBinauralCanvasInteractions(canvas) {
             return;
         }
         const pos = getCanvasPos(e);
-        const hitIdx = findWaypointAt(pos, 12);
+        const hitIdx = findWaypointAt(pos, 15);
         if (hitIdx > 0 && hitIdx < binauralWaypoints.length - 1) {
             binauralWaypoints.splice(hitIdx, 1);
+            selectedBinauralPointIndex = -1;
             hoverBinauralPointIndex = -1;
+            updateBinauralDeletePointBtn();
             drawBinauralCurveGraph();
             updateTherapyMix();
         }
@@ -3926,10 +4048,12 @@ function setupBinauralCanvasInteractions(canvas) {
             return;
         }
         const pos = getCanvasPos(e);
-        const hitIdx = findWaypointAt(pos, 12);
+        const hitIdx = findWaypointAt(pos, 15);
         if (hitIdx > 0 && hitIdx < binauralWaypoints.length - 1) {
             binauralWaypoints.splice(hitIdx, 1);
+            selectedBinauralPointIndex = -1;
             hoverBinauralPointIndex = -1;
+            updateBinauralDeletePointBtn();
             drawBinauralCurveGraph();
             updateTherapyMix();
         }
@@ -3949,6 +4073,23 @@ function setupBinauralCanvasInteractions(canvas) {
         e.preventDefault();
         handlePointerUp();
     }, { passive: false });
+
+    const deleteBtn = document.getElementById('binauralDeleteWaypointBtn');
+    if (deleteBtn) {
+        deleteBtn.addEventListener('click', () => {
+            if (typeof TiniePro !== 'undefined' && !TiniePro.isUnlocked()) {
+                TiniePro.showPaywall('Audacity-Style Binaural Waypoints');
+                return;
+            }
+            if (selectedBinauralPointIndex > 0 && selectedBinauralPointIndex < binauralWaypoints.length - 1) {
+                binauralWaypoints.splice(selectedBinauralPointIndex, 1);
+                selectedBinauralPointIndex = -1;
+                updateBinauralDeletePointBtn();
+                drawBinauralCurveGraph();
+                updateTherapyMix();
+            }
+        });
+    }
 
     const addBtn = document.getElementById('binauralAddWaypointBtn');
     if (addBtn) {
@@ -3973,14 +4114,14 @@ function setupBinauralCanvasInteractions(canvas) {
 
             binauralWaypoints.push({ time: midT, beat: midBeat });
             binauralWaypoints.sort((a, b) => a.time - b.time);
+            selectedBinauralPointIndex = binauralWaypoints.findIndex(p => p.time === midT);
 
             const progSel = document.getElementById('binauralProgramSelect');
             if (progSel && progSel.value !== 'custom') {
                 progSel.value = 'custom';
-                const customBox = document.getElementById('binauralCustomInputs');
-                if (customBox) customBox.hidden = false;
             }
 
+            updateBinauralDeletePointBtn();
             drawBinauralCurveGraph();
             updateTherapyMix();
         });
@@ -3995,10 +4136,18 @@ function setupBinauralCanvasInteractions(canvas) {
             }
             const prog = document.getElementById('binauralProgramSelect')?.value || 'slow-down';
             resetBinauralWaypointsForProgram(prog);
+            selectedBinauralPointIndex = -1;
+            updateBinauralDeletePointBtn();
             drawBinauralCurveGraph();
             updateTherapyMix();
         });
     }
+
+    window.addEventListener('resize', () => {
+        if (document.getElementById('binauralCurveCanvas')) {
+            drawBinauralCurveGraph();
+        }
+    });
 }
 
 function syncBinauralProgramInputs() {
@@ -4015,9 +4164,6 @@ function syncBinauralProgramInputs() {
 
 function redrawAllBinauralCanvases() {
     drawBinauralCurveGraph();
-    if (typeof drawCustomBinauralBigCanvas === 'function') {
-        drawCustomBinauralBigCanvas();
-    }
 }
 
 // ==========================================================================
@@ -9459,6 +9605,9 @@ function initCRDurationControls() {
 
     // Stimulation Range Dropdown
     const therapyRangeSelect = document.getElementById('therapyRange');
+    if (therapyRangeSelect && (!therapyRangeSelect.value || !['0.1667', '0.25', '0.125', '0.0625', '0.5'].includes(therapyRangeSelect.value))) {
+        therapyRangeSelect.value = '0.1667';
+    }
     if (therapyRangeSelect) {
         therapyRangeSelect.addEventListener('change', () => {
             const pill = document.getElementById('therapyRangeReadout');
@@ -9641,6 +9790,64 @@ document.getElementById('btnSelectBedtime')?.addEventListener('click', () => {
     switchReliefJourneyTab('bedtime');
 });
 
+
+// Universal Clean Reset for Acoustic Studio / Create Mix
+function resetTherapySuiteToAllOff() {
+    // 1. Stop all comfort and running background audio
+    stopAllComfortAudio();
+    if (window.audio && typeof window.audio.stopAll === 'function') {
+        window.audio.stopAll();
+    }
+    if (window.gamma40 && typeof window.gamma40.stopSession === 'function') {
+        window.gamma40.stopSession();
+    }
+    window.activeOneClickPreset = null;
+
+    // 2. Reset all 3 suite module toggles to OFF
+    const noiseToggle = document.getElementById('masterNoiseToggle');
+    const crToggle = document.getElementById('masterTherapyToggle');
+    const binToggle = document.getElementById('masterBinauralToggle');
+
+    if (noiseToggle) noiseToggle.checked = false;
+    if (crToggle) crToggle.checked = false;
+    if (binToggle) binToggle.checked = false;
+
+    // 3. Reset visual indicator chips to OFF
+    const hintNoise = document.getElementById('hintNoise');
+    const hintCR = document.getElementById('hintCR');
+    const hintBinaural = document.getElementById('hintBinaural');
+
+    if (hintNoise) hintNoise.textContent = 'OFF';
+    if (hintCR) hintCR.textContent = 'OFF';
+    if (hintBinaural) hintBinaural.textContent = 'OFF';
+
+    // 4. Remove active visual border states on cards
+    ['btnToggleSuiteNoise', 'btnToggleSuiteCR', 'btnToggleSuiteBinaural'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('module-on', 'active');
+    });
+
+    // 5. Ensure stimulation range defaults to standard 1/6 octave
+    const therapyRangeSelect = document.getElementById('therapyRange');
+    if (therapyRangeSelect && (!therapyRangeSelect.value || therapyRangeSelect.value === 'undefined')) {
+        therapyRangeSelect.value = '0.1667';
+    }
+
+    // 6. Ensure sweep direction defaults to steady tone
+    const crSweep = document.getElementById('crSweepDirection');
+    if (crSweep && (!crSweep.value || crSweep.value === 'undefined')) {
+        crSweep.value = 'straight';
+    }
+
+    // 7. Push silence to audio engine
+    if (typeof updateTherapyMix === 'function') {
+        updateTherapyMix();
+    }
+    if (typeof syncTherapyAccordionChips === 'function') {
+        syncTherapyAccordionChips();
+    }
+}
+
 function switchAppView(viewId, isBack = false) {
     if (!viewId) return;
     let openBedtimeTab = false;
@@ -9705,6 +9912,10 @@ function switchAppView(viewId, isBack = false) {
             document.body.classList.toggle('in-pitch-match', viewId === 'viewPitchMatch');
         }
 
+        if (viewId === 'viewTherapySuite') {
+            resetTherapySuiteToAllOff();
+        }
+
         // Update master dock play button visibility & status across views
         if (typeof updateMasterDockStatus === 'function') {
             updateMasterDockStatus();
@@ -9747,14 +9958,10 @@ function switchAppView(viewId, isBack = false) {
             }
         }
         if (viewId === 'viewCustomBinaural') {
-            if (typeof syncCustomBinauralWorkshopInputs === 'function') {
-                syncCustomBinauralWorkshopInputs();
-            }
-            requestAnimationFrame(() => {
-                if (typeof drawCustomBinauralBigCanvas === 'function') {
-                    drawCustomBinauralBigCanvas();
-                }
-            });
+            viewId = 'viewBinaural';
+            const adv = document.getElementById('binauralAdvancedDrawer');
+            if (adv) adv.open = true;
+            drawBinauralCurveGraph();
         }
         if (viewId === 'viewInstantRelief') {
             if (openBedtimeTab) {
@@ -11885,16 +12092,50 @@ function playRawMixLayers(f) {
 }
 
 function toggleHearthPlayback() {
-    var state = (typeof consumerState !== 'undefined' && consumerState) ? consumerState : (typeof window !== 'undefined' ? window.consumerState : null);
-    if (state && state.isPlayingHearth) {
+    var state = (typeof window !== 'undefined' && window.consumerState) ? window.consumerState : (typeof consumerState !== 'undefined' ? consumerState : {});
+    if (typeof consumerState !== 'undefined') consumerState = state;
+    if (typeof window !== 'undefined') window.consumerState = state;
+
+    var btn = document.getElementById('btnHearthRelief');
+    var label = document.getElementById('hearthLabel');
+    var isCurrentlyPlaying = Boolean(
+        state.isPlayingHearth || 
+        (btn && btn.classList.contains('playing')) || 
+        (label && label.textContent.trim().toLowerCase() === 'pause')
+    );
+
+    if (isCurrentlyPlaying) {
+        // 100% RELIABLE PAUSE
         state.isPlayingHearth = false;
-        if (typeof window !== 'undefined' && window.consumerState) {
-            window.consumerState.isPlayingHearth = false;
-        }
+        if (window.consumerState) window.consumerState.isPlayingHearth = false;
+        if (typeof consumerState !== 'undefined') consumerState.isPlayingHearth = false;
+
         stopAllComfortAudio();
+        if (window.audio) {
+            if (typeof window.audio.stopAll === 'function') window.audio.stopAll();
+            if (typeof window.audio.stopNoise === 'function') window.audio.stopNoise();
+            if (typeof window.audio.stopBinaural === 'function') window.audio.stopBinaural();
+            if (typeof window.audio.stopCRTherapy === 'function') window.audio.stopCRTherapy();
+            if (typeof window.audio.stopPitchTone === 'function') window.audio.stopPitchTone();
+        }
+        if (window.gamma40 && typeof window.gamma40.stopSession === 'function') {
+            window.gamma40.stopSession();
+        }
+
         updateHearthButtonUI(false);
         updateConsumerNowPlaying('', '', [], false);
     } else {
+        // RESUME / PLAY
+        state.isPlayingHearth = true;
+        if (window.consumerState) window.consumerState.isPlayingHearth = true;
+        if (typeof consumerState !== 'undefined') consumerState.isPlayingHearth = true;
+
+        if (window.audio && typeof window.audio.init === 'function') {
+            window.audio.init();
+        }
+        if (window.audio && typeof window.audio.ensureRunning === 'function') {
+            window.audio.ensureRunning();
+        }
         startActiveHearthTrack();
     }
 }
@@ -11916,11 +12157,16 @@ function playAtmosphere(atmosphere) {
             window.audio.startNoise('brown', 0.38);
         }
     } else if (atmosphere === 'focus') {
-        // Focus flow runs 40Hz clarity waves layered invisibly
-        if (window.gamma40 && typeof window.gamma40.start === 'function') {
-            window.gamma40.start();
-        } else if (typeof window.audio.startNoise === 'function') {
+        // Focus flow: Pink noise + Alpha (10 Hz) Binaural beats for relaxed focus (NOT Gamma)
+        if (window.gamma40) {
+            if (typeof window.gamma40.stopSession === 'function') window.gamma40.stopSession();
+            if (typeof window.gamma40.stop === 'function') window.gamma40.stop();
+        }
+        if (typeof window.audio.startNoise === 'function') {
             window.audio.startNoise('pink', 0.35);
+        }
+        if (typeof window.audio.startBinaural === 'function') {
+            window.audio.startBinaural(432, 10, 0.28, 'sine', false);
         }
     }
 }
@@ -12018,7 +12264,7 @@ function saveConsumerSoundProfile() {
     }
 
     var headline = document.getElementById('consumerProfileHeadline');
-    if (headline) headline.textContent = 'Profile Active &bull; Sound Tailored';
+    if (headline) headline.textContent = 'Profile Active • Sound Tailored';
 
     // Return to Relief Now with a gentle transition
     if (typeof switchAppView === 'function') {
@@ -12109,22 +12355,20 @@ function playAtmosphereWithNotch(atmosphere) {
     } else if (atmosphere === 'surf') {
         playConsumerNoiseWithNotch('brown', 0.38);
     } else if (atmosphere === 'focus') {
-        // Focus flow: Gamma 40Hz + notched ambient
-        if (window.gamma40 && typeof window.gamma40.start === 'function') {
-            window.gamma40.start();
+        // Focus flow: Pink noise + 10 Hz Alpha Binaural Beats (Relaxed Focus & Flow, NOT Gamma)
+        if (window.gamma40) {
+            if (typeof window.gamma40.stopSession === 'function') window.gamma40.stopSession();
+            if (typeof window.gamma40.stop === 'function') window.gamma40.stop();
         }
         playConsumerNoiseWithNotch('pink', 0.35);
+        if (window.audio && typeof window.audio.startBinaural === 'function') {
+            window.audio.startBinaural(432, 10, 0.28, 'sine', false);
+        }
     }
 
-    // Acoustic CR Neuromodulation with Nature Soundscapes (Default: ON when pitch matched)
-    var targets = (typeof getTinnitusNotchFrequencies === 'function') ? getTinnitusNotchFrequencies() : [];
-    if (targets.length > 0 && window.audio && typeof window.audio.startCRTherapy === 'function') {
-        var atmoCRCheck = document.getElementById('toggleAtmoCRSetting');
-        var crPref = (typeof localStorage !== 'undefined') ? localStorage.getItem('tinie_atmo_cr_enabled') : null;
-        var crEnabled = (crPref !== null) ? (crPref === 'true') : (atmoCRCheck ? atmoCRCheck.checked : true);
-        if (crEnabled) {
-            window.audio.startCRTherapy(targets, 0.1667, 0.35, { mode: 'fixed', fixed: 2 }, { voiceCount: 1, sweepDirection: 'straight', tonePans: [0], notchOctaves: 0.1667 });
-        }
+    // Pure Sound Atmospheres NEVER auto-play CR therapy (CR belongs in Acoustic Studio & CR Presets)
+    if (window.audio && typeof window.audio.stopCRTherapy === 'function') {
+        window.audio.stopCRTherapy();
     }
 }
 
@@ -12967,6 +13211,7 @@ function initNowPlayingIslandController() {
         if (e.target.closest('#btnOpenQuickMix') || e.target.closest('.btn-create-mix-trigger')) {
             e.preventDefault();
             e.stopPropagation();
+            resetTherapySuiteToAllOff();
             if (typeof switchAppView === 'function') {
                 switchAppView('viewTherapySuite');
             }
@@ -13173,6 +13418,20 @@ var quickWizardState = {
 };
 
 function openQuickMatchWizard() {
+    // Stop all running audio completely when entering wizard
+    stopAllComfortAudio();
+    if (window.audio) {
+        if (typeof window.audio.stopAll === 'function') window.audio.stopAll();
+        if (typeof window.audio.stopNoise === 'function') window.audio.stopNoise();
+        if (typeof window.audio.stopBinaural === 'function') window.audio.stopBinaural();
+        if (typeof window.audio.stopCRTherapy === 'function') window.audio.stopCRTherapy();
+        if (typeof window.audio.stopPitchTone === 'function') window.audio.stopPitchTone();
+    }
+    if (window.gamma40 && typeof window.gamma40.stopSession === 'function') {
+        window.gamma40.stopSession();
+    }
+    updateHearthButtonUI(false);
+
     var modal = document.getElementById('quickMatchWizardModal');
     if (!modal) return;
     modal.removeAttribute('hidden');
@@ -13314,8 +13573,18 @@ function initQuickMatchWizard() {
             }
 
             // Sync global tinnitus notch frequency targets
+            var allMatched = (detailed2AFC.matchedTones && detailed2AFC.matchedTones.length > 0) ? detailed2AFC.matchedTones : [freq];
+            allMatched.forEach(function(f, idx) {
+                if (typeof toneSlots !== 'undefined' && toneSlots[idx]) {
+                    toneSlots[idx].frequency = f;
+                    toneSlots[idx].waveform = 'sine';
+                    toneSlots[idx].matched = true;
+                    toneSlots[idx].active = true;
+                }
+            });
+
             if (typeof setTinnitusNotchFrequencies === 'function') {
-                setTinnitusNotchFrequencies([freq]);
+                setTinnitusNotchFrequencies(allMatched);
             }
             try {
                 localStorage.setItem('tinie_primary_freq', String(freq));
@@ -13325,10 +13594,15 @@ function initQuickMatchWizard() {
             closeQuickMatchWizard();
 
             // Switch to Sanctuary and start relief soundscape
+            if (window.audio && typeof window.audio.stopCRTherapy === 'function') {
+                window.audio.stopCRTherapy();
+            }
+
             if (typeof switchAppView === 'function') {
                 switchAppView('viewReliefNow');
             }
 
+            // Start pure notched nature comfort (never auto-play CR Therapy)
             if (typeof playConsumerAtmosphere === 'function') {
                 var activeAtmo = (consumerState && consumerState.activeAtmosphere) ? consumerState.activeAtmosphere : 'forest';
                 playConsumerAtmosphere(activeAtmo);
@@ -13352,6 +13626,8 @@ function initQuickMatchWizard() {
 var detailed2AFC = {
     step: 1,
     maxSteps: 14,
+    currentToneIndex: 0, // 0 = Tone 1 (Primary), 1 = Tone 2 (Secondary), 2 = Tone 3 (Tertiary)
+    matchedTones: [],
     lowBound: 250,
     highBound: 16000,
     freqA: 3500,
@@ -13370,6 +13646,20 @@ var detailed2AFC = {
 };
 
 function openDetailedPsychoacousticWizard() {
+    // Stop all running audio completely when entering wizard
+    stopAllComfortAudio();
+    if (window.audio) {
+        if (typeof window.audio.stopAll === 'function') window.audio.stopAll();
+        if (typeof window.audio.stopNoise === 'function') window.audio.stopNoise();
+        if (typeof window.audio.stopBinaural === 'function') window.audio.stopBinaural();
+        if (typeof window.audio.stopCRTherapy === 'function') window.audio.stopCRTherapy();
+        if (typeof window.audio.stopPitchTone === 'function') window.audio.stopPitchTone();
+    }
+    if (window.gamma40 && typeof window.gamma40.stopSession === 'function') {
+        window.gamma40.stopSession();
+    }
+    updateHearthButtonUI(false);
+
     var modal = document.getElementById('detailedMatchWizardModal');
     if (!modal) return;
 
@@ -13484,6 +13774,34 @@ function updateDetailed2AFCUI() {
         var confLevel = confVal > 90 ? 'Very High' : (confVal > 80 ? 'High' : 'Moderate');
         confPill.textContent = 'Confidence: ' + confVal + '% (' + confLevel + ')';
     }
+
+    // Dynamic Stage Explainer Updates
+    var stageBadge = document.getElementById('detailedStageExplainerBadge');
+    var stageStep = document.getElementById('detailedStageStepIndicator');
+    var stageTitle = document.getElementById('detailedStageExplainerTitle');
+    var stageDesc = document.getElementById('detailedStageExplainerDesc');
+
+    if (stageBadge && stageTitle && stageDesc) {
+        if (detailed2AFC.octaveTested && !detailed2AFC.harmonicTested) {
+            stageBadge.textContent = '🔬 STAGE 2: OCTAVE CONFUSION EXPLORATION';
+            stageBadge.style.color = '#f59e0b';
+            if (stageStep) stageStep.textContent = 'Octave Verification';
+            stageTitle.textContent = 'Is your tinnitus pitch here, or an octave apart?';
+            stageDesc.textContent = 'Tinnitus is frequently confused across octaves (' + (detailed2AFC.freqA ? detailed2AFC.freqA.toLocaleString() : '') + ' Hz vs ' + (detailed2AFC.freqB ? detailed2AFC.freqB.toLocaleString() : '') + ' Hz). Tap which box matches your true ringing pitch.';
+        } else if (detailed2AFC.harmonicTested) {
+            stageBadge.textContent = '🎻 STAGE 3: TIMBRE & OVERTONES EXPLORATION';
+            stageBadge.style.color = '#a855f7';
+            if (stageStep) stageStep.textContent = 'Overtones & Harmonics';
+            stageTitle.textContent = 'Pure electronic tone vs rich overtone sound?';
+            stageDesc.textContent = 'Does your tinnitus sound like a simple pure sine whistle (Tone A), or does it have complex harmonic overtones/buzzing (Tone B)?';
+        } else {
+            stageBadge.textContent = '🎯 STAGE 1: PITCH ZONE NARROWING';
+            stageBadge.style.color = 'var(--primary-cyan)';
+            if (stageStep) stageStep.textContent = 'Tone ' + ((detailed2AFC.currentToneIndex || 0) + 1) + ' · Comparison ' + detailed2AFC.step;
+            stageTitle.textContent = 'Which tone is closer in pitch to your tinnitus?';
+            stageDesc.textContent = 'We test forced-choice frequency intervals (' + (detailed2AFC.freqA ? detailed2AFC.freqA.toLocaleString() : '') + ' Hz vs ' + (detailed2AFC.freqB ? detailed2AFC.freqB.toLocaleString() : '') + ' Hz) to narrow in on your core frequency.';
+        }
+    }
 }
 
 function handle2AFCDecision(choice) {
@@ -13557,6 +13875,36 @@ function handle2AFCDecision(choice) {
     playDetailed2AFCSequence();
 }
 
+
+function updateWizardMultiToneUI() {
+    var tones = (detailed2AFC && detailed2AFC.matchedTones) ? detailed2AFC.matchedTones : [];
+    var btnAdd = document.getElementById('btnAddSecondaryTone');
+    var statusLabel = document.getElementById('multiToneStatusLabel');
+
+    tones.forEach(function(f, idx) {
+        var badge = document.getElementById('slotBadgeTone' + (idx + 1));
+        var valEl = document.getElementById('slotFreqVal' + (idx + 1));
+        if (badge) {
+            badge.classList.remove('empty');
+            badge.classList.add('active');
+        }
+        if (valEl) valEl.textContent = f.toLocaleString() + ' Hz';
+    });
+
+    if (statusLabel) {
+        statusLabel.textContent = tones.length + ' of 3 Tones Matched';
+    }
+
+    if (btnAdd) {
+        if (tones.length >= 3) {
+            btnAdd.style.display = 'none';
+        } else {
+            btnAdd.style.display = 'block';
+            btnAdd.querySelector('span').textContent = '+ Match ' + (tones.length === 1 ? 'Secondary Tone (Tone 2)' : 'Tertiary Tone (Tone 3)');
+        }
+    }
+}
+
 function showDetailed2AFCResults() {
     stopDetailed2AFCTones();
 
@@ -13569,6 +13917,10 @@ function showDetailed2AFCResults() {
     var lowRange = Math.round(primary * 0.94);
     var highRange = Math.round(primary * 1.06);
 
+    // Save matched tone to current slot
+    if (!detailed2AFC.matchedTones) detailed2AFC.matchedTones = [];
+    detailed2AFC.matchedTones[detailed2AFC.currentToneIndex] = primary;
+
     var primaryDisplay = document.getElementById('resultsPrimaryFreqDisplay');
     var rangeDisplay = document.getElementById('resultsRangeDisplay');
     var confValEl = document.getElementById('resultsConfidenceVal');
@@ -13576,6 +13928,8 @@ function showDetailed2AFCResults() {
     var harmonicValEl = document.getElementById('resultsHarmonicVal');
     var fineSlider = document.getElementById('resultsFineSlider');
     var fineDisplay = document.getElementById('resultsFineDisplay');
+    var microMinDisplay = document.getElementById('microMinDisplay');
+    var microMaxDisplay = document.getElementById('microMaxDisplay');
 
     if (primaryDisplay) primaryDisplay.textContent = primary.toLocaleString() + ' Hz';
     if (rangeDisplay) rangeDisplay.textContent = 'Target Comfort Zone: ' + lowRange.toLocaleString() + ' – ' + highRange.toLocaleString() + ' Hz';
@@ -13583,10 +13937,21 @@ function showDetailed2AFCResults() {
     if (octaveValEl) octaveValEl.textContent = detailed2AFC.octaveConfusionDetected ? 'Corrected Octave' : 'Clean / Verified';
     if (harmonicValEl) harmonicValEl.textContent = detailed2AFC.octaveConfusionDetected ? 'Harmonic Layer' : 'Pure Fundamental';
 
+    // Configure TRUE Micro-Adjustment bounds (±300 Hz range with 1 Hz step size)
+    var microMin = Math.max(20, primary - 300);
+    var microMax = Math.min(20000, primary + 300);
     if (fineSlider) {
+        fineSlider.min = microMin;
+        fineSlider.max = microMax;
+        fineSlider.step = 1;
         fineSlider.value = primary;
         if (fineDisplay) fineDisplay.textContent = primary.toLocaleString() + ' Hz';
     }
+    if (microMinDisplay) microMinDisplay.textContent = microMin.toLocaleString() + ' Hz';
+    if (microMaxDisplay) microMaxDisplay.textContent = microMax.toLocaleString() + ' Hz';
+
+    // Update Multi-Tone badges in Results UI
+    updateWizardMultiToneUI();
 }
 
 function initDetailedPsychoacousticWizard() {
@@ -13596,25 +13961,109 @@ function initDetailedPsychoacousticWizard() {
     var replayBtn = document.getElementById('btnDetailedReplaySeq');
     if (replayBtn) replayBtn.addEventListener('click', playDetailed2AFCSequence);
 
-    // 5 Choice Buttons
-    var choiceBtns = document.querySelectorAll('.detailed-choice-btn');
+    // Decision Buttons: Direct Clickable Boxes (Tone A & Tone B) + Secondary Options
+    var choiceBtns = document.querySelectorAll('.detailed-choice-btn, .detailed-tone-box, .detailed-secondary-choice-btn');
     choiceBtns.forEach(function(btn) {
         btn.addEventListener('click', function() {
             var choice = btn.getAttribute('data-choice');
-            handle2AFCDecision(choice);
+            if (choice) {
+                handle2AFCDecision(choice);
+            }
         });
     });
 
-    // Results Fine Slider
+    // Results Fine Slider (1 Hz Micro-Adjustment)
     var fineSlider = document.getElementById('resultsFineSlider');
     var fineDisplay = document.getElementById('resultsFineDisplay');
     var primaryDisplay = document.getElementById('resultsPrimaryFreqDisplay');
+
+    function applyMicroAdjustValue(val) {
+        val = Math.max(20, Math.min(20000, Math.round(val)));
+        detailed2AFC.candidateFreq = val;
+        if (detailed2AFC.matchedTones) detailed2AFC.matchedTones[detailed2AFC.currentToneIndex] = val;
+        if (fineSlider) fineSlider.value = val;
+        if (fineDisplay) fineDisplay.textContent = val.toLocaleString() + ' Hz';
+        if (primaryDisplay) primaryDisplay.textContent = val.toLocaleString() + ' Hz';
+        if (window.audio && typeof window.audio.startPitchTone === 'function' && window._isWizardAuditioning) {
+            window.audio.startPitchTone(val, 0.45);
+        }
+    }
+
     if (fineSlider) {
         fineSlider.addEventListener('input', function() {
-            var val = parseFloat(fineSlider.value);
-            detailed2AFC.candidateFreq = val;
-            if (fineDisplay) fineDisplay.textContent = Math.round(val).toLocaleString() + ' Hz';
-            if (primaryDisplay) primaryDisplay.textContent = Math.round(val).toLocaleString() + ' Hz';
+            applyMicroAdjustValue(parseFloat(fineSlider.value));
+        });
+    }
+
+    // Micro Nudge Buttons (-5 Hz, -1 Hz, +1 Hz, +5 Hz)
+    var nudgeM5 = document.getElementById('btnNudgeMinus5');
+    var nudgeM1 = document.getElementById('btnNudgeMinus1');
+    var nudgeP1 = document.getElementById('btnNudgePlus1');
+    var nudgeP5 = document.getElementById('btnNudgePlus5');
+
+    if (nudgeM5) nudgeM5.addEventListener('click', function() { applyMicroAdjustValue(detailed2AFC.candidateFreq - 5); });
+    if (nudgeM1) nudgeM1.addEventListener('click', function() { applyMicroAdjustValue(detailed2AFC.candidateFreq - 1); });
+    if (nudgeP1) nudgeP1.addEventListener('click', function() { applyMicroAdjustValue(detailed2AFC.candidateFreq + 1); });
+    if (nudgeP5) nudgeP5.addEventListener('click', function() { applyMicroAdjustValue(detailed2AFC.candidateFreq + 5); });
+
+    // Direct "That's It! That's My Match" Button
+    var btnMatchFound = document.getElementById('btnMatchFoundNow');
+    if (btnMatchFound) {
+        btnMatchFound.addEventListener('click', function() {
+            stopDetailed2AFCTones();
+            detailed2AFC.confidencePrimary = Math.max(88, detailed2AFC.confidencePrimary);
+            showDetailed2AFCResults();
+        });
+    }
+
+    // Direct Exact Match Shortcut on Tone A & Tone B
+    var btnExactA = document.getElementById('btnExactToneA');
+    if (btnExactA) {
+        btnExactA.addEventListener('click', function(e) {
+            e.stopPropagation();
+            detailed2AFC.candidateFreq = detailed2AFC.freqA;
+            detailed2AFC.confidencePrimary = 95;
+            stopDetailed2AFCTones();
+            showDetailed2AFCResults();
+        });
+    }
+
+    var btnExactB = document.getElementById('btnExactToneB');
+    if (btnExactB) {
+        btnExactB.addEventListener('click', function(e) {
+            e.stopPropagation();
+            detailed2AFC.candidateFreq = detailed2AFC.freqB;
+            detailed2AFC.confidencePrimary = 95;
+            stopDetailed2AFCTones();
+            showDetailed2AFCResults();
+        });
+    }
+
+    // Multi-Tone Matching: + Match Secondary / Tertiary Tinnitus Tone
+    var btnAddSecondary = document.getElementById('btnAddSecondaryTone');
+    if (btnAddSecondary) {
+        btnAddSecondary.addEventListener('click', function() {
+            if (detailed2AFC.currentToneIndex < 2) {
+                detailed2AFC.currentToneIndex++;
+                detailed2AFC.step = 1;
+                detailed2AFC.lowBound = 250;
+                detailed2AFC.highBound = 16000;
+                detailed2AFC.octaveTested = false;
+                detailed2AFC.harmonicTested = false;
+                detailed2AFC.freqA = (detailed2AFC.currentToneIndex === 1) ? 9500 : 4000;
+                detailed2AFC.freqB = (detailed2AFC.currentToneIndex === 1) ? 12500 : 6000;
+
+                var testSec = document.getElementById('detailedTestSection');
+                var resSec = document.getElementById('detailedResultsSection');
+                if (testSec) testSec.removeAttribute('hidden');
+                if (resSec) resSec.setAttribute('hidden', '');
+
+                var subtitle = document.getElementById('detailedWizardSubtitle');
+                if (subtitle) subtitle.textContent = 'Matching Tone ' + (detailed2AFC.currentToneIndex + 1) + ' of 3 • Adaptive 2AFC comparison.';
+
+                updateDetailed2AFCUI();
+                playDetailed2AFCSequence();
+            }
         });
     }
 

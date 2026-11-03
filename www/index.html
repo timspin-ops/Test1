@@ -85,7 +85,7 @@
     <div id="analyzerResizeGrip" class="analyzer-bottom-resize-grip" role="separator" aria-orientation="horizontal" title="Drag up or down to resize visualizer height (stretches both canvases)">
         <div class="resize-grip-track">
             <span class="resize-grip-badge">PANEL HEIGHT</span>
-            <span class="resize-grip-bar"><span class="resize-grip-dots">&bull;&bull;&bull;&bull;</span></span>
+            <span class="resize-grip-bar"><span class="resize-grip-dots">••••</span></span>
             <span class="resize-grip-hint" id="resizePanelHint">&#8597; Drag to Resize Visualizer</span>
         </div>
     </div>
@@ -245,7 +245,7 @@
         <div class="status-icon-bubble">✨</div>
         <div class="status-text-group">
             <span class="status-kicker">SOUND COMFORT PROFILE</span>
-            <strong class="status-headline" id="consumerProfileHeadline">Profile Active &bull; Sound Tailored</strong>
+            <strong class="status-headline" id="consumerProfileHeadline">Profile Active • Sound Tailored</strong>
             <span class="status-subline">All atmospheres are carved to blend seamlessly with your ears.</span>
         </div>
         <span class="status-action-arrow">&rarr;</span>
@@ -1435,7 +1435,7 @@
 
                 <!-- Advanced Soundscape DSP & Acoustic Space Drawer (Pro Feature - Collapsed by default) -->
                 <details class="clinical-advanced-drawer pro-only" id="soundscapeAdvancedDrawer">
-                    <summary>Advanced Soundscape DSP &amp; Acoustic Space</summary>
+                    <summary>Advanced Noise &amp; Soundscape Settings</summary>
                     <div class="advanced-drawer-body">
                         <!-- Acoustic Space & Room Diffusion Slider -->
                         <div class="deck-control-group" style="margin-bottom: 10px;">
@@ -1557,18 +1557,9 @@
                     </p>
                 </div>
 
-                <!-- Active Protocol Summary Card -->
-                <div class="cr-active-summary-card" style="margin-top: 10px; margin-bottom: 12px; padding: 12px 14px; background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: var(--radius-md, 12px); display: flex; justify-content: space-between; align-items: center;">
-                    <div>
-                        <span style="font-size: 10px; font-weight: 800; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.8px;">CLINICAL STANDARD SETTINGS</span>
-                        <div style="font-size: 13.5px; font-weight: 700; color: #fff; margin-top: 2px;">&plusmn;1/6 Octave &bull; 2.0s Fixed &bull; Straight Flanks</div>
-                    </div>
-                    <span class="vol-readout-pill" id="therapyRangeReadout">&plusmn;1/6 Oct &bull; Clinical Std</span>
-                </div>
-
                 <!-- Advanced CR Parameters & Timing Drawer (Pro Feature - Collapsed by default) -->
                 <details class="clinical-advanced-drawer pro-only" id="crAdvancedDrawer">
-                    <summary>Advanced Acoustic CR Parameters &amp; Timing</summary>
+                    <summary>Advanced Acoustic CR Settings</summary>
                     <div class="advanced-drawer-body">
                         <!-- Compact Minimal 2x2 Dropdowns Grid -->
                         <div class="cr-advanced-dropdowns-grid">
@@ -1579,10 +1570,11 @@
                                         Stimulation Bandwidth
                                         <button type="button" class="setting-info-btn" data-setting-info="therapyRange" title="What is this? Tap for details" aria-label="Info on CR Stimulation Range">ⓘ</button>
                                     </label>
+                                    <span class="vol-readout-pill" id="therapyRangeReadout">&plusmn;1/6 Oct &bull; Clinical Std</span>
                                 </div>
                                 <select id="therapyRange" class="attribute-select cr-dropdown-select">
-                                    <option value="0.1667" selected>&plusmn;1/6 Octave (Clinical Std &bull; Tass Model)</option>
-                                    <option value="0.25">&plusmn;1/4 Octave (Standard Band)</option>
+                                    <option value="0.1667" selected>&plusmn;1/6 Octave (Standard)</option>
+                                    <option value="0.25">&plusmn;1/4 Octave</option>
                                     <option value="0.125">&plusmn;1/8 Octave (Narrow Band)</option>
                                     <option value="0.0625">&plusmn;1/16 Octave (Ultra Narrow)</option>
                                     <option value="0.5">&plusmn;1/2 Octave (Wide Flanks)</option>
@@ -1595,7 +1587,7 @@
                                     <button type="button" class="setting-info-btn" data-setting-info="crSweepDirection" title="What is this? Tap for details" aria-label="Info on CR Pitch Movement">ⓘ</button>
                                 </label>
                                 <select id="crSweepDirection" class="attribute-select cr-dropdown-select">
-                                    <option value="straight" selected>Straight Tone (Steady · Clinical Std)</option>
+                                    <option value="straight" selected>Steady Tone (Standard)</option>
                                     <option value="random">Random Points (Dynamic Jump)</option>
                                     <option value="toward">Toward Pitch (Inward Sweep)</option>
                                     <option value="away">Away from Pitch (Outward Sweep)</option>
@@ -1612,7 +1604,7 @@
                                     <span class="vol-readout-pill" id="crDurationReadout">2.0s Fixed</span>
                                 </div>
                                 <select id="crDurationPreset" class="attribute-select cr-dropdown-select">
-                                    <option value="fixed-2.0" selected>2.0s Fixed (Clinical Standard)</option>
+                                    <option value="fixed-2.0" selected>2.0s Fixed (Standard)</option>
                                     <option value="fixed-0.12">120 ms Fixed (Rapid Pulses)</option>
                                     <option value="fixed-0.5">0.5s Fixed</option>
                                     <option value="fixed-1.0">1.0s Fixed</option>
@@ -1631,7 +1623,7 @@
                                     <button type="button" class="setting-info-btn" data-setting-info="crNotchPlacement" title="What is this? Tap for details" aria-label="Info on CR Notch Placement">ⓘ</button>
                                 </label>
                                 <select id="crNotchPlacement" class="attribute-select cr-dropdown-select">
-                                    <option value="outside" selected>Outside Notch (Flanking Skirts · Clinical Std)</option>
+                                    <option value="outside" selected>Outside Notch (Standard)</option>
                                     <option value="inside">Inside Notch (Notched Pitch Center)</option>
                                     <option value="ignore">Ignore Notch (Full Octave Range)</option>
                                 </select>
@@ -1644,7 +1636,7 @@
                                     <button type="button" class="setting-info-btn" data-setting-info="crVoiceCount" title="What is this? Tap for details" aria-label="Info on Simultaneous Tones">ⓘ</button>
                                 </label>
                                 <select id="crVoiceCount" class="attribute-select cr-dropdown-select">
-                                    <option value="1" selected>1 tone at a time (Clinical Standard)</option>
+                                    <option value="1" selected>1 tone at a time (Standard)</option>
                                     <option value="2">Up to 2 simultaneous tones (Pro)</option>
                                     <option value="3">Up to 3 simultaneous tones (Pro)</option>
                                 </select>
@@ -1818,11 +1810,8 @@
                                 <option value="calm-focus">Calm Focus (Beta 14.0 Hz → Alpha 10.0 Hz · Work &amp; Concentration)</option>
                                 <option value="gamma-peak">Gamma Clarity (Alpha 10 Hz → Gamma 40 Hz · Peak Focus &amp; Binding)</option>
                                 <option value="steady">Steady Brainwave (Fixed frequency without sweeping)</option>
-                                <option value="custom">Home-Made / Custom Journey Workshop &rarr;</option>
+                                <option value="custom">Custom Trajectory (Interactive Envelope Graph)</option>
                             </select>
-                            <button type="button" class="btn-open-custom-workshop" id="btnOpenCustomBinauralStudio" data-nav="viewCustomBinaural" title="Open full-page spacious workshop for custom waypoints">
-                                <span>Open Home-Made Journey Studio (Spacious Full-Page) &rarr;</span>
-                            </button>
                         </div>
 
                         <!-- Session Duration & Transition Row -->
@@ -1866,9 +1855,10 @@
 
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.08); flex-wrap: wrap; gap: 6px;">
                                 <div style="font-size: 10px; color: var(--text-muted); display: flex; align-items: center; gap: 4px;">
-                                    <span><strong>Click line</strong> to add waypoint · <strong>Drag</strong> to reshape · <strong>Dbl-click / Right-click</strong> point to delete</span>
+                                    <span><strong>Click line</strong> to add point &bull; <strong>Tap point</strong> to select &bull; <strong>Drag</strong> to adjust &bull; <strong>Dbl-click / &times;</strong> to delete</span>
                                 </div>
-                                <div style="display: flex; gap: 6px;">
+                                <div style="display: flex; gap: 6px; align-items: center;">
+                                    <button type="button" id="binauralDeleteWaypointBtn" class="analyzer-action-btn danger" title="Remove selected waypoint" style="padding: 2px 8px; font-size: 10px; display: none; color: #f87171; border-color: rgba(239, 68, 68, 0.4);">× Delete Point</button>
                                     <button type="button" id="binauralAddWaypointBtn" class="analyzer-action-btn" title="Add waypoint in longest step" style="padding: 2px 8px; font-size: 10px;">+ Add Step</button>
                                     <button type="button" id="binauralResetWaypointsBtn" class="analyzer-action-btn" title="Reset curve to program default" style="padding: 2px 8px; font-size: 10px;">Reset Steps</button>
                                 </div>
@@ -1881,21 +1871,7 @@
                             <strong>Multi-Step Brainwave Journey:</strong> Click anywhere directly on the graph line to add waypoints, just like in Audacity. Drag points to adjust frequency (Delta 0.5–4 Hz, Theta 4–8 Hz, Alpha 8–13 Hz, Beta 13–30 Hz, Gamma 30–40 Hz) and timing.
                         </div>
 
-                        <!-- Expert / Custom Inputs Drawer (visible when 'custom' is selected) -->
-                        <div id="binauralCustomInputs" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.12);" hidden>
-                            <div style="font-size: 11px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px;">Expert Pitch &amp; Beat Controls</div>
-                            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;">
-                                <label style="font-size: 10px; color: var(--text-secondary);">Base Pitch (Hz)
-                                    <input type="number" id="binauralFundamental" min="50" max="1000" step="1" value="400" class="attribute-select" style="padding: 5px; font-size: 11px;">
-                                </label>
-                                <label style="font-size: 10px; color: var(--text-secondary);">Start Beat (Hz)
-                                    <input type="number" id="binauralInitialBeat" min="0.5" max="40" step="0.5" value="10" class="attribute-select" style="padding: 5px; font-size: 11px;">
-                                </label>
-                                <label style="font-size: 10px; color: var(--text-secondary);">Finish Beat (Hz)
-                                    <input type="number" id="binauralFinalBeat" min="0.5" max="40" step="0.5" value="2.5" class="attribute-select" style="padding: 5px; font-size: 11px;">
-                                </label>
-                            </div>
-                        </div>
+                        
 
                         <div id="binauralBeatReadout" class="status-pill" style="margin-top: 8px; display: inline-block;">BEAT: 10.0 → 2.5 Hz</div>
                         <input type="checkbox" id="binauralCustomEnabled" hidden>
@@ -1906,116 +1882,8 @@
         </div>
     </div>
 
-    <!-- =========================================================================
-         VIEW 7B: CUSTOM BINAURAL JOURNEY WORKSHOP (SPACIOUS FULL PAGE)
-         ========================================================================= -->
-    <div class="app-view" id="viewCustomBinaural">
-        <div class="view-header-bar">
-            <button type="button" class="back-to-dashboard-btn" data-back-to="viewBinaural">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>Back to Binaural Deck</span>
-            </button>
-            <div class="view-title-wrap">
-                <span class="view-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
-                <h2 class="view-title-text">Home-Made Binaural Studio</h2>
-            </div>
-            <span class="status-pill">Spacious Workshop</span>
-        </div>
-
-        <div class="view-card-panel custom-binaural-panel">
-            <div class="custom-binaural-intro-row">
-                <p style="color: var(--text-muted); font-size: 13px; line-height: 1.45; margin: 0;">
-                    Design your personalized brainwave entrainment trajectory. Tap anywhere on the graph line to add waypoints, drag points to reshape your frequency curve, and save named journey profiles.
-                </p>
-            </div>
-
-            <!-- Spacious Audacity-Style Envelope Canvas -->
-            <div class="custom-binaural-canvas-wrap">
-                <div class="custom-binaural-canvas-topbar">
-                    <div class="canvas-legend-group">
-                        <span class="legend-dot gamma"></span><span class="legend-text">&gamma; Gamma (30&ndash;40Hz)</span>
-                        <span class="legend-dot beta"></span><span class="legend-text">&beta; Beta (13&ndash;30Hz)</span>
-                        <span class="legend-dot alpha"></span><span class="legend-text">&alpha; Alpha (8&ndash;13Hz)</span>
-                        <span class="legend-dot theta"></span><span class="legend-text">&theta; Theta (4&ndash;8Hz)</span>
-                        <span class="legend-dot delta"></span><span class="legend-text">&delta; Delta (0.5&ndash;4Hz)</span>
-                    </div>
-                    <div class="canvas-points-badge" id="customBinauralPointsCount">2 Waypoints &bull; 1 Step</div>
-                </div>
-
-                <div class="custom-binaural-canvas-box">
-                    <canvas id="customBinauralBigCanvas" width="800" height="260"></canvas>
-                </div>
-
-                <div class="custom-binaural-canvas-hint">
-                    <span><strong>Click line</strong> to add waypoint &bull; <strong>Drag</strong> to adjust Hz &amp; Time &bull; <strong>Double-click</strong> point to delete</span>
-                    <span id="customBinauralHoverReadout" style="color: var(--primary-cyan); font-weight: 600;">Hover over curve for coordinates</span>
-                </div>
-            </div>
-
-            <!-- Waypoint Chips & Action Toolbar -->
-            <div class="custom-waypoints-toolbar">
-                <div class="waypoints-chips-container" id="customBinauralChipsList">
-                    <!-- Waypoint badges rendered dynamically -->
-                </div>
-                <div class="waypoints-action-buttons">
-                    <button type="button" id="btnCustomAddWaypoint" class="analyzer-action-btn" title="Add step midway">+ Add Waypoint</button>
-                    <button type="button" id="btnCustomResetWaypoints" class="analyzer-action-btn" title="Reset to start/end points">Reset Line</button>
-                    <button type="button" id="btnCustomAuditionPreview" class="analyzer-action-btn primary" title="Audition this journey live">&#9654; Audition Mix</button>
-                </div>
-            </div>
-
-            <!-- Workshop Waypoints Editor & Controls Row -->
-            <div class="custom-binaural-controls-grid">
-                <div class="custom-binaural-field">
-                    <label for="customBinauralDuration" class="attribute-label">Total Session Duration</label>
-                    <select id="customBinauralDuration" class="attribute-select">
-                        <option value="15">15 Minutes</option>
-                        <option value="30" selected>30 Minutes (Recommended)</option>
-                        <option value="45">45 Minutes</option>
-                        <option value="60">60 Minutes</option>
-                        <option value="90">90 Minutes</option>
-                    </select>
-                </div>
-
-                <div class="custom-binaural-field">
-                    <label for="customBinauralCurveType" class="attribute-label">Glide Curve Style</label>
-                    <select id="customBinauralCurveType" class="attribute-select">
-                        <option value="relaxed" selected>S-Shaped (Smooth Drift)</option>
-                        <option value="linear">Linear (Constant Gradient)</option>
-                    </select>
-                </div>
-
-                <div class="custom-binaural-field">
-                    <label for="customBinauralCarrierPitch" class="attribute-label">Carrier Resonance</label>
-                    <select id="customBinauralCarrierPitch" class="attribute-select">
-                        <option value="432" selected>432 Hz &bull; Natural Harmony</option>
-                        <option value="528">528 Hz &bull; Solfeggio Tone</option>
-                        <option value="174">174 Hz &bull; Deep Grounding</option>
-                        <option value="216">216 Hz &bull; Warm Low Hum</option>
-                        <option value="400">400 Hz &bull; Clinical Standard</option>
-                        <option value="custom">Custom Fundamental...</option>
-                    </select>
-                </div>
-
-                <div class="custom-binaural-field">
-                    <label for="customBinauralCarrierWave" class="attribute-label">Carrier Waveform</label>
-                    <select id="customBinauralCarrierWave" class="attribute-select">
-                        <option value="sine" selected>Pure Sine Wave</option>
-                        <option value="pink">Pink Noise Bandpass</option>
-                        <option value="brown">Brown Noise Bandpass</option>
-                        <option value="white">White Noise Bandpass</option>
-                    </select>
-                </div>
-            </div>
-
-            <!-- Note: Saving is centralized via Saved Journeys in Therapy Suite -->
-            <div style="margin-top: 14px; text-align: center; padding: 10px 14px; background: rgba(15, 23, 42, 0.45); border: 1px dashed rgba(0, 240, 255, 0.2); border-radius: var(--radius-md);">
-                <p style="font-size: 11.5px; color: var(--text-muted); margin: 0;">
-                    💡 <strong>Pro Tip:</strong> To save your custom brainwave curve into a permanent shortcut, return to the <strong>Sound Therapy Suite</strong> and tap <strong>"Save Current Mix as Journey"</strong>.
-                </p>
-            </div>
-        </div>
-    </div>
+    <!-- View 7B: Merged into Advanced Binaural Settings (Workshop Page Deprecated) -->
+    <div class="app-view" id="viewCustomBinaural" hidden style="display:none;" aria-hidden="true"></div>
 
     <!-- =========================================================================
          VIEW 8: LEGACY SLEEP CONTAINER (MERGED INTO UNIFIED RELIEF JOURNEYS)
@@ -2392,6 +2260,41 @@
                 <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--text-muted); border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 8px;">
                     <span>— Creator &amp; Fellow Tinnitus Sufferer</span>
                     <span style="color: #34d399; font-weight: 700;">✓ 100% Independent &bull; Zero Subscriptions</span>
+                </div>
+            </div>
+
+            
+            <!-- Stress, Nervous System & Tinnitus Relaxation Section -->
+            <div class="guide-intro-card" style="margin-bottom: 20px; border-left: 3px solid #10b981; background: linear-gradient(135deg, rgba(16, 185, 129, 0.07) 0%, rgba(15, 23, 42, 0.95) 100%);">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                    <span style="font-size: 22px;">🌿</span>
+                    <h3 class="guide-section-title" style="margin: 0; color: #10b981;">The Stress &amp; Tinnitus Connection: Why Deep Relaxation Helps</h3>
+                </div>
+                <p style="font-size: 13.5px; line-height: 1.6; color: #f1f5f9; margin-bottom: 12px;">
+                    Many people notice that their tinnitus seems significantly louder or harsher on stressful days, after poor sleep, or during moments of tension. This is not your imagination—it is grounded in neuro-auditory science.
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.6; color: #cbd5e1;">
+                    <div style="padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;">
+                        <strong style="color: #38bdf8;">1. The Limbic &amp; Autonomic Bridge:</strong>
+                        Your auditory brain does not operate in isolation; it is deeply connected to your limbic system (your emotional center) and your autonomic nervous system. When you experience stress, anxiety, or physical exhaustion, your body activates the sympathetic "fight-or-flight" response.
+                    </div>
+                    <div style="padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;">
+                        <strong style="color: #38bdf8;">2. The Internal "Volume Knob" (Central Gain):</strong>
+                        Under sympathetic arousal, your brain increases sensory vigilance. It turns up its internal sensitivity—known in audiology as <em>central auditory gain</em>. This heightened sensitivity makes the brain focus intensely on internal auditory phantom signals, making tinnitus ring louder and sharper.
+                    </div>
+                    <div style="padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;">
+                        <strong style="color: #38bdf8;">3. Breaking the Tension Loop:</strong>
+                        Tinnitus often forms a feedback loop: hearing the sound triggers annoyance or stress, and that stress dials up the sound. By providing calming natural acoustic environments, gentle theta and delta brainwave pacing, and rhythmic soothing tones:
+                        <ul style="margin: 6px 0 0 16px; padding: 0; color: #94a3b8;">
+                            <li>Helps shift your autonomic state into the parasympathetic "rest-and-digest" mode.</li>
+                            <li>Calms hyper-vigilance in the auditory pathways so your brain stops straining to amplify internal signals.</li>
+                            <li>Facilitates natural cognitive habituation, helping the sound fade gently into the background.</li>
+                        </ul>
+                    </div>
+                    <div style="padding: 10px 14px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; color: #34d399; font-size: 12px; line-height: 1.5;">
+                        <strong>🛡 Non-Medical Wellness Notice:</strong>
+                        Tinie is an acoustic comfort, sound relaxation, and habituation aid designed for wellness. It is non-medical, does not diagnose, treat, or cure any medical condition, and is not a replacement for professional audiological or ENT evaluation.
+                    </div>
                 </div>
             </div>
 
@@ -3926,60 +3829,73 @@
 
             <!-- VIEW 1: ACTIVE COMPARISON TEST (Tone A -> Silence -> Tone B) -->
             <div id="detailedTestSection" class="detailed-test-section">
-                <!-- Visual Sound Sequence Player -->
+                <!-- Dynamic Stage Explainer Banner (Octave, Overtones & Multi-Tone Exploration) -->
+                <div class="detailed-stage-explainer-card" id="detailedStageExplainerCard">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                        <span class="stage-explainer-badge" id="detailedStageExplainerBadge">&#128300; STAGE 1: PITCH ZONE NARROWING</span>
+                        <span style="font-size: 10px; color: var(--text-muted);" id="detailedStageStepIndicator">Step 1</span>
+                    </div>
+                    <div class="stage-explainer-title" id="detailedStageExplainerTitle">Which tone is closer in pitch to your tinnitus?</div>
+                    <p class="stage-explainer-desc" id="detailedStageExplainerDesc">We test binary frequency intervals across the audible spectrum (250 Hz – 16 kHz) to narrow in on your core ringing frequency.</p>
+                </div>
+
+                <!-- 1-Tap Direct Match CTA ("That's It! That's My Match") -->
+                <div class="direct-match-cta-wrap">
+                    <button type="button" id="btnMatchFoundNow" class="btn-direct-match-found" title="I hear my tinnitus pitch right now! Lock in this frequency as my match">
+                        <span>&#127919; That's It! That's My Match (Lock In Now) &rarr;</span>
+                    </button>
+                </div>
+
+                <!-- Clickable Tone A & Tone B Choice Boxes (1-Tap Selection) -->
                 <div class="detailed-ab-player">
-                    <div class="ab-sequence-card" id="cardToneA">
-                        <span class="ab-seq-badge">TONE A</span>
+                    <button type="button" class="ab-sequence-card detailed-tone-box" id="cardToneA" data-choice="A" aria-label="Tone A is Closer">
+                        <div class="ab-box-top-row">
+                            <span class="ab-seq-badge">TONE A</span>
+                            <span class="ab-tap-hint">Tap if Closer</span>
+                        </div>
                         <div class="ab-seq-soundwave" id="waveToneA">
                             <span></span><span></span><span></span><span></span>
                         </div>
-                        <span class="ab-seq-status" id="statusToneA">Ready</span>
-                    </div>
+                        <strong class="ab-tone-title">Tone A is Closer</strong>
+                        <span class="ab-seq-status" id="statusToneA">Playing 1st...</span>
+                        <button type="button" class="btn-card-exact-shortcut" id="btnExactToneA" title="Tone A matches my sound exactly">&#127919; Tone A is Exact Match</button>
+                    </button>
 
                     <div class="ab-sequence-gap">
                         <span class="gap-text">250ms silence</span>
                     </div>
 
-                    <div class="ab-sequence-card" id="cardToneB">
-                        <span class="ab-seq-badge">TONE B</span>
+                    <button type="button" class="ab-sequence-card detailed-tone-box" id="cardToneB" data-choice="B" aria-label="Tone B is Closer">
+                        <div class="ab-box-top-row">
+                            <span class="ab-seq-badge">TONE B</span>
+                            <span class="ab-tap-hint">Tap if Closer</span>
+                        </div>
                         <div class="ab-seq-soundwave" id="waveToneB">
                             <span></span><span></span><span></span><span></span>
                         </div>
-                        <span class="ab-seq-status" id="statusToneB">Ready</span>
+                        <strong class="ab-tone-title">Tone B is Closer</strong>
+                        <span class="ab-seq-status" id="statusToneB">Playing 2nd...</span>
+                        <button type="button" class="btn-card-exact-shortcut" id="btnExactToneB" title="Tone B matches my sound exactly">&#127919; Tone B is Exact Match</button>
+                    </button>
+                </div>
+
+                <!-- Other Options List Below (Same, Can't Tell, Can't Hear, Replay) -->
+                <div class="detailed-other-options-wrap">
+                    <span class="detailed-other-label">Other Responses:</span>
+                    <div class="detailed-other-buttons-row">
+                        <button type="button" class="detailed-secondary-choice-btn" data-choice="same" title="Both tones feel equally close">
+                            <span>= Sound Same</span>
+                        </button>
+                        <button type="button" class="detailed-secondary-choice-btn" data-choice="cant_tell" title="Cannot tell a difference">
+                            <span>? Can't Tell</span>
+                        </button>
+                        <button type="button" class="detailed-secondary-choice-btn" data-choice="cant_hear" title="Cannot hear either tone">
+                            <span>🔇 Can't Hear</span>
+                        </button>
+                        <button type="button" id="btnDetailedReplaySeq" class="detailed-secondary-choice-btn detailed-replay-chip" title="Replay Tone A and Tone B sequence">
+                            <span>&#9654; Replay A &rarr; B</span>
+                        </button>
                     </div>
-                </div>
-
-                <!-- Sequence Replay Button -->
-                <div style="text-align: center; margin: 12px 0 16px 0;">
-                    <button type="button" id="btnDetailedReplaySeq" class="detailed-replay-btn">
-                        <span>&#9654; Replay Sequence (Tone A &rarr; Tone B)</span>
-                    </button>
-                </div>
-
-                <div class="detailed-decision-title">Which tone is closer to your tinnitus?</div>
-
-                <!-- 5 Large Touch Decision Buttons (Accessible Mobile-First) -->
-                <div class="detailed-choice-grid">
-                    <button type="button" class="detailed-choice-btn btn-choice-a" data-choice="A">
-                        <strong>Tone A is Closer</strong>
-                        <span>Pitch feels nearer to internal sound</span>
-                    </button>
-                    <button type="button" class="detailed-choice-btn btn-choice-b" data-choice="B">
-                        <strong>Tone B is Closer</strong>
-                        <span>Pitch feels nearer to internal sound</span>
-                    </button>
-                    <button type="button" class="detailed-choice-btn btn-choice-same" data-choice="same">
-                        <strong>Both Sound Identical / Equal</strong>
-                        <span>Both tones feel equally close</span>
-                    </button>
-                    <button type="button" class="detailed-choice-btn btn-choice-unsure" data-choice="cant_tell">
-                        <strong>Can't Tell / Unsure</strong>
-                        <span>Hard to distinguish difference</span>
-                    </button>
-                    <button type="button" class="detailed-choice-btn btn-choice-silent" data-choice="cant_hear">
-                        <strong>Can't Hear Either Tone</strong>
-                        <span>Boost volume or test different range</span>
-                    </button>
                 </div>
             </div>
 
@@ -4015,12 +3931,54 @@
                         <span style="font-size: 11px; color: var(--text-muted);">Equal-loudness compensated</span>
                     </div>
 
+                    <!-- Multi-Tone Discovery Card (Identify up to 3 Tinnitus Prequencies) -->
+                    <div class="wizard-multi-tone-panel">
+                        <div class="multi-tone-header">
+                            <span class="multi-tone-badge">MULTI-TONE MATCHING (UP TO 3 PITCHES)</span>
+                            <span class="multi-tone-subtitle" id="multiToneStatusLabel">Primary Tone Matched (1 of 3)</span>
+                        </div>
+                        <p style="font-size: 11px; line-height: 1.45; color: var(--text-secondary); margin: 0 0 8px 0;">
+                            Over 40% of people with tinnitus experience multiple tones simultaneously (e.g., a high piercing ring plus a secondary hiss or lower hum). You can identify and notch up to 3 separate tinnitus frequencies.
+                        </p>
+                        <div class="multi-tone-slots-row" id="wizardMatchedTonesList">
+                            <div class="multi-tone-slot active" id="slotBadgeTone1">
+                                <span class="slot-idx">Tone 1:</span>
+                                <strong class="slot-freq" id="slotFreqVal1">8,000 Hz</strong>
+                            </div>
+                            <div class="multi-tone-slot empty" id="slotBadgeTone2">
+                                <span class="slot-idx">Tone 2:</span>
+                                <span class="slot-freq" id="slotFreqVal2">None</span>
+                            </div>
+                            <div class="multi-tone-slot empty" id="slotBadgeTone3">
+                                <span class="slot-idx">Tone 3:</span>
+                                <span class="slot-freq" id="slotFreqVal3">None</span>
+                            </div>
+                        </div>
+                        <button type="button" id="btnAddSecondaryTone" class="btn-add-secondary-tone">
+                            <span>+ Match Secondary Tinnitus Tone (Tone 2)</span>
+                        </button>
+                    </div>
+
+                    <!-- True Micro-Adjustment Slider & 1 Hz / 5 Hz Nudge Buttons -->
                     <div class="results-slider-box">
-                        <label for="resultsFineSlider" style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text-secondary); margin-bottom: 4px;">
-                            <span>Optional Micro-Adjustment:</span>
-                            <span id="resultsFineDisplay">8,000 Hz</span>
-                        </label>
-                        <input type="range" id="resultsFineSlider" min="250" max="16000" step="25" value="8000" class="quick-slider" aria-label="Micro adjustment frequency">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <label for="resultsFineSlider" style="font-size: 11.5px; font-weight: 700; color: #fff;">
+                                Micro-Adjustment (&plusmn;300 Hz Fine Tuning):
+                            </label>
+                            <span id="resultsFineDisplay" style="font-size: 13px; font-weight: 800; color: var(--primary-cyan);">8,000 Hz</span>
+                        </div>
+                        <div class="micro-adjust-controls-row">
+                            <button type="button" class="micro-nudge-btn" id="btnNudgeMinus5" title="Step down 5 Hz">&minus;5 Hz</button>
+                            <button type="button" class="micro-nudge-btn" id="btnNudgeMinus1" title="Step down 1 Hz">&minus;1 Hz</button>
+                            <input type="range" id="resultsFineSlider" min="7700" max="8300" step="1" value="8000" class="quick-slider" style="flex: 1;" aria-label="Micro adjustment frequency">
+                            <button type="button" class="micro-nudge-btn" id="btnNudgePlus1" title="Step up 1 Hz">+1 Hz</button>
+                            <button type="button" class="micro-nudge-btn" id="btnNudgePlus5" title="Step up 5 Hz">+5 Hz</button>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 9.5px; color: var(--text-muted); margin-top: 4px;">
+                            <span id="microMinDisplay">7,700 Hz</span>
+                            <span style="color: var(--accent-cyan);">1 Hz &bull; 5 Hz Micro-Steps</span>
+                            <span id="microMaxDisplay">8,300 Hz</span>
+                        </div>
                     </div>
 
                     <!-- Commit Button -->
@@ -4377,7 +4335,7 @@
                         <p class="settings-item-sub">Blend gentle coordinated reset tones with Forest Air, Rain, and Surf when your sound profile is matched.</p>
                     </div>
                     <label class="ios-switch">
-                        <input type="checkbox" id="toggleAtmoCRSetting" checked>
+                        <input type="checkbox" id="toggleAtmoCRSetting">
                         <span class="ios-slider"></span>
                     </label>
                 </div>
@@ -4594,8 +4552,8 @@
                     </label>
                 </div>
                 <div class="mix-layer-action-strip">
-                    <button type="button" class="btn-tune-module-link" data-open-module="viewCustomBinaural">
-                        <span>⚙ Binaural Workshop &rarr;</span>
+                    <button type="button" class="btn-tune-module-link" data-open-module="viewBinaural">
+                        <span>⚙ Binaural Settings &rarr;</span>
                     </button>
                 </div>
             </div>
