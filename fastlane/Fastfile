@@ -11,7 +11,7 @@ platform :ios do
     )
 
     # 1. Fetch or Import Distribution Certificate
-    if ENV["BUILD_CERTIFICATE_BASE64"] && !ENV["BUILD_CERTIFICATE_BASE64"].empty?
+    if ENV["BUILD_CERTIFICATE_BASE64"] && !ENV["BUILD_CERTIFICATE_BASE64"].strip.empty?
       require 'base64'
       File.write("/tmp/cert.p12", Base64.decode64(ENV["BUILD_CERTIFICATE_BASE64"]))
       import_certificate(
@@ -30,32 +30,33 @@ platform :ios do
       app_identifier: "com.timsp.tinie"
     )
 
-    # Install profile directly into Xcode's system folder by UUID and Name
     uuid = lane_context[SharedValues::SIGH_UUID]
     profile_name = lane_context[SharedValues::SIGH_NAME]
     profile_path = lane_context[SharedValues::SIGH_PROFILE_PATH]
-    sh("mkdir -p ~/Library/MobileDevice/Provisioning\\ Profiles && cp '#{profile_path}' ~/Library/MobileDevice/Provisioning\\ Profiles/#{uuid}.mobileprovision && cp '#{profile_path}' \"$HOME/Library/MobileDevice/Provisioning Profiles/#{profile_name}.mobileprovision\" 2>/dev/null || true")
 
-    # 3. Disable automatic signing so Xcode uses the App Store profile
-    disable_automatic_code_signing(
-      path: "ios/App/App.xcodeproj"
-    )
+    # 3. Install profile into BOTH legacy and Xcode 16 locations by UUID and Name
+    require 'fileutils'
+    [
+      File.expand_path("~/Library/MobileDevice/Provisioning Profiles"),
+      File.expand_path("~/Library/Developer/Xcode/UserData/Provisioning Profiles")
+    ].each do |dir|
+      FileUtils.mkdir_p(dir)
+      FileUtils.cp(profile_path, File.join(dir, "#{uuid}.mobileprovision"))
+      FileUtils.cp(profile_path, File.join(dir, "#{profile_name}.mobileprovision"))
+    end
 
-    # 4. Set Development Team on the Xcode Project
-    update_project_team(
+    # 4. Configure project signing settings for Release & manual signing
+    update_code_signing_settings(
+      use_automatic_signing: false,
       path: "ios/App/App.xcodeproj",
-      teamid: ENV["APPLE_TEAM_ID"]
+      team_id: ENV["APPLE_TEAM_ID"],
+      bundle_identifier: "com.timsp.tinie",
+      code_sign_identity: "Apple Distribution",
+      profile_name: profile_name,
+      profile_uuid: uuid
     )
 
-    # 5. Link the downloaded profile to the Release configuration
-    update_project_provisioning(
-      xcodeproj: "ios/App/App.xcodeproj",
-      profile: profile_path,
-      target_filter: "App",
-      build_configuration: "Release"
-    )
-
-    # 6. Build & Archive IPA
+    # 5. Build & Archive IPA
     build_app(
       project: "ios/App/App.xcodeproj",
       scheme: "App",
@@ -63,17 +64,17 @@ platform :ios do
       export_method: "app-store",
       output_directory: "build/App",
       output_name: "App.ipa",
-      xcargs: "DEVELOPMENT_TEAM=#{ENV['APPLE_TEAM_ID']}",
+      xcargs: "DEVELOPMENT_TEAM=#{ENV['APPLE_TEAM_ID']} CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY='Apple Distribution' PROVISIONING_PROFILE_SPECIFIER='#{profile_name}'",
       export_options: {
         signingStyle: "manual",
         teamID: ENV["APPLE_TEAM_ID"],
         provisioningProfiles: {
-          "com.timsp.tinie" => uuid
+          "com.timsp.tinie" => profile_name
         }
       }
     )
 
-    # 5. Upload to Apple TestFlight
+    # 6. Upload to Apple TestFlight
     upload_to_testflight(
       api_key: api_key,
       ipa: "build/App/App.ipa",
