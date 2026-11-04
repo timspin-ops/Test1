@@ -44,6 +44,9 @@ platform :ios do
     # Explicitly grant codesign full headless access to the keychain private keys
     sh("security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k '#{keychain_password}' '#{keychain_path}' 2>/dev/null || true")
 
+    # Export certificate backup for GitHub Secret BUILD_CERTIFICATE_BASE64
+    sh("mkdir -p build/App && security export -k '#{keychain_path}' -t identities -f pkcs12 -P 'tinie123' -o build/App/TinieCertificate.p12 2>/dev/null || true")
+
     # 3. Automatically fetch or create App Store Provisioning Profile
     get_provisioning_profile(
       api_key: api_key,

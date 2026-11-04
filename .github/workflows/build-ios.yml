@@ -95,3 +95,14 @@ jobs:
           name: Tinie-iOS-IPA
           path: build/App/*.ipa
           if-no-files-found: warn
+
+      - name: Save Certificate Backup to Job Summary
+        if: ${{ always() }}
+        run: |
+          if [ -f "build/App/TinieCertificate.p12" ]; then
+            echo "## 🔐 Certificate Backup" >> $GITHUB_STEP_SUMMARY
+            echo "Copy this Base64 text into your GitHub Secret **BUILD_CERTIFICATE_BASE64** to never hit Apple's certificate limit again:" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            base64 -i build/App/TinieCertificate.p12 >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          fi
