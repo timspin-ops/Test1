@@ -786,12 +786,153 @@ body.is-resizing-visualizer #stickyAnalyzer {
     box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
+/* Consolidated Top Control Console (Audio Lab) */
+.pitch-console-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    background: rgba(6, 12, 22, 0.85);
+    border: 1px solid rgba(0, 240, 255, 0.22);
+    border-radius: var(--radius-sm, 10px);
+    margin: 4px 0 10px 0;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.pitch-console-top-row .freq-display-wrap {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 0;
+    text-align: left;
+}
+
+.pitch-console-top-row .freq-large-value {
+    font-size: 38px;
+    line-height: 1;
+}
+
+.pitch-console-top-row .freq-unit {
+    font-size: 16px;
+    margin-left: 2px;
+}
+
+.pitch-console-action-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pitch-console-action-group .play-retro-btn {
+    min-height: 44px;
+    min-width: 54px;
+    padding: 8px 16px;
+    font-size: 18px;
+    font-weight: 900;
+    border-radius: var(--radius-sm, 8px);
+}
+
+.pitch-console-action-group .center-match-action-row {
+    margin: 0;
+    padding: 0;
+    border: none;
+    height: auto;
+    min-height: 44px;
+    max-height: none;
+}
+
+.pitch-console-action-group .match-tone-compact-btn,
+.pitch-console-action-group .pitch-done-btn {
+    min-height: 44px;
+    height: 44px;
+    padding: 0 16px;
+    font-size: 13px;
+    border-radius: var(--radius-sm, 8px);
+}
+
+.pitch-console-action-group .match-tone-inquiry-wrap {
+    min-height: 44px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm, 8px);
+}
+
+.pitch-console-action-group .inquiry-btn {
+    min-height: 34px;
+    min-width: 34px;
+}
+
+@media (max-width: 580px) {
+    .pitch-console-top-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 8px 10px;
+    }
+
+    .pitch-console-top-row .freq-display-wrap {
+        justify-content: center;
+    }
+
+    .pitch-console-top-row .freq-large-value {
+        font-size: 34px;
+    }
+
+    .pitch-console-action-group {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .pitch-console-action-group .center-match-action-row {
+        width: 100%;
+    }
+
+    .pitch-console-action-group .match-tone-compact-btn,
+    .pitch-console-action-group .pitch-done-btn {
+        width: 100%;
+    }
+}
+
 .pitch-deck-col-main .tone-step-deck {
     display: flex;
     justify-content: center;
     align-items: center;
     gap: 8px;
-    margin: 6px 0 14px 0;
+    margin: 6px 0 12px 0;
+    width: 100%;
+}
+
+.tone-step-subgroup {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+    justify-content: center;
+    max-width: 240px;
+}
+
+.tone-step-divider {
+    width: 1px;
+    height: 26px;
+    background: rgba(255, 255, 255, 0.16);
+    margin: 0 4px;
+}
+
+.pitch-deck-col-main .tone-step-deck .audition-btn {
+    flex: 1;
+    max-width: 72px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 4px;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: var(--radius-sm, 8px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
 }
 
 .pitch-deck-col-main .audition-btn {
@@ -803,11 +944,10 @@ body.is-resizing-visualizer #stickyAnalyzer {
 
 /* Retro Cassette Play Button (Classic Triangle >) */
 .pitch-deck-col-main .audition-btn.play-selected-tone.play-retro-btn {
-    flex: 1;
-    max-width: 72px;
     min-width: 54px;
-    padding: 9px 0;
-    font-size: 16px;
+    min-height: 44px;
+    padding: 9px 16px;
+    font-size: 18px;
     font-weight: 900;
     line-height: 1;
     display: inline-flex;
@@ -846,15 +986,13 @@ body.is-resizing-visualizer #stickyAnalyzer {
 }
 
 .pitch-deck-col-main .center-match-action-row {
-    margin-top: auto;
-    padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    margin: 0;
+    padding: 0;
+    border: none;
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 42px;
-    min-height: 42px;
-    max-height: 42px;
+    min-height: 44px;
     box-sizing: border-box;
 }
 
@@ -3918,17 +4056,12 @@ input:checked + .slider-round:before {
     }
 
     .tone-step-deck {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        align-items: center;
         gap: 6px;
-    }
-
-    .audition-btn.play-selected-tone.play-retro-btn {
-        grid-column: 1 / -1;
-        order: -1;
-        max-width: 100%;
-        height: 42px;
-        font-size: 18px;
+        width: 100%;
     }
 
     .tone-attributes-grid {
@@ -5785,6 +5918,13 @@ body.in-pitch-match .dock-play-btn:not(.playing) {
         min-height: 3.3em;
     }
 
+    .suite-card-desc {
+        font-size: 9px;
+        line-height: 1.25;
+        margin: 2px 0 3px;
+        min-height: 2.5em;
+    }
+
     .suite-card-hint {
         font-size: 9.5px;
     }
@@ -5800,6 +5940,15 @@ body.in-pitch-match .dock-play-btn:not(.playing) {
         font-size: 9.5px;
         padding: 4px 6px;
         margin-bottom: 2px;
+        min-height: 40px;
+        position: relative;
+    }
+
+    .suite-tune-btn::after {
+        content: "";
+        position: absolute;
+        inset: -4px;
+    }
     }
 
     .suite-volume-row {
@@ -5990,6 +6139,25 @@ body.in-pitch-match .dock-play-btn:not(.playing) {
     line-height: 1.25;
 }
 
+.suite-card-desc {
+    font-size: 11px;
+    line-height: 1.35;
+    color: #94a3b8;
+    margin: 3px 0 6px;
+    font-weight: 500;
+    text-align: center;
+    min-height: 2.7em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color 0.25s ease;
+}
+
+.suite-module-card-btn.active .suite-card-desc {
+    color: #cbd5e1;
+}
+
 .suite-card-hint {
     font-size: 11.5px;
     color: #cbd5e1;
@@ -6019,9 +6187,11 @@ body.in-pitch-match .dock-play-btn:not(.playing) {
 
 .suite-volume-row input[type="range"] {
     flex: 1;
-    height: 5px;
+    height: 6px;
     accent-color: var(--primary-cyan);
     cursor: pointer;
+    padding: 8px 0;
+    margin: -8px 0;
 }
 
 .suite-tune-btn {
@@ -6038,8 +6208,13 @@ body.in-pitch-match .dock-play-btn:not(.playing) {
     margin-top: 0;
     margin-bottom: 8px;
     width: 100%;
+    min-height: 44px;
+    position: relative;
     display: flex;
     align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
     justify-content: center;
     gap: 6px;
 }

@@ -884,10 +884,33 @@
                         <span class="deck-box-badge" id="toneEditorHeading">Tone 1 (Primary)</span>
                     </div>
 
-                    <!-- Digital Frequency Value -->
-                    <div class="freq-display-wrap">
-                        <span id="freqText" class="freq-large-value">6000</span>
-                        <span class="freq-unit">Hz</span>
+                    <!-- Consolidated Top Control Console: Digital Frequency Readout, Audition Play & Match Action -->
+                    <div class="pitch-console-top-row">
+                        <div class="freq-display-wrap">
+                            <span id="freqText" class="freq-large-value">6000</span>
+                            <span class="freq-unit">Hz</span>
+                        </div>
+                        <div class="pitch-console-action-group">
+                            <button type="button" class="audition-btn play-selected-tone play-retro-btn" id="btnPlayTone" title="Hold down to play · Double-click for continuous" aria-label="Audition Tone">▶</button>
+                            <div class="center-match-action-row">
+                                <div id="matchToneNormalWrap" class="match-tone-normal-wrap">
+                                    <button type="button" id="matchToneBtn" class="match-tone-compact-btn" title="Confirm frequency match">
+                                        <span id="matchToneBtnText">🎯 Match Tone 1</span>
+                                    </button>
+                                    <button type="button" id="btnDonePitchMatch" class="pitch-done-btn" style="display: none;" title="Finish and proceed to sound therapy">
+                                        <span>✓ Done (Go to Therapy)</span>
+                                    </button>
+                                </div>
+
+                                <div id="matchToneInquiryWrap" class="match-tone-inquiry-wrap is-hidden" hidden style="display: none;">
+                                    <span id="matchInquiryText" class="match-inquiry-text">Do you hear another tone?</span>
+                                    <div class="match-inquiry-buttons">
+                                        <button type="button" id="btnInquiryYes" class="inquiry-btn yes" title="Yes, add another tone">Y</button>
+                                        <button type="button" id="btnInquiryNo" class="inquiry-btn no" title="No, this is my only tone">N</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Soft Equal-Loudness Notice -->
@@ -912,15 +935,19 @@
                         </div>
                     </div>
 
-                    <!-- Stepper Deck with Retro Triangle Play Button -->
+                    <!-- Stepper Deck: Compact Tactile Step Pills -->
                     <div class="tone-step-deck" aria-label="Frequency audition and step controls">
-                        <button type="button" class="audition-btn" data-primary-change="-1000">-1k</button>
-                        <button type="button" class="audition-btn" data-primary-change="-100">-100</button>
-                        <button type="button" class="audition-btn" data-primary-change="-10">-10</button>
-                        <button type="button" class="audition-btn play-selected-tone play-retro-btn" id="btnPlayTone" title="Hold down to play · Double-click for continuous">▶</button>
-                        <button type="button" class="audition-btn" data-primary-change="10">+10</button>
-                        <button type="button" class="audition-btn" data-primary-change="100">+100</button>
-                        <button type="button" class="audition-btn" data-primary-change="1000">+1k</button>
+                        <div class="tone-step-subgroup">
+                            <button type="button" class="audition-btn" data-primary-change="-1000">-1k</button>
+                            <button type="button" class="audition-btn" data-primary-change="-100">-100</button>
+                            <button type="button" class="audition-btn" data-primary-change="-10">-10</button>
+                        </div>
+                        <span class="tone-step-divider" aria-hidden="true"></span>
+                        <div class="tone-step-subgroup">
+                            <button type="button" class="audition-btn" data-primary-change="10">+10</button>
+                            <button type="button" class="audition-btn" data-primary-change="100">+100</button>
+                            <button type="button" class="audition-btn" data-primary-change="1000">+1k</button>
+                        </div>
                     </div>
 
                     <!-- Combined Minimal Aux Strip: Hear All Tones + Octave Confusion Check + Harmonic Tones Toggle -->
@@ -940,26 +967,6 @@
                             <span id="harmonicToggleIcon">🎵</span>
                             <span id="harmonicToggleLabel">Harmonic Tones</span>
                         </button>
-                    </div>
-
-                    <!-- Compact Match Tone, Done & Inline Y/N Inquiry Control -->
-                    <div class="center-match-action-row">
-                        <div id="matchToneNormalWrap" class="match-tone-normal-wrap" style="display: flex; gap: 8px; align-items: center; justify-content: center; width: 100%;">
-                            <button type="button" id="matchToneBtn" class="match-tone-compact-btn" title="Confirm frequency match">
-                                <span id="matchToneBtnText">🎯 Match Tone 1</span>
-                            </button>
-                            <button type="button" id="btnDonePitchMatch" class="pitch-done-btn" style="display: none;" title="Finish and proceed to sound therapy">
-                                <span>✓ Done (Go to Therapy)</span>
-                            </button>
-                        </div>
-
-                        <div id="matchToneInquiryWrap" class="match-tone-inquiry-wrap is-hidden" hidden style="display: none;">
-                            <span id="matchInquiryText" class="match-inquiry-text">Do you hear another tone?</span>
-                            <div class="match-inquiry-buttons">
-                                <button type="button" id="btnInquiryYes" class="inquiry-btn yes" title="Yes, add another tone">Y</button>
-                                <button type="button" id="btnInquiryNo" class="inquiry-btn no" title="No, this is my only tone">N</button>
-                            </div>
-                        </div>
                     </div>
 
                     <!-- Sleek Compact Matched Tone Selector Directly Underneath Controls -->
@@ -1218,6 +1225,7 @@
                             <img src="assets/icons/masking_noise.png" alt="Masking Noise" class="suite-card-icon-img">
                         </div>
                         <div class="suite-card-title">Masking Noise &amp; Music</div>
+                        <div class="suite-card-desc">Broadband soothing sound that gently blankets your ringing</div>
                         <div class="suite-card-hint">Tap to Turn <span class="hint-action" id="hintNoise">ON</span></div>
                         <input type="checkbox" id="masterNoiseToggle" class="sr-only" aria-label="Toggle Masking Noise">
                     </button>
@@ -1252,6 +1260,7 @@
                             <img src="assets/icons/acoustic_cr.png" alt="Acoustic CR" class="suite-card-icon-img">
                         </div>
                         <div class="suite-card-title">Acoustic CR Therapy</div>
+                        <div class="suite-card-desc">Targeted tones that desynchronize auditory neural firing</div>
                         <div class="suite-card-hint">Tap to Turn <span class="hint-action" id="hintCR">ON</span></div>
                         <input type="checkbox" id="masterTherapyToggle" class="sr-only" aria-label="Toggle Acoustic CR">
                     </button>
@@ -1286,6 +1295,7 @@
                             <img src="assets/icons/binaural_beats.png" alt="Binaural Beats" class="suite-card-icon-img">
                         </div>
                         <div class="suite-card-title">Binaural Beats</div>
+                        <div class="suite-card-desc">Calming wave frequencies for focus, deep rest, and sleep</div>
                         <div class="suite-card-hint">Tap to Turn <span class="hint-action" id="hintBinaural">ON</span></div>
                         <input type="checkbox" id="masterBinauralToggle" class="sr-only" aria-label="Toggle Binaural Beats">
                     </button>
