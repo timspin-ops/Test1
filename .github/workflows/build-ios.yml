@@ -74,21 +74,11 @@ jobs:
           P12_PASSWORD: ${{ secrets.P12_PASSWORD }}
         run: |
           bundle exec fastlane beta || fastlane beta
-          if [ -f "build/App/Tinie-Certificate.p12" ]; then
-            B64=$(base64 -i build/App/Tinie-Certificate.p12 | tr -d '\n')
-            echo "### 🔑 Backup Signing Certificate (.p12 Base64)" >> $GITHUB_STEP_SUMMARY
-            echo "Copy this string into your GitHub secret \`BUILD_CERTIFICATE_BASE64\` and set \`P12_PASSWORD\` to \`tinie123\` so future builds reuse this certificate:" >> $GITHUB_STEP_SUMMARY
-            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
-            echo "$B64" >> $GITHUB_STEP_SUMMARY
-            echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
-          fi
 
-      - name: Upload IPA & Certificate Artifacts
+      - name: Upload IPA Artifact
         if: ${{ inputs.deploy_to_testflight == true }}
         uses: actions/upload-artifact@v4
         with:
-          name: Tinie-iOS-Build
-          path: |
-            build/App/*.ipa
-            build/App/*.p12
+          name: Tinie-iOS-IPA
+          path: build/App/*.ipa
           if-no-files-found: warn

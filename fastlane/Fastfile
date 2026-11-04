@@ -30,9 +30,6 @@ platform :ios do
       app_identifier: "com.timsp.tinie"
     )
 
-    # Export certificate backup so it can be saved in GitHub Secrets
-    sh("mkdir -p build/App && security export -k ~/Library/Keychains/login.keychain-db -t all -f pkcs12 -P 'tinie123' -o build/App/Tinie-Certificate.p12 2>/dev/null || true")
-
     # 3. Disable automatic signing so Xcode uses the App Store profile
     disable_automatic_code_signing(
       path: "ios/App/App.xcodeproj"
