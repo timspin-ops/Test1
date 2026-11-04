@@ -69,7 +69,7 @@ class TinnitusAudioEngine {
         this.crRangePercent = 41.4;
         this.crVolume = 0.5;
         this.crVoiceCount = 1;
-        this.crSweepDirection = "random";
+        this.crSweepDirection = "straight";
         this.crCycleSeconds = 2;
         this.crDurationMode = "fixed";
         this.crDurationMin = 2;

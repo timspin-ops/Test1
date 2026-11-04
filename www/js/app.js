@@ -232,21 +232,24 @@ function renderToneDeckTabs() {
     const title1 = document.getElementById('tabToneTitle1');
     const sub1 = document.getElementById('tabToneSub1');
     const status1 = document.getElementById('tabToneStatus1');
+    const removeX1 = tab1 ? tab1.querySelector('.tab-tone-remove-x') : null;
     if (tab1) {
         const isMatched = toneSlots[1].matched;
+        const isActive = toneSlots[1].active;
         tab1.classList.toggle('active', activeToneIndex === 1);
         tab1.classList.toggle('matched', isMatched);
-        tab1.classList.toggle('is-add', !isMatched);
+        tab1.classList.toggle('is-add', !isMatched && !isActive);
         tab1.disabled = false;
         tab1.setAttribute('aria-selected', String(activeToneIndex === 1));
-        if (badge1) badge1.textContent = isMatched ? '2' : '+';
-        if (title1) title1.textContent = isMatched ? 'Tone 2' : '+ Tone 2';
+        if (badge1) badge1.textContent = isMatched ? '2' : (isActive ? '2' : '+');
+        if (title1) title1.textContent = (isMatched || isActive) ? 'Tone 2' : '+ Tone 2';
         if (sub1) {
             sub1.textContent = isMatched
                 ? `${Math.round(toneSlots[1].frequency).toLocaleString()} Hz`
-                : 'Add 2nd Tone';
+                : (isActive ? `${Math.round(toneSlots[1].frequency).toLocaleString()} Hz` : '+ Add');
         }
         if (status1) status1.textContent = isMatched ? '✓' : '';
+        if (removeX1) removeX1.style.display = (isMatched || isActive) ? 'inline-flex' : 'none';
     }
 
     // Tab 2: Tone 3
@@ -255,21 +258,35 @@ function renderToneDeckTabs() {
     const title2 = document.getElementById('tabToneTitle2');
     const sub2 = document.getElementById('tabToneSub2');
     const status2 = document.getElementById('tabToneStatus2');
+    const removeX2 = tab2 ? tab2.querySelector('.tab-tone-remove-x') : null;
     if (tab2) {
         const isMatched = toneSlots[2].matched;
+        const isActive = toneSlots[2].active;
         tab2.classList.toggle('active', activeToneIndex === 2);
         tab2.classList.toggle('matched', isMatched);
-        tab2.classList.toggle('is-add', !isMatched);
+        tab2.classList.toggle('is-add', !isMatched && !isActive);
         tab2.disabled = false;
         tab2.setAttribute('aria-selected', String(activeToneIndex === 2));
-        if (badge2) badge2.textContent = isMatched ? '3' : '+';
-        if (title2) title2.textContent = isMatched ? 'Tone 3' : '+ Tone 3';
+        if (badge2) badge2.textContent = isMatched ? '3' : (isActive ? '3' : '+');
+        if (title2) title2.textContent = (isMatched || isActive) ? 'Tone 3' : '+ Tone 3';
         if (sub2) {
             sub2.textContent = isMatched
                 ? `${Math.round(toneSlots[2].frequency).toLocaleString()} Hz`
-                : 'Add 3rd Tone';
+                : (isActive ? `${Math.round(toneSlots[2].frequency).toLocaleString()} Hz` : '+ Add');
         }
         if (status2) status2.textContent = isMatched ? '✓' : '';
+        if (removeX2) removeX2.style.display = (isMatched || isActive) ? 'inline-flex' : 'none';
+    }
+
+    // Header Remove Tone Pill
+    const removeSlotBtn = document.getElementById('removeSlotBtn');
+    if (removeSlotBtn) {
+        if (activeToneIndex > 0 && (toneSlots[activeToneIndex].active || toneSlots[activeToneIndex].matched)) {
+            removeSlotBtn.style.display = 'inline-flex';
+            removeSlotBtn.textContent = `✕ Remove Tone ${activeToneIndex + 1}`;
+        } else {
+            removeSlotBtn.style.display = 'none';
+        }
     }
 }
 
@@ -968,35 +985,29 @@ document.getElementById('matchToneBtn')?.addEventListener('click', () => {
     renderToneDeckTabs();
     updateTherapyMix();
 
-    const doneBtn = document.getElementById('btnDonePitchMatch');
-    if (doneBtn) doneBtn.style.display = 'inline-flex';
+    setPitchMatchingComplete(true);
 
-    if (wasAlreadyMatched) {
-        showQuickFavToast(`✓ ${tone.label} Updated`, `${Math.round(tone.frequency).toLocaleString()} Hz (${tone.waveform})`);
-        showMatchButton(`✓ Update ${tone.label}`);
-        return;
-    }
+    // Keep user in Audio Lab without intrusive prompts or unwanted view transitions
+    showQuickFavToast(`✓ ${tone.label} Matched!`, `${Math.round(tone.frequency).toLocaleString()} Hz saved to profile`);
+    showMatchButton(`✓ ${tone.label} Matched (${Math.round(tone.frequency).toLocaleString()} Hz)`);
+});
 
-    if (activeToneIndex === 0) {
-        // Matched Tone 1: prompt for Tone 2
-        if (!toneSlots[1].matched) {
-            showMatchInquiry("Do you hear another tone?");
-        } else {
-            showMatchButton("✓ Update Tone 1");
+// Remove Tone Pill in Fine-Tuner Deck Header
+document.getElementById('removeSlotBtn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    removeMatchedTone(activeToneIndex);
+});
+
+// Inline 'x' click on individual tone slot tabs
+document.addEventListener('click', (e) => {
+    const removeX = e.target.closest('.tab-tone-remove-x');
+    if (removeX) {
+        e.preventDefault();
+        e.stopPropagation();
+        const slot = parseInt(removeX.dataset.removeSlot);
+        if (!isNaN(slot)) {
+            removeMatchedTone(slot);
         }
-    } else if (activeToneIndex === 1) {
-        // Matched Tone 2: prompt for Tone 3
-        if (!toneSlots[2].matched) {
-            showMatchInquiry("Can you hear a third tone?");
-        } else {
-            showMatchButton("✓ Update Tone 2");
-        }
-    } else {
-        showMatchButton("✓ Update Tone 3");
-        addLogEntry('🎯 Pitch Match Complete', 'All 3 tones calibrated successfully', 'system');
-        setPitchMatchingComplete(true);
-        // Do NOT trap user in a modal or force them away. Stay right on the fine-tuning deck.
-        showQuickFavToast("✓ All 3 Tones Matched!", "Ready for therapy — Choose a therapy anytime, or keep fine-tuning");
     }
 });
 
@@ -1017,7 +1028,6 @@ document.getElementById('btnInquiryNo')?.addEventListener('click', () => {
     showMatchButton(`✓ Update ${curTone.label}`);
     addLogEntry('🎯 Pitch Match Complete', 'Calibrated tones saved', 'system');
     setPitchMatchingComplete(true);
-    // Do NOT force user away with a modal. Stay right on deck so user can choose therapy or fine-tune.
     showQuickFavToast(`✓ ${curTone.label} Saved!`, "Ready for therapy whenever you want, or keep fine-tuning");
 });
 
@@ -7581,14 +7591,26 @@ function saveCurrentMixAsUserPreset() {
         name = `My Custom Mix ${presets.length + 1}`;
     }
 
+    const isNoise = Boolean(document.getElementById('masterNoiseToggle')?.checked);
+    const isBin = Boolean(document.getElementById('masterBinauralToggle')?.checked);
+    const isCR = Boolean(document.getElementById('masterTherapyToggle')?.checked);
+    const isGamma = Boolean(document.getElementById('toggleSuiteGamma')?.checked);
+    const nType = document.getElementById('noiseType')?.value || 'pink';
+
     const newPreset = {
         id: 'user_preset_' + Date.now(),
         name: name,
         icon: selectedPresetIcon || 'assets/icons/calm_restoration.png',
         createdAt: Date.now(),
+        noiseOn: isNoise,
+        binOn: isBin,
+        crOn: isCR,
+        gammaOn: isGamma,
+        noiseType: nType,
         settings: {
-            masterNoise: Boolean(document.getElementById('masterNoiseToggle')?.checked),
-            noiseType: document.getElementById('noiseType')?.value || 'pink',
+            masterNoise: isNoise,
+            noiseOn: isNoise,
+            noiseType: nType,
             noiseVolume: document.getElementById('noiseVolumeSlider')?.value || '0.5',
             reverb: document.getElementById('noiseReverbSlider')?.value || '0',
             notchEnabled: Boolean(document.getElementById('notchEnabled')?.checked),
@@ -7596,7 +7618,8 @@ function saveCurrentMixAsUserPreset() {
             breathSwell: Boolean(document.getElementById('effectBreathSwell')?.checked),
             duskWarmth: Boolean(document.getElementById('effectDuskWarmth')?.checked),
             spatialOrbit: Boolean(document.getElementById('effectSpatialOrbit')?.checked),
-            masterBinaural: Boolean(document.getElementById('masterBinauralToggle')?.checked),
+            masterBinaural: isBin,
+            binOn: isBin,
             binauralCarrier: document.getElementById('binauralCarrier')?.value || 'sine',
             binauralPitchPreset: document.getElementById('binauralPitchPreset')?.value || '432',
             binauralProgram: document.getElementById('binauralProgramSelect')?.value || 'slow-down',
@@ -7604,12 +7627,17 @@ function saveCurrentMixAsUserPreset() {
             binauralCurveType: document.getElementById('binauralCurveType')?.value || 'relaxed',
             binauralVolume: document.getElementById('binauralVolumeSlider')?.value || '0.3',
             binauralWaypoints: JSON.parse(JSON.stringify(binauralWaypoints)),
-            masterCR: Boolean(document.getElementById('masterTherapyToggle')?.checked),
-            masterTherapy: Boolean(document.getElementById('masterTherapyToggle')?.checked),
-            crOn: Boolean(document.getElementById('masterTherapyToggle')?.checked),
+            masterCR: isCR,
+            masterTherapy: isCR,
+            crOn: isCR,
             crVolume: document.getElementById('therapyVolumeSlider')?.value || '0.5',
             therapyVolume: document.getElementById('therapyVolumeSlider')?.value || '0.5',
-            gammaOn: Boolean(document.getElementById('toggleSuiteGamma')?.checked),
+            crRange: document.getElementById('therapyRange')?.value || '0.1667',
+            crDurationPreset: document.getElementById('crDurationPreset')?.value || 'fixed-2.0',
+            crSweepDirection: document.getElementById('crSweepDirection')?.value || 'straight',
+            crVoiceCount: document.getElementById('crVoiceCount')?.value || '1',
+            crNotchPlacement: document.getElementById('crNotchPlacement')?.value || 'outside',
+            gammaOn: isGamma,
             gammaVolume: document.getElementById('suiteGammaVolumeSlider')?.value || '0.5'
         }
     };
@@ -7833,8 +7861,20 @@ function applyUserCustomPreset(presetId) {
     // Apply CR Settings
     const crToggle = document.getElementById('masterTherapyToggle');
     const crVolEl = document.getElementById('therapyVolumeSlider');
-    if (crToggle) crToggle.checked = Boolean(s.masterCR);
-    if (crVolEl && s.crVolume !== undefined) crVolEl.value = s.crVolume;
+    if (crToggle) crToggle.checked = Boolean(s.masterCR !== undefined ? s.masterCR : s.crOn);
+    if (crVolEl && (s.crVolume !== undefined || s.therapyVolume !== undefined)) {
+        crVolEl.value = s.crVolume !== undefined ? s.crVolume : s.therapyVolume;
+    }
+    const crRangeEl = document.getElementById('therapyRange');
+    if (crRangeEl && s.crRange !== undefined) crRangeEl.value = s.crRange;
+    const crDurEl = document.getElementById('crDurationPreset');
+    if (crDurEl && s.crDurationPreset !== undefined) crDurEl.value = s.crDurationPreset;
+    const crSweepEl = document.getElementById('crSweepDirection');
+    if (crSweepEl && s.crSweepDirection !== undefined) crSweepEl.value = s.crSweepDirection;
+    const crVoiceEl = document.getElementById('crVoiceCount');
+    if (crVoiceEl && s.crVoiceCount !== undefined) crVoiceEl.value = s.crVoiceCount;
+    const crNotchEl = document.getElementById('crNotchPlacement');
+    if (crNotchEl && s.crNotchPlacement !== undefined) crNotchEl.value = s.crNotchPlacement;
 
     // Stop continuous pitch test tone if active
     const playSwitch = document.getElementById('playToneSwitch');
@@ -12775,17 +12815,24 @@ function selectAtmosphere(atmo, shouldAutoPlay) {
 function loadAndPlayMixInHearth(f) {
     if (!f) return;
     var cleanName = (f.name || 'Custom Mix').replace(/^[⭐⚡🌊🛠\s]+/, '').trim();
+    var s = f.settings || f;
+    var noiseActive = (s.masterNoise !== undefined) ? !!s.masterNoise : ((s.noiseOn !== undefined) ? !!s.noiseOn : !!f.noiseOn);
+    var crActive = (s.masterCR !== undefined) ? !!s.masterCR : ((s.masterTherapy !== undefined) ? !!s.masterTherapy : ((s.crOn !== undefined) ? !!s.crOn : !!f.crOn));
+    var binActive = (s.masterBinaural !== undefined) ? !!s.masterBinaural : ((s.binOn !== undefined) ? !!s.binOn : !!f.binOn);
+    var gammaActive = (s.gammaOn !== undefined) ? !!s.gammaOn : !!f.gammaOn;
+
     var layers = [];
-    if (f.noiseOn) layers.push((f.noiseType || 'brown') + ' noise');
-    if (f.crOn) layers.push('CR');
-    if (f.binOn) layers.push('Spatial');
-    if (f.gammaOn) layers.push('40Hz');
+    if (noiseActive) layers.push((s.noiseType || f.noiseType || 'brown') + ' noise');
+    if (crActive) layers.push('CR');
+    if (binActive) layers.push('Spatial');
+    if (gammaActive) layers.push('40Hz');
     var sub = layers.length > 0 ? layers.join(' · ') : 'Custom Sound Mix';
 
     var atmoTheme = 'mix';
-    if (f.noiseType === 'rain') atmoTheme = 'rain';
-    else if (f.noiseType === 'ocean') atmoTheme = 'surf';
-    else if (f.gammaOn) atmoTheme = 'focus';
+    var nType = s.noiseType || f.noiseType;
+    if (nType === 'rain') atmoTheme = 'rain';
+    else if (nType === 'ocean') atmoTheme = 'surf';
+    else if (gammaActive) atmoTheme = 'focus';
 
     if (!consumerState) consumerState = window.consumerState || {};
     consumerState.currentTrack = {
@@ -12882,7 +12929,8 @@ function playRawMixLayers(f) {
     var settings = f.settings || f;
 
     // 1. Noise Layer
-    if (settings.noiseOn || f.noiseOn) {
+    var noiseActive = (settings.masterNoise !== undefined) ? !!settings.masterNoise : ((settings.noiseOn !== undefined) ? !!settings.noiseOn : !!f.noiseOn);
+    if (noiseActive) {
         var nType = settings.noiseType || f.noiseType || 'brown';
         var nVol = settings.noiseVolume !== undefined ? parseFloat(settings.noiseVolume) : 0.45;
         playConsumerNoiseWithNotch(nType, nVol);
@@ -12890,10 +12938,11 @@ function playRawMixLayers(f) {
     }
 
     // 2. Acoustic CR Therapy Layer
-    if ((settings.crOn || f.crOn) && window.audio && typeof window.audio.startCRTherapy === 'function') {
+    var crActive = (settings.masterCR !== undefined) ? !!settings.masterCR : ((settings.masterTherapy !== undefined) ? !!settings.masterTherapy : ((settings.crOn !== undefined) ? !!settings.crOn : !!f.crOn));
+    if (crActive && window.audio && typeof window.audio.startCRTherapy === 'function') {
         var targets = (typeof getTinnitusNotchFrequencies === 'function') ? getTinnitusNotchFrequencies() : [6000];
         var crRange = settings.crRange !== undefined ? parseFloat(settings.crRange) : 0.1667;
-        var crVol = settings.crVolume !== undefined ? parseFloat(settings.crVolume) : 0.45;
+        var crVol = settings.crVolume !== undefined ? parseFloat(settings.crVolume) : (settings.therapyVolume !== undefined ? parseFloat(settings.therapyVolume) : 0.45);
         var crSweep = settings.crSweepDirection || 'straight';
         var crVoices = parseInt(settings.crVoiceCount) || 1;
         var crPlacement = settings.crNotchPlacement || 'outside';
@@ -12916,7 +12965,8 @@ function playRawMixLayers(f) {
     }
 
     // 3. Binaural Beats Layer
-    if ((settings.binOn || f.binOn) && window.audio && typeof window.audio.startBinaural === 'function') {
+    var binActive = (settings.masterBinaural !== undefined) ? !!settings.masterBinaural : ((settings.binOn !== undefined) ? !!settings.binOn : !!f.binOn);
+    if (binActive && window.audio && typeof window.audio.startBinaural === 'function') {
         var binCarrier = settings.binauralCarrier || 'sine';
         var binFund = settings.binauralPitchPreset !== undefined ? parseFloat(settings.binauralPitchPreset) : 220;
         var binVol = settings.binauralVolume !== undefined ? parseFloat(settings.binauralVolume) : 0.35;
@@ -13661,8 +13711,14 @@ function initConsumerSettings() {
 
 // Suite Settings Capture and Application for Mix Customization
 function captureCurrentSuiteSettings() {
+    var isNoise = Boolean(document.getElementById('masterNoiseToggle')?.checked);
+    var isBin = Boolean(document.getElementById('masterBinauralToggle')?.checked);
+    var isCR = Boolean(document.getElementById('masterTherapyToggle')?.checked);
+    var isGamma = Boolean(document.getElementById('toggleSuiteGamma')?.checked);
+
     return {
-        masterNoise: Boolean(document.getElementById('masterNoiseToggle')?.checked),
+        masterNoise: isNoise,
+        noiseOn: isNoise,
         noiseType: document.getElementById('noiseType')?.value || 'brown',
         noiseVolume: document.getElementById('noiseVolumeSlider')?.value || '0.5',
         reverb: document.getElementById('noiseReverbSlider')?.value || '0',
@@ -13672,7 +13728,8 @@ function captureCurrentSuiteSettings() {
         duskWarmth: Boolean(document.getElementById('effectDuskWarmth')?.checked),
         spatialOrbit: Boolean(document.getElementById('effectSpatialOrbit')?.checked),
 
-        masterBinaural: Boolean(document.getElementById('masterBinauralToggle')?.checked),
+        masterBinaural: isBin,
+        binOn: isBin,
         binauralCarrier: document.getElementById('binauralCarrier')?.value || 'sine',
         binauralPitchPreset: document.getElementById('binauralPitchPreset')?.value || '432',
         binauralProgram: document.getElementById('binauralProgramSelect')?.value || 'slow-down',
@@ -13680,9 +13737,9 @@ function captureCurrentSuiteSettings() {
         binauralCurveType: document.getElementById('binauralCurveType')?.value || 'relaxed',
         binauralVolume: document.getElementById('binauralVolumeSlider')?.value || '0.3',
 
-        masterCR: Boolean(document.getElementById('masterTherapyToggle')?.checked),
-        masterTherapy: Boolean(document.getElementById('masterTherapyToggle')?.checked),
-        crOn: Boolean(document.getElementById('masterTherapyToggle')?.checked),
+        masterCR: isCR,
+        masterTherapy: isCR,
+        crOn: isCR,
         crVolume: document.getElementById('therapyVolumeSlider')?.value || '0.5',
         crRange: document.getElementById('therapyRange')?.value || '0.1667',
         crDurationPreset: document.getElementById('crDurationPreset')?.value || 'fixed-2.0',
@@ -13690,7 +13747,7 @@ function captureCurrentSuiteSettings() {
         crVoiceCount: document.getElementById('crVoiceCount')?.value || '1',
         crNotchPlacement: document.getElementById('crNotchPlacement')?.value || 'outside',
 
-        gammaOn: Boolean(document.getElementById('toggleSuiteGamma')?.checked),
+        gammaOn: isGamma,
         gammaVolume: document.getElementById('suiteGammaVolumeSlider')?.value || '0.5'
     };
 }
@@ -14150,75 +14207,79 @@ function renderManageMixesModal() {
     if (presetsList && typeof JOURNEY_METADATA_MAP !== 'undefined') {
         presetsList.innerHTML = '';
         var presetKeys = Object.keys(JOURNEY_METADATA_MAP);
-        if (presetsCount) presetsCount.textContent = presetKeys.length + ' journeys';
+        var availableKeys = presetKeys.filter(function(k) { return !quickFavIds.includes(k); });
+        if (presetsCount) presetsCount.textContent = availableKeys.length + (availableKeys.length === 1 ? ' journey available' : ' journeys available');
 
-        presetKeys.forEach(function(pkey) {
-            var pmeta = JOURNEY_METADATA_MAP[pkey];
-            var isStarred = quickFavIds.includes(pkey);
+        if (availableKeys.length === 0) {
+            presetsList.innerHTML = '<div style="font-size: 11px; color: var(--text-muted); padding: 8px 4px;">All standard sanctuary journeys have been pinned to your favorites list above.</div>';
+        } else {
+            availableKeys.forEach(function(pkey) {
+                var pmeta = JOURNEY_METADATA_MAP[pkey];
 
-            var item = document.createElement('div');
-            item.className = 'manage-list-item';
-            item.innerHTML = '<div class="manage-item-info">' +
-                '<strong class="manage-item-title">' + escapeHTML(pmeta.title) + '</strong>' +
-                '<span class="manage-item-sub">' + escapeHTML(pmeta.sub || 'Curated Journey') + '</span>' +
-                '</div>' +
-                '<div class="manage-item-actions">' +
-                '<button type="button" class="btn-manage-preview" title="Preview in Hearth">▶ Preview</button>' +
-                '<button type="button" class="btn-manage-edit" title="Customize in Sound Suite">✏️ Edit</button>' +
-                '<button type="button" class="btn-manage-fav-toggle" title="' + (isStarred ? 'Remove from Quick Bar' : 'Pin to Quick Bar') + '">' + (isStarred ? '★' : '☆') + '</button>' +
-                '</div>';
+                var item = document.createElement('div');
+                item.className = 'manage-list-item';
+                item.innerHTML = '<div class="manage-item-info">' +
+                    '<strong class="manage-item-title">' + escapeHTML(pmeta.title) + '</strong>' +
+                    '<span class="manage-item-sub">' + escapeHTML(pmeta.sub || 'Curated Journey') + '</span>' +
+                    '</div>' +
+                    '<div class="manage-item-actions">' +
+                    '<button type="button" class="btn-manage-preview" title="Preview in Hearth">▶ Preview</button>' +
+                    '<button type="button" class="btn-manage-edit" title="Customize in Sound Suite">✏️ Edit</button>' +
+                    '<button type="button" class="btn-manage-fav-toggle" title="Pin to Quick Bar">☆</button>' +
+                    '</div>';
 
-            var previewBtn = item.querySelector('.btn-manage-preview');
-            var editBtn = item.querySelector('.btn-manage-edit');
-            var starBtn = item.querySelector('.btn-manage-fav-toggle');
+                var previewBtn = item.querySelector('.btn-manage-preview');
+                var editBtn = item.querySelector('.btn-manage-edit');
+                var starBtn = item.querySelector('.btn-manage-fav-toggle');
 
-            if (previewBtn) {
-                previewBtn.addEventListener('click', function() {
-                    if (typeof loadAndPlayPresetInHearth === 'function') {
-                        loadAndPlayPresetInHearth(pkey);
-                    } else if (typeof applyInstantTherapyPreset === 'function') {
-                        applyInstantTherapyPreset(pkey);
-                    }
-                    var modal = document.getElementById('manageMixesModal');
-                    if (modal) {
-                        modal.setAttribute('hidden', '');
-                        modal.style.display = 'none';
-                    }
-                });
-            }
+                if (previewBtn) {
+                    previewBtn.addEventListener('click', function() {
+                        if (typeof loadAndPlayPresetInHearth === 'function') {
+                            loadAndPlayPresetInHearth(pkey);
+                        } else if (typeof applyInstantTherapyPreset === 'function') {
+                            applyInstantTherapyPreset(pkey);
+                        }
+                        var modal = document.getElementById('manageMixesModal');
+                        if (modal) {
+                            modal.setAttribute('hidden', '');
+                            modal.style.display = 'none';
+                        }
+                    });
+                }
 
-            if (editBtn) {
-                editBtn.addEventListener('click', function() {
-                    if (typeof applyInstantTherapyPreset === 'function') {
-                        applyInstantTherapyPreset(pkey);
-                    }
-                    var nameInput = document.getElementById('inputCustomPresetName');
-                    if (nameInput) {
-                        nameInput.value = 'Copy of ' + pmeta.title;
-                    }
-                    var modal = document.getElementById('manageMixesModal');
-                    if (modal) {
-                        modal.setAttribute('hidden', '');
-                        modal.style.display = 'none';
-                    }
-                    if (typeof switchAppView === 'function') {
-                        switchAppView('viewTherapySuite');
-                    }
-                });
-            }
+                if (editBtn) {
+                    editBtn.addEventListener('click', function() {
+                        if (typeof applyInstantTherapyPreset === 'function') {
+                            applyInstantTherapyPreset(pkey);
+                        }
+                        var nameInput = document.getElementById('inputCustomPresetName');
+                        if (nameInput) {
+                            nameInput.value = 'Copy of ' + pmeta.title;
+                        }
+                        var modal = document.getElementById('manageMixesModal');
+                        if (modal) {
+                            modal.setAttribute('hidden', '');
+                            modal.style.display = 'none';
+                        }
+                        if (typeof switchAppView === 'function') {
+                            switchAppView('viewTherapySuite');
+                        }
+                    });
+                }
 
-            if (starBtn) {
-                starBtn.addEventListener('click', function() {
-                    if (typeof toggleQuickFavorite === 'function') {
-                        toggleQuickFavorite(pkey);
-                        renderManageMixesModal();
-                        renderConsumerFavorites();
-                    }
-                });
-            }
+                if (starBtn) {
+                    starBtn.addEventListener('click', function() {
+                        if (typeof toggleQuickFavorite === 'function') {
+                            toggleQuickFavorite(pkey);
+                            renderManageMixesModal();
+                            renderConsumerFavorites();
+                        }
+                    });
+                }
 
-            presetsList.appendChild(item);
-        });
+                presetsList.appendChild(item);
+            });
+        }
     }
 }
 

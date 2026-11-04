@@ -76,8 +76,8 @@
     <div id="stickyAnalyzerLabels">
         <span id="analyzerLowLabel">Low (100 Hz)</span>
         <div class="spectrum-stereo-legend">
-            <span class="stereo-legend-pill pill-left"><span class="legend-dot dot-cyan"></span> Left Ear (Cyan)</span>
-            <span class="stereo-legend-pill pill-right"><span class="legend-dot dot-coral"></span> Right Ear (Coral)</span>
+            <span class="stereo-legend-pill pill-left"><span class="legend-dot dot-cyan"></span> L</span>
+            <span class="stereo-legend-pill pill-right"><span class="legend-dot dot-coral"></span> R</span>
         </div>
         <span id="analyzerHighLabel">High (20 kHz)</span>
     </div>
@@ -965,7 +965,34 @@
                 <div class="pitch-deck-col-main">
                     <div class="deck-box-header">
                         <span class="deck-box-title">Frequency Fine-Tuner</span>
-                        <span class="deck-box-badge" id="toneEditorHeading">Tone 1 (Primary)</span>
+                        <div class="deck-header-right-actions">
+                            <span class="deck-box-badge" id="toneEditorHeading">Tone 1 (Primary)</span>
+                            <button type="button" id="removeSlotBtn" class="deck-remove-slot-pill" title="Remove this tone" style="display: none;">✕ Remove Tone</button>
+                        </div>
+                    </div>
+
+                    <!-- Tone Slots Selector Tabs (Directly at top so all tones are visible next to slider) -->
+                    <div class="pitch-tone-selector-tabs" id="pitchToneSelectorTabs" role="tablist" aria-label="Tinnitus Tone Slots">
+                        <button type="button" id="tabTone0" class="pitch-tone-tab active" role="tab" aria-selected="true" title="Tone 1 (Primary Tinnitus Pitch)">
+                            <span class="tab-tone-badge" id="tabToneBadge0">1</span>
+                            <span class="tab-tone-title" id="tabToneTitle0">Tone 1</span>
+                            <span id="tabToneSub0" class="tab-tone-freq">6,000 Hz</span>
+                            <span id="tabToneStatus0" class="tab-tone-status"></span>
+                        </button>
+                        <button type="button" id="tabTone1" class="pitch-tone-tab is-add" role="tab" aria-selected="false" title="Tone 2 (Secondary Pitch or Add Tone 2)">
+                            <span class="tab-tone-badge" id="tabToneBadge1">+</span>
+                            <span class="tab-tone-title" id="tabToneTitle1">Tone 2</span>
+                            <span id="tabToneSub1" class="tab-tone-freq">+ Add</span>
+                            <span id="tabToneStatus1" class="tab-tone-status"></span>
+                            <span class="tab-tone-remove-x" data-remove-slot="1" title="Remove Tone 2" aria-label="Remove Tone 2" style="display:none;">✕</span>
+                        </button>
+                        <button type="button" id="tabTone2" class="pitch-tone-tab is-add is-disabled" role="tab" aria-selected="false" title="Tone 3 (Tertiary Pitch or Add Tone 3)">
+                            <span class="tab-tone-badge" id="tabToneBadge2">+</span>
+                            <span class="tab-tone-title" id="tabToneTitle2">Tone 3</span>
+                            <span id="tabToneSub2" class="tab-tone-freq">+ Add</span>
+                            <span id="tabToneStatus2" class="tab-tone-status"></span>
+                            <span class="tab-tone-remove-x" data-remove-slot="2" title="Remove Tone 3" aria-label="Remove Tone 3" style="display:none;">✕</span>
+                        </button>
                     </div>
 
                     <!-- Consolidated Top Control Console: Digital Frequency Readout, Audition Play & Match Action -->
@@ -981,17 +1008,6 @@
                                     <button type="button" id="matchToneBtn" class="match-tone-compact-btn" title="Confirm frequency match">
                                         <span id="matchToneBtnText">🎯 Match Tone 1</span>
                                     </button>
-                                    <button type="button" id="btnDonePitchMatch" class="pitch-done-btn" style="display: none;" title="Finish and proceed to sound therapy">
-                                        <span>✓ Done (Go to Therapy)</span>
-                                    </button>
-                                </div>
-
-                                <div id="matchToneInquiryWrap" class="match-tone-inquiry-wrap is-hidden" hidden style="display: none;">
-                                    <span id="matchInquiryText" class="match-inquiry-text">Do you hear another tone?</span>
-                                    <div class="match-inquiry-buttons">
-                                        <button type="button" id="btnInquiryYes" class="inquiry-btn yes" title="Yes, add another tone">Y</button>
-                                        <button type="button" id="btnInquiryNo" class="inquiry-btn no" title="No, this is my only tone">N</button>
-                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1050,28 +1066,6 @@
                         <button type="button" id="btnToggleHarmonicTones" class="harmonic-mode-toggle-btn" title="Toggle between Independent Tones and Harmonic Overtones">
                             <span id="harmonicToggleIcon">🎵</span>
                             <span id="harmonicToggleLabel">Harmonic Tones</span>
-                        </button>
-                    </div>
-
-                    <!-- Sleek Compact Matched Tone Selector Directly Underneath Controls -->
-                    <div class="pitch-tone-selector-tabs" id="pitchToneSelectorTabs" role="tablist" aria-label="Tinnitus Tone Slots">
-                        <button type="button" id="tabTone0" class="pitch-tone-tab active" role="tab" aria-selected="true" title="Tone 1 (Primary Tinnitus Pitch)">
-                            <span class="tab-tone-badge" id="tabToneBadge0">1</span>
-                            <span class="tab-tone-title" id="tabToneTitle0">Tone 1</span>
-                            <span id="tabToneSub0" class="tab-tone-freq">6,000 Hz</span>
-                            <span id="tabToneStatus0" class="tab-tone-status"></span>
-                        </button>
-                        <button type="button" id="tabTone1" class="pitch-tone-tab is-add" role="tab" aria-selected="false" title="Tone 2 (Secondary Pitch or Add Tone 2)">
-                            <span class="tab-tone-badge" id="tabToneBadge1">+</span>
-                            <span class="tab-tone-title" id="tabToneTitle1">Tone 2</span>
-                            <span id="tabToneSub1" class="tab-tone-freq">+ Add</span>
-                            <span id="tabToneStatus1" class="tab-tone-status"></span>
-                        </button>
-                        <button type="button" id="tabTone2" class="pitch-tone-tab is-add is-disabled" role="tab" aria-selected="false" title="Tone 3 (Tertiary Pitch or Add Tone 3)">
-                            <span class="tab-tone-badge" id="tabToneBadge2">+</span>
-                            <span class="tab-tone-title" id="tabToneTitle2">Tone 3</span>
-                            <span id="tabToneSub2" class="tab-tone-freq">+ Add</span>
-                            <span id="tabToneStatus2" class="tab-tone-status"></span>
                         </button>
                     </div>
                 </div>

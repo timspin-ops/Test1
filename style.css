@@ -9812,6 +9812,58 @@ body:not(.is-pro-unlocked) details.clinical-advanced-drawer.pro-only summary::af
     flex-direction: column;
 }
 
+.deck-header-right-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.deck-remove-slot-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 10px;
+    height: 26px;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.deck-remove-slot-pill:hover,
+.deck-remove-slot-pill:active {
+    background: rgba(239, 68, 68, 0.3);
+    border-color: #ef4444;
+    color: #ffffff;
+}
+
+.tab-tone-remove-x {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, 0.25);
+    color: #fca5a5;
+    font-size: 11px;
+    font-weight: 800;
+    margin-left: 4px;
+    cursor: pointer;
+    line-height: 1;
+    transition: all 0.15s ease;
+}
+
+.tab-tone-remove-x:hover {
+    background: #ef4444;
+    color: #ffffff;
+}
+
 .pitch-tone-selector-tabs,
 .pitch-tone-selector-tabs.compact-horizontal-strip {
     display: flex;
