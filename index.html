@@ -269,8 +269,49 @@
         <button type="button" class="hearth-circle-btn sleep-circle-btn" id="btnStartSleepBetter" aria-label="Start Bedtime">
             <div class="hearth-ring-pulse sleep-ring-pulse"></div>
             <span class="hearth-label" id="sleepHearthLabel">Start Bedtime</span>
-            <span class="hearth-sublabel">Gentle Rain • 45m Fade</span>
+            <span class="hearth-sublabel" id="sleepHearthSublabel">Gentle Rain • 45m Fade</span>
         </button>
+        <button type="button" id="btnToggleBedtimeCustomize" class="btn-customize-bedtime-link" aria-label="Customize Bedtime Layers">
+            <span>⚙ Customize Bedtime Layers ▾</span>
+        </button>
+    </div>
+
+    <!-- Bedtime Customizable Layers Card -->
+    <div id="cardBedtimeCustomize" class="bedtime-customize-card" hidden style="display: none;">
+        <div class="bedtime-customize-header">
+            <strong>🌙 Bedtime Sound Layers</strong>
+            <span class="bedtime-sub-tag">Layered For Deep Sleep</span>
+        </div>
+        <div class="bedtime-layer-row">
+            <div class="bedtime-layer-info">
+                <span class="bedtime-layer-title">🌧️ Soothing Blanket (Notched Rain / Brown Noise)</span>
+                <span class="bedtime-layer-desc">Masks nighttime tinnitus ringing</span>
+            </div>
+            <label class="ios-switch">
+                <input type="checkbox" id="toggleBedtimeNoise" checked>
+                <span class="ios-slider"></span>
+            </label>
+        </div>
+        <div class="bedtime-layer-row">
+            <div class="bedtime-layer-info">
+                <span class="bedtime-layer-title">🧠 Delta Waves (2.0 Hz Sleep Entrainment)</span>
+                <span class="bedtime-layer-desc">Promotes deep, slow-wave restorative sleep</span>
+            </div>
+            <label class="ios-switch">
+                <input type="checkbox" id="toggleBedtimeDelta" checked>
+                <span class="ios-slider"></span>
+            </label>
+        </div>
+        <div class="bedtime-layer-row">
+            <div class="bedtime-layer-info">
+                <span class="bedtime-layer-title">🎯 Acoustic Reset Flank Tones</span>
+                <span class="bedtime-layer-desc">Soft, pitch-matched tones to calm hyperactive auditory nerves</span>
+            </div>
+            <label class="ios-switch">
+                <input type="checkbox" id="toggleBedtimeCR" checked>
+                <span class="ios-slider"></span>
+            </label>
+        </div>
     </div>
 
     <!-- Fade Out When I Fall Asleep (Smart Timer) -->
@@ -3899,37 +3940,33 @@
                     </button>
                 </div>
 
-                <!-- Clickable Tone A & Tone B Choice Boxes (1-Tap Selection) -->
+                <!-- Clickable Tone A & Tone B Choice Boxes (Side-by-Side 1-Tap Selection) -->
                 <div class="detailed-ab-player">
-                    <button type="button" class="ab-sequence-card detailed-tone-box" id="cardToneA" data-choice="A" aria-label="Tone A is Closer">
+                    <div class="ab-sequence-card detailed-tone-box" id="cardToneA" data-choice="A" role="button" tabindex="0" aria-label="Tone A is Closer">
                         <div class="ab-box-top-row">
-                            <span class="ab-seq-badge">TONE A</span>
+                            <span class="ab-seq-badge badge-tone-a">TONE A</span>
                             <span class="ab-tap-hint">Tap if Closer</span>
                         </div>
                         <div class="ab-seq-soundwave" id="waveToneA">
                             <span></span><span></span><span></span><span></span>
                         </div>
                         <strong class="ab-tone-title">Tone A is Closer</strong>
-                        <span class="ab-seq-status" id="statusToneA">Playing 1st...</span>
-                        <button type="button" class="btn-card-exact-shortcut" id="btnExactToneA" title="Tone A matches my sound exactly">&#127919; Tone A is Exact Match</button>
-                    </button>
-
-                    <div class="ab-sequence-gap">
-                        <span class="gap-text">250ms silence</span>
+                        <span class="ab-seq-status" id="statusToneA">Ready</span>
+                        <div class="btn-card-exact-shortcut" id="btnExactToneA" role="button" tabindex="0" title="Tone A matches my sound exactly">&#127919; Exact Match</div>
                     </div>
 
-                    <button type="button" class="ab-sequence-card detailed-tone-box" id="cardToneB" data-choice="B" aria-label="Tone B is Closer">
+                    <div class="ab-sequence-card detailed-tone-box" id="cardToneB" data-choice="B" role="button" tabindex="0" aria-label="Tone B is Closer">
                         <div class="ab-box-top-row">
-                            <span class="ab-seq-badge">TONE B</span>
+                            <span class="ab-seq-badge badge-tone-b">TONE B</span>
                             <span class="ab-tap-hint">Tap if Closer</span>
                         </div>
                         <div class="ab-seq-soundwave" id="waveToneB">
                             <span></span><span></span><span></span><span></span>
                         </div>
                         <strong class="ab-tone-title">Tone B is Closer</strong>
-                        <span class="ab-seq-status" id="statusToneB">Playing 2nd...</span>
-                        <button type="button" class="btn-card-exact-shortcut" id="btnExactToneB" title="Tone B matches my sound exactly">&#127919; Tone B is Exact Match</button>
-                    </button>
+                        <span class="ab-seq-status" id="statusToneB">Ready</span>
+                        <div class="btn-card-exact-shortcut" id="btnExactToneB" role="button" tabindex="0" title="Tone B matches my sound exactly">&#127919; Exact Match</div>
+                    </div>
                 </div>
 
                 <!-- Other Options List Below (Same, Can't Tell, Can't Hear, Replay) -->

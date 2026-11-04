@@ -27,7 +27,7 @@
     --border-cyan-active: rgba(0, 240, 255, 0.75);
 
     --text-primary: #f0f6fc;
-    --text-secondary: #94a3b8;
+    --text-secondary: #cbd5e1;
     --text-muted: #94a3b8;
     --text-cyan: #38bdf8;
 
@@ -84,9 +84,9 @@ html, body {
     left: 0;
     right: 0;
     z-index: 1000;
-    height: var(--analyzerH, 240px);
+    height: auto;
     min-height: 120px;
-    max-height: 75vh;
+    max-height: 85vh;
     overflow: hidden;
     background: rgba(7, 12, 22, 0.96);
     backdrop-filter: blur(16px);
@@ -180,9 +180,10 @@ body.visualizer-hidden .container {
 }
 
 #analyzer {
-    flex: 1 1 auto !important;
+    height: var(--waterfallH, 110px) !important;
     min-height: 40px !important;
-    height: auto !important;
+    max-height: 450px;
+    flex: none !important;
     width: 100%;
     background: #02060d;
     border-radius: var(--radius-sm);
@@ -191,9 +192,9 @@ body.visualizer-hidden .container {
 
 /* Draggable Split Grip between Waterfall and Spectrum */
 .analyzer-split-grip {
-    flex: none;
-    height: 18px;
-    margin: 2px 0;
+    flex: none !important;
+    height: 20px;
+    margin: 3px 0;
     cursor: row-resize;
     cursor: ns-resize;
     touch-action: none;
@@ -203,17 +204,17 @@ body.visualizer-hidden .container {
     user-select: none;
     position: relative;
     border-radius: var(--radius-sm);
-    background: rgba(15, 23, 42, 0.85);
-    border-top: 1px dashed rgba(0, 240, 255, 0.25);
-    border-bottom: 1px dashed rgba(0, 240, 255, 0.25);
+    background: rgba(15, 23, 42, 0.9);
+    border-top: 1px dashed rgba(0, 240, 255, 0.35);
+    border-bottom: 1px dashed rgba(0, 240, 255, 0.35);
     transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
 
 .analyzer-split-grip::before {
     content: '';
     position: absolute;
-    inset: -8px 0;
-    z-index: 2;
+    inset: -12px 0;
+    z-index: 10;
 }
 
 .analyzer-split-grip:hover,
@@ -290,6 +291,7 @@ body.visualizer-hidden .container {
 #spectrumLine {
     height: var(--spectrumH, 76px) !important;
     min-height: 36px !important;
+    max-height: 350px;
     flex: none !important;
     width: 100%;
     background: #02060d;
@@ -358,9 +360,9 @@ body.visualizer-hidden .container {
 
 /* Bottom Overall Resize Grip */
 #analyzerResizeGrip {
-    flex: none;
-    height: 22px;
-    margin: 4px -14px 0 -14px;
+    flex: none !important;
+    height: 24px;
+    margin: 3px -14px 0 -14px;
     cursor: row-resize;
     cursor: ns-resize;
     touch-action: none;
@@ -368,8 +370,8 @@ body.visualizer-hidden .container {
     align-items: center;
     justify-content: center;
     gap: 10px;
-    border-top: 1px solid rgba(0, 240, 255, 0.22);
-    background: linear-gradient(to bottom, rgba(15, 23, 42, 0.8), rgba(0, 240, 255, 0.08));
+    border-top: 1px solid rgba(0, 240, 255, 0.25);
+    background: linear-gradient(to bottom, rgba(15, 23, 42, 0.95), rgba(0, 240, 255, 0.12));
     transition: background 0.2s, border-color 0.2s;
     user-select: none;
     position: relative;
@@ -378,8 +380,8 @@ body.visualizer-hidden .container {
 #analyzerResizeGrip::before {
     content: '';
     position: absolute;
-    inset: -12px 0;
-    z-index: 2;
+    inset: -10px 0;
+    z-index: 10;
 }
 
 #analyzerResizeGrip:hover,
@@ -4013,8 +4015,9 @@ body.mode-simple #stickyAnalyzer {
 }
 
 body.mode-simple #analyzer:not(.viz-waterfall-hidden) {
-    height: var(--waterfallH, 95px) !important;
-    min-height: 20px !important;
+    height: var(--waterfallH, 110px) !important;
+    min-height: 40px !important;
+    max-height: 450px;
     flex: none !important;
     display: block !important;
 }
@@ -4027,6 +4030,7 @@ body.mode-simple #analyzer.viz-waterfall-hidden,
 body.mode-simple #spectrumLine {
     height: var(--spectrumH, 76px) !important;
     min-height: 36px !important;
+    max-height: 350px;
     flex: none !important;
     width: 100%;
     background: #02060d;
@@ -12428,6 +12432,102 @@ body[data-atmo="sleep"] .hearth-circle-btn.playing {
     border-color: var(--accent-cyan, #00f0ff);
 }
 
+/* Bedtime Customization Link and Card */
+.btn-customize-bedtime-link {
+    background: none;
+    border: none;
+    color: #a78bfa;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    padding: 6px 14px;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.btn-customize-bedtime-link:hover {
+    background: rgba(168, 85, 247, 0.12);
+    color: #c084fc;
+}
+
+.bedtime-customize-card {
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin: 14px 0 20px 0;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.bedtime-customize-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bedtime-sub-tag {
+    font-size: 10px;
+    font-weight: 700;
+    color: #c084fc;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.bedtime-layer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+}
+
+.bedtime-layer-row:not(:last-child) {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.bedtime-layer-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.bedtime-layer-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #f1f5f9;
+}
+
+.bedtime-layer-desc {
+    font-size: 11px;
+    color: var(--text-muted, #94a3b8);
+}
+
+/* Edit Mix Action Button */
+.btn-manage-edit {
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 12px;
+    color: #38bdf8;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-manage-edit:hover {
+    background: rgba(56, 189, 248, 0.25);
+    border-color: #38bdf8;
+    color: #fff;
+}
+
 /* 4. Dock Mobile Crowding Fixes (Never Hide Gamma / Avoid Overwriting) */
 .dock-module-chip.gamma-chip {
     flex-shrink: 0 !important;
@@ -12508,16 +12608,18 @@ body[data-atmo="sleep"] .hearth-circle-btn.playing {
 
 .settings-item-title {
     display: block;
-    font-size: 13.5px;
-    color: #fff;
-    margin-bottom: 2px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin-bottom: 3px;
+    letter-spacing: 0.2px;
 }
 
 .settings-item-sub {
-    font-size: 11px;
-    color: var(--text-muted, #94a3b8);
+    font-size: 12.5px;
+    color: #cbd5e1;
     margin: 0;
-    line-height: 1.35;
+    line-height: 1.45;
 }
 
 .settings-actions-row {
@@ -13784,13 +13886,13 @@ body[data-atmo="sleep"] .hearth-circle-btn.playing {
     display: flex;
     align-items: center;
     gap: 8px;
-    background: rgba(30, 41, 59, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 10px;
-    padding: 8px 12px;
-    font-size: 11px;
-    color: #94a3b8;
-    line-height: 1.35;
+    padding: 10px 14px;
+    font-size: 12.5px;
+    color: #cbd5e1;
+    line-height: 1.45;
     margin-bottom: 14px;
 }
 
@@ -13894,23 +13996,24 @@ body[data-atmo="sleep"] .hearth-circle-btn.playing {
     margin: 0 0 18px 0;
 }
 
-/* Sound Sequence Visualizer */
+/* Sound Sequence Visualizer: Guaranteed 2-Column Side-by-Side */
 .detailed-ab-player {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+    margin: 10px 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
 }
 
 .ab-sequence-card {
-    flex: 1;
-    background: rgba(15, 23, 42, 0.85);
-    border: 2px solid rgba(255, 255, 255, 0.12);
+    background: rgba(15, 23, 42, 0.95);
+    border: 2px solid rgba(255, 255, 255, 0.16);
     border-radius: 14px;
     padding: 12px 10px;
     text-align: center;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    box-sizing: border-box;
 }
 
 .ab-sequence-card.active-tone {
@@ -14420,9 +14523,9 @@ body.in-therapy-suite .container {
    STRICT MAXIMUM & MINIMUM VISUALIZER SIZES & SEAMLESS CONTENT GLUE
    ========================================================================= */
 #stickyAnalyzer {
-    height: var(--analyzerH, 240px) !important;
+    height: auto !important;
     min-height: 120px !important;
-    max-height: 75vh !important;
+    max-height: 85vh !important;
     overflow: hidden !important;
 }
 
@@ -14557,15 +14660,17 @@ body.in-pitch-match .container {
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    padding: 18px 14px !important;
+    padding: 14px 10px !important;
     border-radius: 14px !important;
-    background: rgba(15, 23, 42, 0.85) !important;
-    border: 2px solid rgba(0, 240, 255, 0.28) !important;
+    background: rgba(15, 23, 42, 0.95) !important;
+    border: 2px solid rgba(255, 255, 255, 0.18) !important;
     cursor: pointer !important;
-    transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
     touch-action: manipulation !important;
     text-align: center !important;
     width: 100% !important;
+    box-sizing: border-box !important;
+    user-select: none;
 }
 
 .ab-sequence-card.detailed-tone-box:hover,
@@ -14580,10 +14685,88 @@ body.in-pitch-match .container {
     transform: scale(0.97) !important;
 }
 
-.ab-sequence-card.detailed-tone-box.is-playing {
+/* Dimmed state when the other tone is playing */
+.ab-sequence-card.detailed-tone-box.is-dimmed {
+    opacity: 0.45 !important;
+    filter: grayscale(40%) !important;
+    transform: scale(0.98) !important;
+}
+
+/* Tone A Active Playing: Bright Glowing Cyan */
+#cardToneA.active-tone,
+#cardToneA.is-playing {
+    border-color: var(--primary-cyan) !important;
+    background: rgba(0, 240, 255, 0.18) !important;
+    box-shadow: 0 0 24px rgba(0, 240, 255, 0.5) !important;
+    transform: scale(1.02) !important;
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+/* Tone B Active Playing: Bright Glowing Amber */
+#cardToneB.active-tone,
+#cardToneB.is-playing {
     border-color: #f59e0b !important;
-    box-shadow: 0 0 24px rgba(245, 158, 11, 0.4) !important;
-    background: rgba(245, 158, 11, 0.08) !important;
+    background: rgba(245, 158, 11, 0.18) !important;
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.5) !important;
+    transform: scale(1.02) !important;
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+.badge-tone-a {
+    color: var(--primary-cyan) !important;
+    background: rgba(0, 240, 255, 0.15) !important;
+    border: 1px solid rgba(0, 240, 255, 0.4) !important;
+    padding: 2px 8px !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+}
+
+.badge-tone-b {
+    color: #f59e0b !important;
+    background: rgba(245, 158, 11, 0.15) !important;
+    border: 1px solid rgba(245, 158, 11, 0.4) !important;
+    padding: 2px 8px !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+}
+
+#cardToneA.is-playing .ab-seq-status {
+    color: var(--primary-cyan) !important;
+    font-weight: 800 !important;
+}
+
+#cardToneB.is-playing .ab-seq-status {
+    color: #f59e0b !important;
+    font-weight: 800 !important;
+}
+
+.btn-card-exact-shortcut {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 4px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    background: rgba(16, 185, 129, 0.25) !important;
+    border: 1px solid #10b981 !important;
+    padding: 6px 8px !important;
+    border-radius: 999px !important;
+    width: 95% !important;
+    margin-top: 6px !important;
+    box-sizing: border-box !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+}
+
+.btn-card-exact-shortcut:hover,
+.btn-card-exact-shortcut:active {
+    background: #10b981 !important;
+    color: #020617 !important;
 }
 
 .ab-box-top-row {
@@ -14616,9 +14799,9 @@ body.in-pitch-match .container {
 }
 
 .detailed-other-label {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #cbd5e1;
     text-transform: uppercase;
     letter-spacing: 0.6px;
     display: block;
@@ -14628,32 +14811,35 @@ body.in-pitch-match .container {
 
 .detailed-other-buttons-row {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     flex-wrap: wrap;
     justify-content: center;
 }
 
 .detailed-secondary-choice-btn {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    color: var(--text-secondary);
+    background: rgba(30, 41, 59, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #f1f5f9;
     border-radius: 8px;
-    padding: 7px 11px;
-    font-size: 11.5px;
-    font-weight: 600;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 700;
     cursor: pointer;
     transition: all 0.15s ease;
+    touch-action: manipulation;
 }
 
 .detailed-secondary-choice-btn:hover {
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.16);
     color: #ffffff;
-    border-color: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.35);
 }
 
 .detailed-secondary-choice-btn.detailed-replay-chip {
-    border-color: rgba(0, 240, 255, 0.35);
-    color: var(--primary-cyan);
+    background: rgba(0, 240, 255, 0.16);
+    border-color: var(--primary-cyan);
+    color: #38bdf8;
+    font-weight: 800;
 }
 
 /* Micro-adjustment controls */
@@ -14768,15 +14954,16 @@ body.in-pitch-match .container {
    Prompt 16: That's It! That's My Match & Stage Explainer Styling
    ========================================================================== */
 .detailed-stage-explainer-card {
-    background: rgba(0, 240, 255, 0.06);
-    border: 1px solid rgba(0, 240, 255, 0.25);
-    border-radius: 10px;
-    padding: 10px 14px;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1.5px solid rgba(0, 240, 255, 0.35);
+    border-radius: 12px;
+    padding: 12px 14px;
     margin-bottom: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
 .stage-explainer-badge {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 800;
     color: var(--primary-cyan);
     letter-spacing: 0.6px;
@@ -14784,16 +14971,16 @@ body.in-pitch-match .container {
 }
 
 .stage-explainer-title {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 800;
     color: #ffffff;
     margin-bottom: 4px;
 }
 
 .stage-explainer-desc {
-    font-size: 11.5px;
-    line-height: 1.45;
-    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.5;
+    color: #cbd5e1;
     margin: 0;
 }
 
