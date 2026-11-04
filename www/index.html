@@ -245,8 +245,8 @@
         <div class="status-icon-bubble">✨</div>
         <div class="status-text-group">
             <span class="status-kicker">SOUND COMFORT PROFILE</span>
-            <strong class="status-headline" id="consumerProfileHeadline">Profile Active • Sound Tailored</strong>
-            <span class="status-subline">All atmospheres are carved to blend seamlessly with your ears.</span>
+            <strong class="status-headline" id="consumerProfileHeadline">Not tuned yet • Find your sound</strong>
+            <span class="status-subline">Match your ringing tone so every sound is carved around your ears.</span>
         </div>
         <span class="status-action-arrow">&rarr;</span>
     </div>
@@ -405,12 +405,13 @@
         </div>
     </div>
 
-    <!-- Peace Time Counter -->
+    <!-- Peace Time Counter (driven by real listening time; see Listening Tracker in js/app.js) -->
     <div class="peace-time-card">
         <div class="peace-badge">THIS WEEK'S PEACE TIME</div>
-        <div class="peace-hours-number" id="consumerPeaceHours">18.5</div>
-        <div class="peace-hours-unit">Hours in Soothing Comfort</div>
-        <div class="peace-hours-comparison">+3.2 hours of ease compared to last week</div>
+        <div class="peace-hours-number" id="consumerPeaceHours">0</div>
+        <div class="peace-hours-unit" id="consumerPeaceUnit">min of sound comfort</div>
+        <div class="peace-hours-comparison is-neutral" id="consumerPeaceComparison">Press play to start your week</div>
+        <p class="peace-explainer">Peace time is the total time Tinie sound was playing for you this week. It starts fresh every Monday.</p>
     </div>
 
     <!-- Daily 10-Second Attention Check-In -->
@@ -439,16 +440,17 @@
 
     <!-- Weekly Habituation Trend -->
     <div class="habituation-trend-card">
-        <span class="trend-title">Weekly Habituation Rhythm</span>
-        <div class="trend-dots-row">
-            <div class="trend-day"><span class="dot-green"></span><span>M</span></div>
-            <div class="trend-day"><span class="dot-green"></span><span>T</span></div>
-            <div class="trend-day"><span class="dot-green"></span><span>W</span></div>
-            <div class="trend-day"><span class="dot-yellow"></span><span>T</span></div>
-            <div class="trend-day"><span class="dot-green"></span><span>F</span></div>
-            <div class="trend-day"><span class="dot-green"></span><span>S</span></div>
-            <div class="trend-day"><span class="dot-green"></span><span>S</span></div>
+        <span class="trend-title">This Week's Listening Days</span>
+        <div class="trend-dots-row" id="weeklyListeningDots">
+            <div class="trend-day"><span class="dot-empty"></span><span>M</span></div>
+            <div class="trend-day"><span class="dot-empty"></span><span>T</span></div>
+            <div class="trend-day"><span class="dot-empty"></span><span>W</span></div>
+            <div class="trend-day"><span class="dot-empty"></span><span>T</span></div>
+            <div class="trend-day"><span class="dot-empty"></span><span>F</span></div>
+            <div class="trend-day"><span class="dot-empty"></span><span>S</span></div>
+            <div class="trend-day"><span class="dot-empty"></span><span>S</span></div>
         </div>
+        <p class="trend-explainer">Green = 30+ minutes of sound, yellow = a shorter session, empty = no listening.</p>
     </div>
 
     <!-- Export Summary for Doctor / Audiologist -->
@@ -4386,7 +4388,7 @@
                         <p class="settings-item-sub">Blend gentle coordinated reset tones with Forest Air, Rain, and Surf when your sound profile is matched.</p>
                     </div>
                     <label class="ios-switch">
-                        <input type="checkbox" id="toggleAtmoCRSetting">
+                        <input type="checkbox" id="toggleAtmoCRSetting" checked>
                         <span class="ios-slider"></span>
                     </label>
                 </div>

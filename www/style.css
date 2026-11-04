@@ -11379,7 +11379,8 @@ body.in-acoustic-studio .master-audio-dock {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 4px 18px 4px;
+    /* Push the title below the iPhone clock / battery / Dynamic Island */
+    padding: calc(env(safe-area-inset-top, 0px) + 14px) 4px 18px 4px;
     margin-bottom: 8px;
 }
 
@@ -12128,6 +12129,32 @@ body.oled-amber-mode {
     box-shadow: 0 0 8px rgba(234, 179, 8, 0.4);
 }
 
+.dot-empty {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: transparent;
+    border: 2px solid rgba(148, 163, 184, 0.35);
+    box-sizing: border-box;
+}
+
+.peace-hours-comparison.is-neutral {
+    color: var(--text-muted, #94a3b8);
+}
+
+.peace-hours-comparison.is-down {
+    color: #eab308;
+}
+
+.peace-explainer,
+.trend-explainer {
+    margin: 10px 0 0 0;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--text-muted, #94a3b8);
+    text-align: center;
+}
+
 .doctor-export-card {
     display: flex;
     justify-content: space-between;
@@ -12446,13 +12473,23 @@ body[data-atmo="sleep"] .hearth-circle-btn.playing {
 .consumer-settings-card {
     max-width: 520px;
     width: 95%;
+    /* Keep the sheet fully on-screen (respecting notch / home indicator) so the body can scroll inside it */
+    max-height: calc(100vh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
 }
 
 .consumer-settings-body {
     display: flex;
     flex-direction: column;
     gap: 14px;
-    padding: 6px 0;
+    padding: 6px 18px calc(18px + env(safe-area-inset-bottom, 0px)) 18px;
+    /* Scroll inside the sheet: the card clips overflow, so the body must scroll itself */
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
 }
 
 .settings-group-card {

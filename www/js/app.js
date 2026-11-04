@@ -1108,6 +1108,12 @@ function syncPitchMatchedSummaryUI() {
     const hasMatched = hasMatchedAtLeastOneTone();
     const isComplete = isPitchMatchingComplete();
 
+    // Home screen "Sound Comfort Profile" banner is only a nudge for users who haven't matched a pitch yet
+    const profileBanner = document.getElementById('cardProfileStatusBanner');
+    if (profileBanner) {
+        profileBanner.style.display = hasMatched ? 'none' : '';
+    }
+
     if (dashboardView) {
         dashboardView.classList.toggle('dashboard-unmatched-state', !hasMatched);
     }
@@ -12057,6 +12063,7 @@ function initConsumerWellnessSystem() {
     calculateTuningFrequency();
 
     try { initMainVisualizerToggle(); } catch(e) { console.error("initMainVisualizerToggle:", e); }
+    try { initAtmoCRResetToggle(); } catch(e) { console.error("initAtmoCRResetToggle:", e); }
     try { initConsumerSettings();
         initQuickMatchWizard();
     initDetailedPsychoacousticWizard();
@@ -12611,6 +12618,53 @@ function playAtmosphereWithNotch(atmosphere) {
             });
         }
     }
+
+    // Blend gentle acoustic CR reset tones under the nature sounds (Settings > Acoustic Reset Tones with Nature)
+    if (atmosphere === 'forest' || atmosphere === 'rain' || atmosphere === 'surf') {
+        startAtmosphereCRReset();
+    }
+}
+
+// --- Acoustic Reset Tones with Nature (Settings toggle, default ON) ---
+function isAtmoCRResetEnabled() {
+    try {
+        return localStorage.getItem('tinie_atmo_cr_reset') !== 'false';
+    } catch (_) {
+        return true;
+    }
+}
+
+function startAtmosphereCRReset() {
+    if (!isAtmoCRResetEnabled()) return false;
+    if (typeof window === 'undefined' || !window.audio || typeof window.audio.startCRTherapy !== 'function') return false;
+    // Only meaningful once the user has matched their tinnitus pitch
+    if (typeof hasMatchedAtLeastOneTone !== 'function' || !hasMatchedAtLeastOneTone()) return false;
+    var targets = (typeof getTinnitusNotchFrequencies === 'function') ? getTinnitusNotchFrequencies() : [];
+    if (!targets || !targets.length) return false;
+    window.audio.startCRTherapy(targets, 0.1667, 0.3, { mode: 'fixed', fixed: 2 }, { voiceCount: 1, sweepDirection: 'straight', tonePans: [0], notchOctaves: 0.1667 });
+    return true;
+}
+
+function initAtmoCRResetToggle() {
+    var toggle = document.getElementById('toggleAtmoCRSetting');
+    if (!toggle) return;
+    toggle.checked = isAtmoCRResetEnabled();
+    toggle.addEventListener('change', function() {
+        try {
+            localStorage.setItem('tinie_atmo_cr_reset', toggle.checked ? 'true' : 'false');
+        } catch (_) {}
+        // Apply live if a nature atmosphere is currently playing
+        var state = (typeof consumerState !== 'undefined' && consumerState) ? consumerState : window.consumerState;
+        var track = state && state.currentTrack;
+        var natureNow = state && state.isPlayingHearth && track && track.type === 'atmosphere' &&
+            (track.atmosphere === 'forest' || track.atmosphere === 'rain' || track.atmosphere === 'surf');
+        if (!natureNow) return;
+        if (toggle.checked) {
+            startAtmosphereCRReset();
+        } else if (window.audio && typeof window.audio.stopCRTherapy === 'function') {
+            window.audio.stopCRTherapy();
+        }
+    });
 }
 
 // Override toggleSleepPlayback to enforce notch filtering in Sleep Better
@@ -14619,3 +14673,163 @@ function initSettingsDirectNavigation() {
     }
 
 
+
+// ==========================================================================
+// Listening Tracker -> "This Week's Peace Time" on the My Progress screen
+// Counts real time that therapy / comfort sound is playing (not pitch-match tones).
+// Stored locally as { 'YYYY-MM-DD': seconds } and rolled up Monday-Sunday.
+// ==========================================================================
+(function initListeningTracker() {
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+    var LOG_KEY = 'tinie_listening_log';
+    var TICK_MS = 5000;
+    var MAX_GAP_SEC = 60;       // never credit more than this between two ticks (guards against app suspension)
+    var KEEP_DAYS = 120;
+    var DAY_GREEN_SEC = 30 * 60; // 30+ minutes = a full "green" day
+    var lastTickTs = null;
+    var lastWasListening = false;
+
+    function dayKey(d) {
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return d.getFullYear() + '-' + m + '-' + day;
+    }
+
+    function readLog() {
+        try {
+            var raw = localStorage.getItem(LOG_KEY);
+            var parsed = raw ? JSON.parse(raw) : {};
+            return (parsed && typeof parsed === 'object') ? parsed : {};
+        } catch (_) {
+            return {};
+        }
+    }
+
+    function writeLog(log) {
+        try {
+            var keys = Object.keys(log).sort();
+            while (keys.length > KEEP_DAYS) delete log[keys.shift()];
+            localStorage.setItem(LOG_KEY, JSON.stringify(log));
+        } catch (_) {}
+    }
+
+    // Monday 00:00 (local) of the week containing `d`
+    function mondayOf(d) {
+        var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        var dow = (x.getDay() + 6) % 7; // Mon=0 ... Sun=6
+        x.setDate(x.getDate() - dow);
+        return x;
+    }
+
+    function weekSeconds(log, monday) {
+        var total = 0;
+        var perDay = [];
+        for (var i = 0; i < 7; i++) {
+            var d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+            var s = Number(log[dayKey(d)]) || 0;
+            perDay.push(s);
+            total += s;
+        }
+        return { total: total, perDay: perDay };
+    }
+
+    // True while any therapy/comfort sound layer is playing in the audio engine
+    function isListening() {
+        var a = window.audio;
+        if (!a) return false;
+        if (a.ctx && a.ctx.state === 'suspended') return false;
+        var noise = !!(a.noiseGain || a.noiseBufferSource || a.mediaBufferSource || a.customBufferSource || (a.standaloneMediaAudio && !a.standaloneMediaAudio.paused));
+        var binaural = !!(a.binauralOscL || a.binauralNoiseSource);
+        var cr = !!(a.crInterval || (a.crOscs && a.crOscs.length));
+        var gamma = !!(window.gamma40 && ((window.gamma40.session && window.gamma40.session.isRunning) || (window.gamma40.modulator && window.gamma40.modulator.active)));
+        return noise || binaural || cr || gamma;
+    }
+
+    function formatDuration(sec) {
+        var mins = Math.round(sec / 60);
+        if (mins < 60) return { number: String(mins), unit: 'min of sound comfort' };
+        var hrs = Math.round((sec / 3600) * 10) / 10;
+        return { number: String(hrs), unit: (hrs === 1 ? 'hour' : 'hours') + ' of sound comfort' };
+    }
+
+    function render() {
+        var numEl = document.getElementById('consumerPeaceHours');
+        if (!numEl) return;
+        var unitEl = document.getElementById('consumerPeaceUnit');
+        var cmpEl = document.getElementById('consumerPeaceComparison');
+        var dotsRow = document.getElementById('weeklyListeningDots');
+
+        var log = readLog();
+        var thisMonday = mondayOf(new Date());
+        var lastMonday = new Date(thisMonday.getFullYear(), thisMonday.getMonth(), thisMonday.getDate() - 7);
+        var thisWeek = weekSeconds(log, thisMonday);
+        var lastWeek = weekSeconds(log, lastMonday);
+
+        var fmt = formatDuration(thisWeek.total);
+        numEl.textContent = fmt.number;
+        if (unitEl) unitEl.textContent = fmt.unit;
+
+        if (cmpEl) {
+            cmpEl.classList.remove('is-neutral', 'is-down');
+            if (lastWeek.total <= 0) {
+                cmpEl.textContent = thisWeek.total > 0 ? 'Your first week - keep it going' : 'Press play to start your week';
+                cmpEl.classList.add('is-neutral');
+            } else {
+                var diffMin = Math.round((thisWeek.total - lastWeek.total) / 60);
+                if (diffMin === 0) {
+                    cmpEl.textContent = 'Same as last week';
+                    cmpEl.classList.add('is-neutral');
+                } else if (diffMin > 0) {
+                    cmpEl.textContent = '+' + diffMin + ' min more than last week';
+                } else {
+                    cmpEl.textContent = Math.abs(diffMin) + ' min less than last week';
+                    cmpEl.classList.add('is-down');
+                }
+            }
+        }
+
+        if (dotsRow) {
+            var days = dotsRow.querySelectorAll('.trend-day');
+            days.forEach(function(dayEl, i) {
+                var dot = dayEl.firstElementChild;
+                if (!dot) return;
+                var sec = thisWeek.perDay[i] || 0;
+                dot.className = sec >= DAY_GREEN_SEC ? 'dot-green' : (sec >= 60 ? 'dot-yellow' : 'dot-empty');
+            });
+        }
+    }
+
+    function tick() {
+        var now = Date.now();
+        var listening = isListening();
+        if (listening && lastWasListening && lastTickTs !== null) {
+            var gapSec = Math.min((now - lastTickTs) / 1000, MAX_GAP_SEC);
+            if (gapSec > 0) {
+                var log = readLog();
+                var key = dayKey(new Date(now));
+                log[key] = (Number(log[key]) || 0) + gapSec;
+                writeLog(log);
+            }
+        }
+        lastWasListening = listening;
+        lastTickTs = now;
+        render();
+    }
+
+    window.getListeningWeekSummary = function() {
+        var log = readLog();
+        var thisMonday = mondayOf(new Date());
+        return weekSeconds(log, thisMonday);
+    };
+
+    setInterval(tick, TICK_MS);
+    document.addEventListener('visibilitychange', render);
+    // Refresh immediately when the user opens a tab / view
+    document.addEventListener('click', function() { setTimeout(render, 150); });
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', render);
+    } else {
+        render();
+    }
+})();
