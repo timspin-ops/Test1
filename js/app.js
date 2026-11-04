@@ -8878,20 +8878,55 @@ function initCalibrationModal() {
 
 // MediaSession Lock-Screen Playback Callbacks (iOS / Android Background Audio)
 window.tinieResumeTherapy = function() {
+    if (window.audio && typeof window.audio.ensureRunning === 'function') {
+        window.audio.ensureRunning();
+    }
+    // 1. If we have an active Hearth / Sleep / Preset track
+    if (typeof consumerState !== 'undefined' && consumerState && consumerState.currentTrack) {
+        if (typeof startActiveHearthTrack === 'function') {
+            startActiveHearthTrack();
+            return;
+        }
+    }
+    // 2. If Acoustic Studio / Suite master toggle was active
     const masterToggle = document.getElementById('masterTherapyToggle');
-    if (masterToggle && !masterToggle.checked) {
+    if (masterToggle) {
         masterToggle.checked = true;
-        updateTherapyMix();
+        if (typeof updateTherapyMix === 'function') {
+            updateTherapyMix();
+            return;
+        }
+    }
+    // 3. Fallback: resume active atmosphere
+    if (typeof playAtmosphereWithNotch === 'function') {
+        playAtmosphereWithNotch((consumerState && consumerState.activeAtmosphere) || 'forest');
     }
 };
 
 window.tiniePauseTherapy = function() {
-    const masterToggle = document.getElementById('masterTherapyToggle');
-    if (masterToggle && masterToggle.checked) {
-        masterToggle.checked = false;
-        updateTherapyMix();
-    } else {
-        audio.stopAll();
+    if (typeof stopAllComfortAudio === 'function') {
+        stopAllComfortAudio();
+    } else if (window.audio && typeof window.audio.stopAll === 'function') {
+        window.audio.stopAll();
+    }
+    if (typeof currentNowPlayingState !== 'undefined' && currentNowPlayingState) {
+        currentNowPlayingState.isPlaying = false;
+        const titleEl = document.getElementById('nowPlayingTitle');
+        if (titleEl) titleEl.textContent = currentNowPlayingState.title + ' (Paused)';
+    }
+    const pauseBtn = document.getElementById('btnNowPlayingPause');
+    if (pauseBtn) pauseBtn.textContent = '▶';
+    const hearthBtn = document.getElementById('btnHearthRelief');
+    if (hearthBtn) hearthBtn.classList.remove('playing');
+    const sleepBtn = document.getElementById('btnStartSleepBetter');
+    if (sleepBtn) sleepBtn.classList.remove('playing');
+    if (typeof updateHearthButtonUI === 'function') updateHearthButtonUI(false);
+    if (window.audio && typeof window.audio.updateMediaSession === 'function') {
+        window.audio.updateMediaSession(
+            (currentNowPlayingState && currentNowPlayingState.title) || 'Tinie Tinnitus Relief',
+            'Paused',
+            'paused'
+        );
     }
 };
 

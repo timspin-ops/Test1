@@ -85,6 +85,40 @@ class TinnitusAudioEngine {
         this.crAnalyser = null;
         this.binauralSubmaster = null;
         this.binauralAnalyser = null;
+        this.backgroundAudio = null;
+    }
+
+    startBackgroundKeepAlive() {
+        if (typeof window === 'undefined') return;
+        try {
+            if (!this.backgroundAudio) {
+                this.backgroundAudio = new Audio();
+                // 1-second silent WAV base64
+                this.backgroundAudio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+                this.backgroundAudio.loop = true;
+                this.backgroundAudio.volume = 0.01;
+            }
+            if (this.backgroundAudio.paused) {
+                this.backgroundAudio.play().catch(() => {});
+            }
+        } catch (_) {}
+    }
+
+    stopBackgroundKeepAlive() {
+        if (this.backgroundAudio) {
+            try { this.backgroundAudio.pause(); } catch(_) {}
+        }
+    }
+
+    handleNativeAudioResume() {
+        if (!this.ctx) return;
+        if (this.ctx.state !== 'running') {
+            try { this.ctx.resume().catch(() => {}); } catch(_) {}
+        }
+        this.startBackgroundKeepAlive();
+        if (typeof window.tinieResumeTherapy === 'function') {
+            window.tinieResumeTherapy();
+        }
     }
 
     ensureRunning() {
@@ -92,6 +126,7 @@ class TinnitusAudioEngine {
         if (this.ctx.state !== "running") {
             try { this.ctx.resume().catch(() => {}); } catch (_) {}
         }
+        this.startBackgroundKeepAlive();
         // Self-healing master audio chain: ensures analyser is always routed to audio hardware destination
         try {
             if (this.masterVolume && this.eq2k) this.masterVolume.connect(this.eq2k);
@@ -116,6 +151,13 @@ class TinnitusAudioEngine {
         } else if (this.ctx.state === "suspended") {
             this.ctx.resume().catch(() => {});
         }
+        try {
+            this.ctx.onstatechange = () => {
+                if (this.isStarted && this.ctx && this.ctx.state !== "running" && this.ctx.state !== "closed") {
+                    this.ctx.resume().catch(() => {});
+                }
+            };
+        } catch (_) {}
         
         this.masterVolume = this.ctx.createGain();
         this.masterVolume.gain.setValueAtTime(0.65, this.ctx.currentTime);
@@ -246,6 +288,7 @@ class TinnitusAudioEngine {
             }
         }, fadeMs + 20);
 
+        this.stopBackgroundKeepAlive();
         this.isStarted = false;
         if ('mediaSession' in navigator) {
             try { navigator.mediaSession.playbackState = 'none'; } catch(e) {}
@@ -1323,7 +1366,11 @@ class TinnitusAudioEngine {
                     if (typeof window.tiniePauseTherapy === 'function') window.tiniePauseTherapy();
                 });
                 navigator.mediaSession.setActionHandler('stop', () => {
-                    this.stopAll();
+                    if (typeof window.tiniePauseTherapy === 'function') {
+                        window.tiniePauseTherapy();
+                    } else {
+                        this.stopAll();
+                    }
                 });
             }
         } catch(e) {
@@ -2485,4 +2532,20 @@ class TinnitusAudioEngine {
 const audio = new TinnitusAudioEngine();
 if (typeof window !== 'undefined') {
     window.audio = audio;
+}
+
+if (typeof document !== 'undefined') {
+    const handleAudioForeground = () => {
+        if (window.audio && window.audio.ctx && window.audio.ctx.state !== 'running' && window.audio.isStarted) {
+            try { window.audio.ctx.resume().catch(() => {}); } catch(_) {}
+            if (typeof window.audio.startBackgroundKeepAlive === 'function') {
+                window.audio.startBackgroundKeepAlive();
+            }
+        }
+    };
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) handleAudioForeground();
+    });
+    window.addEventListener('pageshow', handleAudioForeground);
+    window.addEventListener('focus', handleAudioForeground);
 }
