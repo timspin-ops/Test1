@@ -10,21 +10,41 @@ platform :ios do
       is_key_content_base64: false
     )
 
-    # 1. Fetch or Import Distribution Certificate
+    keychain_name = "tinie_build_keychain"
+    keychain_password = "tinie123password"
+    keychain_path = File.expand_path("~/Library/Keychains/#{keychain_name}-db")
+
+    # 1. Create a dedicated unlocked CI keychain
+    delete_keychain(name: keychain_name) if File.exist?(keychain_path)
+    create_keychain(
+      name: keychain_name,
+      password: keychain_password,
+      default_keychain: true,
+      unlock: true,
+      timeout: 3600
+    )
+
+    # 2. Fetch or Import Distribution Certificate
     if ENV["BUILD_CERTIFICATE_BASE64"] && !ENV["BUILD_CERTIFICATE_BASE64"].strip.empty?
       require 'base64'
       File.write("/tmp/cert.p12", Base64.decode64(ENV["BUILD_CERTIFICATE_BASE64"]))
       import_certificate(
         certificate_path: "/tmp/cert.p12",
-        certificate_password: ENV["P12_PASSWORD"] || "tinie123"
+        certificate_password: ENV["P12_PASSWORD"] || "tinie123",
+        keychain_name: keychain_name,
+        keychain_password: keychain_password
       )
     else
       get_certificates(
-        api_key: api_key
+        api_key: api_key,
+        keychain_path: keychain_path
       )
     end
 
-    # 2. Automatically fetch or create App Store Provisioning Profile
+    # Explicitly grant codesign full headless access to the keychain private keys
+    sh("security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k '#{keychain_password}' '#{keychain_path}' 2>/dev/null || true")
+
+    # 3. Automatically fetch or create App Store Provisioning Profile
     get_provisioning_profile(
       api_key: api_key,
       app_identifier: "com.timsp.tinie"
@@ -41,7 +61,7 @@ platform :ios do
 
     UI.message("Apple Developer Team ID extracted from profile: #{team_id}")
 
-    # 3. Install profile into BOTH legacy and Xcode 16 locations by UUID and Name
+    # 4. Install profile into BOTH legacy and Xcode 16 locations by UUID and Name
     require 'fileutils'
     [
       File.expand_path("~/Library/MobileDevice/Provisioning Profiles"),
@@ -52,7 +72,7 @@ platform :ios do
       FileUtils.cp(profile_path, File.join(dir, "#{profile_name}.mobileprovision"))
     end
 
-    # 4. Configure project signing settings for Release & manual signing
+    # 5. Configure project signing settings for Release & manual signing
     update_code_signing_settings(
       use_automatic_signing: false,
       path: "ios/App/App.xcodeproj",
@@ -63,7 +83,7 @@ platform :ios do
       profile_uuid: uuid
     )
 
-    # 5. Build & Archive IPA
+    # 6. Build & Archive IPA
     build_app(
       project: "ios/App/App.xcodeproj",
       scheme: "App",
@@ -81,7 +101,7 @@ platform :ios do
       }
     )
 
-    # 6. Upload to Apple TestFlight
+    # 7. Upload to Apple TestFlight
     upload_to_testflight(
       api_key: api_key,
       ipa: "build/App/App.ipa",
