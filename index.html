@@ -163,12 +163,17 @@
             <h1 class="consumer-logo">Tinie</h1>
             <span class="consumer-tagline">Acoustic Comfort</span>
         </div>
-        <button type="button" class="consumer-icon-btn" id="btnConsumerSettings" aria-label="Settings">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="3"/>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-            </svg>
-        </button>
+        <div class="consumer-header-actions">
+            <button type="button" class="consumer-header-pill-btn" id="btnHeaderProgress" aria-label="My Progress">
+                <span>📈 Progress</span>
+            </button>
+            <button type="button" class="consumer-icon-btn" id="btnConsumerSettings" aria-label="Settings">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                </svg>
+            </button>
+        </div>
     </div>
 
     <!-- Gentle Affirmation Greeting -->
@@ -441,6 +446,9 @@
 <div class="app-view" id="viewMyProgress">
     <div class="consumer-header-bar">
         <div class="consumer-brand-group">
+            <button type="button" class="btn-return-sanctuary consumer-header-back-btn" data-back-to="viewReliefNow" aria-label="Back to Relief">
+                <span>← Relief</span>
+            </button>
             <h1 class="consumer-logo">My Progress</h1>
             <span class="consumer-tagline">Peace • Sleep • Habituation</span>
         </div>
@@ -913,10 +921,17 @@
          ========================================================================= -->
     <div class="app-view" id="viewPitchMatch">
 
-        <!-- Acoustic Studio Return to Sanctuary Banner -->
-        <div class="acoustic-studio-top-strip">
-            <button type="button" class="btn-return-sanctuary">← Return to Sanctuary</button>
-            <span class="studio-badge">🎛 ACOUSTIC STUDIO (ADVANCED)</span>
+        <!-- Lab Workspace Switcher Strip -->
+        <div class="suite-compact-header-strip" style="margin-bottom: 8px;">
+            <div class="lab-nav-segmented-toggle" role="tablist" aria-label="Lab Workspace Switcher">
+                <button type="button" class="lab-seg-btn" data-nav="viewTherapySuite" role="tab" aria-selected="false">
+                    <span>🎛️ Studio</span>
+                </button>
+                <button type="button" class="lab-seg-btn active" data-nav="viewPitchMatch" role="tab" aria-selected="true">
+                    <span>🎯 Audio Lab</span>
+                </button>
+            </div>
+            <button type="button" class="btn-return-sanctuary compact-return-btn" aria-label="Return to Relief">← Relief</button>
         </div>
 
         <div class="view-header-bar">
@@ -1275,10 +1290,16 @@
 
         <!-- Compact Suite Header Strip: Directly Underneath Spectrum Analyzer -->
         <div class="suite-compact-header-strip">
-            <button type="button" class="btn-return-sanctuary compact-return-btn" aria-label="Return to Sanctuary">&#8592; Sanctuary</button>
-            <span class="suite-compact-tag">&#127929; ACOUSTIC STUDIO • 3 MODULES</span>
+            <div class="lab-nav-segmented-toggle" role="tablist" aria-label="Lab Workspace Switcher">
+                <button type="button" class="lab-seg-btn active" data-nav="viewTherapySuite" role="tab" aria-selected="true">
+                    <span>🎛️ Studio</span>
+                </button>
+                <button type="button" class="lab-seg-btn" data-nav="viewPitchMatch" role="tab" aria-selected="false">
+                    <span>🎯 Audio Lab</span>
+                </button>
+            </div>
             <button type="button" class="btn-save-as-preset btn-save-suite-top compact-save-btn" id="btnSaveMixUnderTitle" title="Save current arrangement into Sanctuary Favorites">
-                <span>&#11088; Save Mix</span>
+                <span>⭐ Save Mix</span>
             </button>
         </div>
         <div class="view-card-panel" id="therapyCard">
@@ -2004,13 +2025,7 @@
         </div>
     </div>
 
-    <!-- View 7B: Merged into Advanced Binaural Settings (Workshop Page Deprecated) -->
-    <div class="app-view" id="viewCustomBinaural" hidden style="display:none;" aria-hidden="true"></div>
 
-    <!-- =========================================================================
-         VIEW 8: LEGACY SLEEP CONTAINER (MERGED INTO UNIFIED RELIEF JOURNEYS)
-         ========================================================================= -->
-    <div class="app-view" id="viewSleep" hidden></div>
 
     <!-- =========================================================================
          VIEW 8B: GAMMA 40 SENSORY STIMULATION (40 HZ WELLNESS MODE)
@@ -3797,8 +3812,7 @@
 </div>
 
 
-<!-- iOS Bottom Tab Bar (Approved 4-Tab Navigation) -->
-<!-- iOS Bottom Tab Bar (Approved 4-Tab Navigation) -->
+<!-- iOS Bottom Tab Bar (Streamlined 3-Tab Architecture: Relief / Sounds / Lab) -->
 <nav class="ios-tab-bar" id="iosTabBar" role="tablist" aria-label="Main Navigation">
     <button type="button" class="tab-bar-item active" id="btnTabReliefNow" role="tab" aria-selected="true" data-tab-target="viewReliefNow">
         <span class="tab-bar-icon">
@@ -3806,34 +3820,32 @@
                 <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
             </svg>
         </span>
-        <span class="tab-bar-label">Relief Now</span>
+        <span class="tab-bar-label">Relief</span>
     </button>
-    <button type="button" class="tab-bar-item" id="btnTabSleepBetter" role="tab" aria-selected="false" data-tab-target="viewSleepBetter">
-        <span class="tab-bar-icon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-            </svg>
-        </span>
-        <span class="tab-bar-label">Sleep Better</span>
-    </button>
-    <button type="button" class="tab-bar-item" id="btnTabFindSound" role="tab" aria-selected="false" data-tab-target="viewFindMySound">
+    <button type="button" class="tab-bar-item" id="btnTabSounds" role="tab" aria-selected="false" data-tab-target="viewFindMySound">
         <span class="tab-bar-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/>
                 <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
             </svg>
         </span>
-        <span class="tab-bar-label">Find My Sound</span>
+        <span class="tab-bar-label">Sounds</span>
     </button>
-    <button type="button" class="tab-bar-item" id="btnTabMyProgress" role="tab" aria-selected="false" data-tab-target="viewMyProgress">
+    <button type="button" class="tab-bar-item" id="btnTabLab" role="tab" aria-selected="false" data-tab-target="viewTherapySuite">
         <span class="tab-bar-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 20V10"/>
-                <path d="M12 20V4"/>
-                <path d="M6 20v-6"/>
+                <line x1="4" y1="21" x2="4" y2="14"/>
+                <line x1="4" y1="10" x2="4" y2="3"/>
+                <line x1="12" y1="21" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12" y2="3"/>
+                <line x1="20" y1="21" x2="20" y2="16"/>
+                <line x1="20" y1="12" x2="20" y2="3"/>
+                <line x1="1" y1="14" x2="7" y2="14"/>
+                <line x1="9" y1="8" x2="15" y2="8"/>
+                <line x1="17" y1="16" x2="23" y2="16"/>
             </svg>
         </span>
-        <span class="tab-bar-label">My Progress</span>
+        <span class="tab-bar-label">Lab</span>
     </button>
 </nav>
 

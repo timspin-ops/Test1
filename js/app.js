@@ -11343,7 +11343,7 @@ var guidedState = {
     isPlayingTuned: false
 };
 
-// 1. iOS Bottom Tab Bar Controller
+// 1. iOS Bottom Tab Bar Controller (3-Tab Architecture: Relief, Sounds, Lab)
 function initIOSTabBar() {
     if (typeof document === 'undefined') return;
     var tabs = document.querySelectorAll('.tab-bar-item');
@@ -11354,15 +11354,29 @@ function initIOSTabBar() {
             var targetViewId = tab.getAttribute('data-tab-target');
             if (!targetViewId) return;
 
-            if (tab.id === 'btnTabMySound') {
-                if (typeof hasMatchedAtLeastOneTone === 'function' && !hasMatchedAtLeastOneTone()) {
-                    openGuidedMatchingModal();
-                    return;
-                }
-            }
-
             if (typeof switchAppView === 'function') {
                 switchAppView(targetViewId);
+            }
+        });
+    });
+
+    // Header Progress Pill on Relief screen
+    var btnHeaderProgress = document.getElementById('btnHeaderProgress');
+    if (btnHeaderProgress) {
+        btnHeaderProgress.addEventListener('click', function() {
+            if (typeof switchAppView === 'function') {
+                switchAppView('viewMyProgress');
+            }
+        });
+    }
+
+    // Lab Workspace Segmented Switcher (Studio <-> Audio Lab)
+    var labSegBtns = document.querySelectorAll('.lab-seg-btn');
+    labSegBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            var target = btn.getAttribute('data-nav');
+            if (target && typeof switchAppView === 'function') {
+                switchAppView(target);
             }
         });
     });
@@ -11373,15 +11387,14 @@ function updateIOSTabBarActiveState(viewId) {
     var tabs = document.querySelectorAll('.tab-bar-item');
     if (!tabs || tabs.length === 0) return;
 
+    // 3 Primary Tab Categories
     var activeTabId = 'btnTabReliefNow';
-    if (viewId === 'viewReliefNow' || viewId === 'viewDashboard' || viewId === 'viewInstantRelief') {
+    if (viewId === 'viewReliefNow' || viewId === 'viewSleepBetter' || viewId === 'viewMyProgress') {
         activeTabId = 'btnTabReliefNow';
-    } else if (viewId === 'viewSleepBetter' || viewId === 'viewSleep') {
-        activeTabId = 'btnTabSleepBetter';
-    } else if (viewId === 'viewFindMySound' || viewId === 'viewPitchMatch') {
-        activeTabId = 'btnTabFindSound';
-    } else if (viewId === 'viewMyProgress' || viewId === 'viewAssessment' || viewId === 'viewAbout' || viewId === 'viewProfile') {
-        activeTabId = 'btnTabMyProgress';
+    } else if (viewId === 'viewFindMySound' || viewId === 'viewInstantRelief') {
+        activeTabId = 'btnTabSounds';
+    } else if (viewId === 'viewTherapySuite' || viewId === 'viewPitchMatch' || viewId === 'viewNoise' || viewId === 'viewCR' || viewId === 'viewBinaural' || viewId === 'viewDashboard' || viewId === 'viewAssessment' || viewId === 'viewAbout' || viewId === 'viewProfile' || viewId === 'viewGamma40') {
+        activeTabId = 'btnTabLab';
     }
 
     tabs.forEach(function(tab) {
@@ -11389,7 +11402,15 @@ function updateIOSTabBarActiveState(viewId) {
         tab.classList.toggle('active', isActive);
         tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
     });
-    return;
+
+    // Also sync the Lab workspace segmented switcher buttons
+    var labSegBtns = document.querySelectorAll('.lab-seg-btn');
+    labSegBtns.forEach(function(btn) {
+        var navTarget = btn.getAttribute('data-nav');
+        var isSegActive = (navTarget === viewId);
+        btn.classList.toggle('active', isSegActive);
+        btn.setAttribute('aria-selected', isSegActive ? 'true' : 'false');
+    });
 }
 
 // 2. Guided Matching Wizard Controller
