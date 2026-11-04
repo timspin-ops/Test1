@@ -10,16 +10,28 @@ platform :ios do
       is_key_content_base64: false
     )
 
-    # 1. Automatically fetch or create Distribution Certificate
-    get_certificates(
-      api_key: api_key
-    )
+    # 1. Fetch or Import Distribution Certificate
+    if ENV["BUILD_CERTIFICATE_BASE64"] && !ENV["BUILD_CERTIFICATE_BASE64"].empty?
+      require 'base64'
+      File.write("/tmp/cert.p12", Base64.decode64(ENV["BUILD_CERTIFICATE_BASE64"]))
+      import_certificate(
+        certificate_path: "/tmp/cert.p12",
+        certificate_password: ENV["P12_PASSWORD"] || "tinie123"
+      )
+    else
+      get_certificates(
+        api_key: api_key
+      )
+    end
 
     # 2. Automatically fetch or create App Store Provisioning Profile
     get_provisioning_profile(
       api_key: api_key,
       app_identifier: "com.timsp.tinie"
     )
+
+    # Export certificate backup so it can be saved in GitHub Secrets
+    sh("mkdir -p build/App && security export -k ~/Library/Keychains/login.keychain-db -t all -f pkcs12 -P 'tinie123' -o build/App/Tinie-Certificate.p12 2>/dev/null || true")
 
     # 3. Disable automatic signing so Xcode uses the App Store profile
     disable_automatic_code_signing(
