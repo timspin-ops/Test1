@@ -10244,6 +10244,12 @@ function switchAppView(viewId, isBack = false) {
                 if (typeof drawBinauralCurveGraph === 'function') drawBinauralCurveGraph();
             }, 30);
         }
+        if (viewId === 'viewMyProgress') {
+            setTimeout(() => {
+                if (typeof updateCheckInButtonsUI === 'function') updateCheckInButtonsUI();
+                if (typeof renderProgressTrendChart === 'function') renderProgressTrendChart();
+            }, 40);
+        }
         if (viewId === 'viewDashboard') {
             if (typeof syncPitchMatchedSummaryUI === 'function') {
                 syncPitchMatchedSummaryUI();
@@ -12070,28 +12076,505 @@ function initConsumerWellnessSystem() {
         });
     }
 
-    // 7. My Progress (Check-in & Export)
+    // =========================================================================
+    // 7. MY PROGRESS: HABITUATION TREND & CLINICAL DOCTOR EXPORT CONTROLLER
+    // =========================================================================
+    var activeTrendRangeDays = 7;
+    var DAILY_CHECKIN_KEY = 'tinie_daily_checkins';
+
+    function getDailyCheckIns() {
+        try {
+            var raw = localStorage.getItem(DAILY_CHECKIN_KEY);
+            var list = raw ? JSON.parse(raw) : [];
+            return Array.isArray(list) ? list : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function saveDailyCheckInRecord(rating) {
+        var list = getDailyCheckIns();
+        var now = new Date();
+        var todayKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        
+        // Map rating: free -> 2 (low symptom impact), some -> 5, loud -> 8
+        var scoreMap = { 'free': 2, 'some': 5, 'loud': 8 };
+        var score = scoreMap[rating] || 5;
+
+        // Check if entry for today already exists
+        var existingIndex = list.findIndex(function(item) { return item.date === todayKey; });
+        var entry = {
+            date: todayKey,
+            rating: rating,
+            score: score,
+            timestamp: now.toISOString()
+        };
+
+        if (existingIndex >= 0) {
+            list[existingIndex] = entry;
+        } else {
+            list.push(entry);
+        }
+
+        // Keep up to 180 days of history
+        if (list.length > 180) {
+            list = list.slice(-180);
+        }
+
+        try {
+            localStorage.setItem(DAILY_CHECKIN_KEY, JSON.stringify(list));
+            localStorage.setItem('tinie_last_checkin', rating);
+            localStorage.setItem('tinie_last_checkin_date', now.toISOString());
+        } catch (_) {}
+
+        updateCheckInButtonsUI();
+        renderProgressTrendChart(activeTrendRangeDays);
+    }
+
+    function updateCheckInButtonsUI() {
+        var list = getDailyCheckIns();
+        var now = new Date();
+        var todayKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+        var todayEntry = list.find(function(item) { return item.date === todayKey; });
+
+        var statusEl = document.getElementById('checkinTodayStatus');
+        var msgEl = document.getElementById('msgCheckInSaved');
+        var checkinBtns = document.querySelectorAll('.checkin-btn');
+
+        checkinBtns.forEach(function(btn) {
+            var r = btn.getAttribute('data-attention');
+            if (todayEntry && todayEntry.rating === r) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+
+        if (statusEl) {
+            if (todayEntry) {
+                var labels = { 'free': '🟢 Mostly Free', 'some': '🟡 Some Moments', 'loud': '🟠 Present Often' };
+                statusEl.textContent = 'Today: ' + (labels[todayEntry.rating] || todayEntry.rating);
+                statusEl.style.color = todayEntry.rating === 'free' ? '#34d399' : (todayEntry.rating === 'some' ? '#facc15' : '#fb923c');
+                if (msgEl) {
+                    msgEl.removeAttribute('hidden');
+                    msgEl.textContent = '✓ Saved for today (' + (labels[todayEntry.rating] || todayEntry.rating) + ')';
+                }
+            } else {
+                statusEl.textContent = 'Not checked in today';
+                statusEl.style.color = '#94a3b8';
+                if (msgEl) msgEl.setAttribute('hidden', '');
+            }
+        }
+    }
+
+    // Attach click listeners to check-in buttons
     var checkinBtns = document.querySelectorAll('.checkin-btn');
     checkinBtns.forEach(function(btn) {
         btn.addEventListener('click', function() {
-            checkinBtns.forEach(function(b) { b.classList.remove('active'); });
-            btn.classList.add('active');
             var rating = btn.getAttribute('data-attention') || 'free';
-            try {
-                localStorage.setItem('tinie_last_checkin', rating);
-                localStorage.setItem('tinie_last_checkin_date', new Date().toISOString());
-            } catch (_) {}
-            var msg = document.getElementById('msgCheckInSaved');
-            if (msg) msg.removeAttribute('hidden');
+            saveDailyCheckInRecord(rating);
         });
     });
 
-    var btnExport = document.getElementById('btnExportDoctorSummary');
-    if (btnExport) {
-        btnExport.addEventListener('click', function() {
-            alert('Your Tinie Sound Comfort Summary has been generated. You can share this neutral report with your doctor or audiologist.');
+    // Time range toggle buttons (7D vs 30D)
+    var rangeBtns = document.querySelectorAll('.trend-range-btn');
+    rangeBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            rangeBtns.forEach(function(b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            var r = parseInt(btn.getAttribute('data-range') || '7', 10);
+            activeTrendRangeDays = r;
+            renderProgressTrendChart(activeTrendRangeDays);
+        });
+    });
+
+    function renderProgressTrendChart(rangeDays) {
+        rangeDays = rangeDays || activeTrendRangeDays || 7;
+        var canvas = document.getElementById('progressTrendCanvas');
+        if (!canvas) return;
+
+        var emptyNotice = document.getElementById('progressTrendEmpty');
+        var statusPill = document.getElementById('trendStatusPill');
+        var statsSummary = document.getElementById('trendStatsSummary');
+
+        var checkinList = getDailyCheckIns();
+        var checkinMap = {};
+        checkinList.forEach(function(item) {
+            if (item && item.date) checkinMap[item.date] = item;
+        });
+
+        var listeningLog = (function() {
+            try { return JSON.parse(localStorage.getItem('tinie_listening_log') || '{}'); } catch(_) { return {}; }
+        })();
+
+        // Also check clinical severity assessments if any exist
+        var severityHistory = (function() {
+            try { return JSON.parse(localStorage.getItem('tinie_severity_history') || '[]'); } catch(_) { return []; }
+        })();
+        var severityMap = {};
+        if (Array.isArray(severityHistory)) {
+            severityHistory.forEach(function(item) {
+                if (item && item.timestamp) {
+                    var d = new Date(item.timestamp);
+                    var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+                    severityMap[k] = Number(item.vasScore) || (Number(item.loudnessPct) / 10) || 5;
+                }
+            });
+        }
+
+        // Build array of days
+        var now = new Date();
+        var days = [];
+        var dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+        for (var i = rangeDays - 1; i >= 0; i--) {
+            var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+            var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            var checkin = checkinMap[k];
+            var symptomScore = checkin ? checkin.score : (severityMap[k] !== undefined ? severityMap[k] : null);
+            var sec = Number(listeningLog[k]) || 0;
+            var mins = Math.round(sec / 60);
+
+            var label = rangeDays <= 7 
+                ? (dayNames[d.getDay()] + ' ' + d.getDate()) 
+                : ((d.getMonth() + 1) + '/' + d.getDate());
+
+            days.push({
+                date: k,
+                label: label,
+                dayOfWeek: dayNames[d.getDay()],
+                symptomScore: symptomScore,
+                peaceMin: mins
+            });
+        }
+
+        var loggedCount = days.filter(function(d) { return d.symptomScore !== null; }).length;
+        var totalPeaceMin = days.reduce(function(sum, d) { return sum + d.peaceMin; }, 0);
+        var avgScore = loggedCount > 0 
+            ? (days.filter(function(d) { return d.symptomScore !== null; }).reduce(function(sum, d) { return sum + d.symptomScore; }, 0) / loggedCount).toFixed(1)
+            : null;
+
+        // Determine Habituation Trend
+        if (statusPill) {
+            statusPill.classList.remove('is-improving', 'is-stable', 'is-elevated', 'is-neutral');
+            if (loggedCount < 2) {
+                statusPill.textContent = 'Needs 2+ check-ins';
+                statusPill.classList.add('is-neutral');
+            } else {
+                var validDays = days.filter(function(d) { return d.symptomScore !== null; });
+                var mid = Math.floor(validDays.length / 2);
+                var early = validDays.slice(0, mid);
+                var late = validDays.slice(mid);
+                var earlyAvg = early.reduce(function(s, d) { return s + d.symptomScore; }, 0) / (early.length || 1);
+                var lateAvg = late.reduce(function(s, d) { return s + d.symptomScore; }, 0) / (late.length || 1);
+                var diff = lateAvg - earlyAvg;
+
+                if (diff <= -0.5) {
+                    statusPill.textContent = '🟢 Improving';
+                    statusPill.classList.add('is-improving');
+                } else if (diff >= 0.5) {
+                    statusPill.textContent = '🟠 Elevated';
+                    statusPill.classList.add('is-elevated');
+                } else {
+                    statusPill.textContent = '🔵 Steady Habituation';
+                    statusPill.classList.add('is-stable');
+                }
+            }
+        }
+
+        // Summary Stats Chips
+        if (statsSummary) {
+            var hrs = Math.floor(totalPeaceMin / 60);
+            var remMin = totalPeaceMin % 60;
+            var timeStr = hrs > 0 ? (hrs + 'h ' + remMin + 'm') : (totalPeaceMin + ' min');
+            var avgLabel = avgScore !== null ? (avgScore + ' / 10') : '—';
+            statsSummary.innerHTML = 
+                '<div class="trend-stat-chip"><span>Avg Symptom Impact</span><strong>' + avgLabel + '</strong></div>' +
+                '<div class="trend-stat-chip"><span>Sound Peace Time</span><strong>' + timeStr + '</strong></div>' +
+                '<div class="trend-stat-chip"><span>Logged Days</span><strong>' + loggedCount + ' of ' + rangeDays + '</strong></div>';
+        }
+
+        if (emptyNotice) {
+            emptyNotice.hidden = (loggedCount >= 2 || totalPeaceMin > 0);
+        }
+
+        // Draw Canvas
+        var dpr = window.devicePixelRatio || 1;
+        var rect = canvas.getBoundingClientRect();
+        var cssWidth = rect.width > 0 ? rect.width : 560;
+        var cssHeight = 220;
+
+        canvas.width = Math.round(cssWidth * dpr);
+        canvas.height = Math.round(cssHeight * dpr);
+
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.scale(dpr, dpr);
+
+        var padLeft = 32;
+        var padRight = 36;
+        var padTop = 18;
+        var padBottom = 26;
+        var chartW = Math.max(10, cssWidth - padLeft - padRight);
+        var chartH = Math.max(10, cssHeight - padTop - padBottom);
+
+        // Clear canvas
+        ctx.fillStyle = '#060b14';
+        ctx.fillRect(0, 0, cssWidth, cssHeight);
+
+        // Y-axis grid lines (0, 5, 10 score / 0, 30, 60+ min)
+        var gridLevels = [
+            { score: 10, minLabel: '60m' },
+            { score: 5, minLabel: '30m' },
+            { score: 0, minLabel: '0m' }
+        ];
+
+        ctx.font = '10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        gridLevels.forEach(function(lvl) {
+            var y = padTop + chartH - (lvl.score / 10) * chartH;
+            ctx.strokeStyle = lvl.score === 5 ? 'rgba(0, 240, 255, 0.12)' : 'rgba(255, 255, 255, 0.06)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padLeft, y);
+            ctx.lineTo(padLeft + chartW, y);
+            ctx.stroke();
+
+            // Left label (symptom impact)
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#64748b';
+            ctx.fillText(String(lvl.score), padLeft - 6, y);
+
+            // Right label (peace minutes)
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#34d399';
+            ctx.fillText(lvl.minLabel, padLeft + chartW + 6, y);
+        });
+
+        // Calculate X coordinate for day index i
+        var count = days.length;
+        var getX = function(i) {
+            if (count <= 1) return padLeft + chartW / 2;
+            return padLeft + (i / (count - 1)) * chartW;
+        };
+
+        // Draw Peace Time Bars
+        var barW = rangeDays <= 7 ? Math.min(24, Math.max(12, (chartW / count) * 0.45)) : Math.min(8, Math.max(4, (chartW / count) * 0.55));
+        days.forEach(function(d, i) {
+            var x = getX(i);
+            var maxCapMin = 60; // 60 minutes fills the height
+            var clampedMin = Math.min(maxCapMin, d.peaceMin);
+            var barH = (clampedMin / maxCapMin) * chartH;
+            if (barH > 0) {
+                var bx = x - barW / 2;
+                var by = padTop + chartH - barH;
+                ctx.fillStyle = 'rgba(52, 211, 153, 0.3)';
+                ctx.fillRect(bx, by, barW, barH);
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(bx, by, barW, barH);
+            }
+        });
+
+        // Draw Symptom Impact Line (connected line across logged days)
+        var validPoints = [];
+        days.forEach(function(d, i) {
+            if (d.symptomScore !== null) {
+                var x = getX(i);
+                var clampedScore = Math.max(0, Math.min(10, d.symptomScore));
+                var y = padTop + chartH - (clampedScore / 10) * chartH;
+                validPoints.push({ x: x, y: y, score: clampedScore, day: d });
+            }
+        });
+
+        if (validPoints.length >= 2) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.strokeStyle = '#00f0ff';
+            ctx.lineWidth = 2.5;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.shadowColor = 'rgba(0, 240, 255, 0.6)';
+            ctx.shadowBlur = 8;
+
+            ctx.moveTo(validPoints[0].x, validPoints[0].y);
+            for (var p = 1; p < validPoints.length; p++) {
+                ctx.lineTo(validPoints[p].x, validPoints[p].y);
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // Draw point dots
+        validPoints.forEach(function(pt) {
+            var dotColor = pt.score <= 3 ? '#10b981' : (pt.score <= 6 ? '#f59e0b' : '#f97316');
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = dotColor;
+            ctx.shadowColor = dotColor;
+            ctx.shadowBlur = 6;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Inner center dot
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, 2, 0, Math.PI * 2);
+            ctx.fillStyle = '#060b14';
+            ctx.fill();
+        });
+
+        // X-axis day labels
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = '#94a3b8';
+        var labelStep = rangeDays <= 7 ? 1 : Math.ceil(rangeDays / 6);
+
+        days.forEach(function(d, i) {
+            if (i % labelStep === 0 || i === days.length - 1) {
+                var x = getX(i);
+                ctx.fillText(d.label, x, padTop + chartH + 7);
+            }
         });
     }
+
+    // Window resize handler for responsive chart
+    window.addEventListener('resize', function() {
+        var myProgressView = document.getElementById('viewMyProgress');
+        if (myProgressView && myProgressView.classList.contains('active')) {
+            renderProgressTrendChart(activeTrendRangeDays);
+        }
+    });
+
+    // Doctor & Audiologist Export Modal Controller
+    function openDoctorSummaryModal() {
+        var modal = document.getElementById('doctorSummaryModal');
+        var body = document.getElementById('doctorModalBody');
+        if (!modal || !body) return;
+
+        var checkins = getDailyCheckIns();
+        var listeningLog = (function() {
+            try { return JSON.parse(localStorage.getItem('tinie_listening_log') || '{}'); } catch(_) { return {}; }
+        })();
+
+        // Calculate totals
+        var now = new Date();
+        var totalSec30 = 0;
+        var activeDays30 = 0;
+        var totalSec7 = 0;
+
+        for (var i = 0; i < 30; i++) {
+            var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+            var k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            var s = Number(listeningLog[k]) || 0;
+            if (s > 0) {
+                totalSec30 += s;
+                activeDays30++;
+                if (i < 7) totalSec7 += s;
+            }
+        }
+
+        var hrs7 = (totalSec7 / 3600).toFixed(1);
+        var hrs30 = (totalSec30 / 3600).toFixed(1);
+
+        // Matched Pitch & Notch state
+        var pFreq = localStorage.getItem('tinie_primary_freq') || '6000';
+        var isMatched = localStorage.getItem('tinie_profile_matched') === 'true';
+
+        // Checkin stats
+        var avgCheckinScore = checkins.length > 0 
+            ? (checkins.reduce(function(sum, c) { return sum + c.score; }, 0) / checkins.length).toFixed(1)
+            : 'N/A';
+
+        // Build recent rows table
+        var recentCheckins = checkins.slice(-14).reverse();
+        var tableRows = recentCheckins.map(function(c) {
+            var dateStr = c.date;
+            var label = c.rating === 'free' ? 'Mostly Free (Low)' : (c.rating === 'some' ? 'Some Moments (Mid)' : 'Present Often (High)');
+            var sec = Number(listeningLog[c.date]) || 0;
+            var minStr = Math.round(sec / 60) + ' min';
+            return '<tr><td>' + dateStr + '</td><td>' + label + '</td><td>' + minStr + '</td></tr>';
+        }).join('');
+
+        if (!tableRows) {
+            tableRows = '<tr><td colspan="3" style="text-align:center; color:#94a3b8;">No check-ins logged yet.</td></tr>';
+        }
+
+        var reportDate = now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+
+        body.innerHTML = 
+            '<div class="doctor-report-section">' +
+                '<h4>Patient Protocol &amp; Acoustic Profile</h4>' +
+                '<div class="doctor-report-grid">' +
+                    '<div class="doctor-metric-box"><span>Report Date</span><strong>' + reportDate + '</strong></div>' +
+                    '<div class="doctor-metric-box"><span>Matched Pitch</span><strong>' + (isMatched ? pFreq + ' Hz' : 'In Progress') + '</strong></div>' +
+                    '<div class="doctor-metric-box"><span>Notch Filter</span><strong>' + (isMatched ? 'Calibrated (1/3 Octave)' : 'Standard') + '</strong></div>' +
+                '</div>' +
+            '</div>' +
+            '<div class="doctor-report-section">' +
+                '<h4>Sound Comfort Adherence</h4>' +
+                '<div class="doctor-report-grid">' +
+                    '<div class="doctor-metric-box"><span>7-Day Peace Time</span><strong>' + hrs7 + ' hrs</strong></div>' +
+                    '<div class="doctor-metric-box"><span>30-Day Peace Time</span><strong>' + hrs30 + ' hrs</strong></div>' +
+                    '<div class="doctor-metric-box"><span>Active Days (30D)</span><strong>' + activeDays30 + ' of 30 days</strong></div>' +
+                    '<div class="doctor-metric-box"><span>Avg Symptom Score</span><strong>' + avgCheckinScore + ' / 10</strong></div>' +
+                '</div>' +
+            '</div>' +
+            '<div class="doctor-report-section">' +
+                '<h4>Recent Daily Habituation Log</h4>' +
+                '<table class="doctor-report-table">' +
+                    '<thead><tr><th>Date</th><th>Symptom Awareness</th><th>Sound Time</th></tr></thead>' +
+                    '<tbody>' + tableRows + '</tbody>' +
+                '</table>' +
+            '</div>' +
+            '<div class="doctor-report-section" style="margin-bottom:0;">' +
+                '<h4>Clinical Mechanism Summary</h4>' +
+                '<p style="margin:0; font-size:11px; line-height:1.45; color:#94a3b8;">' +
+                    'Tinie Sound Relief utilizes calibrated Acoustic Coordinated Reset (CR) neuromodulation and notched broadband sound stimulation ' +
+                    'to desynchronize hyperactive auditory neural firing, lower autonomic nervous system arousal, and support long-term auditory cortex neuro-habituation.' +
+                '</p>' +
+            '</div>';
+
+        modal.removeAttribute('hidden');
+        modal.classList.remove('is-hidden');
+        modal.style.display = 'flex';
+    }
+
+    function closeDoctorSummaryModal() {
+        var modal = document.getElementById('doctorSummaryModal');
+        if (modal) {
+            modal.setAttribute('hidden', '');
+            modal.classList.add('is-hidden');
+            modal.style.display = 'none';
+        }
+    }
+
+    var btnExport = document.getElementById('btnExportDoctorSummary');
+    if (btnExport) {
+        btnExport.addEventListener('click', openDoctorSummaryModal);
+    }
+
+    var btnCloseModal = document.getElementById('btnCloseDoctorSummaryModal');
+    if (btnCloseModal) {
+        btnCloseModal.addEventListener('click', closeDoctorSummaryModal);
+    }
+
+    var btnDoneModal = document.getElementById('btnDoneDoctorSummary');
+    if (btnDoneModal) {
+        btnDoneModal.addEventListener('click', closeDoctorSummaryModal);
+    }
+
+    var btnPrintReport = document.getElementById('btnPrintDoctorSummary');
+    if (btnPrintReport) {
+        btnPrintReport.addEventListener('click', function() {
+            window.print();
+        });
+    }
+
+    // Initial render of check-ins and chart
+    updateCheckInButtonsUI();
+    setTimeout(function() {
+        renderProgressTrendChart(activeTrendRangeDays);
+    }, 100);
 
     // 8. Return to Sanctuary buttons in all views (Studio, Sleep Better, Find My Sound)
     var returnBtns = document.querySelectorAll('.btn-return-sanctuary, [data-back-to="viewReliefNow"]');

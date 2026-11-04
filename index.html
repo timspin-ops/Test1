@@ -457,7 +457,10 @@
 
     <!-- Daily 10-Second Attention Check-In -->
     <div class="attention-checkin-card">
-        <span class="checkin-kicker">DAILY 10-SECOND CHECK-IN</span>
+        <div class="checkin-card-header">
+            <span class="checkin-kicker">DAILY 10-SECOND CHECK-IN</span>
+            <span class="checkin-today-status" id="checkinTodayStatus">Not checked in today</span>
+        </div>
         <h3 class="checkin-question">How free was your attention from ringing today?</h3>
         <div class="checkin-options-grid">
             <button type="button" class="checkin-btn" data-attention="free">
@@ -476,7 +479,51 @@
                 <small>Used sound comfort</small>
             </button>
         </div>
-        <div class="checkin-saved-msg" id="msgCheckInSaved" hidden>✓ Saved to your weekly peace journal</div>
+        <div class="checkin-saved-msg" id="msgCheckInSaved" hidden>✓ Saved to your daily habituation journal</div>
+    </div>
+
+    <!-- Habituation & Symptom Trend Graph -->
+    <div class="symptom-trend-card">
+        <div class="trend-card-header">
+            <div class="trend-header-text">
+                <span class="trend-title">Symptom &amp; Habituation Trend</span>
+                <span class="trend-subtitle">Daily awareness impact vs. sound comfort peace time</span>
+            </div>
+            <div class="trend-header-controls">
+                <span class="trend-status-pill is-neutral" id="trendStatusPill">Analyzing...</span>
+                <div class="trend-range-selector" role="group" aria-label="Trend Time Range">
+                    <button type="button" class="trend-range-btn active" data-range="7">7D</button>
+                    <button type="button" class="trend-range-btn" data-range="30">30D</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Canvas Chart Container -->
+        <div class="trend-chart-container">
+            <canvas id="progressTrendCanvas" width="600" height="240" aria-label="Symptom and Peace Time Trend Chart"></canvas>
+            <div class="trend-chart-empty-state" id="progressTrendEmpty" hidden>
+                <div class="empty-icon">📊</div>
+                <strong>Start Your Habituation Trend Line</strong>
+                <p>Tap your daily check-in above. With 2+ days of entries, your symptom habituation slope appears here.</p>
+            </div>
+        </div>
+
+        <!-- Legend and Summary Stats -->
+        <div class="trend-chart-legend">
+            <div class="legend-indicators-row">
+                <div class="legend-item">
+                    <span class="legend-color-dot dot-symptom-line"></span>
+                    <span>Symptom Impact (1–10)</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color-bar bar-peace-time"></span>
+                    <span>Peace Time (min)</span>
+                </div>
+            </div>
+            <div class="trend-stats-summary" id="trendStatsSummary">
+                <!-- Dynamically populated stats -->
+            </div>
+        </div>
     </div>
 
     <!-- Weekly Habituation Trend -->
@@ -501,8 +548,30 @@
             <p>Export a clean, neutral report of your listening habits and comfort hours.</p>
         </div>
         <button type="button" id="btnExportDoctorSummary" class="doctor-export-btn">
-            <span>📄 Export PDF</span>
+            <span>📄 View &amp; Export Report</span>
         </button>
+    </div>
+</div>
+
+<!-- Doctor & Audiologist Summary Report Modal -->
+<div class="modal-backdrop-generic is-hidden" id="doctorSummaryModal" hidden role="dialog" aria-modal="true" aria-labelledby="doctorModalTitle">
+    <div class="modal-card-generic doctor-summary-modal-card">
+        <div class="doctor-modal-header">
+            <div>
+                <h3 id="doctorModalTitle" class="doctor-modal-title">Clinical Progress &amp; Sound Therapy Summary</h3>
+                <span class="doctor-modal-subtitle">Neutral report for your physician, ENT, or audiologist</span>
+            </div>
+            <button type="button" class="modal-close-icon-btn" id="btnCloseDoctorSummaryModal" aria-label="Close summary">&times;</button>
+        </div>
+        <div class="doctor-modal-body" id="doctorModalBody">
+            <!-- Dynamically populated clinical summary -->
+        </div>
+        <div class="doctor-modal-footer">
+            <button type="button" class="doctor-print-btn" id="btnPrintDoctorSummary">
+                <span>🖨️ Print / Save as PDF</span>
+            </button>
+            <button type="button" class="doctor-close-btn" id="btnDoneDoctorSummary">Close</button>
+        </div>
     </div>
 </div>
 
