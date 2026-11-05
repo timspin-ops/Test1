@@ -349,6 +349,40 @@
 <!-- =========================================================================
      NEW CONSUMER DESTINATION 3: FIND MY SOUND
      ========================================================================= -->
+
+<!-- =========================================================================
+     LIBRARY VIEW (Predefined Sanctuary Journeys & Custom Saved Mixes)
+     ========================================================================= -->
+<div class="app-view" id="viewLibrary" style="display: none;">
+    <div class="library-header-bar">
+        <div class="library-header-left">
+            <h1 class="library-title">Library</h1>
+            <span class="library-subtitle">Curated Journeys &amp; Custom Mixes</span>
+        </div>
+        <button type="button" class="btn-library-new-mix" id="btnLibraryCreateNewMix" title="Open Studio to Create New Mix">
+            <span>+ New Mix</span>
+        </button>
+    </div>
+
+    <!-- Segmented Filter Bar -->
+    <div class="library-filter-strip">
+        <button type="button" class="library-pill-btn active" data-lib-filter="all">All</button>
+        <button type="button" class="library-pill-btn" data-lib-filter="starred">★ Starred</button>
+        <button type="button" class="library-pill-btn" data-lib-filter="predefined">Journeys</button>
+        <button type="button" class="library-pill-btn" data-lib-filter="custom">My Mixes</button>
+    </div>
+
+    <!-- Quick Search Wrap -->
+    <div class="library-search-wrap">
+        <input type="text" id="inputLibrarySearch" class="library-search-input" placeholder="Search journeys, nature sounds, mixes...">
+    </div>
+
+    <!-- Dynamic Library Items Grid -->
+    <div class="library-items-container" id="libraryItemsContainer">
+        <!-- Rendered dynamically by renderLibraryView() -->
+    </div>
+</div>
+
 <div class="app-view" id="viewFindMySound">
     <div class="consumer-header-bar">
         <div class="consumer-brand-group">
@@ -1550,20 +1584,28 @@
                     <button type="button" class="setting-info-btn" data-setting-info="noiseType" title="What is this? Tap for details" aria-label="Info on Source Material">ⓘ</button>
                 </label>
                 <select id="noiseType" class="attribute-select">
-                    <optgroup label="Organic Masking & Soundscapes">
-                        <option value="pink" selected>Pink Noise (Soft Ambient · 1/f Balanced)</option>
+                    <optgroup label="Natural Field Recordings (Real Sound)">
+                        <option value="media-ocean-swell" selected>🌊 Real Ocean Swell (Relaxing Waves)</option>
+                        <option value="media-ocean-waves">🌊 Real Crashing Waves (Shoreline)</option>
+                        <option value="media-ocean-shoreline">🌊 Real Gentle Coastline Wash</option>
+                        <option value="media-forest-rain">🌧️ Real Forest Rain (Soft Canopy)</option>
+                        <option value="media-rain-roof">🌧️ Real Rain on Roof (Deep Masking)</option>
+                        <option value="media-rain-thunder">🌧️ Rain with Rolling Thunder [PRO]</option>
+                        <option value="media-waterfall">💧 Mountain Waterfall Cascade</option>
+                        <option value="media-babbling-brook">💧 Babbling Brook Stream</option>
+                        <option value="media-forest-breeze">🌲 Forest Breeze &amp; Distant Birds</option>
+                        <option value="media-forest-wind">🌲 Wind Through Pine Conifers</option>
+                        <option value="media-wind-birds">🍃 Open Windfield &amp; Morning Birds</option>
+                        <option value="media-howling-wind">💨 Howling Windstorm</option>
+                        <option value="media-forest-night">🌙 Forest Night Ambience &amp; Crickets</option>
+                    </optgroup>
+                    <optgroup label="Calibrated Colored Noises">
+                        <option value="pink">Pink Noise (Soft Ambient · 1/f Balanced)</option>
                         <option value="brown">Brown Noise (Deep Warm Rumbling)</option>
                         <option value="green">Green Noise (Nature Mid-Spectrum · Calming)</option>
-                        <option value="ocean">Ocean Surf (Rolling Waves · Breath Paced)</option>
                         <option value="blue">Blue Noise (High-Pitch Ringing Masker)</option>
                         <option value="violet">Violet Noise (Ultra-High Hiss Masker)</option>
                         <option value="white">White Noise (Full Broadband Spectrum)</option>
-                    </optgroup>
-                    <optgroup label="Studio Soundscapes (MP3)">
-                        <option value="media-relaxing-rain">Relaxing Rain [PRO]</option>
-                        <option value="media-rain-thunder">Rain with Thunderstorm [PRO]</option>
-                        <option value="media-windstorm">Windstorm Ambience [PRO]</option>
-                        <option value="media-forest-night">Light Rain &amp; Forest Crickets [PRO]</option>
                     </optgroup>
                     <optgroup label="Custom Audio File">
                         <option value="custom-file">Custom Audio File (Your Music)... [PRO]</option>
@@ -3816,14 +3858,27 @@
         </span>
         <span class="tab-bar-label">Relief</span>
     </button>
-    <button type="button" class="tab-bar-item" id="btnTabSounds" role="tab" aria-selected="false" data-tab-target="viewFindMySound">
+    <button type="button" class="tab-bar-item" id="btnTabLibrary" role="tab" aria-selected="false" data-tab-target="viewLibrary">
+        <span class="tab-bar-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+        </span>
+        <span class="tab-bar-label">Library</span>
+    </button>
+    <button type="button" class="tab-bar-item" id="btnTabMatchPitch" role="tab" aria-selected="false" data-tab-target="viewFindMySound">
         <span class="tab-bar-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/>
-                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+                <circle cx="12" cy="12" r="3"/>
+                <line x1="12" y1="2" x2="12" y2="5"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+                <line x1="2" y1="12" x2="5" y2="12"/>
+                <line x1="19" y1="12" x2="22" y2="12"/>
             </svg>
         </span>
-        <span class="tab-bar-label">Sounds</span>
+        <span class="tab-bar-label">Match Pitch</span>
     </button>
     <button type="button" class="tab-bar-item" id="btnTabLab" role="tab" aria-selected="false" data-tab-target="viewTherapySuite">
         <span class="tab-bar-icon">

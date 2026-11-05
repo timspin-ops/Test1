@@ -987,7 +987,21 @@ class TinnitusAudioEngine {
                     "media-rain-thunder": "calystheranylen-rain-with-thunderstorm-370981.mp3",
                     "media-relaxing-rain": "dragon-studio-relaxing-rain-444802.mp3",
                     "media-windstorm": "dragon-studio-windstorm-ambience-372486.mp3",
-                    "media-forest-night": "enternalrainsounds-light-rain-ambience-with-cricket-sound-in-forest-night-420326.mp3"
+                    "media-forest-night": "enternalrainsounds-light-rain-ambience-with-cricket-sound-in-forest-night-420326.mp3",
+                    "media-ocean-swell": "ocean-swell.mp3",
+                    "media-ocean-waves": "ocean-waves.mp3",
+                    "media-ocean-shoreline": "ocean-shoreline.mp3",
+                    "media-forest-rain": "forest-rain.mp3",
+                    "media-rain-roof": "rain-roof.mp3",
+                    "media-forest-breeze": "forest-breeze.mp3",
+                    "media-forest-wind": "forest-wind.mp3",
+                    "media-wind-birds": "wind-birds.mp3",
+                    "media-howling-wind": "howling-wind.mp3",
+                    "media-pretty-windy": "pretty-windy.mp3",
+                    "media-wind-field": "wind-field.mp3",
+                    "media-waterfall": "waterfall.mp3",
+                    "media-babbling-brook": "babbling-brook.mp3",
+                    "media-waterfall-brook": "waterfall-brook.mp3"
                 };
 
                 const fileName = files[type];

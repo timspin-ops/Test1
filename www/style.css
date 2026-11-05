@@ -16447,3 +16447,266 @@ body.in-pitch-match .container {
 @media (prefers-reduced-motion: reduce) {
     .hb-atmos * { animation: none !important; }
 }
+
+
+/* ==========================================================================
+   LIBRARY VIEW STYLES
+   Apple Design Award glassmorphic library for curated journeys & custom mixes
+   ========================================================================== */
+
+#viewLibrary {
+    padding: 16px 16px 140px 16px;
+    max-width: 720px;
+    margin: 0 auto;
+}
+
+.library-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-top: 4px;
+}
+
+.library-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+    margin: 0;
+    line-height: 1.1;
+}
+
+.library-subtitle {
+    font-size: 12px;
+    color: var(--text-muted, #94a3b8);
+    display: block;
+    margin-top: 3px;
+}
+
+.btn-library-new-mix {
+    background: rgba(0, 240, 255, 0.12);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    color: var(--accent-cyan, #00f0ff);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.btn-library-new-mix:hover {
+    background: rgba(0, 240, 255, 0.22);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+}
+
+.library-filter-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    -webkit-overflow-scrolling: touch;
+}
+.library-filter-strip::-webkit-scrollbar { display: none; }
+
+.library-pill-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: var(--text-muted, #94a3b8);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+.library-pill-btn.active {
+    background: rgba(0, 240, 255, 0.16);
+    border-color: rgba(0, 240, 255, 0.45);
+    color: var(--accent-cyan, #00f0ff);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+}
+
+.library-search-wrap {
+    margin-bottom: 16px;
+}
+
+.library-search-input {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
+}
+.library-search-input:focus {
+    border-color: var(--accent-cyan, #00f0ff);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
+}
+
+.library-items-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.library-card {
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.library-card:hover {
+    border-color: rgba(0, 240, 255, 0.3);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.library-card-icon-frame {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.library-card-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.library-card-badges {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 2px;
+}
+
+.lib-badge {
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 4px;
+    line-height: 1;
+}
+.lib-badge-predefined {
+    background: rgba(0, 240, 255, 0.12);
+    color: var(--accent-cyan, #00f0ff);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+}
+.lib-badge-custom {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+.lib-badge-atmo {
+    background: rgba(255, 255, 255, 0.06);
+    color: #94a3b8;
+}
+
+.library-card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.library-card-sub {
+    font-size: 11px;
+    color: var(--text-muted, #94a3b8);
+    margin: 2px 0 0 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.library-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+.btn-lib-action {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-lib-action:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+.btn-lib-play {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(16, 185, 129, 0.4);
+    color: #34d399;
+}
+.btn-lib-play:hover {
+    background: rgba(16, 185, 129, 0.32);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+}
+.btn-lib-fav {
+    padding: 6px 8px;
+    color: #64748b;
+    font-size: 13px;
+}
+.btn-lib-fav.is-fav {
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.4);
+    background: rgba(251, 191, 36, 0.15);
+}
+.btn-lib-del {
+    padding: 6px 8px;
+    color: #f87171;
+    border-color: rgba(239, 68, 68, 0.2);
+}
+.btn-lib-del:hover {
+    background: rgba(239, 68, 68, 0.2);
+    color: #fff;
+}
+
+.library-empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    background: rgba(15, 23, 42, 0.4);
+    border-radius: 16px;
+    border: 1px dashed rgba(255, 255, 255, 0.1);
+}
+.library-empty-icon {
+    font-size: 32px;
+    display: block;
+    opacity: 0.6;
+}
