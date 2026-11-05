@@ -194,18 +194,12 @@
         </button>
     </div>
 
-    <!-- Quick Favorites & Custom Layering -->
+    <!-- Quick Favorites -->
     <div class="consumer-quick-favs-section">
         <div class="consumer-section-header" style="margin-top: 10px; margin-bottom: 8px;">
-            <span class="section-title">Saved Mixes &amp; Favorites</span>
-            <button type="button" id="btnManageFavsBar" class="btn-manage-bar-pill" aria-label="Manage Favorites and Mixes">
-                <span>⚙ Manage</span>
-            </button>
+            <span class="section-title">Quick Favorites</span>
         </div>
         <div class="quick-favs-row" id="consumerQuickFavsRow">
-            <button type="button" class="btn-create-mix-trigger" id="btnOpenQuickMix">
-                <span>+ Create Mix</span>
-            </button>
         </div>
     </div>
 
@@ -364,6 +358,17 @@
         </button>
     </div>
 
+    <!-- Pinned Favorites Shelf in Library -->
+    <div class="library-fav-shelf-wrap" id="libraryFavShelfWrap">
+        <div class="library-fav-shelf-header">
+            <span class="lib-fav-heading">⭐ Quick Favorites</span>
+            <span class="lib-fav-subheading">Tap to play in Hearth</span>
+        </div>
+        <div class="quick-favs-row library-quick-favs-row" id="libraryQuickFavsRow">
+            <!-- Populated dynamically with favorite pills -->
+        </div>
+    </div>
+
     <!-- Segmented Filter Bar -->
     <div class="library-filter-strip">
         <button type="button" class="library-pill-btn active" data-lib-filter="all">All</button>
@@ -393,19 +398,6 @@
     </div>
 
     
-    <!-- Prominent Gateway to Audio Lab (For Advanced Pitch Matching) -->
-    <div class="audio-lab-prominent-card" id="cardGatewayToAudioLab">
-        <div class="audio-lab-icon-pod">&#128300;</div>
-        <div class="audio-lab-text-group">
-            <span class="audio-lab-mini-badge">AUDIO LAB</span>
-            <strong class="audio-lab-title">Looking for Precision Pitch Matching?</strong>
-            <p class="audio-lab-sub">Access multi-tone matching decks, precise frequency sliders, and guided clinical wizards in the Audio Lab.</p>
-        </div>
-        <button type="button" id="btnOpenAudioLabFromFindSound" class="audio-lab-cta-btn">
-            <span>Open Audio Lab &rarr;</span>
-        </button>
-    </div>
-
     <p class="tuning-intro-text" style="margin-top: 16px;">Select the sound texture that feels closest to your ears, then turn the dial until it blends.</p>
 
     <!-- 4 Metaphorical Character Cards -->
@@ -462,14 +454,16 @@
         </button>
     </div>
 
-    <!-- Gateway to Acoustic Studio (For Creating & Saving Mixes) -->
-    <div class="acoustic-studio-gateway-card" id="cardGatewayToAcousticStudio">
-        <div class="gateway-text">
-            <strong>Want to create and save custom mixes?</strong>
-            <span>Layer noise textures, acoustic CR neuromodulation, and binaural beats in the Acoustic Studio.</span>
+    <!-- Precision Pitch Matching Gateway (Audio Lab) at bottom -->
+    <div class="audio-lab-prominent-card" id="cardGatewayToAudioLab" style="margin-top: 18px;">
+        <div class="audio-lab-icon-pod">&#128300;</div>
+        <div class="audio-lab-text-group">
+            <span class="audio-lab-mini-badge">AUDIO LAB</span>
+            <strong class="audio-lab-title">Looking for Precision Pitch Matching?</strong>
+            <p class="audio-lab-sub">Access multi-tone matching decks, precise frequency sliders, and guided clinical wizards in the Audio Lab.</p>
         </div>
-        <button type="button" id="btnOpenAcousticStudio" class="gateway-btn">
-            <span>🎛 Open Acoustic Studio &rarr;</span>
+        <button type="button" id="btnOpenAudioLabFromFindSound" class="audio-lab-cta-btn">
+            <span>Open Audio Lab &rarr;</span>
         </button>
     </div>
 </div>

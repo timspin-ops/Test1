@@ -731,6 +731,10 @@ class TinnitusAudioEngine {
                 try { this.notchFlankGain.disconnect(); } catch(e){}
                 this.notchFlankGain = null;
             }
+        } else if (this.activeNoiseType && this.noiseGain && this.notchOctaves > 0 && this.lastNotchTargets && this.lastNotchTargets.length > 0) {
+            // Live update: re-engage infill seamlessly
+            const curVol = (this.noiseGain && this.noiseGain.gain) ? this.noiseGain.gain.value : 0.5;
+            this.startNoise(this.activeNoiseType, curVol, true, this.lastMatchedFreq, this.notchOctaves, this.lastNotchTargets);
         }
     }
 
@@ -1323,12 +1327,16 @@ class TinnitusAudioEngine {
             this.notchFlankGain = null;
         }
 
+        // Track parameters for live dynamic settings updates
+        this.lastMatchedFreq = matchedFreq;
+        this.lastNotchTargets = notchTargets;
+
         // Flanking acoustic presence: for darker soundscapes (brown noise, ocean surf, rain) with high-frequency tinnitus,
         // inject a gentle, comforting high-frequency air frame so lateral inhibition neurons are properly stimulated
         // without forcing the user to blast overall volume.
         const isDarkSoundscape = type.startsWith('media-') || ['brown', 'ocean', 'surf', 'rain', 'green', 'pink'].includes(type);
         const isIntelligentInfillOn = this.intelligentInfillEnabled !== false;
-        const needsFlankPresence = isIntelligentInfillOn && notchEnabled && notchTargets.length > 0 && matchedFreq >= 2000 && isDarkSoundscape;
+        const needsFlankPresence = isIntelligentInfillOn && notchEnabled && notchTargets.length > 0 && matchedFreq >= 1500 && isDarkSoundscape;
         if (needsFlankPresence && this.noiseGain) {
             try {
                 const flankBufSize = Math.floor(this.ctx.sampleRate * 2.0);
@@ -1340,7 +1348,7 @@ class TinnitusAudioEngine {
                     b0 = 0.99886 * b0 + white * 0.0555179;
                     b1 = 0.99332 * b1 + white * 0.0750759;
                     b2 = 0.96900 * b2 + white * 0.1538520;
-                    flankData[i] = (b0 + b1 + b2 + white * 0.5362) * 0.10;
+                    flankData[i] = (b0 + b1 + b2 + white * 0.5362) * 0.45;
                 }
                 const flankSrc = this.ctx.createBufferSource();
                 flankSrc.buffer = flankBuf;
@@ -1349,10 +1357,11 @@ class TinnitusAudioEngine {
                 const flankBand = this.ctx.createBiquadFilter();
                 flankBand.type = "bandpass";
                 flankBand.frequency.setValueAtTime(matchedFreq, this.ctx.currentTime);
-                flankBand.Q.setValueAtTime(1.1, this.ctx.currentTime);
+                flankBand.Q.setValueAtTime(0.85, this.ctx.currentTime);
 
                 this.notchFlankGain = this.ctx.createGain();
-                this.notchFlankGain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+                const infillGain = Math.max(0.18, Math.min(0.40, calibratedVol * 0.75));
+                this.notchFlankGain.gain.setValueAtTime(infillGain, this.ctx.currentTime);
 
                 flankSrc.connect(flankBand);
                 flankBand.connect(this.notchFlankGain);

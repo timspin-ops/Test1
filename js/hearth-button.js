@@ -167,31 +167,70 @@
  <radialGradient id="fBg" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#3b34b8"/><stop offset=".55" stop-color="#17206e"/><stop offset="1" stop-color="#060a2a"/></radialGradient>
  <radialGradient id="fV"><stop offset="0" stop-color="#9a74ff" stop-opacity=".7"/><stop offset="1" stop-color="#9a74ff" stop-opacity="0"/></radialGradient>
  <radialGradient id="fT"><stop offset="0" stop-color="#26ecd0" stop-opacity=".6"/><stop offset="1" stop-color="#26ecd0" stop-opacity="0"/></radialGradient>
- <radialGradient id="fCore"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#bff8ff" stop-opacity=".85"/><stop offset=".7" stop-color="#6a8cff" stop-opacity=".25"/><stop offset="1" stop-color="#6a8cff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="fCore"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#bff8ff" stop-opacity=".95"/><stop offset=".7" stop-color="#6a8cff" stop-opacity=".4"/><stop offset="1" stop-color="#6a8cff" stop-opacity="0"/></radialGradient>
  <linearGradient id="fS" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="220" y2="0"><stop offset="0" stop-color="#b08cff"/><stop offset=".5" stop-color="#5ff0ff"/><stop offset="1" stop-color="#6dffc2"/></linearGradient>
 </defs>
  <rect width="220" height="220" fill="url(#fBg)"/>
- <circle class="bloom" cx="40" cy="48" r="96" fill="url(#fV)"/><circle class="bloom b2" cx="186" cy="178" r="96" fill="url(#fT)"/>
+ <circle class="bloom" cx="40" cy="48" r="96" fill="url(#fV)"/>
+ <circle class="bloom b2" cx="186" cy="178" r="96" fill="url(#fT)"/>
+
  <!-- streamlines spiral inward: attention being gathered to one point -->
- <g class="spin" fill="none" stroke="url(#fS)" stroke-width="1.1" stroke-linecap="round">
-  <path class="arm" style="--d:-0.0s" transform="rotate(0 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
-  <path class="arm" style="--d:-0.9s" transform="rotate(45 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
-  <path class="arm" style="--d:-1.8s" transform="rotate(90 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
-  <path class="arm" style="--d:-2.7s" transform="rotate(135 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
-  <path class="arm" style="--d:-3.6s" transform="rotate(180 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
-  <path class="arm" style="--d:-4.5s" transform="rotate(225 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
-  <path class="arm" style="--d:-5.4s" transform="rotate(270 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
-  <path class="arm" style="--d:-6.3s" transform="rotate(315 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
+ <g class="spin" fill="none" stroke="url(#fS)" stroke-width="1.2" stroke-linecap="round">
+  <animateTransform attributeName="transform" type="rotate" from="0 110 110" to="360 110 110" dur="18s" repeatCount="indefinite"/>
+  <path class="arm" transform="rotate(0 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
+  <path class="arm" transform="rotate(45 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
+  <path class="arm" transform="rotate(90 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
+  <path class="arm" transform="rotate(135 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
+  <path class="arm" transform="rotate(180 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
+  <path class="arm" transform="rotate(225 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
+  <path class="arm" transform="rotate(270 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
+  <path class="arm" transform="rotate(315 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
  </g>
- <!-- rings tighten toward the focal point -->
- <g fill="none" stroke="#c6f4ff" stroke-width=".8"><circle class="conv" style="--d:0s" cx="110" cy="110" r="62"/><circle class="conv" style="--d:-3s" cx="110" cy="110" r="62"/><circle class="conv" style="--d:-6s" cx="110" cy="110" r="62"/></g>
- <!-- lens iris -->
- <g fill="none" stroke="#eaf6ff" stroke-width=".7" stroke-linejoin="round"><polygon class="spin" opacity=".55" points="156,110 133,149.8 87,149.8 64,110 87,70.2 133,70.2"/>
-  <polygon class="spin r" opacity=".4" points="144,110 127,139.4 93,139.4 76,110 93,80.6 127,80.6"/>
-  <circle class="spin r" cx="110" cy="110" r="70" stroke-dasharray="1.2 8.2" opacity=".5"/></g>
- <circle class="core" cx="110" cy="110" r="38" fill="url(#fCore)"/>
- <g fill="#fff"><circle class="sg" style="--d:0s" cx="28" cy="110" r=".8"/><circle class="sg" style="--d:-1s" cx="190" cy="70" r=".7"/><circle class="sg" style="--d:-2s" cx="150" cy="30" r=".8"/>
-  <circle class="sg" style="--d:-3s" cx="60" cy="186" r=".7"/><circle class="sg" style="--d:-4s" cx="176" cy="160" r=".8"/><circle class="sg" style="--d:-2.5s" cx="82" cy="34" r=".6"/></g>
+
+ <!-- concentric rings contracting into focal center -->
+ <g fill="none" stroke="#7df9ff" stroke-width="1.1">
+  <circle cx="110" cy="110" r="75" opacity="0">
+   <animate attributeName="r" dur="3.6s" values="85;18" repeatCount="indefinite" begin="0s"/>
+   <animate attributeName="opacity" dur="3.6s" values="0;0.85;0.05" repeatCount="indefinite" begin="0s"/>
+  </circle>
+  <circle cx="110" cy="110" r="75" opacity="0">
+   <animate attributeName="r" dur="3.6s" values="85;18" repeatCount="indefinite" begin="1.2s"/>
+   <animate attributeName="opacity" dur="3.6s" values="0;0.85;0.05" repeatCount="indefinite" begin="1.2s"/>
+  </circle>
+  <circle cx="110" cy="110" r="75" opacity="0">
+   <animate attributeName="r" dur="3.6s" values="85;18" repeatCount="indefinite" begin="2.4s"/>
+   <animate attributeName="opacity" dur="3.6s" values="0;0.85;0.05" repeatCount="indefinite" begin="2.4s"/>
+  </circle>
+ </g>
+
+ <!-- rotating inner lens iris -->
+ <g fill="none" stroke="#eaf6ff" stroke-width=".8" stroke-linejoin="round">
+  <polygon opacity=".65" points="156,110 133,149.8 87,149.8 64,110 87,70.2 133,70.2">
+   <animateTransform attributeName="transform" type="rotate" from="0 110 110" to="360 110 110" dur="24s" repeatCount="indefinite"/>
+  </polygon>
+  <polygon opacity=".45" points="144,110 127,139.4 93,139.4 76,110 93,80.6 127,80.6">
+   <animateTransform attributeName="transform" type="rotate" from="360 110 110" to="0 110 110" dur="32s" repeatCount="indefinite"/>
+  </polygon>
+  <circle cx="110" cy="110" r="70" stroke-dasharray="2 8" opacity=".55">
+   <animateTransform attributeName="transform" type="rotate" from="0 110 110" to="360 110 110" dur="40s" repeatCount="indefinite"/>
+  </circle>
+ </g>
+
+ <!-- living pulsing focal core -->
+ <circle class="core" cx="110" cy="110" r="38" fill="url(#fCore)">
+  <animate attributeName="r" dur="3s" values="32;44;32" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1"/>
+  <animate attributeName="opacity" dur="3s" values=".8;1;.8" repeatCount="indefinite"/>
+ </circle>
+
+ <!-- floating spark motes -->
+ <g fill="#fff">
+  <circle cx="28" cy="110" r=".9"><animate attributeName="opacity" dur="2.4s" values=".2;1;.2" repeatCount="indefinite"/></circle>
+  <circle cx="190" cy="70" r=".8"><animate attributeName="opacity" dur="3.1s" values=".2;1;.2" repeatCount="indefinite" begin="0.5s"/></circle>
+  <circle cx="150" cy="30" r=".9"><animate attributeName="opacity" dur="2.8s" values=".2;1;.2" repeatCount="indefinite" begin="1.2s"/></circle>
+  <circle cx="60" cy="186" r=".8"><animate attributeName="opacity" dur="3.5s" values=".2;1;.2" repeatCount="indefinite" begin="0.8s"/></circle>
+  <circle cx="176" cy="160" r=".9"><animate attributeName="opacity" dur="2.6s" values=".2;1;.2" repeatCount="indefinite" begin="1.5s"/></circle>
+  <circle cx="82" cy="34" r=".7"><animate attributeName="opacity" dur="3.3s" values=".2;1;.2" repeatCount="indefinite" begin="0.3s"/></circle>
+ </g>
 </svg>
 
 <!-- ============ 4 · LIVING RAIN ============ -->
@@ -203,8 +242,8 @@
   <stop offset="1" stop-color="#06121f"/>
  </linearGradient>
  <radialGradient id="rMoon" cx="68%" cy="28%" r="65%">
-  <stop offset="0" stop-color="#8ce4ff" stop-opacity=".42"/>
-  <stop offset=".4" stop-color="#2c6d8c" stop-opacity=".18"/>
+  <stop offset="0" stop-color="#8ce4ff" stop-opacity=".45"/>
+  <stop offset=".4" stop-color="#2c6d8c" stop-opacity=".2"/>
   <stop offset="1" stop-color="#091b2e" stop-opacity="0"/>
  </radialGradient>
  <linearGradient id="rMistGrad" x1="0" y1="0" x2="1" y2="0">
@@ -219,95 +258,133 @@
  </linearGradient>
  <linearGradient id="rDrop" x1="0" y1="0" x2="0" y2="1">
   <stop offset="0" stop-color="#eaf8ff" stop-opacity="0"/>
-  <stop offset=".6" stop-color="#c0eaff" stop-opacity=".6"/>
-  <stop offset="1" stop-color="#ffffff" stop-opacity=".95"/>
+  <stop offset=".6" stop-color="#c0eaff" stop-opacity=".75"/>
+  <stop offset="1" stop-color="#ffffff" stop-opacity="1"/>
  </linearGradient>
  <linearGradient id="rDropBack" x1="0" y1="0" x2="0" y2="1">
   <stop offset="0" stop-color="#70bada" stop-opacity="0"/>
-  <stop offset="1" stop-color="#a8e4fc" stop-opacity=".45"/>
+  <stop offset="1" stop-color="#a8e4fc" stop-opacity=".5"/>
  </linearGradient>
  <radialGradient id="rGlint">
   <stop offset="0" stop-color="#ffffff"/>
-  <stop offset=".4" stop-color="#a0e0ff" stop-opacity=".8"/>
+  <stop offset=".4" stop-color="#a0e0ff" stop-opacity=".85"/>
   <stop offset="1" stop-color="#a0e0ff" stop-opacity="0"/>
  </radialGradient>
 </defs>
  <rect width="220" height="220" fill="url(#rSky)"/>
  <circle class="sun" cx="150" cy="62" r="75" fill="url(#rMoon)"/>
- 
- <!-- Atmospheric misty cloud layers -->
- <rect class="mist" x="-60" y="75" width="340" height="48" fill="url(#rMistGrad)"/>
- <rect class="mist m2" x="-60" y="110" width="340" height="40" fill="url(#rMistGrad)" opacity=".65"/>
 
- <!-- Background subtle drizzle (layer 1 - fine, angled ~12deg) -->
- <g stroke="url(#rDropBack)" stroke-width="0.85" stroke-linecap="round" opacity=".7">
-  <line class="rain-streak r-d1" x1="25" y1="-20" x2="19" y2="20"/>
-  <line class="rain-streak r-d2" x1="55" y1="-20" x2="49" y2="20"/>
-  <line class="rain-streak r-d3" x1="85" y1="-20" x2="79" y2="20"/>
-  <line class="rain-streak r-d4" x1="115" y1="-20" x2="109" y2="20"/>
-  <line class="rain-streak r-d5" x1="145" y1="-20" x2="139" y2="20"/>
-  <line class="rain-streak r-d6" x1="175" y1="-20" x2="169" y2="20"/>
-  <line class="rain-streak r-d7" x1="205" y1="-20" x2="199" y2="20"/>
-  
-  <line class="rain-streak r-d3" x1="40" y1="35" x2="34" y2="75"/>
-  <line class="rain-streak r-d5" x1="70" y1="35" x2="64" y2="75"/>
-  <line class="rain-streak r-d1" x1="100" y1="35" x2="94" y2="75"/>
-  <line class="rain-streak r-d7" x1="130" y1="35" x2="124" y2="75"/>
-  <line class="rain-streak r-d2" x1="160" y1="35" x2="154" y2="75"/>
-  <line class="rain-streak r-d4" x1="190" y1="35" x2="184" y2="75"/>
+ <!-- Drifting atmospheric misty cloud layers -->
+ <rect x="-60" y="70" width="340" height="52" fill="url(#rMistGrad)">
+  <animateTransform attributeName="transform" type="translate" from="-20 0" to="20 0" dur="14s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1"/>
+ </rect>
+ <rect x="-60" y="105" width="340" height="45" fill="url(#rMistGrad)" opacity=".65">
+  <animateTransform attributeName="transform" type="translate" from="20 0" to="-20 0" dur="18s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1"/>
+ </rect>
 
-  <line class="rain-streak r-d6" x1="30" y1="95" x2="24" y2="135"/>
-  <line class="rain-streak r-d2" x1="60" y1="95" x2="54" y2="135"/>
-  <line class="rain-streak r-d4" x1="90" y1="95" x2="84" y2="135"/>
-  <line class="rain-streak r-d7" x1="120" y1="95" x2="114" y2="135"/>
-  <line class="rain-streak r-d1" x1="150" y1="95" x2="144" y2="135"/>
-  <line class="rain-streak r-d5" x1="180" y1="95" x2="174" y2="135"/>
+ <!-- Background subtle angled drizzle (Layer 1 - fine continuous rain) -->
+ <g stroke="url(#rDropBack)" stroke-width="0.95" stroke-linecap="round">
+  <g>
+   <animateTransform attributeName="transform" type="translate" from="25 -100" to="-25 150" dur="0.85s" repeatCount="indefinite"/>
+   <line x1="20" y1="0" x2="14" y2="35"/>
+   <line x1="60" y1="20" x2="54" y2="55"/>
+   <line x1="100" y1="-10" x2="94" y2="25"/>
+   <line x1="140" y1="15" x2="134" y2="50"/>
+   <line x1="180" y1="-5" x2="174" y2="30"/>
+   <line x1="210" y1="25" x2="204" y2="60"/>
+  </g>
+  <g>
+   <animateTransform attributeName="transform" type="translate" from="25 -100" to="-25 150" dur="0.85s" begin="-0.42s" repeatCount="indefinite"/>
+   <line x1="35" y1="40" x2="29" y2="75"/>
+   <line x1="75" y1="60" x2="69" y2="95"/>
+   <line x1="115" y1="35" x2="109" y2="70"/>
+   <line x1="155" y1="55" x2="149" y2="90"/>
+   <line x1="195" y1="45" x2="189" y2="80"/>
+  </g>
  </g>
 
- <!-- Foreground luminous rain needles (layer 2 - fast, bright streaks cutting through) -->
- <g stroke="url(#rDrop)" stroke-width="1.35" stroke-linecap="round">
-  <line class="rain-streak-fg r-f1" x1="36" y1="-30" x2="29" y2="28"/>
-  <line class="rain-streak-fg r-f2" x1="78" y1="-30" x2="71" y2="28"/>
-  <line class="rain-streak-fg r-f3" x1="112" y1="-30" x2="105" y2="28"/>
-  <line class="rain-streak-fg r-f4" x1="156" y1="-30" x2="149" y2="28"/>
-  <line class="rain-streak-fg r-f5" x1="194" y1="-30" x2="187" y2="28"/>
-  <line class="rain-streak-fg r-f6" x1="48" y1="60" x2="41" y2="118"/>
-  <line class="rain-streak-fg r-f7" x1="94" y1="60" x2="87" y2="118"/>
-  <line class="rain-streak-fg r-f1" x1="138" y1="60" x2="131" y2="118"/>
-  <line class="rain-streak-fg r-f3" x1="178" y1="60" x2="171" y2="118"/>
-  <line class="rain-streak-fg r-f5" x1="68" y1="120" x2="61" y2="178"/>
-  <line class="rain-streak-fg r-f2" x1="122" y1="120" x2="115" y2="178"/>
-  <line class="rain-streak-fg r-f4" x1="164" y1="120" x2="157" y2="178"/>
+ <!-- Foreground luminous rain needles (Layer 2 - bright fast cutting streaks) -->
+ <g stroke="url(#rDrop)" stroke-width="1.6" stroke-linecap="round">
+  <g>
+   <animateTransform attributeName="transform" type="translate" from="30 -120" to="-30 160" dur="0.58s" repeatCount="indefinite"/>
+   <line x1="42" y1="-10" x2="33" y2="45"/>
+   <line x1="98" y1="10" x2="89" y2="65"/>
+   <line x1="154" y1="-20" x2="145" y2="35"/>
+   <line x1="202" y1="0" x2="193" y2="55"/>
+  </g>
+  <g>
+   <animateTransform attributeName="transform" type="translate" from="30 -120" to="-30 160" dur="0.58s" begin="-0.29s" repeatCount="indefinite"/>
+   <line x1="68" y1="30" x2="59" y2="85"/>
+   <line x1="124" y1="40" x2="115" y2="95"/>
+   <line x1="178" y1="20" x2="169" y2="75"/>
+  </g>
  </g>
 
  <!-- Reflective dark water puddle base -->
  <path d="M-10,166 C35,160 85,170 135,162 S195,165 230,162 V230 H-10 Z" fill="url(#rPuddle)"/>
  <path d="M-10,166 C35,160 85,170 135,162 S195,165 230,162" fill="none" stroke="#5bb0d6" stroke-width="0.9" opacity=".55"/>
 
- <!-- Concentric water ripples expanding on puddle surface -->
- <g fill="none" stroke="#84dbfa">
-  <ellipse class="r-rip r-rip-1" cx="64" cy="180" rx="1" ry="0.4"/>
-  <ellipse class="r-rip r-rip-2" cx="132" cy="174" rx="1" ry="0.4"/>
-  <ellipse class="r-rip r-rip-3" cx="174" cy="190" rx="1" ry="0.4"/>
-  <ellipse class="r-rip r-rip-4" cx="96" cy="200" rx="1" ry="0.4"/>
-  <ellipse class="r-rip r-rip-5" cx="152" cy="204" rx="1" ry="0.4"/>
+ <!-- Concentric water ripples expanding across the dark reflective puddle -->
+ <g fill="none" stroke="#7df9ff" stroke-width="1.2">
+  <ellipse cx="68" cy="182" rx="1" ry="0.4" opacity="0">
+   <animate attributeName="rx" dur="2.2s" values="1;28" repeatCount="indefinite" begin="0s"/>
+   <animate attributeName="ry" dur="2.2s" values="0.4;10" repeatCount="indefinite" begin="0s"/>
+   <animate attributeName="opacity" dur="2.2s" values="0.9;0" repeatCount="indefinite" begin="0s"/>
+   <animate attributeName="stroke-width" dur="2.2s" values="1.4;0.2" repeatCount="indefinite" begin="0s"/>
+  </ellipse>
+  <ellipse cx="136" cy="176" rx="1" ry="0.4" opacity="0">
+   <animate attributeName="rx" dur="2.2s" values="1;28" repeatCount="indefinite" begin="0.55s"/>
+   <animate attributeName="ry" dur="2.2s" values="0.4;10" repeatCount="indefinite" begin="0.55s"/>
+   <animate attributeName="opacity" dur="2.2s" values="0.9;0" repeatCount="indefinite" begin="0.55s"/>
+   <animate attributeName="stroke-width" dur="2.2s" values="1.4;0.2" repeatCount="indefinite" begin="0.55s"/>
+  </ellipse>
+  <ellipse cx="178" cy="192" rx="1" ry="0.4" opacity="0">
+   <animate attributeName="rx" dur="2.2s" values="1;28" repeatCount="indefinite" begin="1.1s"/>
+   <animate attributeName="ry" dur="2.2s" values="0.4;10" repeatCount="indefinite" begin="1.1s"/>
+   <animate attributeName="opacity" dur="2.2s" values="0.9;0" repeatCount="indefinite" begin="1.1s"/>
+   <animate attributeName="stroke-width" dur="2.2s" values="1.4;0.2" repeatCount="indefinite" begin="1.1s"/>
+  </ellipse>
+  <ellipse cx="102" cy="202" rx="1" ry="0.4" opacity="0">
+   <animate attributeName="rx" dur="2.2s" values="1;28" repeatCount="indefinite" begin="1.65s"/>
+   <animate attributeName="ry" dur="2.2s" values="0.4;10" repeatCount="indefinite" begin="1.65s"/>
+   <animate attributeName="opacity" dur="2.2s" values="0.9;0" repeatCount="indefinite" begin="1.65s"/>
+   <animate attributeName="stroke-width" dur="2.2s" values="1.4;0.2" repeatCount="indefinite" begin="1.65s"/>
+  </ellipse>
  </g>
 
- <!-- Droplet splash motes bouncing off the water -->
+ <!-- Droplet splashes bursting off puddle impacts -->
  <g fill="#e0f6ff">
-  <circle class="r-splash r-sp1" cx="64" cy="179" r="1.1"/>
-  <circle class="r-splash r-sp2" cx="132" cy="173" r="1.0"/>
-  <circle class="r-splash r-sp3" cx="174" cy="189" r="1.2"/>
-  <circle class="r-splash r-sp4" cx="96" cy="199" r="0.9"/>
+  <circle cx="68" cy="180" r="1.3" opacity="0">
+   <animate attributeName="cy" dur="2.2s" values="180;171;181" repeatCount="indefinite" begin="0s"/>
+   <animate attributeName="opacity" dur="2.2s" values="0;0.95;0" repeatCount="indefinite" begin="0s"/>
+  </circle>
+  <circle cx="136" cy="174" r="1.2" opacity="0">
+   <animate attributeName="cy" dur="2.2s" values="174;165;175" repeatCount="indefinite" begin="0.55s"/>
+   <animate attributeName="opacity" dur="2.2s" values="0;0.95;0" repeatCount="indefinite" begin="0.55s"/>
+  </circle>
+  <circle cx="178" cy="190" r="1.3" opacity="0">
+   <animate attributeName="cy" dur="2.2s" values="190;182;191" repeatCount="indefinite" begin="1.1s"/>
+   <animate attributeName="opacity" dur="2.2s" values="0;0.95;0" repeatCount="indefinite" begin="1.1s"/>
+  </circle>
  </g>
 
  <!-- Condensation / droplets resting on glass lens face with soft glints -->
  <g fill="url(#rGlint)">
-  <circle class="r-bead" style="--d:0s" cx="44" cy="88" r="2.2"/>
-  <circle class="r-bead" style="--d:-1.8s" cx="172" cy="74" r="1.8"/>
-  <circle class="r-bead" style="--d:-3.2s" cx="82" cy="142" r="2.5"/>
-  <circle class="r-bead" style="--d:-0.9s" cx="156" cy="136" r="1.7"/>
-  <circle class="r-bead" style="--d:-2.4s" cx="120" cy="52" r="2.0"/>
+  <circle cx="44" cy="88" r="2.2">
+   <animate attributeName="opacity" dur="3.5s" values="0.4;0.95;0.4" repeatCount="indefinite" begin="0s"/>
+  </circle>
+  <circle cx="172" cy="74" r="1.8">
+   <animate attributeName="opacity" dur="4.2s" values="0.4;0.95;0.4" repeatCount="indefinite" begin="1s"/>
+  </circle>
+  <circle cx="82" cy="142" r="2.5">
+   <animate attributeName="opacity" dur="3.8s" values="0.4;0.95;0.4" repeatCount="indefinite" begin="2s"/>
+  </circle>
+  <circle cx="156" cy="136" r="1.9">
+   <animate attributeName="opacity" dur="4.0s" values="0.4;0.95;0.4" repeatCount="indefinite" begin="0.6s"/>
+  </circle>
+  <circle cx="120" cy="52" r="2.1">
+   <animate attributeName="opacity" dur="3.2s" values="0.4;0.95;0.4" repeatCount="indefinite" begin="1.5s"/>
+  </circle>
  </g>
 </svg>
 `.trim();

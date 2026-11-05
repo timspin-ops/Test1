@@ -1706,10 +1706,10 @@ function drawSpectrumAnalyzer() {
                         }
                     }
                 }
-                // Natural, unamplified RTA mapping without artificial gain blowout
-                // Normalizes dynamic range safely over 0-220 byte scale so background noise stays comfortably in cyan/emerald
-                const normalizedLevel = frequency >= nyquist ? 0 : Math.max(0, Math.min(1, (level - 12) / 215));
-                const intensity = Math.pow(normalizedLevel, 1.1);
+                // Perceptual dynamic mapping: renders delicate MP3 environmental harmonics and intelligent
+                // infill flanking shoulders in vivid cyan/emerald, with deep navy silence in the carved notch
+                const normalizedLevel = frequency >= nyquist ? 0 : Math.max(0, Math.min(1, Math.pow(level / 160, 0.85)));
+                const intensity = normalizedLevel;
 
                 // Multi-tier scientific spectrogram heatmap:
                 // 0.00-0.20: Deep navy / silence / carved notch
@@ -1794,12 +1794,12 @@ function drawSpectrumAnalyzer() {
                 }
             }
 
-            const normalizedL = frequency >= nyquist ? 0 : Math.max(0, Math.min(1, (levelL - 10) / 225));
-            spectrumPoints[x] = Math.pow(normalizedL, 1.15);
+            const normalizedL = frequency >= nyquist ? 0 : Math.max(0, Math.min(1, Math.pow(levelL / 160, 0.85)));
+            spectrumPoints[x] = normalizedL;
             spectrumPeak = Math.max(spectrumPeak, spectrumPoints[x]);
 
-            const normalizedR = frequency >= nyquist ? 0 : Math.max(0, Math.min(1, (levelR - 10) / 225));
-            spectrumPointsR[x] = Math.pow(normalizedR, 1.15);
+            const normalizedR = frequency >= nyquist ? 0 : Math.max(0, Math.min(1, Math.pow(levelR / 160, 0.85)));
+            spectrumPointsR[x] = normalizedR;
         }
 
         spectrumCtx.fillStyle = "#02060d";
@@ -7149,7 +7149,7 @@ function detectAtmosphereFromJourney(title, sub, noiseType, presetKey, tags) {
 function applyInstantTherapyPreset(presetKey) {
     const proPresets = [
         'stress', 'cr-neuromod', 'theta-sweep', 'gamma-sweep', 'sanctuary-8d', 'dual-desync',
-        'thunder-serenity', 'forest-twilight', 'wind-whiteout'
+        'forest-twilight'
     ];
     if (proPresets.includes(presetKey) && typeof TiniePro !== 'undefined' && !TiniePro.isUnlocked()) {
         const btn = document.querySelector(`.instant-therapy-btn[data-preset="${presetKey}"], .sleep-journey-card[data-preset="${presetKey}"]`);
@@ -7568,10 +7568,6 @@ const PRESET_ICONS = [
 let selectedPresetIcon = 'assets/icons/calm_restoration.png';
 
 function openSaveCustomPresetModal() {
-    if (typeof TiniePro !== 'undefined' && !TiniePro.isUnlocked()) {
-        TiniePro.showPaywall('Saved Custom Journeys');
-        return;
-    }
     const modal = document.getElementById('modalSaveCustomPreset');
     if (!modal) return;
 
@@ -7631,12 +7627,14 @@ function openSaveCustomPresetModal() {
         chipsContainer.innerHTML = chips.map(c => `<span class="snapshot-chip">${c}</span>`).join('');
     }
 
-    // 3. Clear name input or suggest name
+    // 3. Clear name input or suggest name (preserve pre-filled name if user came from Edit)
     const nameInput = document.getElementById('inputCustomPresetName');
     if (nameInput) {
         const presets = getSavedUserPresets();
-        nameInput.value = '';
-        nameInput.placeholder = `e.g. My Evening Sanctuary (Mix ${presets.length + 1})`;
+        if (!nameInput.value || !nameInput.value.trim()) {
+            nameInput.value = '';
+            nameInput.placeholder = `e.g. My Evening Sanctuary (Mix ${presets.length + 1})`;
+        }
     }
 
     modal.hidden = false;
@@ -7720,15 +7718,17 @@ function saveCurrentMixAsUserPreset() {
 
     const modal = document.getElementById('modalSaveCustomPreset');
     if (modal) modal.hidden = true;
+    if (nameInput) nameInput.value = '';
 
     renderUserCustomPresets();
     if (typeof renderConsumerFavorites === 'function') renderConsumerFavorites();
     if (typeof renderManageMixesModal === 'function') renderManageMixesModal();
     addLogEntry('⭐ Journey Saved', `Created Saved Journey: "${name}"`, 'therapy');
 
-    // Smoothly swoosh transition directly to the Relief Journeys page where the newly saved preset appears
+    // Smoothly transition directly to the Library where the newly saved mix appears
     if (typeof switchAppView === 'function') {
-        switchAppView('viewInstantRelief', false);
+        switchAppView('viewLibrary', false);
+        if (typeof renderLibraryView === 'function') renderLibraryView();
     }
 }
 
@@ -7867,10 +7867,6 @@ function setupCustomPresetCardListeners(grid) {
 }
 
 function applyUserCustomPreset(presetId) {
-    if (typeof TiniePro !== 'undefined' && !TiniePro.isUnlocked()) {
-        TiniePro.showPaywall('Saved Custom Journeys');
-        return;
-    }
     if (!hasMatchedAtLeastOneTone()) {
         const allowed = requirePitchMatchGate('Saved Custom Journey', () => applyUserCustomPreset(presetId));
         if (!allowed) return;
@@ -9543,8 +9539,10 @@ function initOctaveConfusionCheck() {
 // Quick Favorites (1-Tap Dashboard Launcher & Star Toggle on Cards)
 // =========================================================================
 const JOURNEY_METADATA_MAP = {
-    'total-reset': { title: 'Total Multi-Modal Reset', sub: 'All 3 Modules (Notch + CR Neuromodulation + Theta)' },
     'babbling-brook': { title: 'Babbling Brook Stream', sub: 'Mountain Stream & Gentle Alpha Flow (8 Hz)' },
+    'wind-whiteout': { title: 'Windstorm Ambience', sub: 'Glacial Windstorm & Soft Calibrated Notch' },
+    'thunder-serenity': { title: 'Rain with Thunderstorm', sub: 'Calibrated Rain & Distant Thunder + 4.5 Hz Theta' },
+    'total-reset': { title: 'Total Multi-Modal Reset', sub: 'All 3 Modules (Notch + CR Neuromodulation + Theta)' },
     'oceanic-breath': { title: 'Oceanic Breathing Reset', sub: 'All 3 Modules (Notch + CR + Theta) + Breathing Swell' },
     'focus': { title: 'Calm Focus & Flow', sub: 'Green Noise + Alpha Alertness (10 Hz) + 8D Drift' },
     'masking': { title: 'Tinnitus Acute Masking', sub: 'Pink/Blue Noise (Tailored Notch)' },
@@ -9554,23 +9552,19 @@ const JOURNEY_METADATA_MAP = {
     'gamma40-sensory': { title: 'Gamma 40 Sensory Mode', sub: '40 Hz Amplitude-Modulated Soundscape' },
     'sleep': { title: 'Deep Sleep Sanctuary', sub: 'Calibrated Ocean Surf + Delta sleep (2.5 Hz)' },
     'theta-sweep': { title: 'S-Curve Deep Theta Sweep', sub: 'Beta → Theta S-curve glide + Brown Noise' },
-    'thunder-serenity': { title: 'Rolling Thunder Serenity', sub: 'Rain & Distant Thunder + 4.5 Hz Theta' },
     'forest-twilight': { title: 'Forest Crickets Twilight', sub: 'Night Crickets + 3.5 Hz Sleep Wave' },
     'night-relief': { title: 'Night Relief (Notch Masking)', sub: 'Ultra-gentle background notched noise' },
     'sanctuary-8d': { title: '8D Spatial Sanctuary', sub: 'Orbital Sound Motion' },
-    'dual-desync': { title: 'Dual-Tone Desynchronizer', sub: 'Counter-Phase Neuromodulation' },
-    'wind-whiteout': { title: 'Alpine Wind Whiteout', sub: 'Glacial Wind + Soft Notch' }
+    'dual-desync': { title: 'Dual-Tone Desynchronizer', sub: 'Counter-Phase Neuromodulation' }
 };
 
 
-// Standard default favorites list (Total Reset with all 3, Oceanic Breath with all 3 + Swell, Calm Focus, Gamma 40 as last)
+// 3 Default Favorites requested by user: Babbling Brook, Windstorm, Rain with Thunderstorm
 function getDefaultFavoritesList() {
     return [
-        'total-reset',        // All 3 modules (Notch + CR Neuromodulation + Binaurals)
-        'babbling-brook',     // Babbling Brook Stream (New Default Favorite)
-        'oceanic-breath',     // All 3 modules + Breathing Swell
-        'focus',              // Multi-modal calm focus
-        'gamma40-sensory'     // Gamma 40 as LAST favorite!
+        'babbling-brook',     // Babbling Brook Stream
+        'wind-whiteout',      // Windstorm Ambience
+        'thunder-serenity'    // Rain with Thunderstorm
     ];
 }
 
@@ -9580,18 +9574,23 @@ function getQuickFavorites() {
         if (raw !== null) {
             let parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) {
-                if (!localStorage.getItem('tinie_favs_migrated_brook')) {
-                    localStorage.setItem('tinie_favs_migrated_brook', 'true');
-                    if (!parsed.includes('babbling-brook')) {
-                        parsed.splice(1, 0, 'babbling-brook');
-                        localStorage.setItem('tinie_quick_favs', JSON.stringify(parsed));
-                    }
+                if (!localStorage.getItem('tinie_favs_v5_clean_defaults')) {
+                    localStorage.setItem('tinie_favs_v5_clean_defaults', 'true');
+                    parsed = getDefaultFavoritesList();
+                    localStorage.setItem('tinie_quick_favs', JSON.stringify(parsed));
                 }
-                return parsed.slice(0, 5);
+                return parsed.slice(0, 6);
             }
         }
     } catch {}
-    return getDefaultFavoritesList();
+    try {
+        const def = getDefaultFavoritesList();
+        localStorage.setItem('tinie_quick_favs', JSON.stringify(def));
+        localStorage.setItem('tinie_favs_v5_clean_defaults', 'true');
+        return def;
+    } catch (_) {
+        return getDefaultFavoritesList();
+    }
 }
 
 
@@ -9648,15 +9647,15 @@ function toggleQuickFavorite(favId) {
         favs.splice(idx, 1);
         addLogEntry('⭐ Removed Favorite', `Removed "${title}" from quick favorites`, 'system');
         toastTitle = `Removed "${title}" from Favorites`;
-        toastSub = favs.length > 0 ? `${favs.length} of 3 favorites active on Home screen` : 'No favorites selected (hidden on Home)';
+        toastSub = favs.length > 0 ? `${favs.length} favorites active on Home screen` : 'No favorites selected (hidden on Home)';
     } else {
-        const wasFull = (favs.length >= 3);
+        const wasFull = (favs.length >= 6);
         if (wasFull) {
-            favs.shift(); // keep max 3 favorites
+            favs.shift(); // keep max 6 favorites
         }
         favs.push(favId);
-        addLogEntry('⭐ Quick Favorite Added', `Saved "${title}" to quick favorites (up to 3)`, 'system');
-        toastTitle = `Saved "${title}" to Favorites (${favs.length}/3)`;
+        addLogEntry('⭐ Quick Favorite Added', `Saved "${title}" to quick favorites`, 'system');
+        toastTitle = `Saved "${title}" to Favorites (${favs.length})`;
         toastSub = wasFull ? 'Replaced oldest favorite — Ready on Home screen' : '1-tap shortcut ready on your Home screen';
     }
     try {
@@ -9669,6 +9668,9 @@ function toggleQuickFavorite(favId) {
     }
 
     updateQuickFavUI();
+    if (typeof renderConsumerFavorites === 'function') {
+        renderConsumerFavorites();
+    }
     showQuickFavToast(toastTitle, toastSub);
 }
 
@@ -9715,6 +9717,10 @@ function updateQuickFavUI() {
         btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
         btn.textContent = isMatch ? '★' : '☆';
     });
+
+    if (typeof renderConsumerFavorites === 'function') {
+        renderConsumerFavorites();
+    }
 }
 
 function launchQuickFavorite(favId) {
@@ -10375,12 +10381,15 @@ function switchAppView(viewId, isBack = false) {
                 if (typeof renderProgressTrendChart === 'function') renderProgressTrendChart();
             }, 40);
         }
-        if (viewId === 'viewDashboard') {
+        if (viewId === 'viewReliefNow' || viewId === 'viewDashboard') {
             if (typeof syncPitchMatchedSummaryUI === 'function') {
                 syncPitchMatchedSummaryUI();
             }
             if (typeof updateQuickFavUI === 'function') {
                 updateQuickFavUI();
+            }
+            if (typeof renderConsumerFavorites === 'function') {
+                renderConsumerFavorites();
             }
         }
         if (viewId === 'viewCustomBinaural') {
@@ -10635,7 +10644,7 @@ function initHierarchicalNavigation() {
             if (e.target.closest('.btn-card-fav')) return;
             e.preventDefault();
             const preset = sleepCard.getAttribute('data-preset');
-            const proPresets = ['stress', 'cr-neuromod', 'theta-sweep', 'gamma-sweep', 'sanctuary-8d', 'dual-desync', 'thunder-serenity', 'forest-twilight', 'wind-whiteout'];
+            const proPresets = ['stress', 'cr-neuromod', 'theta-sweep', 'gamma-sweep', 'sanctuary-8d', 'dual-desync', 'forest-twilight'];
             if ((sleepCard.classList.contains('pro-only') || proPresets.includes(preset)) && typeof TiniePro !== 'undefined' && !TiniePro.isUnlocked()) {
                 const title = sleepCard.querySelector('.sleep-card-title, strong')?.textContent?.trim() || 'This Sleep Journey';
                 TiniePro.showPaywall(title);
@@ -10656,7 +10665,7 @@ function initHierarchicalNavigation() {
             }
             e.preventDefault();
             const preset = instantBtn.getAttribute('data-preset');
-            const proPresets = ['stress', 'cr-neuromod', 'theta-sweep', 'gamma-sweep', 'sanctuary-8d', 'dual-desync', 'thunder-serenity', 'forest-twilight', 'wind-whiteout'];
+            const proPresets = ['stress', 'cr-neuromod', 'theta-sweep', 'gamma-sweep', 'sanctuary-8d', 'dual-desync', 'forest-twilight'];
             if ((instantBtn.classList.contains('pro-only') || proPresets.includes(preset)) && typeof TiniePro !== 'undefined' && !TiniePro.isUnlocked()) {
                 const title = instantBtn.querySelector('.instant-therapy-title, strong')?.textContent?.trim() || 'This Advanced Protocol';
                 TiniePro.showPaywall(title);
@@ -13424,9 +13433,9 @@ function playAtmosphereWithNotch(atmosphere) {
         }
     }
 
-    // Blend gentle acoustic CR reset tones under the nature sounds (Settings > Acoustic Reset Tones with Nature)
-    if (atmosphere === 'forest' || atmosphere === 'rain' || atmosphere === 'surf') {
-        startAtmosphereCRReset();
+    // Sound Atmospheres: pure notched comfort audio without CR therapy tones
+    if (window.audio && typeof window.audio.stopCRTherapy === 'function') {
+        window.audio.stopCRTherapy();
     }
 }
 
@@ -13964,6 +13973,13 @@ function applyMixSettingsToSuite(mix) {
 
 // Quick Mix & Favorites Controller
 function getAllSavedMixes() {
+    try {
+        if (!localStorage.getItem('tinie_default_mixes_cleaned_v2')) {
+            localStorage.setItem('tinie_default_mixes_cleaned_v2', 'true');
+            localStorage.removeItem('tinie_consumer_favs');
+            localStorage.removeItem('tinie_user_presets');
+        }
+    } catch (_) {}
     var combined = [];
     try {
         var rawConsumer = localStorage.getItem('tinie_consumer_favs');
@@ -14467,38 +14483,49 @@ function renderConsumerFavorites() {
         }
     }
 
-    // 2. Render in Main Screen row (capped to max 4 items + Create Mix)
+    // 2. Render in Main Screen row (Horizontally scrollable favorites + Create Mix)
     if (!container) return;
 
     try {
         var displayItems = [];
+        var userPresets = (typeof getSavedUserPresets === 'function') ? getSavedUserPresets() : [];
 
-        // Priority 1: User's custom created mixes
-        customMixes.forEach(function(m) {
-            displayItems.push({
-                id: m.id,
-                name: '🛠 ' + m.name,
-                isCustom: true,
-                mixObj: m
-            });
-        });
-
-        // Priority 2: Starred favorites (all mapped cleanly from JOURNEY_METADATA_MAP)
+        // Priority 1: User's starred favorites (explicitly pinned with star icon)
         quickFavIds.forEach(function(favId) {
-            if (displayItems.length >= 4) return;
             var meta = (typeof JOURNEY_METADATA_MAP !== 'undefined') ? JOURNEY_METADATA_MAP[favId] : null;
-            if (meta && !displayItems.some(function(d) { return d.id === favId; })) {
+            var customMix = customMixes.find(function(c) { return c.id === favId || ('custom-' + c.id) === favId; });
+            var customPreset = userPresets.find(function(p) { return p.id === favId || ('custom-' + p.id) === favId; });
+
+            var title = meta ? meta.title : (customMix ? customMix.name : (customPreset ? customPreset.name : null));
+            if (!title) {
+                title = favId.replace(/[-_]/g, ' ').replace(/\b\w/g, function(l){ return l.toUpperCase(); });
+            }
+
+            if (!displayItems.some(function(d) { return d.id === favId; })) {
                 displayItems.push({
                     id: favId,
-                    name: '⭐ ' + meta.title,
-                    isPreset: true,
-                    presetKey: favId
+                    name: '⭐ ' + title,
+                    isPreset: !customMix,
+                    presetKey: favId,
+                    mixObj: customMix
                 });
             }
         });
 
-        // Strictly cap at max 4 items for a clean single-row appearance
-        displayItems = displayItems.slice(0, 4);
+        // Priority 2: User's custom created mixes not already pinned in favorites
+        customMixes.forEach(function(m) {
+            if (!displayItems.some(function(d) { return d.id === m.id || d.id === ('custom-' + m.id); })) {
+                displayItems.push({
+                    id: m.id,
+                    name: '🛠 ' + m.name,
+                    isCustom: true,
+                    mixObj: m
+                });
+            }
+        });
+
+        // Limit to 10 items for a fast, responsive scrollable shelf
+        displayItems = displayItems.slice(0, 10);
 
         container.innerHTML = '';
 
@@ -14529,7 +14556,11 @@ function renderConsumerFavorites() {
             btn.innerHTML = '<span>' + escapeHTML(item.name) + '</span>';
             btn.addEventListener('click', function() {
                 if (item.isPreset) {
-                    loadAndPlayPresetInHearth(item.presetKey);
+                    if (typeof loadAndPlayPresetInHearth === 'function') {
+                        loadAndPlayPresetInHearth(item.presetKey);
+                    } else if (typeof applyInstantTherapyPreset === 'function') {
+                        applyInstantTherapyPreset(item.presetKey);
+                    }
                 } else if (item.mixObj) {
                     loadAndPlayMixInHearth(item.mixObj);
                 }
@@ -16040,6 +16071,36 @@ function renderLibraryView(filter, searchQuery) {
     var customMixes = (typeof getAllSavedMixes === 'function') ? getAllSavedMixes() : [];
     var presetKeys = (typeof JOURNEY_METADATA_MAP !== 'undefined') ? Object.keys(JOURNEY_METADATA_MAP) : [];
 
+    // 0. Render Pinned Favorites shelf inside Library
+    var libFavRow = document.getElementById('libraryQuickFavsRow');
+    if (libFavRow) {
+        libFavRow.innerHTML = '';
+        if (quickFavIds.length === 0) {
+            libFavRow.innerHTML = '<span style="font-size: 11px; color: var(--text-muted); padding: 4px;">Tap ★ on any journey or mix below to pin here</span>';
+        } else {
+            quickFavIds.forEach(function(favId) {
+                var meta = (typeof JOURNEY_METADATA_MAP !== 'undefined') ? JOURNEY_METADATA_MAP[favId] : null;
+                var customMix = customMixes.find(function(c) { return c.id === favId || ('custom-' + c.id) === favId; });
+                var title = meta ? meta.title : (customMix ? customMix.name : favId);
+
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'quick-fav-pill-btn';
+                btn.setAttribute('data-pill-id', favId);
+                btn.innerHTML = '<span>⭐ ' + escapeHTML(title) + '</span>';
+                btn.addEventListener('click', function() {
+                    if (customMix) {
+                        if (typeof loadAndPlayMixInHearth === 'function') loadAndPlayMixInHearth(customMix);
+                    } else {
+                        if (typeof loadAndPlayPresetInHearth === 'function') loadAndPlayPresetInHearth(favId);
+                    }
+                    if (typeof switchAppView === 'function') switchAppView('viewReliefNow');
+                });
+                libFavRow.appendChild(btn);
+            });
+        }
+    }
+
     var items = [];
 
     // 1. Predefined Sanctuary Journeys
@@ -16113,26 +16174,28 @@ function renderLibraryView(filter, searchQuery) {
         var isPre = (item.type === 'predefined');
 
         return '<div class="library-card" data-item-id="' + escapeHTML(item.id) + '" data-item-type="' + item.type + '">' +
-            '<div class="library-card-icon-frame">' +
-                '<span class="library-card-icon">' + item.icon + '</span>' +
-            '</div>' +
-            '<div class="library-card-info">' +
-                '<div class="library-card-badges">' +
-                    '<span class="lib-badge ' + (isPre ? 'lib-badge-predefined' : 'lib-badge-custom') + '">' +
-                        (isPre ? 'PREDEFINED' : 'MY MIX') +
-                    '</span>' +
-                    '<span class="lib-badge lib-badge-atmo">' + item.atmo.toUpperCase() + '</span>' +
+            '<div class="library-card-header">' +
+                '<div class="library-card-icon-frame">' +
+                    '<span class="library-card-icon">' + item.icon + '</span>' +
                 '</div>' +
-                '<strong class="library-card-title">' + escapedTitle + '</strong>' +
-                '<p class="library-card-sub">' + escapedSub + '</p>' +
+                '<div class="library-card-meta">' +
+                    '<div class="library-card-badges">' +
+                        '<span class="lib-badge ' + (isPre ? 'lib-badge-predefined' : 'lib-badge-custom') + '">' +
+                            (isPre ? 'PREDEFINED' : 'MY MIX') +
+                        '</span>' +
+                        '<span class="lib-badge lib-badge-atmo">' + item.atmo.toUpperCase() + '</span>' +
+                    '</div>' +
+                    '<strong class="library-card-title">' + escapedTitle + '</strong>' +
+                    '<p class="library-card-sub">' + escapedSub + '</p>' +
+                '</div>' +
             '</div>' +
             '<div class="library-card-actions">' +
                 '<button type="button" class="btn-lib-action btn-lib-play" data-action="play" title="Play in Hearth">▶ Play</button>' +
-                '<button type="button" class="btn-lib-action btn-lib-fav ' + (item.isFav ? 'is-fav' : '') + '" data-action="fav" title="' + (item.isFav ? 'Remove from Home Quick Bar' : 'Pin to Home Quick Bar') + '">' +
-                    (item.isFav ? '★' : '☆') +
+                '<button type="button" class="btn-lib-action btn-lib-fav ' + (item.isFav ? 'is-fav' : '') + '" data-action="fav" title="' + (item.isFav ? 'Remove from Favorites' : 'Add to Favorites') + '">' +
+                    (item.isFav ? '★ Favorited' : '☆ Favorite') +
                 '</button>' +
-                '<button type="button" class="btn-lib-action btn-lib-edit" data-action="edit" title="Customize in Sound Studio">✏️ Edit</button>' +
-                (!isPre ? '<button type="button" class="btn-lib-action btn-lib-del" data-action="delete" title="Delete Mix">🗑️</button>' : '') +
+                '<button type="button" class="btn-lib-action btn-lib-edit" data-action="edit" title="Customize in Sound Studio">✏️ Edit &amp; Resave</button>' +
+                (!isPre ? '<button type="button" class="btn-lib-action btn-lib-del" data-action="delete" title="Delete Mix">🗑️ Delete</button>' : '') +
             '</div>' +
         '</div>';
     }).join('');
@@ -16166,25 +16229,32 @@ function renderLibraryView(filter, searchQuery) {
                 if (typeof toggleQuickFavorite === 'function') {
                     toggleQuickFavorite(itemId);
                     renderLibraryView();
+                    if (typeof renderConsumerFavorites === 'function') {
+                        renderConsumerFavorites();
+                    }
                 }
             } else if (action === 'edit') {
+                var initialName = '';
                 if (itemType === 'predefined') {
                     var pmeta = JOURNEY_METADATA_MAP[itemId];
                     if (typeof applyInstantTherapyPreset === 'function') {
                         applyInstantTherapyPreset(itemId);
                     }
-                    var nameInput = document.getElementById('inputCustomPresetName');
-                    if (nameInput && pmeta) {
-                        nameInput.value = 'Custom ' + pmeta.title;
-                    }
+                    initialName = pmeta ? (pmeta.title + ' (My Mix)') : 'Custom Journey';
                 } else {
                     var allM2 = (typeof getAllSavedMixes === 'function') ? getAllSavedMixes() : [];
                     var mix2 = allM2.find(function(m) { return m.id === itemId; });
                     if (mix2) {
                         if (typeof playMixObject === 'function') playMixObject(mix2);
-                        var nameInput2 = document.getElementById('inputCustomPresetName');
-                        if (nameInput2) nameInput2.value = mix2.name;
+                        initialName = mix2.name || 'Custom Mix';
                     }
+                }
+                var nameInput = document.getElementById('inputCustomPresetName');
+                if (nameInput) {
+                    nameInput.value = initialName;
+                }
+                if (typeof showQuickFavToast === 'function') {
+                    showQuickFavToast('✏️ Loaded into Studio', 'Adjust layers below and tap "⭐ Save Mix" to save under a new name.');
                 }
                 if (typeof switchAppView === 'function') {
                     switchAppView('viewTherapySuite');

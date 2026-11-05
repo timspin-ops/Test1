@@ -15844,7 +15844,8 @@ body.in-pitch-match .container {
 }
 .hb-atmos[data-scene=forest] .scene--forest,
 .hb-atmos[data-scene=surf]   .scene--surf,
-.hb-atmos[data-scene=aurora] .scene--aurora {
+.hb-atmos[data-scene=aurora] .scene--aurora,
+.hb-atmos[data-scene=rain]   .scene--rain {
     opacity: 1;
     visibility: visible;
     transition: opacity .9s ease;
@@ -15854,7 +15855,8 @@ body.in-pitch-match .container {
 .hb-atmos .scene * { animation-play-state: paused; }
 .hb-atmos[data-scene=forest] .scene--forest *,
 .hb-atmos[data-scene=surf]   .scene--surf *,
-.hb-atmos[data-scene=aurora] .scene--aurora * { animation-play-state: running; }
+.hb-atmos[data-scene=aurora] .scene--aurora *,
+.hb-atmos[data-scene=rain]   .scene--rain * { animation-play-state: running; }
 
 /* Centre scrim keeps the Play label legible; glass rim + specular on top */
 .hb-glass {
@@ -15962,48 +15964,48 @@ body.in-pitch-match .container {
 /* Focus */
 .spin {
     transform-origin: 110px 110px;
-    animation: spin 90s linear infinite;
+    animation: spin 18s linear infinite;
     will-change: transform;
 }
-.spin.r { animation-duration: 140s; animation-direction: reverse; }
+.spin.r { animation-duration: 24s; animation-direction: reverse; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .arm {
     stroke-dasharray: 26 74;
-    animation: flow 7s linear infinite;
+    animation: flow 5s linear infinite;
     animation-delay: var(--d);
 }
 @keyframes flow { to { stroke-dashoffset: -100; } }
 
 .conv {
     transform-origin: 110px 110px;
-    animation: conv 9s cubic-bezier(.4, 0, .8, .6) infinite;
+    animation: conv 5s cubic-bezier(.4, 0, .8, .6) infinite;
     animation-delay: var(--d);
     opacity: 0;
 }
 @keyframes conv {
-    0%   { transform: scale(1.6); opacity: 0; }
-    30%  { opacity: .75; }
-    100% { transform: scale(.3); opacity: 0; }
+    0%   { transform: scale(1.4); opacity: 0; }
+    30%  { opacity: .85; }
+    100% { transform: scale(.25); opacity: 0; }
 }
 
 .core {
     transform-origin: 110px 110px;
-    animation: breathe 6s ease-in-out infinite;
+    animation: breathe 3.6s ease-in-out infinite;
 }
 @keyframes breathe {
-    0%, 100% { transform: scale(.9); opacity: .8; }
-    50%      { transform: scale(1.1); opacity: 1; }
+    0%, 100% { transform: scale(.92); opacity: .85; }
+    50%      { transform: scale(1.12); opacity: 1; }
 }
 
 .bloom {
-    animation: bloom 16s ease-in-out infinite alternate;
+    animation: bloom 12s ease-in-out infinite alternate;
     mix-blend-mode: screen;
 }
-.bloom.b2 { animation-delay: -8s; animation-direction: alternate-reverse; }
+.bloom.b2 { animation-delay: -6s; animation-direction: alternate-reverse; }
 @keyframes bloom {
-    from { transform: translate3d(-12px, 6px, 0); }
-    to   { transform: translate3d(14px, -8px, 0); }
+    from { transform: translate(-12px, 6px); }
+    to   { transform: translate(14px, -8px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -16278,48 +16280,48 @@ body.in-pitch-match .container {
 /* Focus */
 .spin {
     transform-origin: 110px 110px;
-    animation: spin 90s linear infinite;
+    animation: spin 18s linear infinite;
     will-change: transform;
 }
-.spin.r { animation-duration: 140s; animation-direction: reverse; }
+.spin.r { animation-duration: 24s; animation-direction: reverse; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .arm {
     stroke-dasharray: 26 74;
-    animation: flow 7s linear infinite;
+    animation: flow 5s linear infinite;
     animation-delay: var(--d);
 }
 @keyframes flow { to { stroke-dashoffset: -100; } }
 
 .conv {
     transform-origin: 110px 110px;
-    animation: conv 9s cubic-bezier(.4, 0, .8, .6) infinite;
+    animation: conv 5s cubic-bezier(.4, 0, .8, .6) infinite;
     animation-delay: var(--d);
     opacity: 0;
 }
 @keyframes conv {
-    0%   { transform: scale(1.6); opacity: 0; }
-    30%  { opacity: .75; }
-    100% { transform: scale(.3); opacity: 0; }
+    0%   { transform: scale(1.4); opacity: 0; }
+    30%  { opacity: .85; }
+    100% { transform: scale(.25); opacity: 0; }
 }
 
 .core {
     transform-origin: 110px 110px;
-    animation: breathe 6s ease-in-out infinite;
+    animation: breathe 3.6s ease-in-out infinite;
 }
 @keyframes breathe {
-    0%, 100% { transform: scale(.9); opacity: .8; }
-    50%      { transform: scale(1.1); opacity: 1; }
+    0%, 100% { transform: scale(.92); opacity: .85; }
+    50%      { transform: scale(1.12); opacity: 1; }
 }
 
 .bloom {
-    animation: bloom 16s ease-in-out infinite alternate;
+    animation: bloom 12s ease-in-out infinite alternate;
     mix-blend-mode: screen;
 }
-.bloom.b2 { animation-delay: -8s; animation-direction: alternate-reverse; }
+.bloom.b2 { animation-delay: -6s; animation-direction: alternate-reverse; }
 @keyframes bloom {
-    from { transform: translate3d(-12px, 6px, 0); }
-    to   { transform: translate3d(14px, -8px, 0); }
+    from { transform: translate(-12px, 6px); }
+    to   { transform: translate(14px, -8px); }
 }
 
 /* ============ RAIN SCENE STYLES ============ */
@@ -16564,15 +16566,21 @@ body.in-pitch-match .container {
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 16px;
-    padding: 12px 14px;
+    padding: 14px;
     display: flex;
-    align-items: center;
-    gap: 12px;
+    flex-direction: column;
+    gap: 10px;
     transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 .library-card:hover {
     border-color: rgba(0, 240, 255, 0.3);
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+}
+
+.library-card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
 }
 
 .library-card-icon-frame {
@@ -16584,11 +16592,11 @@ body.in-pitch-match .container {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 20px;
+    font-size: 22px;
     flex-shrink: 0;
 }
 
-.library-card-info {
+.library-card-meta {
     flex: 1;
     min-width: 0;
 }
@@ -16596,7 +16604,8 @@ body.in-pitch-match .container {
 .library-card-badges {
     display: flex;
     gap: 6px;
-    margin-bottom: 2px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
 }
 
 .lib-badge {
@@ -16604,7 +16613,7 @@ body.in-pitch-match .container {
     font-weight: 800;
     letter-spacing: 0.6px;
     text-transform: uppercase;
-    padding: 2px 6px;
+    padding: 2.5px 7px;
     border-radius: 4px;
     line-height: 1;
 }
@@ -16624,45 +16633,48 @@ body.in-pitch-match .container {
 }
 
 .library-card-title {
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
     color: #fff;
     display: block;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.35;
+    margin: 0;
 }
 
 .library-card-sub {
-    font-size: 11px;
+    font-size: 12.5px;
     color: var(--text-muted, #94a3b8);
-    margin: 2px 0 0 0;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    margin: 0;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.45;
 }
 
 .library-card-actions {
     display: flex;
     align-items: center;
-    gap: 5px;
-    flex-shrink: 0;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .btn-lib-action {
     background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     color: #cbd5e1;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 12px;
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.15s ease;
-    white-space: nowrap;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    gap: 5px;
 }
 .btn-lib-action:hover {
     background: rgba(255, 255, 255, 0.12);
@@ -16672,6 +16684,7 @@ body.in-pitch-match .container {
     background: rgba(16, 185, 129, 0.18);
     border-color: rgba(16, 185, 129, 0.4);
     color: #34d399;
+    font-weight: 700;
 }
 .btn-lib-play:hover {
     background: rgba(16, 185, 129, 0.32);
@@ -16679,8 +16692,66 @@ body.in-pitch-match .container {
     box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
 }
 .btn-lib-fav {
-    padding: 6px 8px;
-    color: #64748b;
+    padding: 7px 10px;
+    color: #94a3b8;
+}
+.btn-lib-fav.is-fav {
+    background: rgba(255, 183, 3, 0.18);
+    border-color: rgba(255, 183, 3, 0.45);
+    color: #ffb703;
+}
+.btn-lib-edit {
+    background: rgba(99, 102, 241, 0.15);
+    border-color: rgba(99, 102, 241, 0.35);
+    color: #a5b4fc;
+}
+.btn-lib-edit:hover {
+    background: rgba(99, 102, 241, 0.28);
+    color: #fff;
+}
+.btn-lib-del {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #f87171;
+    padding: 7px 10px;
+}
+.btn-lib-del:hover {
+    background: rgba(239, 68, 68, 0.25);
+    color: #fff;
+}
+
+/* Library Pinned Favorites Shelf */
+.library-fav-shelf-wrap {
+    margin-bottom: 14px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+}
+.library-fav-shelf-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+.lib-fav-heading {
+    font-size: 12px;
+    font-weight: 700;
+    color: #ffb703;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+.lib-fav-subheading {
+    font-size: 11px;
+    color: var(--text-muted, #94a3b8);
+}
+.library-quick-favs-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 0;
+}
     font-size: 13px;
 }
 .btn-lib-fav.is-fav {
