@@ -1326,6 +1326,9 @@
 
         <!-- Compact Suite Header Strip: Directly Underneath Spectrum Analyzer -->
         <div class="suite-compact-header-strip">
+            <button type="button" class="compact-return-btn btn-suite-back-home" id="btnStudioBackToRelief" data-nav="viewReliefNow" title="Return to Relief (Home Screen)">
+                <span>&larr; Relief</span>
+            </button>
             <div class="lab-nav-segmented-toggle" role="tablist" aria-label="Lab Workspace Switcher">
                 <button type="button" class="lab-seg-btn active" data-nav="viewTherapySuite" role="tab" aria-selected="true">
                     <span>🎛️ Studio</span>
@@ -1357,8 +1360,8 @@
                     </button>
                     <!-- Aligned Controls Underneath Button -->
                     <div class="suite-module-controls">
-                        <button type="button" class="suite-tune-btn" data-nav="viewNoise" title="Open detailed parameters for Masking Noise and Notch filters">
-                            <span>Advanced Settings &rarr;</span>
+                        <button type="button" class="suite-tune-btn" data-nav="viewNoise" title="Open parameters for Masking Noise and Notch filters">
+                            <span>Settings &rarr;</span>
                         </button>
                         <div class="suite-volume-row">
                             <span class="vol-label-tag">Vol</span>
@@ -1392,8 +1395,8 @@
                     </button>
                     <!-- Aligned Controls Underneath Button -->
                     <div class="suite-module-controls">
-                        <button type="button" class="suite-tune-btn" data-nav="viewCR" title="Open detailed parameters for Acoustic CR tones and timings">
-                            <span>Advanced Settings &rarr;</span>
+                        <button type="button" class="suite-tune-btn" data-nav="viewCR" title="Open parameters for Acoustic CR tones and timings">
+                            <span>Settings &rarr;</span>
                         </button>
                         <div class="suite-volume-row">
                             <span class="vol-label-tag">Vol</span>
@@ -1427,8 +1430,8 @@
                     </button>
                     <!-- Aligned Controls Underneath Button -->
                     <div class="suite-module-controls">
-                        <button type="button" class="suite-tune-btn" data-nav="viewBinaural" title="Open detailed brainwave programs and carrier frequencies">
-                            <span>Advanced Settings &rarr;</span>
+                        <button type="button" class="suite-tune-btn" data-nav="viewBinaural" title="Open parameters for brainwave programs and carrier frequencies">
+                            <span>Settings &rarr;</span>
                         </button>
                         <div class="suite-volume-row">
                             <span class="vol-label-tag">Vol</span>
@@ -4551,10 +4554,13 @@
                 </div>
             </div>
 
-            <!-- 2. Sound Wave Visualizer Option -->
-            <div class="settings-group-card">
+            <!-- 2. Audio & Visual Controls (Combined inside a single box) -->
+            <div class="settings-group-card settings-controls-box">
+                <span class="settings-group-badge" style="color: var(--accent-cyan, #00f0ff); background: rgba(0, 240, 255, 0.1); border-color: rgba(0, 240, 255, 0.25); margin-bottom: 10px; display: inline-block;">AUDIO &amp; DISPLAY CONTROLS</span>
+                
+                <!-- Sound Wave Visualizer Option -->
                 <div class="settings-row-toggle">
-                    <div>
+                    <div style="flex: 1; padding-right: 12px;">
                         <strong class="settings-item-title">Sound Wave Visualizer</strong>
                         <p class="settings-item-sub">Display real-time sound waves &amp; notch animation on the Home Screen.</p>
                     </div>
@@ -4563,12 +4569,12 @@
                         <span class="ios-slider"></span>
                     </label>
                 </div>
-            </div>
 
-            <!-- 2b. Acoustic CR Reset Tones with Nature Atmospheres Option -->
-            <div class="settings-group-card">
+                <div class="settings-row-divider"></div>
+
+                <!-- Acoustic CR Reset Tones with Nature Atmospheres Option -->
                 <div class="settings-row-toggle">
-                    <div>
+                    <div style="flex: 1; padding-right: 12px;">
                         <strong class="settings-item-title">Acoustic Reset Tones with Nature</strong>
                         <p class="settings-item-sub">Blend gentle coordinated reset tones with Forest Air, Rain, and Surf when your sound profile is matched.</p>
                     </div>
@@ -4577,9 +4583,10 @@
                         <span class="ios-slider"></span>
                     </label>
                 </div>
-            </div>
-            <!-- 2c. Intelligent Spectral Notch Infill Option -->
-            <div class="settings-group-card">
+
+                <div class="settings-row-divider"></div>
+
+                <!-- Intelligent Spectral Notch Infill Option -->
                 <div class="settings-row-toggle">
                     <div style="flex: 1; padding-right: 12px;">
                         <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
@@ -4595,7 +4602,7 @@
                 </div>
             </div>
 
-                        <!-- Direct Destinations: Acoustic Studio & Audio Lab -->
+            <!-- Direct Destinations: Acoustic Studio & Audio Lab -->
             <div class="settings-group-card settings-nav-card">
                 <span class="settings-group-badge">DIRECT DESTINATIONS</span>
                 <strong class="settings-item-title" style="display: block; margin-top: 4px;">Acoustic Studio &amp; Audio Lab</strong>
@@ -4617,17 +4624,6 @@
                         </div>
                         <span class="nav-tile-arrow">&rarr;</span>
                     </button>
-                </div>
-            </div>
-
-            
-
-            <!-- 3. Sound Profile Status -->
-            <div class="settings-group-card">
-                <strong class="settings-item-title">My Sound Profile</strong>
-                <p class="settings-item-sub" id="settingsProfileSummaryText">Matched tone: Not tuned yet</p>
-                <div class="settings-actions-row">
-                    <button type="button" id="btnSettingsReset" class="settings-secondary-btn text-danger" style="flex: 1;">Reset Profile Calibration</button>
                 </div>
             </div>
 
@@ -4654,15 +4650,6 @@
                     <button type="button" id="btnSettingsOpenWizard" class="settings-secondary-btn">✨ Guided Setup Wizard</button>
                     <button type="button" id="btnSettingsDisclaimers" class="settings-secondary-btn">🛡️ Disclaimers &amp; Safety</button>
                 </div>
-            </div>
-
-            <!-- 6. Advanced Acoustic Studio Gateway -->
-            <div class="settings-group-card settings-studio-card">
-                <div>
-                    <strong class="settings-item-title">Acoustic Studio (Advanced)</strong>
-                    <p class="settings-item-sub">For audiologists and power users: raw frequencies, 3-tone decks, and modulation timing.</p>
-                </div>
-                <button type="button" id="btnSettingsOpenStudio" class="settings-secondary-btn">🎛 Open Studio</button>
             </div>
         </div>
     </div>

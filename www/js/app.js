@@ -1633,10 +1633,10 @@ function drawSpectrumAnalyzer() {
                     }
                 }
 
-                // Natural stochastic non-diagonal acoustic fluctuation (no artificial sinusoidal barber-pole ripples)
+                // Natural gentle acoustic level: calibrated so frequency contours and notch valleys are clearly visible without blowing out
                 const pseudoNoise = ((Math.sin(i * 12.9898 + (timeSec % 7) * 4.141) * 43758.5453) % 1 + 1) * 0.5;
                 const jitter = 0.90 + 0.20 * (pseudoNoise - 0.5);
-                const byteVal = Math.min(200, Math.max(0, Math.round(profile * jitter * volume * 140)));
+                const byteVal = Math.min(100, Math.max(0, Math.round(profile * jitter * volume * 75)));
 
                 if (byteVal > dataArray[i]) {
                     dataArray[i] = byteVal;
@@ -1706,43 +1706,42 @@ function drawSpectrumAnalyzer() {
                         }
                     }
                 }
-                // Perceptual dynamic mapping: renders delicate MP3 environmental harmonics and intelligent
-                // infill flanking shoulders in vivid cyan/emerald, with deep navy silence in the carved notch
-                const normalizedLevel = frequency >= nyquist ? 0 : Math.max(0, Math.min(1, Math.pow(level / 160, 0.85)));
+                // High-contrast, balanced scientific normalization: preserves full dynamic range (never clips or fills screen)
+                const normalizedLevel = frequency >= nyquist ? 0 : Math.max(0, Math.min(1, Math.pow(level / 255, 1.35)));
                 const intensity = normalizedLevel;
 
-                // Multi-tier scientific spectrogram heatmap:
-                // 0.00-0.20: Deep navy / silence / carved notch
-                // 0.20-0.45: Oceanic Teal to Electric Cyan (Background Soundscapes & Masking)
-                // 0.45-0.70: Electric Cyan to Bright Emerald / Lime (Moderate Acoustic Energy)
-                // 0.70-0.88: Lime Green to Warm Golden Amber (Prominent Tone Energy)
-                // 0.88-1.00: Hot Crimson (Exclusively for extreme near-clipping volume spikes)
+                // High-contrast, balanced scientific spectrogram heatmap palette:
+                // 0.00-0.16: Deep dark obsidian space (#02060d) -> Silence / carved notch
+                // 0.16-0.38: Oceanic deep teal -> Ambient soundscape presence
+                // 0.38-0.65: Vibrant electric cyan -> Active acoustic relief spectrum
+                // 0.65-0.85: Bright lime / emerald green -> Prominent harmonics
+                // 0.85-1.00: Warm golden amber -> Peak therapeutic energy
                 let red, green, blue;
-                if (intensity < 0.20) {
-                    const mix = intensity / 0.20;
-                    red = Math.round(2 + mix * 6);
-                    green = Math.round(7 + mix * 25);
-                    blue = Math.round(18 + mix * 75);
-                } else if (intensity < 0.45) {
-                    const mix = (intensity - 0.20) / 0.25;
-                    red = Math.round(8 * (1 - mix));
-                    green = Math.round(32 + mix * 208);
-                    blue = Math.round(93 + mix * 162);
-                } else if (intensity < 0.70) {
-                    const mix = (intensity - 0.45) / 0.25;
-                    red = Math.round(mix * 140);
-                    green = Math.round(240 - mix * 20);
-                    blue = Math.round(255 * (1 - mix));
-                } else if (intensity < 0.88) {
-                    const mix = (intensity - 0.70) / 0.18;
-                    red = Math.round(140 + mix * 105);
-                    green = Math.round(220 - mix * 115);
-                    blue = Math.round(10);
+                if (intensity < 0.16) {
+                    const mix = intensity / 0.16;
+                    red = Math.round(2 + mix * 4);
+                    green = Math.round(6 + mix * 14);
+                    blue = Math.round(13 + mix * 25);
+                } else if (intensity < 0.38) {
+                    const mix = (intensity - 0.16) / 0.22;
+                    red = Math.round(6 * (1 - mix));
+                    green = Math.round(20 + mix * 105);
+                    blue = Math.round(38 + mix * 115);
+                } else if (intensity < 0.65) {
+                    const mix = (intensity - 0.38) / 0.27;
+                    red = Math.round(mix * 20);
+                    green = Math.round(125 + mix * 115);
+                    blue = Math.round(153 + mix * 102);
+                } else if (intensity < 0.85) {
+                    const mix = (intensity - 0.65) / 0.20;
+                    red = Math.round(20 + mix * 180);
+                    green = Math.round(240 - mix * 50);
+                    blue = Math.round(255 * (1 - mix * 0.9));
                 } else {
-                    const mix = (intensity - 0.88) / 0.12;
-                    red = Math.round(245 + mix * 10);
-                    green = Math.round(105 * (1 - mix));
-                    blue = Math.round(30 + mix * 90);
+                    const mix = (intensity - 0.85) / 0.15;
+                    red = Math.round(200 + mix * 50);
+                    green = Math.round(190 - mix * 30);
+                    blue = Math.round(25 * (1 - mix));
                 }
 
                 const offset = x * 4;
@@ -1794,11 +1793,11 @@ function drawSpectrumAnalyzer() {
                 }
             }
 
-            const normalizedL = frequency >= nyquist ? 0 : Math.max(0, Math.min(1, Math.pow(levelL / 160, 0.85)));
+            const normalizedL = frequency >= nyquist ? 0 : Math.max(0, Math.min(1, Math.pow(levelL / 255, 1.35)));
             spectrumPoints[x] = normalizedL;
             spectrumPeak = Math.max(spectrumPeak, spectrumPoints[x]);
 
-            const normalizedR = frequency >= nyquist ? 0 : Math.max(0, Math.min(1, Math.pow(levelR / 160, 0.85)));
+            const normalizedR = frequency >= nyquist ? 0 : Math.max(0, Math.min(1, Math.pow(levelR / 255, 1.35)));
             spectrumPointsR[x] = normalizedR;
         }
 
@@ -1825,7 +1824,7 @@ function drawSpectrumAnalyzer() {
         spectrumCtx.beginPath();
         spectrumCtx.moveTo(0, spectrumBaseY);
         for (let x = 0; x < spectrumPoints.length; x++) {
-            const y = spectrumBaseY - spectrumPoints[x] * (spectrumBaseY - 4);
+            const y = spectrumBaseY - spectrumPoints[x] * (spectrumBaseY - 14);
             spectrumCtx.lineTo(x, y);
         }
         spectrumCtx.lineTo(spectrumCanvas.width - 1, spectrumBaseY);
@@ -1842,7 +1841,7 @@ function drawSpectrumAnalyzer() {
         spectrumCtx.beginPath();
         spectrumCtx.moveTo(0, spectrumBaseY);
         for (let x = 0; x < spectrumPointsR.length; x++) {
-            const y = spectrumBaseY - spectrumPointsR[x] * (spectrumBaseY - 4);
+            const y = spectrumBaseY - spectrumPointsR[x] * (spectrumBaseY - 14);
             spectrumCtx.lineTo(x, y);
         }
         spectrumCtx.lineTo(spectrumCanvas.width - 1, spectrumBaseY);
@@ -1853,7 +1852,7 @@ function drawSpectrumAnalyzer() {
         // Left Ear Trace (Vibrant Electric Cyan stroke)
         spectrumCtx.beginPath();
         for (let x = 0; x < spectrumPoints.length; x++) {
-            const y = spectrumBaseY - spectrumPoints[x] * (spectrumBaseY - 4);
+            const y = spectrumBaseY - spectrumPoints[x] * (spectrumBaseY - 14);
             if (x === 0) spectrumCtx.moveTo(x, y);
             else spectrumCtx.lineTo(x, y);
         }
@@ -1865,7 +1864,7 @@ function drawSpectrumAnalyzer() {
         // Right Ear Trace (Vibrant Neon Coral stroke)
         spectrumCtx.beginPath();
         for (let x = 0; x < spectrumPointsR.length; x++) {
-            const y = spectrumBaseY - spectrumPointsR[x] * (spectrumBaseY - 4);
+            const y = spectrumBaseY - spectrumPointsR[x] * (spectrumBaseY - 14);
             if (x === 0) spectrumCtx.moveTo(x, y);
             else spectrumCtx.lineTo(x, y);
         }
@@ -7200,8 +7199,14 @@ function applyInstantTherapyPreset(presetKey) {
         return;
     }
 
-    // Require at least one matched tone before starting any 1-click therapy protocol
-    if (!hasMatchedAtLeastOneTone()) {
+    // Allow natural sanctuary soundscapes & default favorites to play immediately without gating
+    const isRelaxationPreset = [
+        'babbling-brook', 'wind-whiteout', 'thunder-serenity', 'sleep',
+        'oceanic-breath', 'forest-twilight', 'night-relief', 'masking', 'total-reset'
+    ].includes(presetKey);
+
+    // Require at least one matched tone for clinical CR neuromodulation protocols
+    if (!hasMatchedAtLeastOneTone() && !isRelaxationPreset) {
         const btn = document.querySelector(`.instant-therapy-btn[data-preset="${presetKey}"], .sleep-journey-card[data-preset="${presetKey}"]`);
         const title = btn?.querySelector('.instant-therapy-title, strong')?.textContent?.trim() || 'This Therapy Protocol';
         const allowed = requirePitchMatchGate(title, () => applyInstantTherapyPreset(presetKey));
@@ -7971,6 +7976,10 @@ function deleteUserCustomPreset(presetId) {
 }
 
 function initCustomUserPresets() {
+    document.getElementById('btnStudioBackToRelief')?.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (typeof switchAppView === 'function') switchAppView('viewReliefNow');
+    });
     document.getElementById('btnSaveMixAsPreset')?.addEventListener('click', openSaveCustomPresetModal);
     document.getElementById('btnSaveMixUnderTitle')?.addEventListener('click', openSaveCustomPresetModal);
 

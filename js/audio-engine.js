@@ -160,9 +160,26 @@ class TinnitusAudioEngine {
             if (this.masterVolume && this.eq2k) this.masterVolume.connect(this.eq2k);
             if (this.compressor && this.analyser) this.compressor.connect(this.analyser);
             if (this.analyser && this.ctx && this.ctx.destination) this.analyser.connect(this.ctx.destination);
+            if (this.noiseSubmaster && this.noiseAnalyser && this.masterVolume) {
+                this.noiseSubmaster.connect(this.noiseAnalyser);
+                this.noiseAnalyser.connect(this.masterVolume);
+            }
             if (this.crSubmaster && this.crAnalyser && this.masterVolume) {
                 this.crSubmaster.connect(this.crAnalyser);
                 this.crAnalyser.connect(this.masterVolume);
+            }
+            if (this.binauralSubmaster && this.binauralAnalyser && this.masterVolume) {
+                this.binauralSubmaster.connect(this.binauralAnalyser);
+                this.binauralAnalyser.connect(this.masterVolume);
+            }
+            // Ensure master volume is always audible (never stuck at 0.0001 from a previous stopAll)
+            if (this.masterVolume && this.ctx) {
+                const currentGain = this.masterVolume.gain.value;
+                if (currentGain < 0.05) {
+                    const targetVol = (typeof this.savedMasterVolume === 'number' && this.savedMasterVolume >= 0.05) ? this.savedMasterVolume : 0.65;
+                    this.masterVolume.gain.cancelScheduledValues(this.ctx.currentTime);
+                    this.masterVolume.gain.setValueAtTime(targetVol, this.ctx.currentTime);
+                }
             }
         } catch (_) {}
         return Promise.resolve();
@@ -285,13 +302,8 @@ class TinnitusAudioEngine {
     }
 
     stopAll(fadeMs = 60) {
-        if (this.masterVolume && this.ctx && this.ctx.state === "running") {
-            try {
-                const now = this.ctx.currentTime;
-                this.masterVolume.gain.cancelScheduledValues(now);
-                this.masterVolume.gain.setValueAtTime(this.masterVolume.gain.value, now);
-                this.masterVolume.gain.linearRampToValueAtTime(0.0001, now + (fadeMs / 1000));
-            } catch (_) {}
+        if (this.masterVolume && this.masterVolume.gain && this.masterVolume.gain.value > 0.05) {
+            this.savedMasterVolume = this.masterVolume.gain.value;
         }
 
         this.stopCalibrationTone();
@@ -328,6 +340,7 @@ class TinnitusAudioEngine {
         this.ensureRunning();
         if (!this.ctx || !this.masterVolume) return;
         const clamped = Math.max(0, Math.min(1, Number(val) || 0));
+        this.savedMasterVolume = clamped;
         this.masterVolume.gain.cancelScheduledValues(this.ctx.currentTime);
         this.masterVolume.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.05);
     }
@@ -774,11 +787,18 @@ class TinnitusAudioEngine {
             }
             this.standaloneMediaAudio.loop = true;
             this.standaloneMediaAudio.volume = Math.max(0, Math.min(1, Number(vol) || 0.5));
-            this.standaloneMediaAudio.play().catch(e => {
-                console.warn("Media playback notice:", e);
-            });
+            const p = this.standaloneMediaAudio.play();
+            if (p && typeof p.then === 'function') {
+                p.then(() => {
+                    this.stopProceduralNature();
+                }).catch(e => {
+                    console.warn("Standalone media playback blocked, running procedural nature bed:", e);
+                    this.startProceduralNature(this.activeNoiseType);
+                });
+            }
         } catch (e) {
             console.warn("Could not start standalone media audio:", e);
+            this.startProceduralNature(this.activeNoiseType);
         }
     }
 
@@ -1090,6 +1110,21 @@ class TinnitusAudioEngine {
             src.start();
             lfo.start();
             this.proceduralNatureNodes.push(src, windFilter, lfo, lfoGain, windGain);
+        } else {
+            // Robust universal natural soundscape fallback
+            const src = this.ctx.createBufferSource();
+            src.buffer = noiseBuffer;
+            src.loop = true;
+            const lpf = this.ctx.createBiquadFilter();
+            lpf.type = "lowpass";
+            lpf.frequency.value = 1600;
+            const fallbackGain = this.ctx.createGain();
+            fallbackGain.gain.value = 1.6;
+            src.connect(lpf);
+            lpf.connect(fallbackGain);
+            fallbackGain.connect(this.noiseGain);
+            src.start();
+            this.proceduralNatureNodes.push(src, lpf, fallbackGain);
         }
     }
 
@@ -1147,6 +1182,13 @@ class TinnitusAudioEngine {
         if (!this.isStarted) this.init();
         this.ensureRunning();
 
+        // Ensure master volume is audible (never stuck at 0.0001)
+        if (this.masterVolume && this.ctx && this.masterVolume.gain.value < 0.05) {
+            const targetVol = (typeof this.savedMasterVolume === 'number' && this.savedMasterVolume >= 0.05) ? this.savedMasterVolume : 0.65;
+            this.masterVolume.gain.cancelScheduledValues(this.ctx.currentTime);
+            this.masterVolume.gain.setValueAtTime(targetVol, this.ctx.currentTime);
+        }
+
         // High-Fidelity Universal Real Soundscape Mapping:
         // Automatically route nature atmospheres to authentic field recordings
         if (type === 'ocean' || type === 'surf') type = 'media-ocean-swell';
@@ -1199,7 +1241,10 @@ class TinnitusAudioEngine {
                 };
 
                 const fileName = files[type];
-                const fileUrl = new URL(`js/media/${fileName}`, document.baseURI).href;
+                const relativeUrl = `js/media/${fileName}`;
+                const fileUrl = (typeof document !== 'undefined' && document.baseURI && !document.baseURI.startsWith('file:'))
+                    ? new URL(relativeUrl, document.baseURI).href
+                    : relativeUrl;
                 this.stopProceduralNature();
 
                 if (this.mediaAudioBuffers[type]) {
@@ -1226,7 +1271,7 @@ class TinnitusAudioEngine {
                         })
                         .catch(err => {
                             console.warn("Buffer decoding notice for", type, err);
-                            this.playStandaloneMediaAudio(fileUrl, vol);
+                            this.playStandaloneMediaAudio(relativeUrl, vol);
                         });
                 }
             } else {
