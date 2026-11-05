@@ -9,7 +9,7 @@ on:
         description: 'Upload directly to TestFlight'
         required: true
         type: boolean
-        default: false
+        default: true
 
 jobs:
   build-and-verify:
