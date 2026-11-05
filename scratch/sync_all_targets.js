@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const files = ['index.html', 'style.css', 'js/gamma-40.js', 'js/app.js', 'js/audio-engine.js'];
+const files = ['index.html', 'style.css', 'js/gamma-40.js', 'js/hearth-button.js', 'js/app.js', 'js/audio-engine.js'];
 const targets = ['www', 'ios/App/App/public'];
 
 for (const file of files) {

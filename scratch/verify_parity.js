@@ -7,7 +7,7 @@ function getHash(filePath) {
     return crypto.createHash('sha256').update(data).digest('hex');
 }
 
-const files = ['index.html', 'style.css', 'js/gamma-40.js', 'js/app.js', 'js/audio-engine.js'];
+const files = ['index.html', 'style.css', 'js/gamma-40.js', 'js/hearth-button.js', 'js/app.js', 'js/audio-engine.js'];
 const roots = ['', 'www/', 'ios/App/App/public/'];
 
 let allMatched = true;
@@ -28,7 +28,7 @@ files.forEach(file => {
 });
 
 if (allMatched) {
-    console.log('\nALL 5 FILES VERIFIED WITH 100% SHA-256 PARITY ACROSS ROOT, WWW, AND IOS!');
+    console.log(`\nALL ${files.length} FILES VERIFIED WITH 100% SHA-256 PARITY ACROSS ROOT, WWW, AND IOS!`);
 } else {
     process.exit(1);
 }
