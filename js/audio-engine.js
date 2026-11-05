@@ -1,3 +1,26 @@
+// Perceptual Loudness Normalization Factors:
+// Ensures all authentic recordings start with consistent perceived loudness across environments
+const SOUNDSCAPE_GAIN_FACTORS = {
+    "media-rain-thunder": 2.25,        // Rain bed boosted so gentle rain matches other tracks
+    "media-ocean-shoreline": 1.95,     // Real Gentle Coastline Wash boosted for clear presence
+    "media-windstorm": 1.70,           // Windstorm atmospheric bed boost
+    "media-howling-wind": 1.65,        // Howling windstorm boost
+    "media-forest-breeze": 1.25,       // Forest breeze balanced
+    "media-forest-wind": 1.25,         // Forest wind balanced
+    "media-wind-birds": 1.30,          // Open windfield & birds
+    "media-pretty-windy": 1.35,        // Windy field
+    "media-wind-field": 1.35,          // Wind field
+    "media-babbling-brook": 1.25,      // Babbling brook balanced
+    "media-waterfall": 1.0,            // Waterfall is naturally loud
+    "media-waterfall-brook": 1.05,     // Waterfall & brook
+    "media-forest-rain": 1.05,         // Forest rain canopy
+    "media-rain-roof": 1.05,           // Rain on roof
+    "media-relaxing-rain": 1.10,       // Relaxing rain
+    "media-forest-night": 1.20,        // Forest night crickets
+    "media-ocean-swell": 1.0,          // Baseline ocean swell reference
+    "media-ocean-waves": 1.15          // Crashing waves
+};
+
 class TinnitusAudioEngine {
     constructor() {
         this.ctx = null;
@@ -20,6 +43,11 @@ class TinnitusAudioEngine {
         this.standaloneMediaAudio.loop = true;
         this.mediaAudioBuffers = {};
         this.mediaBufferSource = null;
+        try {
+            this.intelligentInfillEnabled = localStorage.getItem('tinie_intelligent_infill') !== 'false';
+        } catch (_) {
+            this.intelligentInfillEnabled = true;
+        }
         this.noiseBufferSource = null;
         this.customAudioBuffer = null;
         this.customBufferSource = null;
@@ -573,7 +601,21 @@ class TinnitusAudioEngine {
         // Voice A
         const gainA = ctx.createGain();
         gainA.gain.setValueAtTime(1.0, now);
-        gainA.connect(targetGainNode);
+
+        // Thunder-limiter: tame sudden thunder transients so rain bed can play loud & rich without clipping
+        let intermediateNode = targetGainNode;
+        if (this.activeNoiseType === "media-rain-thunder" && ctx.createDynamicsCompressor) {
+            const thunderComp = ctx.createDynamicsCompressor();
+            thunderComp.threshold.setValueAtTime(-14, now);
+            thunderComp.knee.setValueAtTime(8, now);
+            thunderComp.ratio.setValueAtTime(5, now);
+            thunderComp.attack.setValueAtTime(0.003, now);
+            thunderComp.release.setValueAtTime(0.18, now);
+            gainA.connect(thunderComp);
+            thunderComp.connect(targetGainNode);
+        } else {
+            gainA.connect(targetGainNode);
+        }
 
         const srcA = ctx.createBufferSource();
         srcA.buffer = buffer;
@@ -669,6 +711,26 @@ class TinnitusAudioEngine {
                 this.seamlessLoopState.gainB = null;
             }
             this.seamlessLoopState = null;
+        }
+    }
+
+    
+    setIntelligentInfill(enabled) {
+        this.intelligentInfillEnabled = !!enabled;
+        try {
+            localStorage.setItem('tinie_intelligent_infill', this.intelligentInfillEnabled ? 'true' : 'false');
+        } catch (_) {}
+
+        if (!this.intelligentInfillEnabled) {
+            if (this.notchFlankSource) {
+                try { this.notchFlankSource.stop(); } catch(e){}
+                try { this.notchFlankSource.disconnect(); } catch(e){}
+                this.notchFlankSource = null;
+            }
+            if (this.notchFlankGain) {
+                try { this.notchFlankGain.disconnect(); } catch(e){}
+                this.notchFlankGain = null;
+            }
         }
     }
 
@@ -904,6 +966,126 @@ class TinnitusAudioEngine {
 
             const cricketInterval = setInterval(triggerCricket, 1800);
             this.proceduralNatureIntervals.push(cricketInterval);
+        } else if (type === "media-ocean-swell" || type === "media-ocean-waves" || type === "media-ocean-shoreline" || type === "ocean" || type === "surf") {
+            const src = this.ctx.createBufferSource();
+            src.buffer = noiseBuffer;
+            src.loop = true;
+
+            const oceanFilter = this.ctx.createBiquadFilter();
+            oceanFilter.type = "lowpass";
+            oceanFilter.frequency.value = 540;
+            oceanFilter.Q.value = 1.2;
+
+            const lfo = this.ctx.createOscillator();
+            lfo.frequency.value = 0.09;
+            const lfoGain = this.ctx.createGain();
+            lfoGain.gain.value = 260;
+            lfo.connect(lfoGain);
+            lfoGain.connect(oceanFilter.frequency);
+
+            const oceanGain = this.ctx.createGain();
+            oceanGain.gain.value = 1.6;
+
+            src.connect(oceanFilter);
+            oceanFilter.connect(oceanGain);
+            oceanGain.connect(this.noiseGain);
+
+            src.start();
+            lfo.start();
+            this.proceduralNatureNodes.push(src, oceanFilter, lfo, lfoGain, oceanGain);
+
+        } else if (type === "media-forest-rain" || type === "media-rain-roof" || type === "rain") {
+            const src = this.ctx.createBufferSource();
+            src.buffer = noiseBuffer;
+            src.loop = true;
+
+            const hpf = this.ctx.createBiquadFilter();
+            hpf.type = "highpass";
+            hpf.frequency.value = 80;
+
+            const lpf = this.ctx.createBiquadFilter();
+            lpf.type = "lowpass";
+            lpf.frequency.value = 1800;
+            lpf.Q.value = 0.9;
+
+            const rainGain = this.ctx.createGain();
+            rainGain.gain.value = 2.0;
+
+            src.connect(hpf);
+            hpf.connect(lpf);
+            lpf.connect(rainGain);
+            rainGain.connect(this.noiseGain);
+
+            src.start();
+            this.proceduralNatureNodes.push(src, hpf, lpf, rainGain);
+
+        } else if (type === "media-waterfall" || type === "media-waterfall-brook" || type === "waterfall") {
+            const src = this.ctx.createBufferSource();
+            src.buffer = noiseBuffer;
+            src.loop = true;
+
+            const lpf = this.ctx.createBiquadFilter();
+            lpf.type = "lowpass";
+            lpf.frequency.value = 2400;
+            lpf.Q.value = 0.7;
+
+            const fallGain = this.ctx.createGain();
+            fallGain.gain.value = 1.8;
+
+            src.connect(lpf);
+            lpf.connect(fallGain);
+            fallGain.connect(this.noiseGain);
+
+            src.start();
+            this.proceduralNatureNodes.push(src, lpf, fallGain);
+
+        } else if (type === "media-babbling-brook" || type === "brook") {
+            const src = this.ctx.createBufferSource();
+            src.buffer = noiseBuffer;
+            src.loop = true;
+
+            const bpf = this.ctx.createBiquadFilter();
+            bpf.type = "bandpass";
+            bpf.frequency.value = 950;
+            bpf.Q.value = 1.4;
+
+            const brookGain = this.ctx.createGain();
+            brookGain.gain.value = 2.2;
+
+            src.connect(bpf);
+            bpf.connect(brookGain);
+            brookGain.connect(this.noiseGain);
+
+            src.start();
+            this.proceduralNatureNodes.push(src, bpf, brookGain);
+
+        } else if (type.includes("wind") || type.includes("breeze")) {
+            const src = this.ctx.createBufferSource();
+            src.buffer = noiseBuffer;
+            src.loop = true;
+
+            const windFilter = this.ctx.createBiquadFilter();
+            windFilter.type = "bandpass";
+            windFilter.frequency.value = 420;
+            windFilter.Q.value = 2.2;
+
+            const lfo = this.ctx.createOscillator();
+            lfo.frequency.value = 0.12;
+            const lfoGain = this.ctx.createGain();
+            lfoGain.gain.value = 220;
+            lfo.connect(lfoGain);
+            lfoGain.connect(windFilter.frequency);
+
+            const windGain = this.ctx.createGain();
+            windGain.gain.value = 1.5;
+
+            src.connect(windFilter);
+            windFilter.connect(windGain);
+            windGain.connect(this.noiseGain);
+
+            src.start();
+            lfo.start();
+            this.proceduralNatureNodes.push(src, windFilter, lfo, lfoGain, windGain);
         }
     }
 
@@ -960,6 +1142,14 @@ class TinnitusAudioEngine {
     startNoise(type, vol, notchEnabled, matchedFreq, notchWidth, notchFrequencies = [], effects = {}) {
         if (!this.isStarted) this.init();
         this.ensureRunning();
+
+        // High-Fidelity Universal Real Soundscape Mapping:
+        // Automatically route nature atmospheres to authentic field recordings
+        if (type === 'ocean' || type === 'surf') type = 'media-ocean-swell';
+        else if (type === 'rain') type = 'media-forest-rain';
+        else if (type === 'forest' || type === 'wind') type = 'media-forest-breeze';
+        else if (type === 'waterfall') type = 'media-waterfall';
+        else if (type === 'brook') type = 'media-babbling-brook';
         const rawList = (Array.isArray(notchFrequencies) && notchFrequencies.length > 0)
             ? notchFrequencies
             : (matchedFreq && Number(matchedFreq) >= 20 ? [Number(matchedFreq)] : []);
@@ -1011,31 +1201,29 @@ class TinnitusAudioEngine {
                 if (this.mediaAudioBuffers[type]) {
                     this.playMediaAudioBuffer(this.mediaAudioBuffers[type]);
                 } else {
-                    let fetchAttempted = false;
-                    if (location.protocol !== 'file:') {
-                        fetchAttempted = true;
-                        fetch(fileUrl)
-                            .then(res => {
-                                if (!res.ok) throw new Error("HTTP error " + res.status);
-                                return res.arrayBuffer();
-                            })
-                            .then(buf => this.ctx.decodeAudioData(buf))
-                            .then(decoded => {
-                                this.mediaAudioBuffers[type] = decoded;
-                                if (this.activeNoiseType === type && this.noiseGain) {
-                                    if (this.standaloneMediaAudio) {
-                                        try { this.standaloneMediaAudio.pause(); } catch(e){}
-                                    }
-                                    this.playMediaAudioBuffer(decoded);
+                    // Play immediate nature bed while loading so user experiences zero silence
+                    this.startProceduralNature(type);
+
+                    fetch(fileUrl)
+                        .then(res => {
+                            if (!res.ok) throw new Error("HTTP error " + res.status);
+                            return res.arrayBuffer();
+                        })
+                        .then(buf => this.ctx.decodeAudioData(buf))
+                        .then(decoded => {
+                            this.mediaAudioBuffers[type] = decoded;
+                            if (this.activeNoiseType === type && this.noiseGain) {
+                                if (this.standaloneMediaAudio) {
+                                    try { this.standaloneMediaAudio.pause(); } catch(e){}
                                 }
-                            })
-                            .catch(() => {
-                                this.startProceduralNature(type);
-                            });
-                    }
-                    if (!fetchAttempted) {
-                        this.startProceduralNature(type);
-                    }
+                                this.stopProceduralNature();
+                                this.playMediaAudioBuffer(decoded);
+                            }
+                        })
+                        .catch(err => {
+                            console.warn("Buffer decoding notice for", type, err);
+                            this.playStandaloneMediaAudio(fileUrl, vol);
+                        });
                 }
             } else {
                 const bufferSize = 2 * this.ctx.sampleRate;
@@ -1117,9 +1305,11 @@ class TinnitusAudioEngine {
         }
 
         this.noiseFallbackSettings = null;
-        this.noiseGain.gain.setTargetAtTime(vol, this.ctx.currentTime, 0.04);
+        const soundscapeGainFactor = (typeof SOUNDSCAPE_GAIN_FACTORS !== 'undefined' && SOUNDSCAPE_GAIN_FACTORS[type]) ? SOUNDSCAPE_GAIN_FACTORS[type] : 1.0;
+        const calibratedVol = Math.max(0, Math.min(1.0, (Number(vol) || 0.5) * soundscapeGainFactor));
+        this.noiseGain.gain.setTargetAtTime(calibratedVol, this.ctx.currentTime, 0.04);
         if (this.standaloneMediaAudio && !this.standaloneMediaAudio.paused) {
-            this.standaloneMediaAudio.volume = Math.max(0, Math.min(1, Number(vol) || 0.5));
+            this.standaloneMediaAudio.volume = Math.max(0, Math.min(1, Number(calibratedVol) || 0.5));
         }
 
         // Clean up previous notch flanking presence node
@@ -1136,7 +1326,9 @@ class TinnitusAudioEngine {
         // Flanking acoustic presence: for darker soundscapes (brown noise, ocean surf, rain) with high-frequency tinnitus,
         // inject a gentle, comforting high-frequency air frame so lateral inhibition neurons are properly stimulated
         // without forcing the user to blast overall volume.
-        const needsFlankPresence = notchEnabled && notchTargets.length > 0 && matchedFreq >= 2500 && ['brown', 'ocean', 'green', 'media-relaxing-rain', 'media-rain-thunder', 'media-forest-night', 'media-windstorm'].includes(type);
+        const isDarkSoundscape = type.startsWith('media-') || ['brown', 'ocean', 'surf', 'rain', 'green', 'pink'].includes(type);
+        const isIntelligentInfillOn = this.intelligentInfillEnabled !== false;
+        const needsFlankPresence = isIntelligentInfillOn && notchEnabled && notchTargets.length > 0 && matchedFreq >= 2000 && isDarkSoundscape;
         if (needsFlankPresence && this.noiseGain) {
             try {
                 const flankBufSize = Math.floor(this.ctx.sampleRate * 2.0);
@@ -1304,7 +1496,12 @@ class TinnitusAudioEngine {
         const oldNoiseBuf = this.noiseBufferSource;
         const oldMediaBuf = this.mediaBufferSource;
         const oldCustomBuf = this.customBufferSource;
-        const oldFilters = this.noiseFilters || [];
+        const oldFilters = (this.noiseFilters || []).slice();
+        this.noiseFilters = [];
+        this.noiseGain = null;
+        this.noiseBufferSource = null;
+        this.mediaBufferSource = null;
+        this.customBufferSource = null;
 
         if (oldGain && this.ctx && this.ctx.state === "running" && fadeMs > 0) {
             try {

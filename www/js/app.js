@@ -1995,7 +1995,18 @@ const NOISE_PALETTES = {
     'media-relaxing-rain': { primary: [56, 189, 248], secondary: [251, 146, 60], core: [224, 242, 254], label: 'Rain Mist & Warm Hearth' },
     'media-rain-thunder':  { primary: [251, 130, 60], secondary: [56, 189, 248], core: [255, 238, 220], label: 'Ember Glow & Storm Mist' },
     'media-windstorm':     { primary: [45, 212, 191], secondary: [251, 146, 60], core: [215, 252, 245], label: 'Aeolian Silk & Fire' },
-    'media-forest-night':  { primary: [245, 158, 11], secondary: [20, 184, 166], core: [254, 243, 199], label: 'Firelight & Nocturnal Mist' }
+    'media-forest-night':    { primary: [245, 158, 11], secondary: [20, 184, 166], core: [254, 243, 199], label: 'Firelight & Nocturnal Mist' },
+    'media-ocean-swell':     { primary: [0, 205, 255],  secondary: [255, 125, 85],  core: [224, 248, 255], label: 'Ocean Swell & Warm Hearth' },
+    'media-ocean-waves':     { primary: [0, 180, 240],  secondary: [255, 140, 90],  core: [220, 245, 255], label: 'Crashing Waves & Ember' },
+    'media-ocean-shoreline': { primary: [14, 165, 233], secondary: [251, 146, 60],  core: [224, 242, 254], label: 'Coastline Wash & Glacial Silk' },
+    'media-forest-rain':     { primary: [56, 189, 248], secondary: [251, 146, 60],  core: [224, 242, 254], label: 'Forest Rain & Soft Canopy' },
+    'media-rain-roof':       { primary: [56, 189, 248], secondary: [245, 145, 45],  core: [224, 242, 254], label: 'Rain on Roof Masking' },
+    'media-waterfall':       { primary: [6, 182, 212],  secondary: [255, 125, 85],  core: [207, 250, 254], label: 'Waterfall Cascade' },
+    'media-babbling-brook':  { primary: [20, 184, 166], secondary: [245, 158, 11],  core: [204, 251, 241], label: 'Babbling Brook Stream' },
+    'media-forest-breeze':   { primary: [34, 197, 94],  secondary: [251, 146, 60],  core: [220, 252, 231], label: 'Forest Breeze & Pine Conifers' },
+    'media-forest-wind':     { primary: [16, 185, 129], secondary: [245, 145, 45],  core: [209, 250, 229], label: 'Pine Wind & High Canopy' },
+    'media-wind-birds':      { primary: [132, 204, 22], secondary: [251, 146, 60],  core: [236, 252, 203], label: 'Windfield & Morning Birds' },
+    'media-howling-wind':    { primary: [14, 165, 233], secondary: [239, 68, 68],   core: [224, 242, 254], label: 'Howling Windstorm' }
 };
 
 function ensureNeuralTopologyInitialized() {
@@ -5397,10 +5408,10 @@ function updateTherapyMix() {
     const isPro = typeof TiniePro !== 'undefined' && TiniePro.isUnlocked();
     const isOneClickActive = Boolean(window.activeOneClickPreset);
 
-    // Entitlement audio-level sanitizer: enforce Free tier bounds if not unlocked (unless running a curated 1-click preset)
+    // Entitlement audio-level sanitizer: allow natural field recordings for all users
     if (!isPro && !isOneClickActive) {
         const noiseTypeEl = document.getElementById('noiseType');
-        if (noiseTypeEl && (noiseTypeEl.value.startsWith('media-') || noiseTypeEl.value === 'custom-file')) {
+        if (noiseTypeEl && noiseTypeEl.value === 'custom-file') {
             noiseTypeEl.value = 'pink';
         }
     }
@@ -5677,7 +5688,18 @@ function updateTopStatusChips() {
                 'media-relaxing-rain': 'Rainfall',
                 'media-rain-thunder': 'Rain & Thunder',
                 'media-windstorm': 'Windstorm',
-                'media-forest-night': 'Forest Night'
+                'media-forest-night': 'Forest Night',
+                'media-ocean-swell': 'Ocean Swell',
+                'media-ocean-waves': 'Crashing Waves',
+                'media-ocean-shoreline': 'Coastline Wash',
+                'media-forest-rain': 'Forest Rain',
+                'media-rain-roof': 'Rain on Roof',
+                'media-waterfall': 'Waterfall Cascade',
+                'media-babbling-brook': 'Babbling Brook',
+                'media-forest-breeze': 'Forest Breeze',
+                'media-forest-wind': 'Pine Wind',
+                'media-wind-birds': 'Wind & Birds',
+                'media-howling-wind': 'Howling Wind'
             };
             const name = noiseNames[noiseType] || 'Noise';
             chipNoise.hidden = false;
@@ -7100,7 +7122,7 @@ function detectAtmosphereFromJourney(title, sub, noiseType, presetKey, tags) {
     var text = [title, sub, noiseType, presetKey, (Array.isArray(tags) ? tags.join(' ') : '')].filter(Boolean).join(' ').toLowerCase();
 
     // 1. Rain keywords
-    if (text.includes('rain') || text.includes('thunder') || text.includes('storm') || text.includes('drizzle') || text.includes('water') || text.includes('shower') || text.includes('stress')) {
+    if (text.includes('rain') || text.includes('thunder') || text.includes('storm') || text.includes('drizzle') || text.includes('water') || text.includes('shower') || text.includes('stress') || text.includes('brook') || text.includes('stream') || text.includes('waterfall')) {
         return 'rain';
     }
     // 2. Ocean / Surf / Deep Sleep keywords
@@ -7225,9 +7247,27 @@ function applyInstantTherapyPreset(presetKey) {
 
     let journeyName = '';
 
-        if (presetKey === 'oceanic-breath') {
+        if (presetKey === 'babbling-brook') {
+        journeyName = 'Babbling Brook Stream';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-babbling-brook';
+        if (noiseVolEl) noiseVolEl.value = '0.52';
+        if (reverbSlider) reverbSlider.value = '0.22';
+        if (swellCheck) swellCheck.checked = false;
+        if (duskCheck) duskCheck.checked = false;
+        if (orbitCheck) orbitCheck.checked = true;
+
+        if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
+        if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
+        if (binauralDurationEl) binauralDurationEl.value = '30';
+        if (binauralVolEl) binauralVolEl.value = '0.28';
+
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = true;
+        if (crToggle) crToggle.checked = false;
+
+    } else if (presetKey === 'oceanic-breath') {
         journeyName = 'Oceanic Breathing Reset';
-        if (noiseTypeEl) noiseTypeEl.value = 'ocean';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-ocean-swell';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.25';
         if (swellCheck) swellCheck.checked = true;
@@ -7241,7 +7281,7 @@ function applyInstantTherapyPreset(presetKey) {
         activePresetModules = { noise: true, therapy: true, binaural: true };
     } else if (presetKey === 'total-reset') {
         journeyName = 'Total Multi-Modal Reset';
-        if (noiseTypeEl) noiseTypeEl.value = 'brown';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-ocean-swell';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.20';
         if (swellCheck) swellCheck.checked = true;
@@ -7264,7 +7304,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     } else if (presetKey === 'sleep') {
         journeyName = 'Deep Sleep Sanctuary';
-        if (noiseTypeEl) noiseTypeEl.value = 'ocean';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-ocean-waves';
         if (noiseVolEl) noiseVolEl.value = '0.50';
         if (reverbSlider) reverbSlider.value = '0.40';
         if (swellCheck) swellCheck.checked = true;
@@ -7282,7 +7322,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     } else if (presetKey === 'focus') {
         journeyName = 'Calm Focus & Flow';
-        if (noiseTypeEl) noiseTypeEl.value = 'green';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-wind-birds';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.15';
         if (swellCheck) swellCheck.checked = false;
@@ -7300,7 +7340,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     } else if (presetKey === 'stress') {
         journeyName = 'Anxiety & Stress Reset';
-        if (noiseTypeEl) noiseTypeEl.value = 'media-relaxing-rain';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-forest-rain';
         if (noiseVolEl) noiseVolEl.value = '0.50';
         if (reverbSlider) reverbSlider.value = '0.30';
         if (swellCheck) swellCheck.checked = true;
@@ -7345,7 +7385,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     } else if (presetKey === 'theta-sweep') {
         journeyName = 'S-Curve Deep Theta Sweep';
-        if (noiseTypeEl) noiseTypeEl.value = 'brown';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-rain-roof';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.30';
         if (swellCheck) swellCheck.checked = true;
@@ -7383,7 +7423,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     } else if (presetKey === 'sanctuary-8d') {
         journeyName = 'Sanctuary 8D Spatial Diffusion';
-        if (noiseTypeEl) noiseTypeEl.value = 'pink';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-forest-wind';
         if (noiseVolEl) noiseVolEl.value = '0.52';
         if (reverbSlider) reverbSlider.value = '0.75';
         if (swellCheck) swellCheck.checked = true;
@@ -7451,7 +7491,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     } else if (presetKey === 'wind-whiteout') {
         journeyName = 'Windstorm Sensory Shield';
-        if (noiseTypeEl) noiseTypeEl.value = 'media-windstorm';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-howling-wind';
         if (noiseVolEl) noiseVolEl.value = '0.50';
         if (reverbSlider) reverbSlider.value = '0.20';
         if (swellCheck) swellCheck.checked = false;
@@ -9504,6 +9544,7 @@ function initOctaveConfusionCheck() {
 // =========================================================================
 const JOURNEY_METADATA_MAP = {
     'total-reset': { title: 'Total Multi-Modal Reset', sub: 'All 3 Modules (Notch + CR Neuromodulation + Theta)' },
+    'babbling-brook': { title: 'Babbling Brook Stream', sub: 'Mountain Stream & Gentle Alpha Flow (8 Hz)' },
     'oceanic-breath': { title: 'Oceanic Breathing Reset', sub: 'All 3 Modules (Notch + CR + Theta) + Breathing Swell' },
     'focus': { title: 'Calm Focus & Flow', sub: 'Green Noise + Alpha Alertness (10 Hz) + 8D Drift' },
     'masking': { title: 'Tinnitus Acute Masking', sub: 'Pink/Blue Noise (Tailored Notch)' },
@@ -9526,6 +9567,7 @@ const JOURNEY_METADATA_MAP = {
 function getDefaultFavoritesList() {
     return [
         'total-reset',        // All 3 modules (Notch + CR Neuromodulation + Binaurals)
+        'babbling-brook',     // Babbling Brook Stream (New Default Favorite)
         'oceanic-breath',     // All 3 modules + Breathing Swell
         'focus',              // Multi-modal calm focus
         'gamma40-sensory'     // Gamma 40 as LAST favorite!
@@ -9536,8 +9578,17 @@ function getQuickFavorites() {
     try {
         const raw = localStorage.getItem('tinie_quick_favs');
         if (raw !== null) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) return parsed.slice(0, 4);
+            let parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+                if (!localStorage.getItem('tinie_favs_migrated_brook')) {
+                    localStorage.setItem('tinie_favs_migrated_brook', 'true');
+                    if (!parsed.includes('babbling-brook')) {
+                        parsed.splice(1, 0, 'babbling-brook');
+                        localStorage.setItem('tinie_quick_favs', JSON.stringify(parsed));
+                    }
+                }
+                return parsed.slice(0, 5);
+            }
         }
     } catch {}
     return getDefaultFavoritesList();
@@ -10349,6 +10400,17 @@ function switchAppView(viewId, isBack = false) {
         if (viewId === 'viewGamma40' || currentAppViewId === 'viewGamma40') {
             if (window.gamma40 && typeof window.gamma40.updateUI === 'function') {
                 window.gamma40.updateUI();
+            }
+        }
+        if (viewId === 'viewLibrary') {
+            if (typeof renderLibraryView === 'function') {
+                var libPills = document.querySelectorAll('.library-pill-btn');
+                libPills.forEach(function(b) {
+                    b.classList.toggle('active', b.getAttribute('data-lib-filter') === 'all');
+                });
+                var sInput = document.getElementById('inputLibrarySearch');
+                if (sInput) sInput.value = '';
+                renderLibraryView('all', '');
             }
         }
     }
@@ -12743,7 +12805,8 @@ function initConsumerWellnessSystem() {
     calculateTuningFrequency();
 
     try { initMainVisualizerToggle(); } catch(e) { console.error("initMainVisualizerToggle:", e); }
-    try { initAtmoCRResetToggle(); } catch(e) { console.error("initAtmoCRResetToggle:", e); }
+    try { initAtmoCRResetToggle();
+    initIntelligentInfillToggle(); } catch(e) { console.error("initAtmoCRResetToggle:", e); }
     try { initBedtimeCustomize(); } catch(e) { console.error("initBedtimeCustomize:", e); }
     try { initConsumerSettings();
         initQuickMatchWizard();
@@ -12937,7 +13000,7 @@ function startActiveHearthTrack() {
     if (track.type === 'atmosphere') {
         playAtmosphereWithNotch(track.atmosphere);
     } else if (track.type === 'sleep') {
-        playConsumerNoiseWithNotch('brown', 0.35);
+        playConsumerNoiseWithNotch('media-ocean-swell', 0.45);
         var mins = (consumerState && consumerState.sleepTimerMinutes !== undefined) ? consumerState.sleepTimerMinutes : 45;
         if (mins > 0) {
             clearTimeout(window._sleepFadeTimer);
@@ -13103,15 +13166,15 @@ function playAtmosphere(atmosphere) {
 
     if (atmosphere === 'forest') {
         if (typeof window.audio.startNoise === 'function') {
-            window.audio.startNoise('brown', 0.42);
+            window.audio.startNoise('media-forest-breeze', 0.48);
         }
     } else if (atmosphere === 'rain') {
         if (typeof window.audio.startNoise === 'function') {
-            window.audio.startNoise('pink', 0.45);
+            window.audio.startNoise('media-forest-rain', 0.48);
         }
     } else if (atmosphere === 'surf') {
         if (typeof window.audio.startNoise === 'function') {
-            window.audio.startNoise('brown', 0.38);
+            window.audio.startNoise('media-ocean-swell', 0.48);
         }
     } else if (atmosphere === 'focus') {
         if (typeof window.audio.startNoise === 'function') {
@@ -13342,11 +13405,11 @@ function playAtmosphereWithNotch(atmosphere) {
     }
 
     if (atmosphere === 'forest') {
-        playConsumerNoiseWithNotch('brown', 0.42);
+        playConsumerNoiseWithNotch('media-forest-breeze', 0.48);
     } else if (atmosphere === 'rain') {
-        playConsumerNoiseWithNotch('pink', 0.45);
+        playConsumerNoiseWithNotch('media-forest-rain', 0.48);
     } else if (atmosphere === 'surf') {
-        playConsumerNoiseWithNotch('brown', 0.38);
+        playConsumerNoiseWithNotch('media-ocean-swell', 0.48);
     } else if (atmosphere === 'focus') {
         playConsumerNoiseWithNotch('pink', 0.35);
         if (window.audio && typeof window.audio.startBinaural === 'function') {
@@ -13385,6 +13448,34 @@ function startAtmosphereCRReset() {
     if (!targets || !targets.length) return false;
     window.audio.startCRTherapy(targets, 0.1667, 0.3, { mode: 'fixed', fixed: 2 }, { voiceCount: 1, sweepDirection: 'straight', tonePans: [0], notchOctaves: 0.1667 });
     return true;
+}
+
+
+// --- Intelligent Spectral Notch Infill Settings Controller ---
+function isIntelligentInfillEnabled() {
+    try {
+        return localStorage.getItem('tinie_intelligent_infill') !== 'false';
+    } catch (_) {
+        return true;
+    }
+}
+
+function initIntelligentInfillToggle() {
+    var toggle = document.getElementById('toggleIntelligentInfillSetting');
+    if (!toggle) return;
+    toggle.checked = isIntelligentInfillEnabled();
+    toggle.addEventListener('change', function() {
+        var on = toggle.checked;
+        try {
+            localStorage.setItem('tinie_intelligent_infill', on ? 'true' : 'false');
+        } catch (_) {}
+        if (window.audio && typeof window.audio.setIntelligentInfill === 'function') {
+            window.audio.setIntelligentInfill(on);
+        }
+        if (typeof addLogEntry === 'function') {
+            addLogEntry('🔬 Notch Infill', on ? 'Intelligent Notch Infill Enabled' : 'Intelligent Notch Infill Disabled', 'therapy');
+        }
+    });
 }
 
 function initAtmoCRResetToggle() {
@@ -16144,4 +16235,7 @@ function initLibraryView() {
             }
         });
     }
+
+    // Auto-populate with 'all' immediately on initial startup
+    renderLibraryView('all', '');
 }

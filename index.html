@@ -775,6 +775,20 @@
                 </p>
                 <div class="sleep-journeys-grid unified-relief-grid" id="unifiedReliefGrid">
                     <!-- 1. Total Multi-Modal Reset (Notch + CR + Binaural - Requires Pitch Match) -->
+                    <!-- Babbling Brook Stream (Natural Recording Default Favorite) -->
+                    <div class="sleep-journey-card instant-therapy-btn" data-preset="babbling-brook" id="btnPresetBabblingBrook" role="button" tabindex="0">
+                        <span class="btn-card-fav" data-fav-id="babbling-brook" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Babbling Brook">☆</span>
+                        <div class="sleep-card-icon"><span style="font-size: 26px;">💧</span></div>
+                        <div class="sleep-card-info">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                                <strong>Babbling Brook Stream</strong>
+                                <span class="pitch-req-pill" data-pitch-req-badge="true">🔒 Match Pitch First</span>
+                            </div>
+                            <span>Real Mountain Stream Recording + Gentle Alpha Flow (8 Hz)</span>
+                        </div>
+                        <span class="sleep-card-badge">&#9654; Start Stream</span>
+                    </div>
+
                     <div class="sleep-journey-card instant-therapy-btn" data-preset="total-reset" id="btnPresetTotalReset" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="total-reset" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Total Reset">☆</span>
                         <div class="sleep-card-icon"><img src="assets/icons/instant_relief.png" alt="Total Multi-Modal Reset"></div>
@@ -4566,6 +4580,22 @@
                     </div>
                     <label class="ios-switch">
                         <input type="checkbox" id="toggleAtmoCRSetting" checked>
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+            </div>
+            <!-- 2c. Intelligent Spectral Notch Infill Option -->
+            <div class="settings-group-card">
+                <div class="settings-row-toggle">
+                    <div style="flex: 1; padding-right: 12px;">
+                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
+                            <strong class="settings-item-title">Intelligent Notch Infill</strong>
+                            <span class="settings-group-badge" style="color: var(--accent-cyan, #00f0ff); background: rgba(0, 240, 255, 0.12); border-color: rgba(0, 240, 255, 0.25); font-size: 8.5px; padding: 2px 6px;">CLINICAL</span>
+                        </div>
+                        <p class="settings-item-sub">Energizes lateral inhibition flanks with a whisper-quiet acoustic bed when listening to real nature recordings (ocean, rain, wind). Ensures the tinnitus notch actively suppresses ringing even when nature sounds roll off at high frequencies.</p>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" id="toggleIntelligentInfillSetting" checked>
                         <span class="ios-slider"></span>
                     </label>
                 </div>
