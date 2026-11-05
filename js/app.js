@@ -7096,6 +7096,34 @@ function applyWizardProtocol() {
 // ==========================================================================
 // 1-Click Instant Therapy Presets (Simple & Pro Journeys)
 // ==========================================================================
+function detectAtmosphereFromJourney(title, sub, noiseType, presetKey, tags) {
+    var text = [title, sub, noiseType, presetKey, (Array.isArray(tags) ? tags.join(' ') : '')].filter(Boolean).join(' ').toLowerCase();
+
+    // 1. Rain keywords
+    if (text.includes('rain') || text.includes('thunder') || text.includes('storm') || text.includes('drizzle') || text.includes('water') || text.includes('shower') || text.includes('stress')) {
+        return 'rain';
+    }
+    // 2. Ocean / Surf / Deep Sleep keywords
+    if (text.includes('ocean') || text.includes('surf') || text.includes('sea') || text.includes('tide') || text.includes('swell') || text.includes('wave') || text.includes('coastal') || text.includes('sleep') || text.includes('bedtime') || text.includes('sanctuary')) {
+        return 'surf';
+    }
+    // 3. Forest / Nature / Wind keywords
+    if (text.includes('forest') || text.includes('cricket') || text.includes('nature') || text.includes('pine') || text.includes('tree') || text.includes('wood') || text.includes('wind') || text.includes('breeze') || text.includes('twilight') || text.includes('air')) {
+        return 'forest';
+    }
+    // 4. Focus / Gamma / Neural Clarity keywords
+    if (text.includes('focus') || text.includes('gamma') || text.includes('flow') || text.includes('clarity') || text.includes('40hz') || text.includes('40 hz') || text.includes('alpha') || text.includes('beta') || text.includes('binaural') || text.includes('solfeggio') || text.includes('binding') || text.includes('sensory')) {
+        return 'focus';
+    }
+    // 5. Fallback based on noise type
+    if (noiseType === 'rain') return 'rain';
+    if (noiseType === 'ocean') return 'surf';
+    if (noiseType === 'pink') return 'rain';
+    if (noiseType === 'brown') return 'forest';
+
+    return 'forest';
+}
+
 function applyInstantTherapyPreset(presetKey) {
     const proPresets = [
         'stress', 'cr-neuromod', 'theta-sweep', 'gamma-sweep', 'sanctuary-8d', 'dual-desync',
@@ -7450,7 +7478,7 @@ function applyInstantTherapyPreset(presetKey) {
     if (typeof window !== 'undefined' && window.consumerState) {
         const meta = (typeof JOURNEY_METADATA_MAP !== 'undefined') ? JOURNEY_METADATA_MAP[presetKey] : null;
         const subText = meta ? meta.sub : 'Acoustic Relief Protocol';
-        const atmoTheme = (presetKey === 'total-reset') ? 'rain' : ((presetKey === 'focus' || presetKey === 'gamma-sweep') ? 'focus' : 'mix');
+        const atmoTheme = detectAtmosphereFromJourney(journeyName || (meta ? meta.title : ''), subText, '', presetKey, []);
         window.consumerState.currentTrack = {
             type: 'preset',
             presetKey: presetKey,
@@ -12744,6 +12772,10 @@ function updateHearthButtonUI(isPlaying) {
     var playSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>';
     var pauseSvg = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="2"/><rect x="13.5" y="4" width="4.5" height="16" rx="2"/></svg>';
 
+    var currentAtmo = (track && track.atmoAttr) || (consumerState && consumerState.activeAtmosphere) || 'forest';
+    if (btn) {
+        btn.setAttribute('data-atmo', currentAtmo);
+    }
     if (isPlaying) {
         if (btn) {
             btn.classList.add('playing');
@@ -12802,6 +12834,13 @@ function selectAtmosphere(atmo, shouldAutoPlay) {
     if (document.body && document.body.setAttribute) {
         document.body.setAttribute('data-atmo', info.atmo);
     }
+    var hearthBtnEl = document.getElementById('btnHearthRelief');
+    if (hearthBtnEl) {
+        hearthBtnEl.setAttribute('data-atmo', info.atmo);
+    }
+    if (window._hearthButtonInstance && typeof window._hearthButtonInstance.syncState === 'function') {
+        window._hearthButtonInstance.syncState();
+    }
 
     updateQuickFavPillHighlight('');
 
@@ -12828,11 +12867,7 @@ function loadAndPlayMixInHearth(f) {
     if (gammaActive) layers.push('40Hz');
     var sub = layers.length > 0 ? layers.join(' · ') : 'Custom Sound Mix';
 
-    var atmoTheme = 'mix';
-    var nType = s.noiseType || f.noiseType;
-    if (nType === 'rain') atmoTheme = 'rain';
-    else if (nType === 'ocean') atmoTheme = 'surf';
-    else if (gammaActive) atmoTheme = 'focus';
+    var atmoTheme = detectAtmosphereFromJourney(cleanName, sub, s.noiseType || f.noiseType, f.id, layers);
 
     if (!consumerState) consumerState = window.consumerState || {};
     consumerState.currentTrack = {
@@ -12859,10 +12894,7 @@ function loadAndPlayPresetInHearth(presetKey) {
     var title = meta ? meta.title : presetKey;
     var sub = meta ? meta.sub : 'Acoustic Relief Protocol';
 
-    var atmoTheme = 'mix';
-    if (presetKey === 'total-reset') atmoTheme = 'rain';
-    else if (presetKey === 'sleep') atmoTheme = 'surf';
-    else if (presetKey === 'focus' || presetKey === 'gamma-sweep') atmoTheme = 'focus';
+    var atmoTheme = detectAtmosphereFromJourney(title, sub, '', presetKey, []);
 
     if (!consumerState) consumerState = window.consumerState || {};
     consumerState.currentTrack = {
