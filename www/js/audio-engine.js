@@ -1253,12 +1253,48 @@ class TinnitusAudioEngine {
                     // Play immediate nature bed while loading so user experiences zero silence
                     this.startProceduralNature(type);
 
-                    fetch(fileUrl)
-                        .then(res => {
-                            if (!res.ok) throw new Error("HTTP error " + res.status);
-                            return res.arrayBuffer();
+                    const loadArrayBuffer = () => {
+                        return fetch(fileUrl)
+                            .then(res => {
+                                if (!res.ok) throw new Error("HTTP error " + res.status);
+                                return res.arrayBuffer();
+                            })
+                            .catch(() => {
+                                return new Promise((resolve, reject) => {
+                                    try {
+                                        const xhr = new XMLHttpRequest();
+                                        xhr.open('GET', relativeUrl, true);
+                                        xhr.responseType = 'arraybuffer';
+                                        xhr.onload = () => {
+                                            if (xhr.status === 200 || xhr.status === 0) {
+                                                resolve(xhr.response);
+                                            } else {
+                                                reject(new Error("XHR error " + xhr.status));
+                                            }
+                                        };
+                                        xhr.onerror = () => reject(new Error("XHR network error"));
+                                        xhr.send();
+                                    } catch (e) {
+                                        reject(e);
+                                    }
+                                });
+                            });
+                    };
+
+                    loadArrayBuffer()
+                        .then(buf => {
+                            return new Promise((resolve, reject) => {
+                                try {
+                                    const copy = (buf && buf.slice) ? buf.slice(0) : buf;
+                                    const res = this.ctx.decodeAudioData(copy, resolve, reject);
+                                    if (res && typeof res.then === 'function') {
+                                        res.then(resolve).catch(reject);
+                                    }
+                                } catch (e) {
+                                    reject(e);
+                                }
+                            });
                         })
-                        .then(buf => this.ctx.decodeAudioData(buf))
                         .then(decoded => {
                             this.mediaAudioBuffers[type] = decoded;
                             if (this.activeNoiseType === type && this.noiseGain) {
@@ -1777,7 +1813,7 @@ class TinnitusAudioEngine {
             : '';
 
         const configKey = `${carrier}:${beatType}:${sweepEnabled}:${timerMins}:${baseCarrier}:${startBeat}:${finalBeat}:${curveType}:${notchEnabled}:${notchWidth}:${deliveryMode}:${targetsKey}:${waypointsKey}`;
-        const safeVolume = Math.max(0, Math.min(1, Number(vol) || 0)) * 0.2;
+        const safeVolume = Math.max(0, Math.min(1, Number(vol) || 0)) * 0.16;
         if (this.binauralConfig === configKey && this.binauralGain) {
             const now = this.ctx.currentTime;
             this.binauralGain.gain.cancelScheduledValues(now);
@@ -2099,7 +2135,7 @@ class TinnitusAudioEngine {
                 }
                 oldFilters.forEach(f => { try { f.disconnect(); } catch(e){} });
                 try { oldGain.disconnect(); } catch(e){}
-            }, fadeMs + 20);
+            }, Math.min(fadeMs + 10, 45));
         } else {
             try { if (oldOscL) oldOscL.stop(); } catch(e){}
             try { if (oldOscL) oldOscL.disconnect(); } catch(e){}

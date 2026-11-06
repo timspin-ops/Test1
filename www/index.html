@@ -260,7 +260,7 @@
             <h1 class="consumer-logo">Sleep Better</h1>
             <span class="consumer-tagline">Restful Nights</span>
         </div>
-        <button type="button" class="btn-return-sanctuary consumer-return-btn" data-back-to="viewReliefNow" aria-label="Return to Sanctuary">← Sanctuary</button>
+        <button type="button" class="btn-return-sanctuary consumer-return-btn" data-back-to="viewReliefNow" aria-label="Return to Relief">← Relief</button>
     </div>
 
     <!-- Sleep Hearth Button -->
@@ -353,9 +353,14 @@
             <h1 class="library-title">Library</h1>
             <span class="library-subtitle">Curated Journeys &amp; Custom Mixes</span>
         </div>
-        <button type="button" class="btn-library-new-mix" id="btnLibraryCreateNewMix" title="Open Studio to Create New Mix">
-            <span>+ New Mix</span>
-        </button>
+        <div class="library-header-actions">
+            <button type="button" class="btn-library-edit-toggle" id="btnLibraryToggleEdit" title="Edit Custom Mixes">
+                <span>Edit</span>
+            </button>
+            <button type="button" class="btn-library-new-mix" id="btnLibraryCreateNewMix" title="Open Studio to Create New Mix">
+                <span>+ New Mix</span>
+            </button>
+        </div>
     </div>
 
     <!-- Pinned Favorites Shelf in Library -->
@@ -394,11 +399,29 @@
             <h1 class="consumer-logo">Find My Sound</h1>
             <span class="consumer-tagline">Personal Tuning</span>
         </div>
-        <button type="button" class="btn-return-sanctuary consumer-return-btn" data-back-to="viewReliefNow" aria-label="Return to Sanctuary">← Sanctuary</button>
+        <button type="button" class="btn-return-sanctuary consumer-return-btn" data-back-to="viewReliefNow" aria-label="Return to Relief">← Relief</button>
     </div>
 
-    
-    <p class="tuning-intro-text" style="margin-top: 16px;">Select the sound texture that feels closest to your ears, then turn the dial until it blends.</p>
+    <!-- 1. Guided Tuning Wizard (First & Tight) -->
+    <div class="guided-wizard-compact-card" id="cardFindSoundWizard">
+        <div class="guided-wizard-compact-left">
+            <div class="guided-wizard-badge-row">
+                <span class="guided-wizard-pill">RECOMMENDED</span>
+                <span class="guided-wizard-time">30 SECONDS</span>
+            </div>
+            <strong class="guided-wizard-title">Guided Tuning Wizard</strong>
+            <p class="guided-wizard-desc">Compare two gentle sounds to pinpoint your ringing frequency step-by-step.</p>
+        </div>
+        <button type="button" class="btn-start-guided-wizard" id="btnLaunchQuickWizard">
+            <span>Start Wizard &rarr;</span>
+        </button>
+    </div>
+
+    <div class="tuning-section-divider">
+        <span>OR TUNE BY SOUND TEXTURE</span>
+    </div>
+
+    <p class="tuning-intro-text">Select the sound texture that feels closest to your ears, then move the slider until it blends.</p>
 
     <!-- 4 Metaphorical Character Cards -->
     <div class="tuning-character-grid">
@@ -435,7 +458,7 @@
     <!-- Analog Rotary Tuning Canvas (Metaphorical Pitch Tuning) -->
     <div class="analog-tuning-card">
         <div class="analog-tuning-top">
-            <span class="tuning-guide-label">Turn dial until the sound blends</span>
+            <span class="tuning-guide-label">Move slider until the sound blends</span>
             <button type="button" class="tuning-listen-pill" id="btnTuningListen">▶ Listen Sample</button>
         </div>
 
@@ -455,14 +478,12 @@
     </div>
 
     <!-- Precision Pitch Matching Gateway (Audio Lab) at bottom -->
-    <div class="audio-lab-prominent-card" id="cardGatewayToAudioLab" style="margin-top: 18px;">
-        <div class="audio-lab-icon-pod">&#128300;</div>
-        <div class="audio-lab-text-group">
-            <span class="audio-lab-mini-badge">AUDIO LAB</span>
-            <strong class="audio-lab-title">Looking for Precision Pitch Matching?</strong>
-            <p class="audio-lab-sub">Access multi-tone matching decks, precise frequency sliders, and guided clinical wizards in the Audio Lab.</p>
+    <div class="audio-lab-inline-box" id="cardGatewayToAudioLab">
+        <div class="audio-lab-inline-text">
+            <strong>Looking for Precision Pitch Matching?</strong>
+            <span>Fine-tune individual tones and multi-notch filters in the Audio Lab.</span>
         </div>
-        <button type="button" id="btnOpenAudioLabFromFindSound" class="audio-lab-cta-btn">
+        <button type="button" id="btnOpenAudioLabFromFindSound" class="audio-lab-inline-btn">
             <span>Open Audio Lab &rarr;</span>
         </button>
     </div>
@@ -623,8 +644,8 @@
                 <h2 class="studio-title">Audiology &amp; Sound Lab</h2>
                 <p class="studio-desc">Direct generator access: Multi-tone matching, Acoustic CR neuromodulation, Notch shaping, and tracking logs.</p>
             </div>
-            <button type="button" class="btn-return-sanctuary studio-close-pill" aria-label="Return to Sanctuary">
-                <span>&larr; Back to Sanctuary</span>
+            <button type="button" class="btn-return-sanctuary studio-close-pill" aria-label="Return to Relief">
+                <span>&larr; Back to Relief</span>
             </button>
         </div>
 
@@ -1591,7 +1612,7 @@
                             <div style="display: flex; justify-content: space-between; font-size: 9px; color: var(--text-muted); margin-top: 2px;">
                                 <span>Dry (In-Ear)</span>
                                 <span>Cozy Living Room</span>
-                                <span>Open Sanctuary</span>
+                                <span>Open Relief</span>
                             </div>
                         </div>
 
@@ -3185,7 +3206,7 @@
             <!-- Preset Name Input -->
             <div class="save-preset-field-group">
                 <label for="inputCustomPresetName" class="attribute-label">Journey Name</label>
-                <input type="text" id="inputCustomPresetName" class="attribute-select" placeholder="e.g. My Evening Sanctuary, Deep Study Waves" maxlength="32">
+                <input type="text" id="inputCustomPresetName" class="attribute-select" placeholder="e.g. My Evening Calm, Deep Study Waves" maxlength="32">
             </div>
 
             <!-- Icon Picker -->
@@ -3930,7 +3951,7 @@
 
                     <!-- Commit Button -->
                     <button type="button" id="btnDetailedApplyRelief" class="consumer-cta-btn" style="margin-top: 18px;">
-                        <span>&#10024; Apply Profile &amp; Return to Sanctuary</span>
+                        <span>&#10024; Save Profile &amp; Return to Relief</span>
                     </button>
                 </div>
             </div>
@@ -4355,7 +4376,7 @@
     <div class="wizard-modal-card manage-mixes-card" role="dialog" aria-modal="true" aria-labelledby="manageMixesTitle">
         <div class="wizard-header">
             <div class="wizard-title-group">
-                <span class="wizard-badge">Sanctuary Bar</span>
+                <span class="wizard-badge">Relief Bar</span>
                 <h2 id="manageMixesTitle" class="wizard-title">Manage Favorites &amp; Mixes</h2>
                 <p class="wizard-subtitle">Choose which journeys appear on your Home Screen bar.</p>
             </div>
@@ -4388,7 +4409,7 @@
             <!-- Section 3: Curated Sanctuary Journeys Library (Shop & Preview Presets) -->
             <div class="manage-section" style="margin-top: 14px;">
                 <div class="manage-section-header">
-                    <strong>🎵 Explore Sanctuary Journeys</strong>
+                    <strong>🎵 Explore Relief Journeys</strong>
                     <span class="manage-count" id="managePresetsCount">Curated library</span>
                 </div>
                 <div class="manage-items-list" id="managePresetsList">
@@ -4555,6 +4576,7 @@
         </div>
     </div>
     <div class="now-playing-actions">
+        <button type="button" class="btn-now-playing-edit" id="btnNowPlayingEdit" aria-label="Edit Journey in Studio" title="Customize in Studio">✏️</button>
         <button type="button" class="btn-now-playing-pause" id="btnNowPlayingPause" aria-label="Pause / Resume">⏸</button>
         <button type="button" class="btn-now-playing-stop" id="btnNowPlayingStop" aria-label="Stop Playback">✕</button>
     </div>

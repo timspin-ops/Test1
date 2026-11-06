@@ -1057,6 +1057,34 @@ function hasMatchedAtLeastOneTone() {
 
 let pendingPitchAction = null;
 
+function navigateToPitchMatching(shouldCenter = true) {
+    if (typeof switchAppView === 'function') {
+        switchAppView('viewFindMySound');
+    }
+    if (shouldCenter !== false) {
+        setTimeout(function() {
+            var card = document.querySelector('.analog-tuning-card');
+            if (card) {
+                try {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } catch (_) {
+                    card.scrollIntoView(true);
+                }
+            }
+            var slider = document.getElementById('analogToneSlider');
+            if (slider) {
+                slider.classList.add('highlight-focus-pulse');
+                setTimeout(function() {
+                    slider.classList.remove('highlight-focus-pulse');
+                }, 2500);
+            }
+        }, 180);
+    }
+}
+if (typeof window !== 'undefined') {
+    window.navigateToPitchMatching = navigateToPitchMatching;
+}
+
 function requirePitchMatchGate(featureName, onProceed) {
     if (hasMatchedAtLeastOneTone()) {
         if (typeof onProceed === 'function') onProceed();
@@ -1211,22 +1239,7 @@ function initPitchMatchPromptModal() {
             modal.setAttribute('hidden', '');
             modal.style.display = 'none';
         }
-        pendingPitchAction = null;
-        if (typeof switchAppView === 'function') {
-            switchAppView('viewPitchMatch');
-            setTimeout(() => {
-                const pitchCard = document.getElementById('pitchCard');
-                if (pitchCard) {
-                    pitchCard.open = true;
-                    pitchCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-                const slider = document.getElementById('freqSlider');
-                if (slider) {
-                    slider.classList.add('highlight-focus-pulse');
-                    setTimeout(() => slider.classList.remove('highlight-focus-pulse'), 3000);
-                }
-            }, 120);
-        }
+        navigateToPitchMatching(true);
     });
 
     document.getElementById('btnPitchPromptSkip')?.addEventListener('click', () => {
@@ -1251,21 +1264,7 @@ function initPitchMatchPromptModal() {
     });
 
     document.getElementById('btnSummaryAdjustPitch')?.addEventListener('click', () => {
-        if (typeof switchAppView === 'function') {
-            switchAppView('viewPitchMatch');
-            setTimeout(() => {
-                const pitchCard = document.getElementById('pitchCard');
-                if (pitchCard) {
-                    pitchCard.open = true;
-                    pitchCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-                const slider = document.getElementById('freqSlider');
-                if (slider) {
-                    slider.classList.add('highlight-focus-pulse');
-                    setTimeout(() => slider.classList.remove('highlight-focus-pulse'), 3000);
-                }
-            }, 120);
-        }
+        navigateToPitchMatching(true);
     });
 }
 
@@ -1584,26 +1583,22 @@ function drawSpectrumAnalyzer() {
         }
 
         const normalizeSpectrumLevel = (rawLevel, freq, nq) => {
-            if (rawLevel <= 3 || freq >= nq) return 0;
-            // Acoustic perceptual tilt: natural acoustic soundscapes have less high-frequency electrical energy,
-            // so we apply a gentle +3.5 dB / octave acoustic perceptual tilt above 600 Hz
-            const tilt = 1.0 + Math.min(0.60, Math.max(0, (freq - 600) / 5000) * 0.50);
-            const x = (rawLevel * tilt) / 255;
-            // Rational soft-saturation curve: lifts quiet natural soundscapes (raw 20-70) into lively teal action (0.18-0.38)
-            // while keeping peak tones (raw 150-220) comfortably in the upper tier (0.75-0.95) without blowing out
-            const compressed = Math.pow(x, 0.92) / (1 + 0.15 * Math.pow(x, 1.2));
-            return Math.max(0, Math.min(1, compressed));
+            if (rawLevel <= 1 || freq >= nq) return 0;
+            // Perceptual acoustic tilt: high frequencies in nature naturally have lower electrical voltage;
+            // gentle +4dB boost across 400-8000 Hz reveals authentic raindrops, surf hiss, and wind whispers
+            const tilt = 1.0 + Math.min(1.4, Math.max(0, (freq - 400) / 4500) * 0.95);
+            const boosted = rawLevel * tilt;
+            // Perceptual square-root normalization:
+            // Lifts quiet natural acoustic beds (raw 8-30) into vivid teal activity (0.18-0.34) without Infill,
+            // while preserving peak headroom for therapy tones and active notches
+            const norm = Math.sqrt(Math.min(255, boosted) / 255);
+            return Math.max(0, Math.min(1, norm));
         };
 
         // Support live waterfall spectrogram for standalone media audio playback (e.g. file:// protocol or iOS media element)
-        // or when soundscape is active and WebAudio analyser has zero/flat input
+        // Only synthesize if WebAudio is NOT started and standalone media is actively playing
         const isStandaloneActive = Boolean(audio.standaloneMediaAudio && !audio.standaloneMediaAudio.paused);
-        let maxDataPeak = 0;
-        for (let i = 0; i < 256; i++) {
-            if (dataArray[i] > maxDataPeak) maxDataPeak = dataArray[i];
-        }
-        const isSoundscapeActive = isStandaloneActive ||
-            (Boolean(audio.activeNoiseType) && maxDataPeak < 15 && (audio.activeNoiseType.startsWith('media-') || ['ocean', 'surf', 'rain', 'forest', 'brook', 'waterfall', 'brown', 'green', 'pink'].includes(audio.activeNoiseType)));
+        const isSoundscapeActive = !audio.isStarted && isStandaloneActive;
 
         if (isSoundscapeActive) {
             const activeType = audio.activeNoiseType || document.getElementById('noiseType')?.value || 'media-relaxing-rain';
@@ -1702,10 +1697,9 @@ function drawSpectrumAnalyzer() {
                     }
                 }
 
-                // Perfectly calibrated acoustic presence: 40-75 byte range for gentle, natural activity
-                // without blowing out or saturating the display
-                const pseudoNoise = ((Math.sin(i * 12.9898 + (timeSec % 7) * 4.141) * 43758.5453) % 1 + 1) * 0.5;
-                const jitter = 0.88 + 0.24 * (pseudoNoise - 0.5);
+                // Authentic acoustic noise scatter: true independent random distribution per bin and frame
+                // Completely eliminates diagonal strokes, Moiré patterns, or visualizer artifacts
+                const jitter = 0.80 + 0.40 * Math.random();
                 const effectiveVol = Math.max(0.25, Math.min(1.0, Number(volume) || 0.5));
                 const byteVal = Math.min(125, Math.max(0, Math.round(profile * jitter * effectiveVol * 95)));
 
@@ -1784,24 +1778,24 @@ function drawSpectrumAnalyzer() {
                 const intensity = normalizedLevel;
 
                 // High-contrast, balanced scientific spectrogram heatmap palette:
-                // 0.00-0.16: Deep dark obsidian space (#02060d) -> Silence / carved notch
-                // 0.16-0.38: Oceanic deep teal -> Ambient soundscape presence
-                // 0.38-0.65: Vibrant electric cyan -> Active acoustic relief spectrum
+                // 0.00-0.08: Deep obsidian black (#02060d) -> Carved notch / silence
+                // 0.08-0.34: Oceanic deep teal -> Natural soundscape presence (rain, surf, wind)
+                // 0.34-0.65: Vibrant electric cyan -> Active acoustic relief spectrum & infill
                 // 0.65-0.85: Bright lime / emerald green -> Prominent harmonics
                 // 0.85-1.00: Warm golden amber -> Peak therapeutic energy
                 let red, green, blue;
-                if (intensity < 0.16) {
-                    const mix = intensity / 0.16;
+                if (intensity < 0.08) {
+                    const mix = intensity / 0.08;
                     red = Math.round(2 + mix * 4);
                     green = Math.round(6 + mix * 14);
                     blue = Math.round(13 + mix * 25);
-                } else if (intensity < 0.38) {
-                    const mix = (intensity - 0.16) / 0.22;
+                } else if (intensity < 0.34) {
+                    const mix = (intensity - 0.08) / 0.26;
                     red = Math.round(6 * (1 - mix));
                     green = Math.round(20 + mix * 105);
                     blue = Math.round(38 + mix * 115);
                 } else if (intensity < 0.65) {
-                    const mix = (intensity - 0.38) / 0.27;
+                    const mix = (intensity - 0.34) / 0.31;
                     red = Math.round(mix * 20);
                     green = Math.round(125 + mix * 115);
                     blue = Math.round(153 + mix * 102);
@@ -7361,7 +7355,7 @@ function applyInstantTherapyPreset(presetKey) {
         if (crToggle) crToggle.checked = false;
 
     } else if (presetKey === 'oceanic-breath') {
-        journeyName = 'Oceanic Breathing Reset';
+        journeyName = 'Ocean Waves & Breath';
         if (noiseTypeEl) noiseTypeEl.value = 'media-ocean-swell';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.25';
@@ -7370,12 +7364,14 @@ function applyInstantTherapyPreset(presetKey) {
         if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
         if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
         if (binauralDurationEl) binauralDurationEl.value = '30';
-        if (binauralVolEl) binauralVolEl.value = '0.35';
+        if (binauralVolEl) binauralVolEl.value = '0.12';
         const crRange = document.getElementById('therapyRange');
         if (crRange) crRange.value = '0.1667';
-        activePresetModules = { noise: true, therapy: true, binaural: true };
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = true;
+        if (crToggle) crToggle.checked = true;
     } else if (presetKey === 'total-reset') {
-        journeyName = 'Total Multi-Modal Reset';
+        journeyName = 'Full Spectrum Relief';
         if (noiseTypeEl) noiseTypeEl.value = 'media-ocean-swell';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.20';
@@ -7383,10 +7379,10 @@ function applyInstantTherapyPreset(presetKey) {
         if (duskCheck) duskCheck.checked = true;
         if (orbitCheck) orbitCheck.checked = false;
 
-        if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
+        if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
         if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
         if (binauralDurationEl) binauralDurationEl.value = '30';
-        if (binauralVolEl) binauralVolEl.value = '0.35';
+        if (binauralVolEl) binauralVolEl.value = '0.12';
 
         const crRange = document.getElementById('therapyRange');
         if (crRange) crRange.value = '0.1667';
@@ -7398,7 +7394,7 @@ function applyInstantTherapyPreset(presetKey) {
         if (crToggle) crToggle.checked = true;
 
     } else if (presetKey === 'sleep') {
-        journeyName = 'Deep Sleep Sanctuary';
+        journeyName = 'Deep Sleep Waves';
         if (noiseTypeEl) noiseTypeEl.value = 'media-ocean-waves';
         if (noiseVolEl) noiseVolEl.value = '0.50';
         if (reverbSlider) reverbSlider.value = '0.40';
@@ -7406,17 +7402,18 @@ function applyInstantTherapyPreset(presetKey) {
         if (duskCheck) duskCheck.checked = true;
         if (orbitCheck) orbitCheck.checked = false;
 
-        if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
+        // Soothing warm brown noise carrier instead of harsh pure sine tones
+        if (binauralCarrierEl) binauralCarrierEl.value = 'brown';
         if (binauralProgramEl) binauralProgramEl.value = 'deep-sleep';
         if (binauralDurationEl) binauralDurationEl.value = '45';
-        if (binauralVolEl) binauralVolEl.value = '0.30';
+        if (binauralVolEl) binauralVolEl.value = '0.10';
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = true;
         if (crToggle) crToggle.checked = false;
 
     } else if (presetKey === 'focus') {
-        journeyName = 'Calm Focus & Flow';
+        journeyName = 'Focus Flow';
         if (noiseTypeEl) noiseTypeEl.value = 'media-wind-birds';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.15';
@@ -7424,17 +7421,17 @@ function applyInstantTherapyPreset(presetKey) {
         if (duskCheck) duskCheck.checked = false;
         if (orbitCheck) orbitCheck.checked = true;
 
-        if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
+        if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
         if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
         if (binauralDurationEl) binauralDurationEl.value = '30';
-        if (binauralVolEl) binauralVolEl.value = '0.28';
+        if (binauralVolEl) binauralVolEl.value = '0.12';
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = true;
         if (crToggle) crToggle.checked = false;
 
     } else if (presetKey === 'stress') {
-        journeyName = 'Anxiety & Stress Reset';
+        journeyName = 'Stress Release';
         if (noiseTypeEl) noiseTypeEl.value = 'media-forest-rain';
         if (noiseVolEl) noiseVolEl.value = '0.50';
         if (reverbSlider) reverbSlider.value = '0.30';
@@ -7442,17 +7439,17 @@ function applyInstantTherapyPreset(presetKey) {
         if (duskCheck) duskCheck.checked = false;
         if (orbitCheck) orbitCheck.checked = false;
 
-        if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
+        if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
         if (binauralProgramEl) binauralProgramEl.value = 'slow-down';
         if (binauralDurationEl) binauralDurationEl.value = '30';
-        if (binauralVolEl) binauralVolEl.value = '0.32';
+        if (binauralVolEl) binauralVolEl.value = '0.12';
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = true;
         if (crToggle) crToggle.checked = false;
 
     } else if (presetKey === 'masking') {
-        journeyName = 'Tinnitus Acute Masking';
+        journeyName = 'Instant Masking';
         const freq = primaryToneState.frequency || 6000;
         if (noiseTypeEl) noiseTypeEl.value = freq >= 8500 ? 'blue' : 'pink';
         if (noiseVolEl) noiseVolEl.value = '0.58';
@@ -7466,7 +7463,7 @@ function applyInstantTherapyPreset(presetKey) {
         if (crToggle) crToggle.checked = false;
 
     } else if (presetKey === 'cr-neuromod') {
-        journeyName = 'Acoustic CR Neuromodulation';
+        journeyName = 'Acoustic Reset Tones';
         if (noiseTypeEl) noiseTypeEl.value = 'pink';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.20';
@@ -7479,7 +7476,7 @@ function applyInstantTherapyPreset(presetKey) {
         if (crToggle) crToggle.checked = true;
 
     } else if (presetKey === 'theta-sweep') {
-        journeyName = 'S-Curve Deep Theta Sweep';
+        journeyName = 'Evening Theta Glide';
         if (noiseTypeEl) noiseTypeEl.value = 'media-rain-roof';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.30';
@@ -7487,17 +7484,17 @@ function applyInstantTherapyPreset(presetKey) {
         if (duskCheck) duskCheck.checked = true;
         if (orbitCheck) orbitCheck.checked = false;
 
-        if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
+        if (binauralCarrierEl) binauralCarrierEl.value = 'brown';
         if (binauralProgramEl) binauralProgramEl.value = 'slow-down';
         if (binauralDurationEl) binauralDurationEl.value = '30';
-        if (binauralVolEl) binauralVolEl.value = '0.32';
+        if (binauralVolEl) binauralVolEl.value = '0.12';
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = true;
         if (crToggle) crToggle.checked = false;
 
     } else if (presetKey === 'gamma-sweep') {
-        journeyName = '40 Hz Gamma Binding Sweep';
+        journeyName = 'Gamma Wave Sweep';
         if (noiseTypeEl) noiseTypeEl.value = 'green';
         if (noiseVolEl) noiseVolEl.value = '0.38';
         if (reverbSlider) reverbSlider.value = '0.20';
@@ -7505,19 +7502,19 @@ function applyInstantTherapyPreset(presetKey) {
         if (duskCheck) duskCheck.checked = false;
         if (orbitCheck) orbitCheck.checked = true;
 
-        if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
+        if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
         const presetPitch = document.getElementById('binauralPitchPreset');
         if (presetPitch) presetPitch.value = '432';
         if (binauralProgramEl) binauralProgramEl.value = 'gamma-peak';
         if (binauralDurationEl) binauralDurationEl.value = '20';
-        if (binauralVolEl) binauralVolEl.value = '0.30';
+        if (binauralVolEl) binauralVolEl.value = '0.14';
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = true;
         if (crToggle) crToggle.checked = false;
 
     } else if (presetKey === 'sanctuary-8d') {
-        journeyName = 'Sanctuary 8D Spatial Diffusion';
+        journeyName = 'Spatial Ambient Drift';
         if (noiseTypeEl) noiseTypeEl.value = 'media-forest-wind';
         if (noiseVolEl) noiseVolEl.value = '0.52';
         if (reverbSlider) reverbSlider.value = '0.75';
@@ -7530,7 +7527,7 @@ function applyInstantTherapyPreset(presetKey) {
         if (crToggle) crToggle.checked = false;
 
     } else if (presetKey === 'dual-desync') {
-        journeyName = 'Dual-Strike Acute Desync';
+        journeyName = 'Alternating Pitch Reset';
         if (noiseTypeEl) noiseTypeEl.value = 'pink';
         if (noiseVolEl) noiseVolEl.value = '0.46';
         if (reverbSlider) reverbSlider.value = '0.25';
@@ -7538,11 +7535,11 @@ function applyInstantTherapyPreset(presetKey) {
         if (duskCheck) duskCheck.checked = false;
         if (orbitCheck) orbitCheck.checked = false;
 
-        if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
+        if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
         if (binauralProgramEl) binauralProgramEl.value = 'steady';
         const beatFreq = document.getElementById('binauralBeatFreq');
         if (beatFreq) beatFreq.value = 'alpha';
-        if (binauralVolEl) binauralVolEl.value = '0.26';
+        if (binauralVolEl) binauralVolEl.value = '0.12';
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = true;
@@ -7557,10 +7554,10 @@ function applyInstantTherapyPreset(presetKey) {
         if (duskCheck) duskCheck.checked = false;
         if (orbitCheck) orbitCheck.checked = false;
 
-        if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
+        if (binauralCarrierEl) binauralCarrierEl.value = 'brown';
         if (binauralProgramEl) binauralProgramEl.value = 'slow-down';
         if (binauralDurationEl) binauralDurationEl.value = '45';
-        if (binauralVolEl) binauralVolEl.value = '0.28';
+        if (binauralVolEl) binauralVolEl.value = '0.12';
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = false;
@@ -7575,10 +7572,10 @@ function applyInstantTherapyPreset(presetKey) {
         if (duskCheck) duskCheck.checked = true;
         if (orbitCheck) orbitCheck.checked = false;
 
-        if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
+        if (binauralCarrierEl) binauralCarrierEl.value = 'brown';
         if (binauralProgramEl) binauralProgramEl.value = 'deep-sleep';
         if (binauralDurationEl) binauralDurationEl.value = '60';
-        if (binauralVolEl) binauralVolEl.value = '0.26';
+        if (binauralVolEl) binauralVolEl.value = '0.10';
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = false;
@@ -7594,10 +7591,10 @@ function applyInstantTherapyPreset(presetKey) {
         if (orbitCheck) orbitCheck.checked = true;
         if (notchWidthEl) notchWidthEl.value = '0.3333'; // 1/3 octave broad notch for sound tolerance
 
-        if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
+        if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
         if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
         if (binauralDurationEl) binauralDurationEl.value = '30';
-        if (binauralVolEl) binauralVolEl.value = '0.25';
+        if (binauralVolEl) binauralVolEl.value = '0.12';
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = false;
@@ -7728,7 +7725,7 @@ function openSaveCustomPresetModal() {
         const presets = getSavedUserPresets();
         if (!nameInput.value || !nameInput.value.trim()) {
             nameInput.value = '';
-            nameInput.placeholder = `e.g. My Evening Sanctuary (Mix ${presets.length + 1})`;
+            nameInput.placeholder = `e.g. My Evening Calm (Mix ${presets.length + 1})`;
         }
     }
 
@@ -8110,19 +8107,7 @@ if (btnCrPromptWizard) {
 if (btnCrPromptManual) {
     btnCrPromptManual.addEventListener('click', () => {
         if (crMatchRequiredModal) crMatchRequiredModal.hidden = true;
-        if (typeof switchAppView === 'function') {
-            switchAppView('viewPitchMatch');
-        }
-        const pitchCard = document.getElementById('pitchCard');
-        if (pitchCard) {
-            pitchCard.open = true;
-            try { pitchCard.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
-        }
-        const freqRow = document.querySelector('.main-frequency-display') || pitchCard;
-        if (freqRow) {
-            freqRow.classList.add('highlight-focus-pulse');
-            setTimeout(() => freqRow.classList.remove('highlight-focus-pulse'), 3200);
-        }
+        navigateToPitchMatching(true);
     });
 }
 
@@ -9633,23 +9618,23 @@ function initOctaveConfusionCheck() {
 // Quick Favorites (1-Tap Dashboard Launcher & Star Toggle on Cards)
 // =========================================================================
 const JOURNEY_METADATA_MAP = {
-    'babbling-brook': { title: 'Babbling Brook Stream', sub: 'Mountain Stream & Gentle Alpha Flow (8 Hz)' },
-    'wind-whiteout': { title: 'Windstorm Ambience', sub: 'Glacial Windstorm & Soft Calibrated Notch' },
-    'thunder-serenity': { title: 'Rain with Thunderstorm', sub: 'Calibrated Rain & Distant Thunder + 4.5 Hz Theta' },
-    'total-reset': { title: 'Total Multi-Modal Reset', sub: 'All 3 Modules (Notch + CR Neuromodulation + Theta)' },
-    'oceanic-breath': { title: 'Oceanic Breathing Reset', sub: 'All 3 Modules (Notch + CR + Theta) + Breathing Swell' },
-    'focus': { title: 'Calm Focus & Flow', sub: 'Green Noise + Alpha Alertness (10 Hz) + 8D Drift' },
-    'masking': { title: 'Tinnitus Acute Masking', sub: 'Pink/Blue Noise (Tailored Notch)' },
-    'stress': { title: 'Anxiety & Stress Reset', sub: 'Relaxing Rain + Theta Calm (6 Hz) + Breath Pacer' },
-    'cr-neuromod': { title: 'Acoustic CR Neuromodulation', sub: '4-Voice Coordinated Reset' },
-    'gamma-sweep': { title: '40 Hz Gamma Binding Sweep', sub: 'Alpha → Gamma S-Glide + 432 Hz Solfeggio' },
-    'gamma40-sensory': { title: 'Gamma 40 Sensory Mode', sub: '40 Hz Amplitude-Modulated Soundscape' },
-    'sleep': { title: 'Deep Sleep Sanctuary', sub: 'Calibrated Ocean Surf + Delta sleep (2.5 Hz)' },
-    'theta-sweep': { title: 'S-Curve Deep Theta Sweep', sub: 'Beta → Theta S-curve glide + Brown Noise' },
-    'forest-twilight': { title: 'Forest Crickets Twilight', sub: 'Night Crickets + 3.5 Hz Sleep Wave' },
-    'night-relief': { title: 'Night Relief (Notch Masking)', sub: 'Ultra-gentle background notched noise' },
-    'sanctuary-8d': { title: '8D Spatial Sanctuary', sub: 'Orbital Sound Motion' },
-    'dual-desync': { title: 'Dual-Tone Desynchronizer', sub: 'Counter-Phase Neuromodulation' }
+    'babbling-brook': { title: 'Mountain Brook', sub: 'Flowing water with gentle ambient clarity' },
+    'wind-whiteout': { title: 'Calm Breeze', sub: 'Soothing mountain wind with notched air filter' },
+    'thunder-serenity': { title: 'Rain & Thunder', sub: 'Steady rain with distant warm thunder' },
+    'total-reset': { title: 'Full Spectrum Relief', sub: 'Notch filter, gentle reset tones & calming waves' },
+    'oceanic-breath': { title: 'Ocean Waves & Breath', sub: 'Rhythmic surf paced for relaxed, steady breathing' },
+    'focus': { title: 'Focus Flow', sub: 'Soft green noise with gentle focus waves' },
+    'masking': { title: 'Instant Masking', sub: 'Calibrated soothing sound bed tuned to your pitch' },
+    'stress': { title: 'Stress Release', sub: 'Relaxing rain with calming low rhythm' },
+    'cr-neuromod': { title: 'Acoustic Reset Tones', sub: 'Gentle 4-tone alternating sequence around your ringing' },
+    'gamma-sweep': { title: 'Gamma Wave Sweep', sub: 'Soothing progression from calm alpha to clear gamma' },
+    'gamma40-sensory': { title: '40 Hz Gentle Pulse', sub: 'Soft amplitude-modulated rhythmic soundscape' },
+    'sleep': { title: 'Deep Sleep Waves', sub: 'Calming ocean surf with slow delta night waves' },
+    'theta-sweep': { title: 'Evening Theta Glide', sub: 'Warm brown noise gliding down into deep relaxation' },
+    'forest-twilight': { title: 'Night Forest', sub: 'Evening crickets with a gentle restful sound bed' },
+    'night-relief': { title: 'Bedtime Sound Bed', sub: 'Whisper-quiet notched background noise for sleep' },
+    'sanctuary-8d': { title: 'Spatial Ambient Drift', sub: 'Gently orbiting acoustic motion across both ears' },
+    'dual-desync': { title: 'Alternating Pitch Reset', sub: 'Gentle alternating tones for stubborn ringing spikes' }
 };
 
 
@@ -13208,9 +13193,9 @@ function playRawMixLayers(f) {
     // 3. Binaural Beats Layer
     var binActive = (settings.masterBinaural !== undefined) ? !!settings.masterBinaural : ((settings.binOn !== undefined) ? !!settings.binOn : !!f.binOn);
     if (binActive && window.audio && typeof window.audio.startBinaural === 'function') {
-        var binCarrier = settings.binauralCarrier || 'sine';
+        var binCarrier = (settings.binauralCarrier && settings.binauralCarrier !== 'sine') ? settings.binauralCarrier : 'pink';
         var binFund = settings.binauralPitchPreset !== undefined ? parseFloat(settings.binauralPitchPreset) : 220;
-        var binVol = settings.binauralVolume !== undefined ? parseFloat(settings.binauralVolume) : 0.35;
+        var binVol = Math.min(0.12, settings.binauralVolume !== undefined ? parseFloat(settings.binauralVolume) : 0.12);
         var binProg = settings.binauralProgram || 'steady';
         var binDur = parseInt(settings.binauralDuration) || 30;
         var binCurve = settings.binauralCurveType || 'relaxed';
@@ -13356,6 +13341,12 @@ function toggleSleepPlayback() {
 
 function stopAllComfortAudio() {
     if (typeof window === 'undefined') return;
+    if (window.audio && typeof window.audio.stopBinaural === 'function') {
+        window.audio.stopBinaural(40);
+    }
+    if (window.audio && typeof window.audio.stopCRTherapy === 'function') {
+        window.audio.stopCRTherapy();
+    }
     if (window.audio && typeof window.audio.stopAll === 'function') {
         window.audio.stopAll();
     } else if (window.audio && typeof window.audio.stopNoise === 'function') {
@@ -13365,6 +13356,8 @@ function stopAllComfortAudio() {
         if (typeof window.gamma40.stopSession === 'function') window.gamma40.stopSession();
         if (typeof window.gamma40.stop === 'function') window.gamma40.stop();
     }
+    var bToggle = document.getElementById('masterBinauralToggle');
+    if (bToggle) bToggle.checked = false;
 }
 
 function calculateTuningFrequency() {
@@ -13432,8 +13425,12 @@ function saveConsumerSoundProfile() {
     var headline = document.getElementById('consumerProfileHeadline');
     if (headline) headline.textContent = 'Profile Active • Sound Tailored';
 
-    // Return to Relief Now with a gentle transition
-    if (typeof switchAppView === 'function') {
+    // If user arrived here from a gated journey, immediately proceed to play it!
+    if (typeof pendingPitchAction === 'function') {
+        var act = pendingPitchAction;
+        pendingPitchAction = null;
+        try { act(); } catch (e) { console.warn("Failed to resume pendingPitchAction:", e); }
+    } else if (typeof switchAppView === 'function') {
         switchAppView('viewReliefNow');
     }
 }
@@ -13560,7 +13557,7 @@ function playAtmosphereWithNotch(atmosphere) {
     } else if (atmosphere === 'focus') {
         playConsumerNoiseWithNotch('pink', 0.35);
         if (window.audio && typeof window.audio.startBinaural === 'function') {
-            window.audio.startBinaural('sine', 'alpha', false, 0, 0.28, {
+            window.audio.startBinaural('pink', 'alpha', false, 0, 0.12, {
                 enabled: true,
                 program: 'steady',
                 fundamental: 432,
@@ -13743,7 +13740,7 @@ function initBedtimeCustomize() {
             if (!updated.delta && window.audio && typeof window.audio.stopBinaural === 'function') {
                 window.audio.stopBinaural();
             } else if (updated.delta && window.audio && typeof window.audio.startBinaural === 'function') {
-                window.audio.startBinaural('sine', 'relaxing', false, 0, 0.28, {
+                window.audio.startBinaural('brown', 'relaxing', false, 0, 0.10, {
                     fundamental: 136.1,
                     startBeat: 2.0,
                     endBeat: 1.5,
@@ -13815,7 +13812,7 @@ function toggleSleepPlaybackWithNotch() {
 
         // 2. Delta 2.0Hz Sleep Waves Layer
         if (bSettings.delta && window.audio && typeof window.audio.startBinaural === 'function') {
-            window.audio.startBinaural('sine', 'relaxing', false, 0, 0.28, {
+            window.audio.startBinaural('brown', 'relaxing', false, 0, 0.10, {
                 fundamental: 136.1,
                 startBeat: 2.0,
                 endBeat: 1.5,
@@ -14814,6 +14811,42 @@ function initNowPlayingIslandController() {
 
     var pauseBtn = document.getElementById('btnNowPlayingPause');
     var stopBtn = document.getElementById('btnNowPlayingStop');
+    var editBtn = document.getElementById('btnNowPlayingEdit');
+
+    if (editBtn) {
+        editBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            var state = (typeof consumerState !== 'undefined' && consumerState) ? consumerState : window.consumerState;
+            var track = state && state.currentTrack;
+            if (track) {
+                if (track.type === 'preset' && track.presetKey) {
+                    if (typeof applyInstantTherapyPreset === 'function') {
+                        applyInstantTherapyPreset(track.presetKey);
+                    }
+                } else if (track.type === 'mix' && track.data) {
+                    if (typeof playMixObject === 'function') {
+                        playMixObject(track.data);
+                    }
+                } else if (track.type === 'atmosphere' && track.atmosphere) {
+                    var noiseMap = {
+                        forest: 'media-forest-breeze',
+                        rain: 'media-forest-rain',
+                        surf: 'media-ocean-swell',
+                        focus: 'pink'
+                    };
+                    var nSel = document.getElementById('noiseType');
+                    if (nSel && noiseMap[track.atmosphere]) {
+                        nSel.value = noiseMap[track.atmosphere];
+                    }
+                    var nToggle = document.getElementById('masterNoiseToggle');
+                    if (nToggle) nToggle.checked = true;
+                }
+            }
+            if (typeof switchAppView === 'function') {
+                switchAppView('viewTherapySuite');
+            }
+        });
+    }
 
     if (pauseBtn) {
         pauseBtn.addEventListener('click', function() {
@@ -16008,6 +16041,12 @@ function initSettingsDirectNavigation() {
     if (btnLaunchQuick) {
         btnLaunchQuick.addEventListener('click', openQuickMatchWizard);
     }
+    var cardFindSoundWiz = document.getElementById('cardFindSoundWizard');
+    if (cardFindSoundWiz) {
+        cardFindSoundWiz.addEventListener('click', function(e) {
+            if (!e.target.closest('#btnLaunchQuickWizard')) openQuickMatchWizard();
+        });
+    }
     var cardLaunchQuick = document.getElementById('cardLaunchQuickWizard');
     if (cardLaunchQuick) {
         cardLaunchQuick.addEventListener('click', function(e) {
@@ -16224,6 +16263,7 @@ function initSettingsDirectNavigation() {
 // =========================================================================
 var _currentLibFilter = 'all';
 var _currentLibSearch = '';
+var _isLibraryEditMode = false;
 
 function renderLibraryView(filter, searchQuery) {
     if (typeof filter !== 'undefined') _currentLibFilter = filter;
@@ -16281,7 +16321,7 @@ function renderLibraryView(filter, searchQuery) {
             id: pkey,
             type: 'predefined',
             title: meta.title,
-            sub: meta.sub || 'Curated Sanctuary Journey',
+            sub: meta.sub || 'Curated Relief Journey',
             isFav: isFav,
             atmo: atmo,
             icon: icon,
@@ -16333,96 +16373,70 @@ function renderLibraryView(filter, searchQuery) {
         return;
     }
 
+    // Clean, iTunes-style List Rows
     container.innerHTML = items.map(function(item) {
         var escapedTitle = escapeHTML(item.title);
         var escapedSub = escapeHTML(item.sub);
         var isPre = (item.type === 'predefined');
 
-        return '<div class="library-card" data-item-id="' + escapeHTML(item.id) + '" data-item-type="' + item.type + '">' +
-            '<div class="library-card-header">' +
-                '<div class="library-card-icon-frame">' +
-                    '<span class="library-card-icon">' + item.icon + '</span>' +
-                '</div>' +
-                '<div class="library-card-meta">' +
-                    '<div class="library-card-badges">' +
-                        '<span class="lib-badge ' + (isPre ? 'lib-badge-predefined' : 'lib-badge-custom') + '">' +
-                            (isPre ? 'PREDEFINED' : 'MY MIX') +
-                        '</span>' +
-                        '<span class="lib-badge lib-badge-atmo">' + item.atmo.toUpperCase() + '</span>' +
-                    '</div>' +
-                    '<strong class="library-card-title">' + escapedTitle + '</strong>' +
-                    '<p class="library-card-sub">' + escapedSub + '</p>' +
-                '</div>' +
+        return '<div class="library-item-row" data-item-id="' + escapeHTML(item.id) + '" data-item-type="' + item.type + '" role="button" tabindex="0">' +
+            '<div class="lib-row-icon-pod">' +
+                '<span class="lib-row-icon">' + item.icon + '</span>' +
             '</div>' +
-            '<div class="library-card-actions">' +
-                '<button type="button" class="btn-lib-action btn-lib-play" data-action="play" title="Play in Hearth">▶ Play</button>' +
-                '<button type="button" class="btn-lib-action btn-lib-fav ' + (item.isFav ? 'is-fav' : '') + '" data-action="fav" title="' + (item.isFav ? 'Remove from Favorites' : 'Add to Favorites') + '">' +
-                    (item.isFav ? '★ Favorited' : '☆ Favorite') +
+            '<div class="lib-row-info">' +
+                '<strong class="lib-row-title">' + escapedTitle + '</strong>' +
+                '<span class="lib-row-sub">' + escapedSub + '</span>' +
+            '</div>' +
+            '<div class="lib-row-trailing">' +
+                '<button type="button" class="btn-lib-star ' + (item.isFav ? 'is-fav' : '') + '" data-action="fav" aria-label="Toggle Favorite" title="' + (item.isFav ? 'Remove from Favorites' : 'Save to Quick Favorites') + '">' +
+                    (item.isFav ? '★' : '☆') +
                 '</button>' +
-                '<button type="button" class="btn-lib-action btn-lib-edit" data-action="edit" title="Customize in Sound Studio">✏️ Edit &amp; Resave</button>' +
-                (!isPre ? '<button type="button" class="btn-lib-action btn-lib-del" data-action="delete" title="Delete Mix">🗑️ Delete</button>' : '') +
+                (!isPre && _isLibraryEditMode ? '<button type="button" class="btn-lib-delete-mix" data-action="delete" title="Delete Mix">🗑️</button>' : '') +
+                '<span class="lib-row-chevron">›</span>' +
             '</div>' +
         '</div>';
     }).join('');
 
-    // Attach Action Listeners
-    container.querySelectorAll('.btn-lib-action').forEach(function(btn) {
+    // Row Click Listener: Tap anywhere on row to play immediately
+    container.querySelectorAll('.library-item-row').forEach(function(row) {
+        row.addEventListener('click', function(e) {
+            if (e.target.closest('[data-action]')) return;
+            var itemId = row.getAttribute('data-item-id');
+            var itemType = row.getAttribute('data-item-type');
+
+            if (itemType === 'predefined') {
+                if (typeof loadAndPlayPresetInHearth === 'function') {
+                    loadAndPlayPresetInHearth(itemId);
+                }
+            } else {
+                var allM = (typeof getAllSavedMixes === 'function') ? getAllSavedMixes() : [];
+                var mix = allM.find(function(m) { return m.id === itemId; });
+                if (mix && typeof loadAndPlayMixInHearth === 'function') {
+                    loadAndPlayMixInHearth(mix);
+                }
+            }
+            if (typeof switchAppView === 'function') {
+                switchAppView('viewReliefNow');
+            }
+        });
+    });
+
+    // Action button listeners: Star favorite & Mix delete
+    container.querySelectorAll('[data-action]').forEach(function(btn) {
         btn.addEventListener('click', function(e) {
             e.stopPropagation();
             var action = btn.getAttribute('data-action');
-            var card = btn.closest('.library-card');
-            if (!card) return;
-            var itemId = card.getAttribute('data-item-id');
-            var itemType = card.getAttribute('data-item-type');
+            var row = btn.closest('.library-item-row');
+            if (!row) return;
+            var itemId = row.getAttribute('data-item-id');
 
-            if (action === 'play') {
-                if (itemType === 'predefined') {
-                    if (typeof loadAndPlayPresetInHearth === 'function') {
-                        loadAndPlayPresetInHearth(itemId);
-                    }
-                } else {
-                    var allM = (typeof getAllSavedMixes === 'function') ? getAllSavedMixes() : [];
-                    var mix = allM.find(function(m) { return m.id === itemId; });
-                    if (mix && typeof loadAndPlayMixInHearth === 'function') {
-                        loadAndPlayMixInHearth(mix);
-                    }
-                }
-                if (typeof switchAppView === 'function') {
-                    switchAppView('viewReliefNow');
-                }
-            } else if (action === 'fav') {
+            if (action === 'fav') {
                 if (typeof toggleQuickFavorite === 'function') {
                     toggleQuickFavorite(itemId);
                     renderLibraryView();
                     if (typeof renderConsumerFavorites === 'function') {
                         renderConsumerFavorites();
                     }
-                }
-            } else if (action === 'edit') {
-                var initialName = '';
-                if (itemType === 'predefined') {
-                    var pmeta = JOURNEY_METADATA_MAP[itemId];
-                    if (typeof applyInstantTherapyPreset === 'function') {
-                        applyInstantTherapyPreset(itemId);
-                    }
-                    initialName = pmeta ? (pmeta.title + ' (My Mix)') : 'Custom Journey';
-                } else {
-                    var allM2 = (typeof getAllSavedMixes === 'function') ? getAllSavedMixes() : [];
-                    var mix2 = allM2.find(function(m) { return m.id === itemId; });
-                    if (mix2) {
-                        if (typeof playMixObject === 'function') playMixObject(mix2);
-                        initialName = mix2.name || 'Custom Mix';
-                    }
-                }
-                var nameInput = document.getElementById('inputCustomPresetName');
-                if (nameInput) {
-                    nameInput.value = initialName;
-                }
-                if (typeof showQuickFavToast === 'function') {
-                    showQuickFavToast('✏️ Loaded into Studio', 'Adjust layers below and tap "⭐ Save Mix" to save under a new name.');
-                }
-                if (typeof switchAppView === 'function') {
-                    switchAppView('viewTherapySuite');
                 }
             } else if (action === 'delete') {
                 var allM3 = (typeof getAllSavedMixes === 'function') ? getAllSavedMixes() : [];
@@ -16458,6 +16472,18 @@ function initLibraryView() {
     if (searchInput) {
         searchInput.addEventListener('input', function() {
             renderLibraryView(undefined, searchInput.value.trim());
+        });
+    }
+
+    // Edit toggle button (iTunes-style list management)
+    var btnEditToggle = document.getElementById('btnLibraryToggleEdit');
+    if (btnEditToggle) {
+        btnEditToggle.addEventListener('click', function() {
+            _isLibraryEditMode = !_isLibraryEditMode;
+            btnEditToggle.classList.toggle('is-editing', _isLibraryEditMode);
+            var labelSpan = btnEditToggle.querySelector('span');
+            if (labelSpan) labelSpan.textContent = _isLibraryEditMode ? 'Done' : 'Edit';
+            renderLibraryView();
         });
     }
 
