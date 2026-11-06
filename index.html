@@ -860,16 +860,16 @@
                         <span class="sleep-card-badge">&#9654; Start Sweep</span>
                     </div>
 
-                    <!-- 6. Gamma 40 Sensory Mode (FREE BETA) -->
-                    <div class="sleep-journey-card instant-therapy-btn" data-preset="gamma-sensory" data-nav="viewGamma40" id="btnPresetGamma40Direct" role="button" tabindex="0">
+                    <!-- 6. 40 Hz Gamma Modulated Soundscape (Predefined Acoustic Option) -->
+                    <div class="sleep-journey-card instant-therapy-btn" data-preset="gamma-sensory" id="btnPresetGamma40Direct" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="gamma40-sensory" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Gamma 40">☆</span>
-                        <div class="sleep-card-icon"><img src="assets/icons/gamma_stimulation.png" alt="Gamma 40 Sensory Mode"></div>
+                        <div class="sleep-card-icon"><img src="assets/icons/gamma_stimulation.png" alt="Gamma 40 Acoustic Soundscape"></div>
                         <div class="sleep-card-info">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
-                                <strong>Gamma 40 Sensory Mode</strong>
-                                <span class="beta-pill-badge" style="font-size:9px; padding:1px 6px;">FREE BETA</span>
+                                <strong>40 Hz Gamma Soundscape</strong>
+                                <span class="beta-pill-badge" style="font-size:9px; padding:1px 6px;">ACOUSTIC</span>
                             </div>
-                            <span>40 Hz Amplitude-Modulated Soundscape + Visual Pacing</span>
+                            <span>40 Hz Amplitude-Modulated Acoustic Neuromodulation</span>
                         </div>
                         <span class="sleep-card-badge">&#9654; Start Gamma</span>
                     </div>
@@ -1028,7 +1028,7 @@
                             <span id="tabToneStatus1" class="tab-tone-status"></span>
                             <span class="tab-tone-remove-x" data-remove-slot="1" title="Remove Tone 2" aria-label="Remove Tone 2" style="display:none;">✕</span>
                         </button>
-                        <button type="button" id="tabTone2" class="pitch-tone-tab is-add is-disabled" role="tab" aria-selected="false" title="Tone 3 (Tertiary Pitch or Add Tone 3)">
+                        <button type="button" id="tabTone2" class="pitch-tone-tab is-add" role="tab" aria-selected="false" title="Tone 3 (Tertiary Pitch or Add Tone 3)">
                             <span class="tab-tone-badge" id="tabToneBadge2">+</span>
                             <span class="tab-tone-title" id="tabToneTitle2">Tone 3</span>
                             <span id="tabToneSub2" class="tab-tone-freq">+ Add</span>
@@ -1449,10 +1449,10 @@
                 </div>
             </div>
 
-            <!-- Combined Suite Companion Row: Phone Haptics & Save Your Journey (Both 1 Row) -->
+            <!-- Suite Companion Row: Phone Haptics -->
             <div class="suite-companion-deck-row" id="suiteCompanionDeckRow">
-                <!-- Left: 1-Row Bimodal Somatosensory Phone Haptics (Default OFF, No Tick Mark) -->
-                <div class="suite-companion-card haptic-companion-card companion-card-single-row" id="hapticCompanionCard" role="button" tabindex="0" title="Tap to expand intensity controls">
+                <!-- 1-Row Bimodal Somatosensory Phone Haptics (Default OFF) -->
+                <div class="suite-companion-card haptic-companion-card companion-card-single-row" id="hapticCompanionCard" role="button" tabindex="0" title="Tap to expand intensity controls" style="width: 100%;">
                     <div class="companion-card-header companion-row-inline" id="hapticCardHeader">
                         <div class="companion-card-title-wrap companion-title-inline">
                             <span class="glass-icon-pod companion-icon-compact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M3 8v8"/><path d="M21 8v8"/></svg></span>
@@ -1482,55 +1482,6 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Right: 1-Row Gamma 40 Sensory Module (Clutter-free 40 Hz companion control) -->
-                <div class="suite-companion-card gamma-companion-card companion-card-single-row" id="gammaCompanionCard" role="button" tabindex="0" title="Tap to expand 40 Hz clarity controls">
-                    <div class="companion-card-header companion-row-inline" id="gammaCardHeader">
-                        <div class="companion-card-title-wrap companion-title-inline">
-                            <span class="glass-icon-pod pod-amber companion-icon-compact"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
-                            <strong class="companion-card-title">Gamma 40 Sensory</strong>
-                            <span class="companion-card-sub" id="gammaCardSub">40 Hz</span>
-                        </div>
-                        <label class="switch-control" id="gammaSwitchLabel" for="toggleSuiteGamma" title="Toggle 40 Hz Gamma Sensory (Default: OFF)">
-                            <input type="checkbox" id="toggleSuiteGamma" class="sr-only" aria-label="Toggle 40 Hz Gamma Sensory">
-                            <span class="haptic-status-pill gamma-status-pill" id="gammaStatusPill">OFF</span>
-                            <span class="switch-slider" aria-hidden="true"></span>
-                        </label>
-                    </div>
-
-                    <div class="gamma-controls-body haptic-controls-single-row" id="gammaControlsBody" style="display: none;" hidden>
-                        <div class="haptic-intensity-row haptic-inline-strip">
-                            <span class="haptic-intensity-label">
-                                Volume
-                                <button type="button" class="setting-info-btn" data-setting-info="gammaProtocol" title="What is 40 Hz Gamma? Tap for details" aria-label="Info on Gamma 40">ⓘ</button>
-                            </span>
-                            <input type="range" id="suiteGammaVolumeSlider" class="haptic-inline-slider" min="0" max="1" step="0.05" value="0.5" aria-label="Gamma 40 Volume Slider">
-                            <span id="suiteGammaVolumeLabel" class="vol-num-pill" style="font-size: 10px; min-width: 38px; text-align: center;">50%</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Forward Link to Unified Relief Journeys -->
-            <div class="view-switcher-banner" data-nav="viewInstantRelief" role="button" tabindex="0">
-                <div class="glass-icon-pod pod-emerald"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-                <div class="switcher-banner-text">
-                    <strong>Looking for Guided Daytime &amp; Bedtime Journeys?</strong>
-                    <small>Open Relief Journeys to choose Daytime &amp; Focus (session timer &amp; calm) or Bedtime (sleep timer &amp; delta waves) &rarr;</small>
-                </div>
-            </div>
-
-            <!-- Forward Link to Gamma 40 Sensory Stimulation -->
-            <div class="view-switcher-banner gamma-switcher-banner" data-nav="viewGamma40" role="button" tabindex="0">
-                <div class="glass-icon-pod pod-violet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h2l1.5-3 3 6 1.5-3h2"/></svg></div>
-                <div class="switcher-banner-text">
-                    <strong>Looking for 40 Hz Sensory Stimulation?</strong>
-                    <small id="gammaBannerSmallText">Open Gamma 40 for real-time 40 Hz amplitude-modulated soundscapes &amp; rhythmic brightness pacing &rarr;</small>
-                </div>
-                <button type="button" class="banner-stop-btn" id="btnBannerStopGamma40" style="display: none;" title="Stop Gamma 40 Session" aria-label="Stop Gamma 40 Session">
-                    ⏹ Stop
-                </button>
-                <span class="switcher-banner-arrow" id="gammaBannerArrow">&rarr;</span>
             </div>
         </div>
     </div>
@@ -1618,6 +1569,9 @@
                         <option value="violet">Violet Noise (Ultra-High Hiss Masker)</option>
                         <option value="white">White Noise (Full Broadband Spectrum)</option>
                     </optgroup>
+                    <optgroup label="Neuromodulated Acoustic Soundscapes">
+                        <option value="gamma-40">⚡ 40 Hz Gamma Modulated Soundscape (Neuromodulation)</option>
+                    </optgroup>
                     <optgroup label="Custom Audio File">
                         <option value="custom-file">Custom Audio File (Your Music)... [PRO]</option>
                     </optgroup>
@@ -1700,12 +1654,22 @@
                             </div>
                         </div>
 
-                        <!-- Direct Link to Gamma 40 Modulated Audio (At Bottom of Advanced) -->
-                        <div class="noise-gamma-callout" data-nav="viewGamma40" role="button" tabindex="0" style="margin-top: 12px; margin-bottom: 0;">
-                            <span class="glass-icon-pod sm pod-violet"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M8 12h2l1.5-3 3 6 1.5-3h2"/></svg></span>
-                            <div class="callout-text">
-                                <strong>Try 40 Hz Amplitude Modulated Soundscapes in Gamma 40</strong>
-                                <small>Apply 40 Hz envelope pacing to brown, pink noise, rain, and ambient soundscapes (with optional Tinnitus Notch) &rarr;</small>
+                        <!-- 40 Hz Gamma Neuromodulation Options (Active when 40 Hz Gamma Soundscape is selected) -->
+                        <div id="gammaOptionsBlock" class="gamma-options-block" style="display: none; margin-top: 12px; padding: 12px; background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.25); border-radius: 8px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                                <strong style="color: #c084fc; font-size: 12.5px;">⚡ 40 Hz Gamma Neuromodulation</strong>
+                                <span class="effects-badge" style="background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border-color: rgba(168, 85, 247, 0.4);">40 Hz AM</span>
+                            </div>
+                            <p style="font-size: 11px; color: var(--text-secondary); margin: 0 0 10px 0; line-height: 1.4;">
+                                Applies 40 Hz amplitude modulation to stimulate auditory cortex gamma synchrony. Pure acoustic neuromodulation with automatic notch filtering.
+                            </p>
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                                <label for="gammaDepthSelect" style="font-size: 11.5px; color: #fff; font-weight: 600;">Modulation Depth:</label>
+                                <select id="gammaDepthSelect" class="attribute-select" style="width: auto; padding: 4px 10px; font-size: 11.5px;">
+                                    <option value="0.5">Gentle (50%)</option>
+                                    <option value="0.85" selected>Standard (85%)</option>
+                                    <option value="1.0">Deep (100%)</option>
+                                </select>
                             </div>
                         </div>
                     </div>
@@ -2073,264 +2037,6 @@
     </div>
 
 
-
-    <!-- =========================================================================
-         VIEW 8B: GAMMA 40 SENSORY STIMULATION (40 HZ WELLNESS MODE)
-         ========================================================================= -->
-    <div class="app-view" id="viewGamma40">
-        <div class="view-header-bar">
-            <button type="button" class="back-to-dashboard-btn" data-back-to="viewDashboard" aria-label="Return to Dashboard">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>Back to Home</span>
-            </button>
-            <div class="view-title-wrap">
-                <span class="view-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h2l1.5-3 3 6 1.5-3h2"/></svg></span>
-                <h2 class="view-title-text" style="display: flex; align-items: center; gap: 8px;">
-                    <span>Gamma 40</span>
-                    <span class="beta-pill-badge">BETA · In Testing</span>
-                </h2>
-            </div>
-            <span id="gamma40StatusPill" class="status-pill stopped" role="status" aria-live="polite">STOPPED</span>
-        </div>
-
-        <div class="view-card-panel" id="gamma40Panel">
-            <!-- Top Educational & Safety Bar -->
-            <div style="display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 14px; flex-wrap: wrap;">
-                <button type="button" class="analyzer-action-btn" data-open-gamma40-info style="padding: 5px 12px; font-size: 11.5px; background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.35); color: #c4b5fd;">
-                    <span>What is Gamma 40?</span>
-                </button>
-                <button type="button" class="analyzer-action-btn" id="btnOpenGamma40Legal" data-open-gamma40-legal style="padding: 5px 12px; font-size: 11.5px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.15); color: var(--text-secondary);">
-                    <span>Safety &amp; Disclaimer</span>
-                </button>
-            </div>
-
-            <!-- 1. Primary Session & Transport Deck -->
-            <div class="gamma40-deck-card gamma40-hero-deck">
-                <div class="gamma40-countdown-display">
-                    <span id="gamma40TimerReadout" class="gamma40-countdown-readout" aria-label="Session time remaining">30:00</span>
-                    <span class="gamma40-countdown-label">Session Timer</span>
-                </div>
-                <div class="gamma40-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
-                    <div id="gamma40ProgressBar" class="gamma40-progress-bar"></div>
-                </div>
-
-                <!-- Large CTA Controls -->
-                <div class="gamma40-cta-row">
-                    <button type="button" id="btnGamma40Start" class="gamma40-start-btn" aria-label="Start Gamma 40 Session">
-                        <span>▶ Start Gamma 40 Session</span>
-                    </button>
-                    <button type="button" id="btnGamma40Stop" class="gamma40-stop-btn" disabled aria-label="Stop Gamma 40 Session">
-                        <span>⏹ Stop Session</span>
-                    </button>
-                </div>
-
-                <!-- Session Duration Preset Chips -->
-                <div style="margin-top: 14px;">
-                    <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Session Duration</div>
-                    <div class="sleep-timer-buttons-row" style="margin-bottom: 0;">
-                        <button type="button" class="btn-sleep-timer-chip" data-gamma-timer="15">15 min</button>
-                        <button type="button" class="btn-sleep-timer-chip active" data-gamma-timer="30">30 min</button>
-                        <button type="button" class="btn-sleep-timer-chip" data-gamma-timer="45">45 min</button>
-                        <button type="button" class="btn-sleep-timer-chip" data-gamma-timer="60">60 min</button>
-                        <button type="button" class="btn-sleep-timer-chip" data-gamma-timer="continuous">Continuous</button>
-                    </div>
-                </div>
-
-                <!-- Fade-in / Fade-out Duration Sliders -->
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08); text-align: left;">
-                    <div>
-                        <div class="attribute-label-row">
-                            <label for="gamma40FadeInSlider" style="font-size: 11px; font-weight: 600; color: var(--text-secondary);">Fade-In Duration</label>
-                            <span id="gamma40FadeInVal" class="vol-readout-pill" style="font-size: 10px;">5s</span>
-                        </div>
-                        <input type="range" id="gamma40FadeInSlider" min="0" max="60" step="1" value="5" aria-label="Fade In Duration">
-                    </div>
-                    <div>
-                        <div class="attribute-label-row">
-                            <label for="gamma40FadeOutSlider" style="font-size: 11px; font-weight: 600; color: var(--text-secondary);">Fade-Out Duration</label>
-                            <span id="gamma40FadeOutVal" class="vol-readout-pill" style="font-size: 10px;">30s</span>
-                        </div>
-                        <input type="range" id="gamma40FadeOutSlider" min="0" max="60" step="1" value="30" aria-label="Fade Out Duration">
-                    </div>
-                </div>
-            </div>
-
-            <!-- 2. Audio Mode Deck (Real-time 40 Hz Amplitude Modulation - Collapsible 1-Row Card + Always-Visible Notch Option) -->
-            <div class="gamma40-deck-card" id="gamma40AudioDeckCard">
-                <div id="gamma40AudioOptionsHeader" class="gamma40-collapsible-header" role="button" tabindex="0" title="Tap card to expand 40 Hz audio controls">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <span class="glass-icon-pod pod-violet"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg></span>
-                        <div>
-                            <strong style="color: #fff; font-size: 14px;">40 Hz Audio Controls &amp; Soundscapes</strong>
-                            <div style="font-size: 11px; color: var(--text-muted);" id="gamma40AudioSubtext">Tap card to expand modulation controls</div>
-                        </div>
-                    </div>
-                    <span class="status-pill" id="gamma40AudioStatusPill" style="background: rgba(99, 102, 241, 0.18); color: #a78bfa; border: 1px solid rgba(99, 102, 241, 0.35);">40 Hz Audio</span>
-                </div>
-
-                <!-- Always-Visible Tailored Tinnitus Notch Filter Bar inside Gamma 40 -->
-                <div id="gamma40NotchBar" class="gamma40-notch-bar" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
-                    <div style="flex: 1; min-width: 190px;">
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <strong style="color: #fff; font-size: 13px;">Tailored Tinnitus Notch Filter</strong>
-                            <button type="button" class="setting-info-btn" data-setting-info="gamma40Notch" title="Should I notch Gamma 40? Tap for clinical explanation" aria-label="Info on Gamma 40 Tinnitus Notch">ⓘ</button>
-                        </div>
-                        <div id="gamma40NotchSubtext" style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">
-                            Off = Pure broadband 40 Hz protocol · Turn ON to carve lateral-inhibition notch at your matched pitch(es)
-                        </div>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
-                        <select id="gamma40NotchWidth" class="attribute-select" style="width: auto; padding: 5px 8px; font-size: 11px;" title="Notch Filter Bandwidth" aria-label="Gamma 40 Notch Width">
-                            <option value="0.0625">1/16 Oct</option>
-                            <option value="0.125">1/8 Oct</option>
-                            <option value="0.1667" selected>1/6 Oct</option>
-                            <option value="0.25">1/4 Oct</option>
-                            <option value="0.5">1/2 Oct</option>
-                        </select>
-                        <button type="button" id="btnToggleGamma40Notch" class="gamma40-visual-btn" style="min-width: 145px; flex-shrink: 0;" aria-label="Toggle Tinnitus Pitch Notch Filter">
-                            <span class="btn-indicator-dot"></span>
-                            <span id="gamma40NotchBtnText">OFF (Full Spectrum)</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div id="gamma40AudioOptionsBody" class="gamma40-options-body" hidden style="display: none; margin-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 12px;">
-                    <div class="deck-control-group" style="margin-bottom: 12px;">
-                        <label for="gamma40SoundType" class="attribute-label">
-                            Carrier Soundscape Source
-                            <button type="button" class="setting-info-btn" data-setting-info="gamma40SoundType" title="What is this? Tap for details" aria-label="Info on Gamma 40 Soundscape">ⓘ</button>
-                        </label>
-                        <select id="gamma40SoundType" class="attribute-select">
-                            <option value="brown" selected>Brown Noise (Deep Warm Rumble · 40 Hz AM)</option>
-                            <option value="pink">Pink Noise (Natural 1/f Spectrum · 40 Hz AM)</option>
-                            <option value="white">White Noise (Full Broadband · 40 Hz AM)</option>
-                            <option value="rain">Relaxing Rain (Natural Rain · 40 Hz AM)</option>
-                            <option value="ocean">Ocean Surf (Rolling Waves · 40 Hz AM)</option>
-                            <option value="windstorm">Windstorm Ambience (Highland Wind · 40 Hz AM)</option>
-                            <option value="forest">Light Rain &amp; Forest Crickets (Night Soundscape · 40 Hz AM)</option>
-                        </select>
-                    </div>
-
-                    <!-- Modulation Depth Slider (0% - 100%) -->
-                    <div class="deck-control-group" style="margin-bottom: 12px;">
-                        <div class="attribute-label-row">
-                            <label for="gamma40DepthSlider">
-                                Modulation Depth (40 Hz Amplitude Swing)
-                                <button type="button" class="setting-info-btn" data-setting-info="gamma40Depth" title="What is this? Tap for details" aria-label="Info on Modulation Depth">ⓘ</button>
-                            </label>
-                            <span id="gamma40DepthVal" class="vol-readout-pill">80%</span>
-                        </div>
-                        <input type="range" id="gamma40DepthSlider" min="0" max="100" step="1" value="80" aria-label="Modulation Depth">
-                        <div style="display: flex; justify-content: space-between; font-size: 9px; color: var(--text-muted); margin-top: 2px;">
-                            <span>0% (Gentle Unmodulated)</span>
-                            <span>50% (Balanced)</span>
-                            <span>100% (Full 40 Hz Pulse)</span>
-                        </div>
-                    </div>
-
-                    <!-- Background Audio Volume Ratio -->
-                    <div class="deck-control-group" style="margin-bottom: 12px;">
-                        <div class="attribute-label-row">
-                            <label for="gamma40BgSlider">Background Audio Level (Unmodulated Ratio)</label>
-                            <span id="gamma40BgVal" class="vol-readout-pill">20%</span>
-                        </div>
-                        <input type="range" id="gamma40BgSlider" min="0" max="100" step="1" value="20" aria-label="Background Audio Level">
-                        <div style="display: flex; justify-content: space-between; font-size: 9px; color: var(--text-muted); margin-top: 2px;">
-                            <span>0% (Pure Modulated)</span>
-                            <span>Ambient Cushion</span>
-                            <span>100% (Full Ambient Bed)</span>
-                        </div>
-                    </div>
-
-                    <!-- Master Volume Slider -->
-                    <div class="deck-control-group" style="margin-bottom: 4px;">
-                        <div class="attribute-label-row">
-                            <label for="gamma40MasterSlider">Gamma 40 Master Volume</label>
-                            <span id="gamma40MasterVal" class="vol-readout-pill">60%</span>
-                        </div>
-                        <input type="range" id="gamma40MasterSlider" min="0" max="100" step="1" value="60" aria-label="Master Volume">
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. Visual Stimulation Mode Deck (OPTIONAL - OFF BY DEFAULT) -->
-            <div class="gamma40-deck-card" id="gamma40VisualCard">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <span class="glass-icon-pod pod-amber"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg></span>
-                        <div>
-                            <strong style="color: #fff; font-size: 14px;">Visual Stimulation Mode</strong>
-                            <div style="font-size: 11px; color: var(--text-muted);">Optional rhythmic brightness pacing (Off by default)</div>
-                        </div>
-                    </div>
-                    <button type="button" id="btnToggleGamma40Visual" class="gamma40-visual-btn" aria-expanded="false" aria-controls="gamma40VisualSettingsContainer">
-                        <span class="btn-indicator-dot"></span>
-                        <span id="gamma40VisualBtnText">Click to Turn ON</span>
-                    </button>
-                </div>
-
-                <!-- Collapsible Settings Container (Hidden by default until user clicks ON) -->
-                <div id="gamma40VisualSettingsContainer" class="gamma40-visual-settings" hidden>
-                    <!-- Safety Advisory Box -->
-                    <div class="gamma40-warning-box">
-                        <strong>⚠️ Visual Stimulation Safety Notice</strong>
-                        <span>Visual stimulation uses rhythmic screen brightness changes. Flashing or rhythmic light patterns may trigger seizures or discomfort in susceptible individuals. Do not use if you have epilepsy, a history of seizures, light sensitivity, or migraine triggered by flashing lights.</span>
-                    </div>
-
-                    <!-- Refresh Rate Benchmark Status -->
-                    <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.3); padding: 8px 12px; border-radius: 8px; margin-bottom: 12px;">
-                        <span style="font-size: 11px; color: var(--text-muted);">Display Capability:</span>
-                        <span id="gamma40RefreshBadge" class="status-pill" style="font-size: 10px; background: rgba(139, 92, 246, 0.15); color: #c4b5fd;">Detecting Refresh Rate…</span>
-                    </div>
-                    <p id="gamma40DisplayMessage" style="font-size: 11px; color: #a78bfa; margin-top: -6px; margin-bottom: 12px; line-height: 1.4;"></p>
-
-                    <!-- Reduced Motion Warning (Hidden unless active) -->
-                    <div id="gamma40ReducedMotionNote" hidden style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; padding: 10px; margin-bottom: 12px; font-size: 11px; color: #fca5a5;">
-                        <strong>Reduced Motion Detected:</strong> Visual stimulation is automatically disabled because Reduced Motion is enabled in your device settings.
-                    </div>
-
-                    <!-- Brightness & Intensity Controls -->
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px;">
-                        <div>
-                            <div class="attribute-label-row">
-                                <label for="gamma40VisualBrightness" style="font-size: 11px; font-weight: 600; color: var(--text-secondary);">Peak Brightness</label>
-                                <span id="gamma40VisualBrightnessVal" class="vol-readout-pill" style="font-size: 10px;">80%</span>
-                            </div>
-                            <input type="range" id="gamma40VisualBrightness" min="20" max="100" step="1" value="80" aria-label="Visual Brightness">
-                        </div>
-                        <div>
-                            <div class="attribute-label-row">
-                                <label for="gamma40VisualIntensity" style="font-size: 11px; font-weight: 600; color: var(--text-secondary);">Modulation Contrast</label>
-                                <span id="gamma40VisualIntensityVal" class="vol-readout-pill" style="font-size: 10px;">50%</span>
-                            </div>
-                            <input type="range" id="gamma40VisualIntensity" min="10" max="80" step="1" value="50" aria-label="Visual Intensity">
-                        </div>
-                    </div>
-
-                    <!-- Ambient Visual Preview Orb -->
-                    <div class="gamma40-orb-wrapper">
-                        <div id="gamma40VisualOrb" class="gamma40-orb" aria-hidden="true"></div>
-                        <span style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">Smooth Brightness Cycling (Non-Stroboscopic)</span>
-                    </div>
-
-                    <!-- Enter Fullscreen Button -->
-                    <button type="button" id="btnGamma40Fullscreen" class="analyzer-action-btn" style="width: 100%; padding: 10px; font-size: 12px; font-weight: 700; background: rgba(139, 92, 246, 0.15); border: 1px solid rgba(139, 92, 246, 0.35); color: #fff; margin-top: 6px;">
-                        <span>Enter Fullscreen Visual Mode</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- 4. Compliance & Research Framing Footer -->
-            <div class="gamma40-compliance-footer">
-                <p style="margin: 0 0 6px;">
-                    <strong>Wellness &amp; Educational Notice:</strong> Gamma 40 in this app is provided for relaxation, wellness, and educational purposes only. Research involving 40 Hz sensory stimulation is ongoing and remains an active area of scientific investigation.
-                </p>
-                <p style="margin: 0; color: #64748b; font-size: 10.5px;">
-                    This feature is not intended to diagnose, treat, cure, or prevent any disease, dementia, or cognitive disorder. No medical benefits are guaranteed.
-                </p>
-            </div>
-        </div>
-    </div>
 
     <!-- =========================================================================
          VIEW 9: HEARING CHECK & ACOUSTIC TRACKING TOOLS (DRILL DOWN)
@@ -4572,14 +4278,28 @@
 
                 <div class="settings-row-divider"></div>
 
-                <!-- Acoustic CR Reset Tones with Nature Atmospheres Option -->
+                <!-- Notch on All Sounds Option (Default ON) -->
                 <div class="settings-row-toggle">
                     <div style="flex: 1; padding-right: 12px;">
-                        <strong class="settings-item-title">Acoustic Reset Tones with Nature</strong>
-                        <p class="settings-item-sub">Blend gentle coordinated reset tones with Forest Air, Rain, and Surf when your sound profile is matched.</p>
+                        <strong class="settings-item-title">Notch Filter on All Sounds</strong>
+                        <p class="settings-item-sub">Automatically carve your matched tinnitus frequency out of all nature recordings and noise textures.</p>
                     </div>
                     <label class="ios-switch">
-                        <input type="checkbox" id="toggleAtmoCRSetting" checked>
+                        <input type="checkbox" id="toggleNotchOnAllSetting" checked>
+                        <span class="ios-slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-row-divider"></div>
+
+                <!-- Acoustic CR Reset Tones with Nature Atmospheres Option (Default OFF) -->
+                <div class="settings-row-toggle">
+                    <div style="flex: 1; padding-right: 12px;">
+                        <strong class="settings-item-title">CR Therapy Tones with Nature</strong>
+                        <p class="settings-item-sub">Blend coordinated reset tones with Forest Air, Rain, and Surf when your sound profile is matched (Off by default for pure natural recordings).</p>
+                    </div>
+                    <label class="ios-switch">
+                        <input type="checkbox" id="toggleAtmoCRSetting">
                         <span class="ios-slider"></span>
                     </label>
                 </div>
@@ -4599,31 +4319,6 @@
                         <input type="checkbox" id="toggleIntelligentInfillSetting" checked>
                         <span class="ios-slider"></span>
                     </label>
-                </div>
-            </div>
-
-            <!-- Direct Destinations: Acoustic Studio & Audio Lab -->
-            <div class="settings-group-card settings-nav-card">
-                <span class="settings-group-badge">DIRECT DESTINATIONS</span>
-                <strong class="settings-item-title" style="display: block; margin-top: 4px;">Acoustic Studio &amp; Audio Lab</strong>
-                <p class="settings-item-sub">Access your multi-module sound mixer or precision frequency matching tools.</p>
-                <div class="settings-nav-btn-stack">
-                    <button type="button" id="btnSettingsOpenCreateMix" class="settings-nav-tile">
-                        <div class="nav-tile-icon">&#127929;</div>
-                        <div class="nav-tile-text">
-                            <strong>Acoustic Studio (Create Mix)</strong>
-                            <span>Layer noise textures, acoustic CR neuromodulation, and binaural beats</span>
-                        </div>
-                        <span class="nav-tile-arrow">&rarr;</span>
-                    </button>
-                    <button type="button" id="btnSettingsOpenAudioLab" class="settings-nav-tile">
-                        <div class="nav-tile-icon">&#128300;</div>
-                        <div class="nav-tile-text">
-                            <strong>Audio Lab (Pitch Matching)</strong>
-                            <span>Multi-tone decks, precise frequency sliders, and audiometry tools</span>
-                        </div>
-                        <span class="nav-tile-arrow">&rarr;</span>
-                    </button>
                 </div>
             </div>
 

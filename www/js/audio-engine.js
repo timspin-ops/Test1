@@ -1346,6 +1346,25 @@ class TinnitusAudioEngine {
                     violetHigh.Q.setValueAtTime(0.7, this.ctx.currentTime);
                     this.noiseBufferSource.connect(violetHigh);
                     violetHigh.connect(this.noiseGain);
+                } else if (type === "gamma-40") {
+                    // 40 Hz Amplitude Modulated Neuromodulation Soundscape
+                    const amGain = this.ctx.createGain();
+                    const lfo = this.ctx.createOscillator();
+                    const lfoGain = this.ctx.createGain();
+                    lfo.type = "sine";
+                    lfo.frequency.setValueAtTime(40, this.ctx.currentTime);
+                    const depth = (effects && effects.gammaDepth !== undefined) ? Math.max(0.1, Math.min(1.0, Number(effects.gammaDepth))) : 0.85;
+                    const baseGain = 1 - (depth / 2);
+                    const lfoAmp = depth / 2;
+                    amGain.gain.setValueAtTime(baseGain, this.ctx.currentTime);
+                    lfoGain.gain.setValueAtTime(lfoAmp, this.ctx.currentTime);
+                    lfo.connect(lfoGain);
+                    lfoGain.connect(amGain.gain);
+                    lfo.start(this.ctx.currentTime);
+                    this.noiseBufferSource.connect(amGain);
+                    amGain.connect(this.noiseGain);
+                    this._gammaNoiseLfo = lfo;
+                    this._gammaNoiseLfoGain = lfoGain;
                 } else {
                     this.noiseBufferSource.connect(this.noiseGain);
                 }
@@ -1402,10 +1421,10 @@ class TinnitusAudioEngine {
                 const flankBand = this.ctx.createBiquadFilter();
                 flankBand.type = "bandpass";
                 flankBand.frequency.setValueAtTime(matchedFreq, this.ctx.currentTime);
-                flankBand.Q.setValueAtTime(0.85, this.ctx.currentTime);
+                flankBand.Q.setValueAtTime(2.8, this.ctx.currentTime);
 
                 this.notchFlankGain = this.ctx.createGain();
-                const infillGain = Math.max(0.18, Math.min(0.40, calibratedVol * 0.75));
+                const infillGain = Math.max(0.06, Math.min(0.20, calibratedVol * 0.35));
                 this.notchFlankGain.gain.setValueAtTime(infillGain, this.ctx.currentTime);
 
                 flankSrc.connect(flankBand);
@@ -1461,6 +1480,8 @@ class TinnitusAudioEngine {
         // Clean up previous effects
         if (this.orbitLFO) { try { this.orbitLFO.stop(); } catch(e){} try { this.orbitLFO.disconnect(); } catch(e){} this.orbitLFO = null; }
         if (this.swellLFO) { try { this.swellLFO.stop(); } catch(e){} try { this.swellLFO.disconnect(); } catch(e){} this.swellLFO = null; }
+        if (this._gammaNoiseLfo) { try { this._gammaNoiseLfo.stop(); } catch(e){} try { this._gammaNoiseLfo.disconnect(); } catch(e){} this._gammaNoiseLfo = null; }
+        if (this._gammaNoiseLfoGain) { try { this._gammaNoiseLfoGain.disconnect(); } catch(e){} this._gammaNoiseLfoGain = null; }
         if (this.noisePanner) { try { this.noisePanner.disconnect(); } catch(e){} this.noisePanner = null; }
         if (this.noiseSwellGain) { try { this.noiseSwellGain.disconnect(); } catch(e){} this.noiseSwellGain = null; }
         if (this.noiseDuskFilter) { try { this.noiseDuskFilter.disconnect(); } catch(e){} this.noiseDuskFilter = null; }
@@ -1598,6 +1619,8 @@ class TinnitusAudioEngine {
         }
         if (this.orbitLFO) { try { this.orbitLFO.stop(); } catch(e){} try { this.orbitLFO.disconnect(); } catch(e){} this.orbitLFO = null; }
         if (this.swellLFO) { try { this.swellLFO.stop(); } catch(e){} try { this.swellLFO.disconnect(); } catch(e){} this.swellLFO = null; }
+        if (this._gammaNoiseLfo) { try { this._gammaNoiseLfo.stop(); } catch(e){} try { this._gammaNoiseLfo.disconnect(); } catch(e){} this._gammaNoiseLfo = null; }
+        if (this._gammaNoiseLfoGain) { try { this._gammaNoiseLfoGain.disconnect(); } catch(e){} this._gammaNoiseLfoGain = null; }
         if (this.noisePanner) { try { this.noisePanner.disconnect(); } catch(e){} this.noisePanner = null; }
         if (this.noiseSwellGain) { try { this.noiseSwellGain.disconnect(); } catch(e){} this.noiseSwellGain = null; }
         if (this.noiseDuskFilter) { try { this.noiseDuskFilter.disconnect(); } catch(e){} this.noiseDuskFilter = null; }
