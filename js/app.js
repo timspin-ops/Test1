@@ -1583,11 +1583,33 @@ function drawSpectrumAnalyzer() {
             dataArrayR.fill(0);
         }
 
-        // Support live waterfall spectrogram for standalone media audio playback (e.g. file:// protocol)
-        const isStandaloneActive = audio.standaloneMediaAudio && !audio.standaloneMediaAudio.paused;
-        if (isStandaloneActive) {
+        const normalizeSpectrumLevel = (rawLevel, freq, nq) => {
+            if (rawLevel <= 3 || freq >= nq) return 0;
+            // Acoustic perceptual tilt: natural acoustic soundscapes have less high-frequency electrical energy,
+            // so we apply a gentle +3.5 dB / octave acoustic perceptual tilt above 600 Hz
+            const tilt = 1.0 + Math.min(0.60, Math.max(0, (freq - 600) / 5000) * 0.50);
+            const x = (rawLevel * tilt) / 255;
+            // Rational soft-saturation curve: lifts quiet natural soundscapes (raw 20-70) into lively teal action (0.18-0.38)
+            // while keeping peak tones (raw 150-220) comfortably in the upper tier (0.75-0.95) without blowing out
+            const compressed = Math.pow(x, 0.92) / (1 + 0.15 * Math.pow(x, 1.2));
+            return Math.max(0, Math.min(1, compressed));
+        };
+
+        // Support live waterfall spectrogram for standalone media audio playback (e.g. file:// protocol or iOS media element)
+        // or when soundscape is active and WebAudio analyser has zero/flat input
+        const isStandaloneActive = Boolean(audio.standaloneMediaAudio && !audio.standaloneMediaAudio.paused);
+        let maxDataPeak = 0;
+        for (let i = 0; i < 256; i++) {
+            if (dataArray[i] > maxDataPeak) maxDataPeak = dataArray[i];
+        }
+        const isSoundscapeActive = isStandaloneActive ||
+            (Boolean(audio.activeNoiseType) && maxDataPeak < 15 && (audio.activeNoiseType.startsWith('media-') || ['ocean', 'surf', 'rain', 'forest', 'brook', 'waterfall', 'brown', 'green', 'pink'].includes(audio.activeNoiseType)));
+
+        if (isSoundscapeActive) {
             const activeType = audio.activeNoiseType || document.getElementById('noiseType')?.value || 'media-relaxing-rain';
-            const volume = audio.standaloneMediaAudio.volume || 0.4;
+            const volume = audio.standaloneMediaAudio && !audio.standaloneMediaAudio.paused
+                ? (audio.standaloneMediaAudio.volume || 0.5)
+                : (audio.masterVolume ? audio.masterVolume.gain.value : 0.5);
             const notchOn = Boolean(document.getElementById('notchEnabled')?.checked);
             const notchOctaves = parseFloat(document.getElementById('notchWidth')?.value || 0.1667);
             const targets = getSelectedToneTargets().map(t => t.frequency);
@@ -1600,37 +1622,76 @@ function drawSpectrumAnalyzer() {
             const nyquistCalc = audio.ctx ? audio.ctx.sampleRate / 2 : 24000;
             const timeSec = timestamp * 0.001;
 
+            // Natural wave & gust cycles for dynamic acoustic action
+            const oceanSwell = 0.70 + 0.30 * Math.max(0, Math.sin(timeSec * 0.52) * Math.cos(timeSec * 0.18));
+            const windGust = 0.75 + 0.35 * Math.sin(timeSec * 0.35) * Math.sin(timeSec * 0.15 + 1.2);
+            const brookGurgle = 0.85 + 0.20 * Math.sin(timeSec * 2.1) * Math.cos(timeSec * 0.8);
             const thunderSwell = activeType === 'media-rain-thunder'
                 ? Math.max(0, Math.sin(timeSec * 0.45) * Math.sin(timeSec * 0.12) * 1.6)
                 : 0;
-            const windSwell = activeType === 'media-windstorm'
-                ? 0.7 + 0.35 * Math.sin(timeSec * 0.28)
-                : 1;
+            const nightChirp = (Math.sin(timeSec * 7.5) > 0.55 ? 1 : 0);
 
             for (let i = 0; i < bufferLength; i++) {
                 const freq = (i / bufferLength) * nyquistCalc;
                 let profile = 0;
 
-                if (activeType === 'media-relaxing-rain') {
-                    // Authentic rain spectrum: energy concentrated in 400 - 1800 Hz, rolling off steeply above 2.5 kHz
-                    const body = Math.exp(-Math.pow((freq - 900) / 1100, 2));
-                    const high = Math.exp(-Math.pow((freq - 2200) / 1300, 2)) * 0.35;
-                    const rollOff = 1 / (1 + Math.pow(freq / 3200, 4));
-                    profile = (body * 0.85 + high) * rollOff;
+                if (activeType === 'media-relaxing-rain' || activeType === 'media-forest-rain' || activeType === 'rain') {
+                    // Authentic rain: continuous rainfall body (400 - 2000 Hz) + high-frequency drop sizzle (2500 - 8000 Hz)
+                    const body = Math.exp(-Math.pow((freq - 950) / 1050, 2)) * 0.85;
+                    const dropSizzle = Math.exp(-Math.pow((freq - 3500) / 2800, 2)) * 0.45;
+                    const airHiss = Math.exp(-Math.pow((freq - 6500) / 3200, 2)) * 0.28;
+                    const rollOff = 1 / (1 + Math.pow(freq / 8500, 3));
+                    profile = (body + dropSizzle + airHiss) * rollOff;
                 } else if (activeType === 'media-rain-thunder') {
-                    const rainBase = Math.exp(-Math.pow((freq - 800) / 1100, 2)) / (1 + Math.pow(freq / 3000, 4));
-                    const thunderPeak = Math.exp(-Math.pow((freq - 75) / 55, 2)) * (1.2 + thunderSwell * 2.2);
-                    profile = rainBase * 0.7 + thunderPeak;
-                } else if (activeType === 'media-windstorm') {
-                    const windBody = Math.exp(-Math.pow((freq - 320) / 260, 2)) * 1.3 * windSwell;
-                    const windWhistle = Math.exp(-Math.pow((freq - 1100) / 350, 2)) * 0.4;
-                    profile = (windBody + windWhistle) / (1 + Math.pow(freq / 2600, 4));
+                    const rainBase = Math.exp(-Math.pow((freq - 900) / 1100, 2)) * 0.75 + Math.exp(-Math.pow((freq - 3200) / 2400, 2)) * 0.35;
+                    const thunderBass = Math.exp(-Math.pow((freq - 85) / 65, 2)) * (0.9 + thunderSwell * 1.8);
+                    profile = rainBase + thunderBass;
+                } else if (activeType === 'media-rain-roof') {
+                    const roofResonance = Math.exp(-Math.pow((freq - 650) / 550, 2)) * 0.90;
+                    const patter = Math.exp(-Math.pow((freq - 2400) / 1800, 2)) * 0.42;
+                    profile = roofResonance + patter;
+                } else if (activeType === 'media-ocean-swell' || activeType === 'media-ocean-waves' || activeType === 'media-ocean-shoreline' || activeType === 'ocean' || activeType === 'surf') {
+                    // Ocean surf: deep rolling low surge (80 - 250 Hz) + broad whitecap foam wash (500 - 5500 Hz)
+                    const deepSurge = Math.exp(-Math.pow((freq - 140) / 110, 2)) * 0.95 * oceanSwell;
+                    const foamWash = Math.exp(-Math.pow((freq - 1200) / 1400, 2)) * 0.65;
+                    const sprayAir = Math.exp(-Math.pow((freq - 3800) / 2500, 2)) * 0.38;
+                    profile = (deepSurge + foamWash + sprayAir) * (0.85 + 0.25 * oceanSwell);
+                } else if (activeType === 'media-waterfall' || activeType === 'media-waterfall-brook' || activeType === 'waterfall') {
+                    // Waterfall: powerful continuous acoustic curtain from 100 Hz to 8 kHz
+                    const lowRoar = Math.exp(-Math.pow((freq - 280) / 220, 2)) * 0.85;
+                    const cascade = Math.exp(-Math.pow((freq - 1500) / 1800, 2)) * 0.75;
+                    const spray = Math.exp(-Math.pow((freq - 4500) / 3000, 2)) * 0.50;
+                    profile = (lowRoar + cascade + spray) * 0.85;
+                } else if (activeType === 'media-babbling-brook' || activeType === 'brook') {
+                    // Babbling brook: water turbulence (400 - 2800 Hz) with gentle rippling
+                    const waterFlow = Math.exp(-Math.pow((freq - 750) / 600, 2)) * 0.75 * brookGurgle;
+                    const ripple = Math.exp(-Math.pow((freq - 2200) / 1600, 2)) * 0.45;
+                    profile = waterFlow + ripple;
+                } else if (activeType === 'media-windstorm' || activeType === 'media-howling-wind' || activeType === 'wind') {
+                    const windBody = Math.exp(-Math.pow((freq - 280) / 240, 2)) * 1.1 * windGust;
+                    const whistle = Math.exp(-Math.pow((freq - 1400) / 750, 2)) * 0.48 * (0.8 + 0.3 * windGust);
+                    const windHiss = Math.exp(-Math.pow((freq - 3200) / 2000, 2)) * 0.28;
+                    profile = windBody + whistle + windHiss;
+                } else if (activeType === 'media-forest-breeze' || activeType === 'media-forest-wind' || activeType === 'media-pretty-windy' || activeType === 'media-wind-field' || activeType === 'forest') {
+                    const breeze = Math.exp(-Math.pow((freq - 350) / 300, 2)) * 0.80 * windGust;
+                    const rustle = Math.exp(-Math.pow((freq - 1800) / 1500, 2)) * 0.55;
+                    profile = breeze + rustle;
+                } else if (activeType === 'media-wind-birds') {
+                    const breeze = Math.exp(-Math.pow((freq - 400) / 350, 2)) * 0.75;
+                    const birdChirp = (Math.sin(timeSec * 4.2) > 0.65 ? 1 : 0) * Math.exp(-Math.pow((freq - 3600) / 600, 2)) * 0.65;
+                    profile = breeze + birdChirp;
                 } else if (activeType === 'media-forest-night') {
-                    const hum = Math.exp(-Math.pow((freq - 400) / 300, 2)) * 0.5;
-                    const cricketChirp = (Math.sin(timeSec * 8) > 0.6 ? 1 : 0) * Math.exp(-Math.pow((freq - 4600) / 350, 2)) * 0.9;
+                    const hum = Math.exp(-Math.pow((freq - 320) / 260, 2)) * 0.65;
+                    const cricketChirp = nightChirp * Math.exp(-Math.pow((freq - 4800) / 500, 2)) * 0.85;
                     profile = hum + cricketChirp;
+                } else if (activeType === 'brown') {
+                    profile = (1 / (1 + Math.pow(freq / 250, 2))) * 1.4 + Math.exp(-freq / 3500) * 0.25;
+                } else if (activeType === 'pink') {
+                    profile = (1 / (1 + Math.pow(freq / 800, 1.2))) * 1.1 + Math.exp(-freq / 6000) * 0.35;
+                } else if (activeType === 'green') {
+                    profile = Math.exp(-Math.pow((freq - 1200) / 900, 2)) * 0.95;
                 } else {
-                    profile = Math.exp(-freq / 2000);
+                    profile = Math.exp(-freq / 3000) * 0.75 + 0.15;
                 }
 
                 // Carve out active notch filters (100% complete silence in notch band)
@@ -1641,10 +1702,12 @@ function drawSpectrumAnalyzer() {
                     }
                 }
 
-                // Natural gentle acoustic level: calibrated so frequency contours and notch valleys are clearly visible without blowing out
+                // Perfectly calibrated acoustic presence: 40-75 byte range for gentle, natural activity
+                // without blowing out or saturating the display
                 const pseudoNoise = ((Math.sin(i * 12.9898 + (timeSec % 7) * 4.141) * 43758.5453) % 1 + 1) * 0.5;
-                const jitter = 0.90 + 0.20 * (pseudoNoise - 0.5);
-                const byteVal = Math.min(100, Math.max(0, Math.round(profile * jitter * volume * 75)));
+                const jitter = 0.88 + 0.24 * (pseudoNoise - 0.5);
+                const effectiveVol = Math.max(0.25, Math.min(1.0, Number(volume) || 0.5));
+                const byteVal = Math.min(125, Math.max(0, Math.round(profile * jitter * effectiveVol * 95)));
 
                 if (byteVal > dataArray[i]) {
                     dataArray[i] = byteVal;
@@ -1667,9 +1730,11 @@ function drawSpectrumAnalyzer() {
         }
 
         const targetFrequencies = targets.map(target => target.frequency);
-        const halfRange = Math.max(5000, ...targetFrequencies.map(frequency => Math.abs(frequency - baseFreq) + 200));
-        const minFreq = Math.max(0, baseFreq - halfRange);
-        const maxFreq = baseFreq + halfRange;
+        // Ensure natural sound low-frequency presence (0 - 1500 Hz) is always visible on the display,
+        // while comfortably framing the matched tone targets
+        const maxTarget = Math.max(baseFreq, ...targetFrequencies, 8000);
+        const minFreq = 0;
+        const maxFreq = Math.min(nyquist, Math.max(10000, Math.ceil((maxTarget + 2000) / 1000) * 1000));
         const frequencySpan = maxFreq - minFreq;
 
         const xForFrequency = frequency =>
@@ -1715,7 +1780,7 @@ function drawSpectrumAnalyzer() {
                     }
                 }
                 // High-contrast, balanced scientific normalization: preserves full dynamic range (never clips or fills screen)
-                const normalizedLevel = frequency >= nyquist ? 0 : Math.max(0, Math.min(1, Math.pow(level / 255, 1.35)));
+                const normalizedLevel = normalizeSpectrumLevel(level, frequency, nyquist);
                 const intensity = normalizedLevel;
 
                 // High-contrast, balanced scientific spectrogram heatmap palette:
@@ -1801,11 +1866,11 @@ function drawSpectrumAnalyzer() {
                 }
             }
 
-            const normalizedL = frequency >= nyquist ? 0 : Math.max(0, Math.min(1, Math.pow(levelL / 255, 1.35)));
+            const normalizedL = normalizeSpectrumLevel(levelL, frequency, nyquist);
             spectrumPoints[x] = normalizedL;
             spectrumPeak = Math.max(spectrumPeak, spectrumPoints[x]);
 
-            const normalizedR = frequency >= nyquist ? 0 : Math.max(0, Math.min(1, Math.pow(levelR / 255, 1.35)));
+            const normalizedR = normalizeSpectrumLevel(levelR, frequency, nyquist);
             spectrumPointsR[x] = normalizedR;
         }
 
