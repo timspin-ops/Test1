@@ -598,25 +598,25 @@
         <p class="trend-explainer">Green = 30+ minutes of sound, yellow = a shorter session, empty = no listening.</p>
     </div>
 
-    <!-- Export Summary for Doctor / Audiologist -->
-    <div class="doctor-export-card">
+    <!-- Export Summary for Audiologist / Care Provider -->
+    <div class="doctor-export-card" id="cardExportDoctorSummary" role="button" tabindex="0" title="Tap to view and export summary">
         <div>
-            <strong>Doctor &amp; Audiologist Summary</strong>
-            <p>Export a clean, neutral report of your listening habits and comfort hours.</p>
+            <strong>Audiologist &amp; Care Provider Summary</strong>
+            <p>Export a clean, objective summary of your listening hours and calibrated sound habits.</p>
         </div>
         <button type="button" id="btnExportDoctorSummary" class="doctor-export-btn">
-            <span>📄 View &amp; Export Report</span>
+            <span>📄 View Summary</span>
         </button>
     </div>
 </div>
 
-<!-- Doctor & Audiologist Summary Report Modal -->
+<!-- Audiologist & Care Provider Summary Report Modal -->
 <div class="modal-backdrop-generic is-hidden" id="doctorSummaryModal" hidden role="dialog" aria-modal="true" aria-labelledby="doctorModalTitle">
     <div class="modal-card-generic doctor-summary-modal-card">
         <div class="doctor-modal-header">
             <div>
-                <h3 id="doctorModalTitle" class="doctor-modal-title">Clinical Progress &amp; Sound Therapy Summary</h3>
-                <span class="doctor-modal-subtitle">Neutral report for your physician, ENT, or audiologist</span>
+                <h3 id="doctorModalTitle" class="doctor-modal-title">Acoustic Habituation &amp; Sound Wellness Summary</h3>
+                <span class="doctor-modal-subtitle">Objective summary for your audiologist, ENT, or care provider</span>
             </div>
             <button type="button" class="modal-close-icon-btn" id="btnCloseDoctorSummaryModal" aria-label="Close summary">&times;</button>
         </div>
@@ -624,6 +624,9 @@
             <!-- Dynamically populated clinical summary -->
         </div>
         <div class="doctor-modal-footer">
+            <button type="button" class="doctor-print-btn" id="btnCopyDoctorSummary" style="background: rgba(0, 240, 255, 0.12); border-color: rgba(0, 240, 255, 0.35); color: var(--accent-cyan);">
+                <span>📋 Copy Text</span>
+            </button>
             <button type="button" class="doctor-print-btn" id="btnPrintDoctorSummary">
                 <span>🖨️ Print / Save as PDF</span>
             </button>
@@ -1028,10 +1031,6 @@
                 <div class="pitch-deck-col-main">
                     <div class="deck-box-header">
                         <span class="deck-box-title">Frequency Fine-Tuner</span>
-                        <div class="deck-header-right-actions">
-                            <span class="deck-box-badge" id="toneEditorHeading">Tone 1 (Primary)</span>
-                            <button type="button" id="removeSlotBtn" class="deck-remove-slot-pill" title="Remove this tone" style="display: none;">✕ Remove Tone</button>
-                        </div>
                     </div>
 
                     <!-- Tone Slots Selector Tabs (Directly at top so all tones are visible next to slider) -->
@@ -1043,14 +1042,14 @@
                             <span id="tabToneStatus0" class="tab-tone-status"></span>
                         </button>
                         <button type="button" id="tabTone1" class="pitch-tone-tab is-add" role="tab" aria-selected="false" title="Tone 2 (Secondary Pitch or Add Tone 2)">
-                            <span class="tab-tone-badge" id="tabToneBadge1">+</span>
+                            <span class="tab-tone-badge" id="tabToneBadge1">2</span>
                             <span class="tab-tone-title" id="tabToneTitle1">Tone 2</span>
                             <span id="tabToneSub1" class="tab-tone-freq">+ Add</span>
                             <span id="tabToneStatus1" class="tab-tone-status"></span>
                             <span class="tab-tone-remove-x" data-remove-slot="1" title="Remove Tone 2" aria-label="Remove Tone 2" style="display:none;">✕</span>
                         </button>
                         <button type="button" id="tabTone2" class="pitch-tone-tab is-add" role="tab" aria-selected="false" title="Tone 3 (Tertiary Pitch or Add Tone 3)">
-                            <span class="tab-tone-badge" id="tabToneBadge2">+</span>
+                            <span class="tab-tone-badge" id="tabToneBadge2">3</span>
                             <span class="tab-tone-title" id="tabToneTitle2">Tone 3</span>
                             <span id="tabToneSub2" class="tab-tone-freq">+ Add</span>
                             <span id="tabToneStatus2" class="tab-tone-status"></span>
@@ -1058,14 +1057,14 @@
                         </button>
                     </div>
 
-                    <!-- Consolidated Top Control Console: Digital Frequency Readout, Audition Play & Match Action -->
+                    <!-- Consolidated Compact Control Console: Digital Frequency Readout, Audition Play & Match Action -->
                     <div class="pitch-console-top-row">
                         <div class="freq-display-wrap">
                             <span id="freqText" class="freq-large-value">6000</span>
                             <span class="freq-unit">Hz</span>
                         </div>
                         <div class="pitch-console-action-group">
-                            <button type="button" class="audition-btn play-selected-tone play-retro-btn" id="btnPlayTone" title="Hold down to play · Double-click for continuous" aria-label="Audition Tone">▶</button>
+                            <button type="button" class="audition-btn play-selected-tone play-retro-btn" id="btnPlayTone" title="Play audition tone" aria-label="Audition Tone">▶ Play</button>
                             <div class="center-match-action-row">
                                 <div id="matchToneNormalWrap" class="match-tone-normal-wrap">
                                     <button type="button" id="matchToneBtn" class="match-tone-compact-btn" title="Confirm frequency match">
@@ -1117,10 +1116,10 @@
                     <div class="pitch-aux-strip" id="ensembleAuditionBar">
                         <button type="button" id="btnEnsembleModeToggle" class="ensemble-mode-toggle active" aria-pressed="true" title="When ON, playing ▶ plays all matched tones together">
                             <span class="ensemble-dot"></span>
-                            <span id="ensembleModeLabel">Hear All Tones</span>
+                            <span id="ensembleModeLabel">Hear All</span>
                         </button>
                         <div class="octave-check-inline" id="octaveCheckBar" role="group" aria-label="Octave Confusion Check">
-                            <span class="octave-inline-label">Octave:</span>
+                            <span class="octave-inline-label">Oct:</span>
                             <button type="button" id="btnOctaveDown" class="octave-btn-mini" title="Audition 1 octave down (½× frequency)">½×</button>
                             <button type="button" id="btnOctaveCurrent" class="octave-btn-mini active" title="Return to matched base frequency (1×)">1×</button>
                             <button type="button" id="btnOctaveUp" class="octave-btn-mini" title="Audition 1 octave up (2× frequency)">2×</button>
@@ -1128,7 +1127,7 @@
                         </div>
                         <button type="button" id="btnToggleHarmonicTones" class="harmonic-mode-toggle-btn" title="Toggle between Independent Tones and Harmonic Overtones">
                             <span id="harmonicToggleIcon">🎵</span>
-                            <span id="harmonicToggleLabel">Harmonic Tones</span>
+                            <span id="harmonicToggleLabel">Overtones</span>
                         </button>
                     </div>
                 </div>
@@ -1363,36 +1362,32 @@
             </button>
         </div>
         <div class="view-card-panel" id="therapyCard">
-            <div class="suite-rack-container">
-                <!-- Rack Strip 1: Masking Noise & Music -->
-                <div class="suite-rack-strip suite-module-column" id="moduleCardNoise">
-                    <div class="rack-strip-top">
-                        <button type="button" class="suite-module-card-btn rack-strip-toggle-btn" id="btnToggleNoise" role="switch" aria-checked="false" title="Click to turn Masking Noise ON or OFF">
-                            <div class="rack-strip-icon-box">
-                                <img src="assets/icons/masking_noise.png" alt="Masking Noise" class="rack-strip-icon-img">
-                                <span class="suite-indicator-led" id="lightNoise"></span>
-                            </div>
-                            <div class="rack-strip-info">
-                                <div class="rack-strip-title-row">
-                                    <span class="rack-strip-title">Masking Noise &amp; Music</span>
-                                    <span class="suite-status-pill" id="badgeNoise">OFF</span>
-                                </div>
-                                <div class="rack-strip-desc">Broadband soothing sound that gently blankets your ringing</div>
-                            </div>
-                            <input type="checkbox" id="masterNoiseToggle" class="sr-only" aria-label="Toggle Masking Noise">
-                            <span class="sr-only hint-action" id="hintNoise">ON</span>
-                        </button>
-                        <button type="button" class="suite-tune-btn rack-tune-btn" data-nav="viewNoise" title="Open parameters for Masking Noise and Notch filters">
+            <div class="suite-modules-interactive-grid">
+                <!-- Column 1 (Left): Masking Noise & Music -->
+                <div class="suite-module-column" id="moduleCardNoise">
+                    <button type="button" class="suite-module-card-btn" id="btnToggleNoise" role="switch" aria-checked="false" title="Click to turn Masking Noise ON or OFF">
+                        <div class="suite-card-top-row">
+                            <span class="suite-indicator-led" id="lightNoise"></span>
+                            <span class="suite-status-pill" id="badgeNoise">OFF</span>
+                        </div>
+                        <div class="suite-card-icon-frame">
+                            <img src="assets/icons/masking_noise.png" alt="Masking Noise" class="suite-card-icon-img">
+                        </div>
+                        <div class="suite-card-title">Masking Noise &amp; Music</div>
+                        <div class="suite-card-desc">Broadband soothing sound that gently blankets your ringing</div>
+                        <div class="suite-card-hint">Tap to Turn <span class="hint-action" id="hintNoise">ON</span></div>
+                        <input type="checkbox" id="masterNoiseToggle" class="sr-only" aria-label="Toggle Masking Noise">
+                    </button>
+                    <!-- Aligned Controls Underneath Button -->
+                    <div class="suite-module-controls">
+                        <button type="button" class="suite-tune-btn" data-nav="viewNoise" title="Open parameters for Masking Noise and Notch filters">
                             <span>Settings &rarr;</span>
                         </button>
-                    </div>
-                    <div class="rack-strip-controls suite-module-controls">
-                        <div class="rack-strip-slider-wrap">
-                            <span class="vol-label-tag">Vol</span>
+                        <div class="suite-volume-row">
                             <input type="range" id="noiseVolumeSlider" min="0" max="1" step="0.01" value="0.5" aria-label="Noise Volume">
                             <span id="noiseVolLabel" class="vol-num-pill">50%</span>
                         </div>
-                        <div class="module-output-meter-row rack-meter-row">
+                        <div class="module-output-meter-row">
                             <span class="output-meter-label">OUT</span>
                             <div class="output-meter-track">
                                 <div class="output-meter-fill" id="meterFillNoise" style="width: 0%;"></div>
@@ -1402,35 +1397,31 @@
                     </div>
                 </div>
 
-                <!-- Rack Strip 2: Acoustic CR Neuromodulation -->
-                <div class="suite-rack-strip suite-module-column" id="moduleCardCR">
-                    <div class="rack-strip-top">
-                        <button type="button" class="suite-module-card-btn rack-strip-toggle-btn" id="btnToggleCR" role="switch" aria-checked="false" title="Click to turn Acoustic CR ON or OFF">
-                            <div class="rack-strip-icon-box">
-                                <img src="assets/icons/acoustic_cr.png" alt="Acoustic CR" class="rack-strip-icon-img">
-                                <span class="suite-indicator-led" id="lightCR"></span>
-                            </div>
-                            <div class="rack-strip-info">
-                                <div class="rack-strip-title-row">
-                                    <span class="rack-strip-title">Acoustic CR Therapy</span>
-                                    <span class="suite-status-pill" id="badgeCR">OFF</span>
-                                </div>
-                                <div class="rack-strip-desc">Targeted tones that desynchronize auditory neural firing</div>
-                            </div>
-                            <input type="checkbox" id="masterTherapyToggle" class="sr-only" aria-label="Toggle Acoustic CR">
-                            <span class="sr-only hint-action" id="hintCR">ON</span>
-                        </button>
-                        <button type="button" class="suite-tune-btn rack-tune-btn" data-nav="viewCR" title="Open parameters for Acoustic CR tones and timings">
+                <!-- Column 2 (Middle): Acoustic CR Neuromodulation -->
+                <div class="suite-module-column" id="moduleCardCR">
+                    <button type="button" class="suite-module-card-btn" id="btnToggleCR" role="switch" aria-checked="false" title="Click to turn Acoustic CR ON or OFF">
+                        <div class="suite-card-top-row">
+                            <span class="suite-indicator-led" id="lightCR"></span>
+                            <span class="suite-status-pill" id="badgeCR">OFF</span>
+                        </div>
+                        <div class="suite-card-icon-frame">
+                            <img src="assets/icons/acoustic_cr.png" alt="Acoustic CR" class="suite-card-icon-img">
+                        </div>
+                        <div class="suite-card-title">Acoustic CR Therapy</div>
+                        <div class="suite-card-desc">Targeted tones that desynchronize auditory neural firing</div>
+                        <div class="suite-card-hint">Tap to Turn <span class="hint-action" id="hintCR">ON</span></div>
+                        <input type="checkbox" id="masterTherapyToggle" class="sr-only" aria-label="Toggle Acoustic CR">
+                    </button>
+                    <!-- Aligned Controls Underneath Button -->
+                    <div class="suite-module-controls">
+                        <button type="button" class="suite-tune-btn" data-nav="viewCR" title="Open parameters for Acoustic CR tones and timings">
                             <span>Settings &rarr;</span>
                         </button>
-                    </div>
-                    <div class="rack-strip-controls suite-module-controls">
-                        <div class="rack-strip-slider-wrap">
-                            <span class="vol-label-tag">Vol</span>
+                        <div class="suite-volume-row">
                             <input type="range" id="therapyVolumeSlider" min="0" max="1" step="0.01" value="0.5" aria-label="CR Volume">
                             <span id="therapyVolLabel" class="vol-num-pill">50%</span>
                         </div>
-                        <div class="module-output-meter-row rack-meter-row">
+                        <div class="module-output-meter-row">
                             <span class="output-meter-label">OUT</span>
                             <div class="output-meter-track">
                                 <div class="output-meter-fill" id="meterFillCR" style="width: 0%;"></div>
@@ -1440,35 +1431,31 @@
                     </div>
                 </div>
 
-                <!-- Rack Strip 3: Binaural Beats Engine -->
-                <div class="suite-rack-strip suite-module-column" id="moduleCardBinaural">
-                    <div class="rack-strip-top">
-                        <button type="button" class="suite-module-card-btn rack-strip-toggle-btn" id="btnToggleBinaural" role="switch" aria-checked="false" title="Click to turn Binaural Beats ON or OFF">
-                            <div class="rack-strip-icon-box">
-                                <img src="assets/icons/binaural_beats.png" alt="Binaural Beats" class="rack-strip-icon-img">
-                                <span class="suite-indicator-led" id="lightBinaural"></span>
-                            </div>
-                            <div class="rack-strip-info">
-                                <div class="rack-strip-title-row">
-                                    <span class="rack-strip-title">Binaural Beats</span>
-                                    <span class="suite-status-pill" id="badgeBinaural">OFF</span>
-                                </div>
-                                <div class="rack-strip-desc">Calming wave frequencies for focus, deep rest, and sleep</div>
-                            </div>
-                            <input type="checkbox" id="masterBinauralToggle" class="sr-only" aria-label="Toggle Binaural Beats">
-                            <span class="sr-only hint-action" id="hintBinaural">ON</span>
-                        </button>
-                        <button type="button" class="suite-tune-btn rack-tune-btn" data-nav="viewBinaural" title="Open parameters for brainwave programs and carrier frequencies">
+                <!-- Column 3 (Right): Binaural Beats Engine -->
+                <div class="suite-module-column" id="moduleCardBinaural">
+                    <button type="button" class="suite-module-card-btn" id="btnToggleBinaural" role="switch" aria-checked="false" title="Click to turn Binaural Beats ON or OFF">
+                        <div class="suite-card-top-row">
+                            <span class="suite-indicator-led" id="lightBinaural"></span>
+                            <span class="suite-status-pill" id="badgeBinaural">OFF</span>
+                        </div>
+                        <div class="suite-card-icon-frame">
+                            <img src="assets/icons/binaural_beats.png" alt="Binaural Beats" class="suite-card-icon-img">
+                        </div>
+                        <div class="suite-card-title">Binaural Beats</div>
+                        <div class="suite-card-desc">Calming wave frequencies for focus, deep rest, and sleep</div>
+                        <div class="suite-card-hint">Tap to Turn <span class="hint-action" id="hintBinaural">ON</span></div>
+                        <input type="checkbox" id="masterBinauralToggle" class="sr-only" aria-label="Toggle Binaural Beats">
+                    </button>
+                    <!-- Aligned Controls Underneath Button -->
+                    <div class="suite-module-controls">
+                        <button type="button" class="suite-tune-btn" data-nav="viewBinaural" title="Open parameters for brainwave programs and carrier frequencies">
                             <span>Settings &rarr;</span>
                         </button>
-                    </div>
-                    <div class="rack-strip-controls suite-module-controls">
-                        <div class="rack-strip-slider-wrap">
-                            <span class="vol-label-tag">Vol</span>
+                        <div class="suite-volume-row">
                             <input type="range" id="binauralVolumeSlider" min="0" max="1" step="0.01" value="0.3" aria-label="Binaural Volume">
                             <span id="binauralVolLabel" class="vol-num-pill">30%</span>
                         </div>
-                        <div class="module-output-meter-row rack-meter-row">
+                        <div class="module-output-meter-row">
                             <span class="output-meter-label">OUT</span>
                             <div class="output-meter-track">
                                 <div class="output-meter-fill" id="meterFillBinaural" style="width: 0%;"></div>
@@ -1534,6 +1521,89 @@
         <div class="view-card-panel" id="noisePanel">
 
 
+                <!-- Primary Sound Atmosphere & Masking Source (At top of panel) -->
+                <div class="deck-control-group source-material-deck-card">
+                    <div class="source-material-header">
+                        <div class="source-material-title-wrap">
+                            <span class="source-material-icon">🌊</span>
+                            <label for="noiseType" class="source-material-title">1. Source Sound &amp; Atmosphere</label>
+                            <button type="button" class="setting-info-btn" data-setting-info="noiseType" title="What is this? Tap for details" aria-label="Info on Source Material">ⓘ</button>
+                        </div>
+                        <span class="source-material-badge">Primary Engine</span>
+                    </div>
+                    <div class="source-material-sub">Primary soothing audio source for masking &amp; notch carving</div>
+                    <div class="source-select-container">
+                        <select id="noiseType" class="attribute-select source-material-select">
+                            <optgroup label="Natural Field Recordings (Real Sound)">
+                                <option value="media-ocean-swell" selected>🌊 Ocean Swell (Relaxing Waves)</option>
+                                <option value="media-ocean-waves">🌊 Crashing Waves (Shoreline)</option>
+                                <option value="media-ocean-shoreline">🌊 Coastline Wash (Gentle Tide)</option>
+                                <option value="media-forest-rain">🌧️ Forest Rain (Soft Canopy)</option>
+                                <option value="media-rain-roof">🌧️ Rain on Roof (Deep Masking)</option>
+                                <option value="media-rain-thunder">🌧️ Rain &amp; Thunder (Storm) [PRO]</option>
+                                <option value="media-waterfall">💧 Mountain Waterfall (Cascade)</option>
+                                <option value="media-babbling-brook">💧 Babbling Brook (Stream)</option>
+                                <option value="media-forest-breeze">🌲 Forest Breeze (Wind &amp; Birds)</option>
+                                <option value="media-forest-wind">🌲 Pine Conifers (Windy Forest)</option>
+                                <option value="media-wind-birds">🍃 Open Windfield (Morning Air)</option>
+                                <option value="media-howling-wind">💨 Howling Wind (Storm Ambience)</option>
+                                <option value="media-forest-night">🌙 Forest Night (Night Crickets)</option>
+                            </optgroup>
+                            <optgroup label="Calibrated Colored Noises">
+                                <option value="pink">🌸 Pink Noise (Calibrated 1/f)</option>
+                                <option value="brown">🪵 Brown Noise (Deep Warm Rumble)</option>
+                                <option value="green">🍃 Green Noise (Mid-Spectrum Calm)</option>
+                                <option value="blue">🔷 Blue Noise (High-Pitch Mask)</option>
+                                <option value="violet">💜 Violet Noise (Ultra-High Hiss)</option>
+                                <option value="white">⚪ White Noise (Full Broadband)</option>
+                            </optgroup>
+                            <optgroup label="Neuromodulated Acoustic Soundscapes">
+                                <option value="gamma-40">⚡ 40 Hz Gamma (Neuromodulation)</option>
+                            </optgroup>
+                            <optgroup label="Custom Audio File">
+                                <option value="custom-file">📁 Custom Audio File [PRO]</option>
+                            </optgroup>
+                        </select>
+                        <div class="source-select-arrow" aria-hidden="true">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Acoustic Tone & Room Reverb (Direct Real-time DSP) -->
+                <div class="deck-control-group noise-tone-reverb-box">
+                    <div class="noise-dsp-box-title">
+                        Acoustic Tone &amp; Ambience
+                    </div>
+                    <!-- Tone Color / Brightness Slider -->
+                    <div class="noise-slider-item">
+                        <div class="attribute-label-row">
+                            <label for="noiseToneSlider">Tone Brightness</label>
+                            <span id="noiseToneLabel" class="vol-readout-pill">Balanced (50%)</span>
+                        </div>
+                        <input type="range" id="noiseToneSlider" min="0" max="1" step="0.01" value="0.5">
+                        <div class="slider-subtext-row">
+                            <span>Warm &amp; Dark</span>
+                            <span>Natural</span>
+                            <span>Crisp &amp; Bright</span>
+                        </div>
+                    </div>
+                    <!-- Acoustic Space & Room Diffusion Slider -->
+                    <div class="noise-slider-item" style="margin-top: 10px;">
+                        <div class="attribute-label-row">
+                            <label for="noiseReverbSlider">Reverb &amp; Diffusion</label>
+                            <span id="noiseReverbLabel" class="vol-readout-pill">Dry (0%)</span>
+                        </div>
+                        <input type="range" id="noiseReverbSlider" min="0" max="1" step="0.01" value="0">
+                        <div class="slider-subtext-row">
+                            <span>Dry (In-Ear)</span>
+                            <span>Cozy Room</span>
+                            <span>Open Space</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tailored Notch Filter Deck Panel -->
                 <div class="filter-box-panel" style="margin-bottom: 10px;">
                     <div class="simple-notch-status simple-only">
                         <span id="simpleNotchStatusText">🎯 <strong>Tailored Tinnitus Notch:</strong> Not matched yet (Calibrate pitch to enable notch)</span>
@@ -1571,75 +1641,6 @@
                     </div>
                 </div>
 
-                <label for="noiseType" class="attribute-label">
-                    Source Material
-                    <button type="button" class="setting-info-btn" data-setting-info="noiseType" title="What is this? Tap for details" aria-label="Info on Source Material">ⓘ</button>
-                </label>
-                <select id="noiseType" class="attribute-select">
-                    <optgroup label="Natural Field Recordings (Real Sound)">
-                        <option value="media-ocean-swell" selected>🌊 Real Ocean Swell (Relaxing Waves)</option>
-                        <option value="media-ocean-waves">🌊 Real Crashing Waves (Shoreline)</option>
-                        <option value="media-ocean-shoreline">🌊 Real Gentle Coastline Wash</option>
-                        <option value="media-forest-rain">🌧️ Real Forest Rain (Soft Canopy)</option>
-                        <option value="media-rain-roof">🌧️ Real Rain on Roof (Deep Masking)</option>
-                        <option value="media-rain-thunder">🌧️ Rain with Rolling Thunder [PRO]</option>
-                        <option value="media-waterfall">💧 Mountain Waterfall Cascade</option>
-                        <option value="media-babbling-brook">💧 Babbling Brook Stream</option>
-                        <option value="media-forest-breeze">🌲 Forest Breeze &amp; Distant Birds</option>
-                        <option value="media-forest-wind">🌲 Wind Through Pine Conifers</option>
-                        <option value="media-wind-birds">🍃 Open Windfield &amp; Morning Birds</option>
-                        <option value="media-howling-wind">💨 Howling Windstorm</option>
-                        <option value="media-forest-night">🌙 Forest Night Ambience &amp; Crickets</option>
-                    </optgroup>
-                    <optgroup label="Calibrated Colored Noises">
-                        <option value="pink">Pink Noise (Soft Ambient · 1/f Balanced)</option>
-                        <option value="brown">Brown Noise (Deep Warm Rumbling)</option>
-                        <option value="green">Green Noise (Nature Mid-Spectrum · Calming)</option>
-                        <option value="blue">Blue Noise (High-Pitch Ringing Masker)</option>
-                        <option value="violet">Violet Noise (Ultra-High Hiss Masker)</option>
-                        <option value="white">White Noise (Full Broadband Spectrum)</option>
-                    </optgroup>
-                    <optgroup label="Neuromodulated Acoustic Soundscapes">
-                        <option value="gamma-40">⚡ 40 Hz Gamma Modulated Soundscape (Neuromodulation)</option>
-                    </optgroup>
-                    <optgroup label="Custom Audio File">
-                        <option value="custom-file">Custom Audio File (Your Music)... [PRO]</option>
-                    </optgroup>
-                </select>
-
-                <!-- Live Acoustic Tone & Room Reverb (Direct Real-time DSP) -->
-                <div class="deck-control-group noise-tone-reverb-box">
-                    <div class="noise-dsp-box-title">
-                        Acoustic Tone &amp; Ambience
-                    </div>
-                    <!-- Tone Color / Brightness Slider -->
-                    <div class="noise-slider-item">
-                        <div class="attribute-label-row">
-                            <label for="noiseToneSlider">Tone Brightness</label>
-                            <span id="noiseToneLabel" class="vol-readout-pill">Balanced (50%)</span>
-                        </div>
-                        <input type="range" id="noiseToneSlider" min="0" max="1" step="0.01" value="0.5">
-                        <div class="slider-subtext-row">
-                            <span>Warm &amp; Dark</span>
-                            <span>Natural</span>
-                            <span>Crisp &amp; Bright</span>
-                        </div>
-                    </div>
-                    <!-- Acoustic Space & Room Diffusion Slider -->
-                    <div class="noise-slider-item" style="margin-top: 10px;">
-                        <div class="attribute-label-row">
-                            <label for="noiseReverbSlider">Reverb &amp; Diffusion</label>
-                            <span id="noiseReverbLabel" class="vol-readout-pill">Dry (0%)</span>
-                        </div>
-                        <input type="range" id="noiseReverbSlider" min="0" max="1" step="0.01" value="0">
-                        <div class="slider-subtext-row">
-                            <span>Dry (In-Ear)</span>
-                            <span>Cozy Room</span>
-                            <span>Open Space</span>
-                        </div>
-                    </div>
-                </div>
-
                 <!-- Advanced Soundscape DSP Drawer (Pro Feature - Collapsed by default) -->
                 <details class="clinical-advanced-drawer pro-only" id="soundscapeAdvancedDrawer">
                     <summary>Advanced Soundscape Enhancers</summary>
@@ -1659,47 +1660,63 @@
                             <div class="effects-grid">
                                 <label class="effect-checkbox-label" title="8D Spatial Orbit: Slowly glides masking across the stereo field to prevent auditory fatigue">
                                     <input type="checkbox" id="effectSpatialOrbit">
-                                    <span><strong>8D Spatial Orbit</strong> (Stereo Pan) <button type="button" class="setting-info-btn" data-setting-info="spatialOrbit" title="What is this? Tap for details" aria-label="Info on 8D Spatial Audio">ⓘ</button></span>
+                                    <span class="effect-label-text">
+                                        <span class="effect-name-wrap"><strong>8D Spatial Orbit</strong> (Stereo Pan)</span>
+                                        <button type="button" class="setting-info-btn" data-setting-info="spatialOrbit" title="What is this? Tap for details" aria-label="Info on 8D Spatial Audio">ⓘ</button>
+                                    </span>
                                 </label>
                                 <label class="effect-checkbox-label" title="Ocean Swell Pacer: Rhythmic 6 breaths/min amplitude swell to trigger parasympathetic relaxation">
                                     <input type="checkbox" id="effectBreathSwell">
-                                    <span><strong>Ocean Swell</strong> (Breath Pacer)</span>
+                                    <span class="effect-label-text">
+                                        <span class="effect-name-wrap"><strong>Ocean Swell</strong> (Breath Pacer)</span>
+                                        <button type="button" class="setting-info-btn" data-setting-info="breathSwell" title="What is this? Tap for details" aria-label="Info on Ocean Swell">ⓘ</button>
+                                    </span>
                                 </label>
                                 <label class="effect-checkbox-label" title="Dusk Warmth Filter: Softens sharp treble frequencies for hyperacusis comfort">
                                     <input type="checkbox" id="effectDuskWarmth">
-                                    <span><strong>Dusk Warmth</strong> (Treble Softener)</span>
+                                    <span class="effect-label-text">
+                                        <span class="effect-name-wrap"><strong>Dusk Warmth</strong> (Treble Softener)</span>
+                                        <button type="button" class="setting-info-btn" data-setting-info="duskWarmth" title="What is this? Tap for details" aria-label="Info on Dusk Warmth">ⓘ</button>
+                                    </span>
                                 </label>
                             </div>
 
                             <!-- Pro Dynamic Breath Rate Sweep -->
-                            <div class="pro-only breath-sweep-config-row" id="breathSweepConfigRow" style="margin-top: 10px; padding: 10px 12px; background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 8px;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                    <label style="font-size: 11.5px; font-weight: 700; color: #fff; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+                            <div class="pro-only breath-sweep-config-row" id="breathSweepConfigRow">
+                                <div class="breath-sweep-top-row">
+                                    <label class="breath-sweep-label">
                                         <input type="checkbox" id="effectBreathSweep">
-                                        <span>Dynamic Breath Rate Sweep (HRV Resonance)</span>
+                                        <span class="breath-sweep-title"><strong>Dynamic Breath Rate Sweep</strong> (HRV Resonance)</span>
+                                        <button type="button" class="setting-info-btn" data-setting-info="breathSweep" title="What is this? Tap for details" aria-label="Info on Dynamic Breath Sweep">ⓘ</button>
                                     </label>
                                     <span class="pro-tag"><span class="lock-glyph">🔒</span> <span class="pro-text">PRO</span></span>
                                 </div>
-                                <div style="display: flex; gap: 8px; font-size: 11px; color: var(--text-muted); align-items: center; flex-wrap: wrap;">
-                                    <span>From:</span>
-                                    <select id="breathSweepStart" class="attribute-select" style="width: auto; padding: 2px 6px; font-size: 11px;">
-                                        <option value="12">12 breaths/min</option>
-                                        <option value="10" selected>10 breaths/min</option>
-                                        <option value="8">8 breaths/min</option>
-                                    </select>
-                                    <span>Down to:</span>
-                                    <select id="breathSweepEnd" class="attribute-select" style="width: auto; padding: 2px 6px; font-size: 11px;">
-                                        <option value="6" selected>6 breaths/min</option>
-                                        <option value="5">5 breaths/min</option>
-                                        <option value="4">4 breaths/min</option>
-                                    </select>
-                                    <span>Over:</span>
-                                    <select id="breathSweepDuration" class="attribute-select" style="width: auto; padding: 2px 6px; font-size: 11px;">
-                                        <option value="5">5 min</option>
-                                        <option value="10" selected>10 min</option>
-                                        <option value="15">15 min</option>
-                                        <option value="20">20 min</option>
-                                    </select>
+                                <div class="breath-sweep-inputs">
+                                    <div class="breath-sweep-control-cell">
+                                        <span>From:</span>
+                                        <select id="breathSweepStart" class="attribute-select breath-sweep-select">
+                                            <option value="12">12 breaths/min</option>
+                                            <option value="10" selected>10 breaths/min</option>
+                                            <option value="8">8 breaths/min</option>
+                                        </select>
+                                    </div>
+                                    <div class="breath-sweep-control-cell">
+                                        <span>Down to:</span>
+                                        <select id="breathSweepEnd" class="attribute-select breath-sweep-select">
+                                            <option value="6" selected>6 breaths/min</option>
+                                            <option value="5">5 breaths/min</option>
+                                            <option value="4">4 breaths/min</option>
+                                        </select>
+                                    </div>
+                                    <div class="breath-sweep-control-cell">
+                                        <span>Over:</span>
+                                        <select id="breathSweepDuration" class="attribute-select breath-sweep-select">
+                                            <option value="5">5 min</option>
+                                            <option value="10" selected>10 min</option>
+                                            <option value="15">15 min</option>
+                                            <option value="20">20 min</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1748,7 +1765,7 @@
                 <span class="view-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><line x1="9.8" y1="9.8" x2="7.5" y2="7.5"/><line x1="14.2" y1="9.8" x2="16.5" y2="7.5"/><line x1="9.8" y1="14.2" x2="7.5" y2="16.5"/><line x1="14.2" y1="14.2" x2="16.5" y2="16.5"/></svg></span>
                 <h2 class="view-title-text">Acoustic CR Neuromodulation</h2>
             </div>
-            <span class="therapy-accordion-chip" id="crAccordionChip">&plusmn;2% Range • 1 Tone</span>
+            <span class="therapy-accordion-chip" id="crAccordionChip">&plusmn;1/6 Oct • Standard</span>
         </div>
         <div class="view-card-panel" id="crPanel">
 
@@ -1841,8 +1858,8 @@
                                 </label>
                                 <select id="crVoiceCount" class="attribute-select cr-dropdown-select">
                                     <option value="1" selected>1 tone at a time (Standard)</option>
-                                    <option value="2">Up to 2 simultaneous tones (Pro)</option>
-                                    <option value="3">Up to 3 simultaneous tones (Pro)</option>
+                                    <option value="2">Up to 2 simultaneous tones</option>
+                                    <option value="3">Up to 3 simultaneous tones</option>
                                 </select>
                             </div>
                         </div>
@@ -3721,7 +3738,7 @@
                         <span id="quickFreqNumber">7,500</span>
                         <span class="quick-freq-unit">Hz</span>
                     </div>
-                    <input type="range" id="quickFreqSlider" min="5500" max="14000" step="50" value="7500" class="quick-slider" aria-label="Quick frequency slider">
+                    <input type="range" id="quickFreqSlider" min="100" max="14000" step="50" value="7500" class="quick-slider" aria-label="Quick frequency slider">
                     <div class="quick-slider-ticks">
                         <span id="quickSliderMinLabel">5,500 Hz</span>
                         <span style="color: var(--text-muted);">Adjust until tone matches or blends</span>
@@ -3967,7 +3984,7 @@
                         <div class="micro-adjust-controls-row">
                             <button type="button" class="micro-nudge-btn" id="btnNudgeMinus5" title="Step down 5 Hz">&minus;5 Hz</button>
                             <button type="button" class="micro-nudge-btn" id="btnNudgeMinus1" title="Step down 1 Hz">&minus;1 Hz</button>
-                            <input type="range" id="resultsFineSlider" min="7700" max="8300" step="1" value="8000" class="quick-slider" style="flex: 1;" aria-label="Micro adjustment frequency">
+                            <input type="range" id="resultsFineSlider" min="100" max="16000" step="1" value="8000" class="quick-slider" style="flex: 1;" aria-label="Micro adjustment frequency">
                             <button type="button" class="micro-nudge-btn" id="btnNudgePlus1" title="Step up 1 Hz">+1 Hz</button>
                             <button type="button" class="micro-nudge-btn" id="btnNudgePlus5" title="Step up 5 Hz">+5 Hz</button>
                         </div>

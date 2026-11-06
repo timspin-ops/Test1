@@ -1,5 +1,5 @@
 const fs = require('fs');
-const app = fs.readFileSync('js/app.js', 'utf8');
+const src = fs.readFileSync('js/app.js', 'utf8');
 
-const idx = app.indexOf('function playAtmosphereWithNotch(');
-console.log(app.substring(idx, idx + 800));
+const idx = src.indexOf('function playAtmosphereWithNotch(');
+console.log(src.slice(idx, idx + 2000));

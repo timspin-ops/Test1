@@ -591,32 +591,27 @@ class TinnitusAudioEngine {
         if (!buffer || !this.ctx || !targetGainNode) return;
 
         const dur = buffer.duration;
-        // Subtle crossfade duration: 4.0 seconds (or 8% of track length for short tracks)
-        const xfade = Math.max(1.0, Math.min(4.5, dur * 0.08));
-        const activeSegment = dur - xfade;
+        // Deep equal-power crossfade duration: 5.0 seconds (or 10% for short tracks)
+        const xfade = Math.max(2.5, Math.min(6.0, dur * 0.10));
+        const activeSegment = Math.max(1.0, dur - xfade);
 
-        this.seamlessLoopState = {
-            active: true,
-            buffer: buffer,
-            targetGain: targetGainNode,
-            xfade: xfade,
-            activeVoice: 'A',
-            voiceA: null,
-            gainA: null,
-            voiceB: null,
-            gainB: null,
-            timer: null
-        };
+        // Precompute equal-power curves (sum of squares = sin^2 + cos^2 = 1.0, 0 dB volume dip!)
+        const CURVE_POINTS = 256;
+        const fadeInCurve = new Float32Array(CURVE_POINTS);
+        const fadeOutCurve = new Float32Array(CURVE_POINTS);
+        for (let i = 0; i < CURVE_POINTS; i++) {
+            const phase = (i / (CURVE_POINTS - 1)) * (Math.PI / 2);
+            fadeInCurve[i] = Math.sin(phase);
+            fadeOutCurve[i] = Math.cos(phase);
+        }
 
         const ctx = this.ctx;
         const now = ctx.currentTime;
 
-        // Voice A
-        const gainA = ctx.createGain();
-        gainA.gain.setValueAtTime(1.0, now);
+        // Dedicated sub-bus so all voices pass through the exact same processing chain (e.g. thunder compressor)
+        const busNode = ctx.createGain();
+        busNode.gain.setValueAtTime(1.0, now);
 
-        // Thunder-limiter: tame sudden thunder transients so rain bed can play loud & rich without clipping
-        let intermediateNode = targetGainNode;
         if (this.activeNoiseType === "media-rain-thunder" && ctx.createDynamicsCompressor) {
             const thunderComp = ctx.createDynamicsCompressor();
             thunderComp.threshold.setValueAtTime(-14, now);
@@ -624,104 +619,133 @@ class TinnitusAudioEngine {
             thunderComp.ratio.setValueAtTime(5, now);
             thunderComp.attack.setValueAtTime(0.003, now);
             thunderComp.release.setValueAtTime(0.18, now);
-            gainA.connect(thunderComp);
+            busNode.connect(thunderComp);
             thunderComp.connect(targetGainNode);
         } else {
-            gainA.connect(targetGainNode);
+            busNode.connect(targetGainNode);
         }
 
-        const srcA = ctx.createBufferSource();
-        srcA.buffer = buffer;
-        srcA.connect(gainA);
-        srcA.start(now);
-
-        this.seamlessLoopState.voiceA = srcA;
-        this.seamlessLoopState.gainA = gainA;
+        this.seamlessLoopState = {
+            active: true,
+            buffer: buffer,
+            busNode: busNode,
+            targetGain: targetGainNode,
+            xfade: xfade,
+            activeSegment: activeSegment,
+            fadeInCurve: fadeInCurve,
+            fadeOutCurve: fadeOutCurve,
+            activeVoices: [],
+            nextStartTime: now + activeSegment,
+            timer: null
+        };
 
         // If buffer is very short (< 6 seconds), fallback to hardware loop
         if (dur <= xfade * 1.5) {
-            srcA.loop = true;
+            const src = ctx.createBufferSource();
+            src.buffer = buffer;
+            src.loop = true;
+            src.connect(busNode);
+            src.start(now);
+            this.seamlessLoopState.activeVoices.push({ src, gain: busNode, stopTime: Infinity });
             return;
         }
 
-        const scheduleCrossfade = (cycleStartTime, curVoiceKey) => {
-            if (!this.seamlessLoopState || !this.seamlessLoopState.active) return;
+        // Helper to spawn and crossfade a voice with equal-power curves
+        const spawnVoice = (startTime, isInitial = false) => {
+            if (!this.seamlessLoopState || !this.seamlessLoopState.active) return null;
 
-            const fadeStart = cycleStartTime + activeSegment;
-            const fadeEnd = fadeStart + xfade;
-            const nextVoiceKey = (curVoiceKey === 'A') ? 'B' : 'A';
-
-            // Next voice: starts at fadeStart with 0 volume, ramps to 1.0 at fadeEnd
-            const nextGain = ctx.createGain();
-            nextGain.gain.setValueAtTime(0.0001, fadeStart);
-            nextGain.gain.exponentialRampToValueAtTime(1.0, fadeEnd);
-            nextGain.connect(targetGainNode);
-
-            const nextSrc = ctx.createBufferSource();
-            nextSrc.buffer = buffer;
-            nextSrc.connect(nextGain);
-            nextSrc.start(fadeStart);
-
-            // Current voice: ramps from 1.0 down to 0.0001 at fadeEnd
-            const curGain = (curVoiceKey === 'A') ? this.seamlessLoopState.gainA : this.seamlessLoopState.gainB;
-            if (curGain) {
-                try {
-                    curGain.gain.setValueAtTime(1.0, fadeStart);
-                    curGain.gain.exponentialRampToValueAtTime(0.0001, fadeEnd);
-                } catch(e) {}
-            }
-
-            // Stop and release previous voice after fadeout
-            const oldSrc = (curVoiceKey === 'A') ? this.seamlessLoopState.voiceA : this.seamlessLoopState.voiceB;
-            if (oldSrc) {
-                try { oldSrc.stop(fadeEnd + 0.1); } catch(e) {}
-            }
-
-            if (nextVoiceKey === 'A') {
-                this.seamlessLoopState.voiceA = nextSrc;
-                this.seamlessLoopState.gainA = nextGain;
+            const voiceGain = ctx.createGain();
+            if (isInitial) {
+                // Initial voice starts immediately with smooth 0.15s micro-ramp to eliminate any click
+                voiceGain.gain.setValueAtTime(0.0001, startTime);
+                voiceGain.gain.linearRampToValueAtTime(1.0, startTime + 0.15);
             } else {
-                this.seamlessLoopState.voiceB = nextSrc;
-                this.seamlessLoopState.gainB = nextGain;
+                // Crossfade voice uses mathematically pure equal-power sine curve
+                try {
+                    voiceGain.gain.setValueCurveAtTime(fadeInCurve, startTime, xfade);
+                } catch (_) {
+                    voiceGain.gain.setValueAtTime(0.0001, startTime);
+                    voiceGain.gain.linearRampToValueAtTime(1.0, startTime + xfade);
+                }
+            }
+            voiceGain.connect(busNode);
+
+            const voiceSrc = ctx.createBufferSource();
+            voiceSrc.buffer = buffer;
+            voiceSrc.connect(voiceGain);
+            voiceSrc.start(startTime);
+
+            const voiceStop = startTime + dur + 0.2;
+            const voiceObj = {
+                src: voiceSrc,
+                gain: voiceGain,
+                startTime: startTime,
+                stopTime: voiceStop
+            };
+
+            // Schedule the voice's equal-power fadeout at the end of its active cycle
+            const fadeOutStart = startTime + activeSegment;
+            try {
+                voiceGain.gain.setValueCurveAtTime(fadeOutCurve, fadeOutStart, xfade);
+            } catch (_) {
+                voiceGain.gain.setValueAtTime(1.0, fadeOutStart);
+                voiceGain.gain.linearRampToValueAtTime(0.0001, fadeOutStart + xfade);
             }
 
-            // Schedule the check for next loop transition
-            const msUntilNext = Math.max(100, (fadeStart - ctx.currentTime - 1.5) * 1000);
-            this.seamlessLoopState.timer = setTimeout(() => {
-                scheduleCrossfade(fadeStart, nextVoiceKey);
-            }, msUntilNext);
+            voiceSrc.stop(voiceStop);
+
+            this.seamlessLoopState.activeVoices.push(voiceObj);
+            return voiceObj;
         };
 
-        const msUntilFirst = Math.max(100, (activeSegment - 1.5) * 1000);
-        this.seamlessLoopState.timer = setTimeout(() => {
-            scheduleCrossfade(now, 'A');
-        }, msUntilFirst);
+        // Start Voice 1 immediately
+        spawnVoice(now, true);
+
+        // Lookahead Loop Scheduler: runs every 500ms and schedules upcoming voices up to 8s in advance.
+        // Sample-accurate in hardware with zero timing jitter, zero drift, and zero dropouts!
+        const checkSchedule = () => {
+            if (!this.seamlessLoopState || !this.seamlessLoopState.active) return;
+
+            const curTime = ctx.currentTime;
+            const lookahead = curTime + 8.0;
+
+            while (this.seamlessLoopState.nextStartTime <= lookahead) {
+                spawnVoice(this.seamlessLoopState.nextStartTime, false);
+                this.seamlessLoopState.nextStartTime += activeSegment;
+            }
+
+            // Prune expired voices
+            this.seamlessLoopState.activeVoices = this.seamlessLoopState.activeVoices.filter(v => {
+                if (v.stopTime <= curTime) {
+                    try { v.src.disconnect(); } catch (_) {}
+                    try { v.gain.disconnect(); } catch (_) {}
+                    return false;
+                }
+                return true;
+            });
+        };
+
+        this.seamlessLoopState.timer = setInterval(checkSchedule, 500);
     }
 
     stopSeamlessAudioLoop() {
         if (this.seamlessLoopState) {
             this.seamlessLoopState.active = false;
             if (this.seamlessLoopState.timer) {
-                clearTimeout(this.seamlessLoopState.timer);
+                clearInterval(this.seamlessLoopState.timer);
                 this.seamlessLoopState.timer = null;
             }
-            if (this.seamlessLoopState.voiceA) {
-                try { this.seamlessLoopState.voiceA.stop(); } catch(e) {}
-                try { this.seamlessLoopState.voiceA.disconnect(); } catch(e) {}
-                this.seamlessLoopState.voiceA = null;
+            if (Array.isArray(this.seamlessLoopState.activeVoices)) {
+                this.seamlessLoopState.activeVoices.forEach(v => {
+                    try { if (v.src) v.src.stop(); } catch (_) {}
+                    try { if (v.src) v.src.disconnect(); } catch (_) {}
+                    try { if (v.gain) v.gain.disconnect(); } catch (_) {}
+                });
+                this.seamlessLoopState.activeVoices = [];
             }
-            if (this.seamlessLoopState.gainA) {
-                try { this.seamlessLoopState.gainA.disconnect(); } catch(e) {}
-                this.seamlessLoopState.gainA = null;
-            }
-            if (this.seamlessLoopState.voiceB) {
-                try { this.seamlessLoopState.voiceB.stop(); } catch(e) {}
-                try { this.seamlessLoopState.voiceB.disconnect(); } catch(e) {}
-                this.seamlessLoopState.voiceB = null;
-            }
-            if (this.seamlessLoopState.gainB) {
-                try { this.seamlessLoopState.gainB.disconnect(); } catch(e) {}
-                this.seamlessLoopState.gainB = null;
+            if (this.seamlessLoopState.busNode) {
+                try { this.seamlessLoopState.busNode.disconnect(); } catch (_) {}
+                this.seamlessLoopState.busNode = null;
             }
             this.seamlessLoopState = null;
         }
@@ -744,10 +768,52 @@ class TinnitusAudioEngine {
                 try { this.notchFlankGain.disconnect(); } catch(e){}
                 this.notchFlankGain = null;
             }
-        } else if (this.activeNoiseType && this.noiseGain && this.notchOctaves > 0 && this.lastNotchTargets && this.lastNotchTargets.length > 0) {
-            // Live update: re-engage infill seamlessly
+            this.notchFlankBand = null;
+        } else if (this.activeNoiseType && (this.noiseGain || (this.standaloneMediaAudio && !this.standaloneMediaAudio.paused)) && this.lastNotchTargets && this.lastNotchTargets.length > 0) {
+            // Live update: re-engage infill seamlessly with freshest notch targets
             const curVol = (this.noiseGain && this.noiseGain.gain) ? this.noiseGain.gain.value : 0.5;
-            this.startNoise(this.activeNoiseType, curVol, true, this.lastMatchedFreq, this.notchOctaves, this.lastNotchTargets);
+            const targetFreq = this.lastMatchedFreq || this.lastNotchTargets[0] || 6000;
+            this.startNoise(this.activeNoiseType, curVol, true, targetFreq, this.notchOctaves || 0.1667, this.lastNotchTargets);
+        }
+    }
+
+    updateNotchFrequencies(targets, notchWidth) {
+        if (!targets || !Array.isArray(targets)) return;
+        const cleanTargets = targets.map(Number).filter(f => Number.isFinite(f) && f >= 20 && f <= 22000);
+        this.lastNotchTargets = cleanTargets;
+        if (cleanTargets.length > 0) {
+            this.lastMatchedFreq = cleanTargets[0];
+        }
+        const octaves = (typeof notchWidth === 'number' && notchWidth > 0) ? notchWidth : (this.notchOctaves || 0.1667);
+        this.notchOctaves = octaves;
+
+        if (!this.ctx || !this.noiseGain) return;
+
+        const STAGES_PER_TARGET = 3;
+        const totalFiltersNeeded = cleanTargets.length * STAGES_PER_TARGET;
+
+        // If active stages match target count, smoothly glide filter frequencies without audio click/rebuild
+        if (this.noiseFilters && this.noiseFilters.length === totalFiltersNeeded && totalFiltersNeeded > 0) {
+            const baseQ = 1 / (Math.pow(2, octaves / 2) - Math.pow(2, -octaves / 2));
+            let filterIdx = 0;
+            cleanTargets.forEach((freq) => {
+                for (let stage = 0; stage < STAGES_PER_TARGET; stage++) {
+                    const filter = this.noiseFilters[filterIdx];
+                    if (filter && filter.frequency) {
+                        filter.frequency.setTargetAtTime(freq, this.ctx.currentTime, 0.03);
+                        const stageQ = stage === 0 ? baseQ * 0.9 : stage === 1 ? baseQ : baseQ * 1.15;
+                        filter.Q.setTargetAtTime(stageQ, this.ctx.currentTime, 0.03);
+                    }
+                    filterIdx++;
+                }
+            });
+        } else if (this.activeNoiseType && (this.noiseGain || (this.standaloneMediaAudio && !this.standaloneMediaAudio.paused))) {
+            const curVol = (this.noiseGain && this.noiseGain.gain) ? this.noiseGain.gain.value : 0.5;
+            this.startNoise(this.activeNoiseType, curVol, cleanTargets.length > 0, this.lastMatchedFreq, octaves, cleanTargets);
+        }
+
+        if (this.notchFlankBand && this.notchFlankBand.frequency && this.lastMatchedFreq) {
+            this.notchFlankBand.frequency.setTargetAtTime(this.lastMatchedFreq, this.ctx.currentTime, 0.03);
         }
     }
 
@@ -777,28 +843,106 @@ class TinnitusAudioEngine {
 
     playStandaloneMediaAudio(fileUrl, vol) {
         this.stopProceduralNature();
-        if (!this.standaloneMediaAudio) {
-            this.standaloneMediaAudio = new Audio();
-            this.standaloneMediaAudio.loop = true;
+        this.stopStandaloneMediaAudio();
+
+        const rawVol = (typeof vol === 'number' && Number.isFinite(vol)) ? vol : parseFloat(vol) || 0.5;
+        const calibratedVol = Math.max(0, Math.min(1.0, rawVol));
+        if (calibratedVol <= 0.001) return;
+
+        if (!this.standaloneDeckA) this.standaloneDeckA = new Audio();
+        if (!this.standaloneDeckB) this.standaloneDeckB = new Audio();
+
+        const deckA = this.standaloneDeckA;
+        const deckB = this.standaloneDeckB;
+        this.standaloneMediaAudio = deckA;
+
+        let activeDeck = 'A';
+        deckA.src = fileUrl;
+        deckA.loop = false; // Never use native browser loop gap!
+        deckA.volume = calibratedVol;
+
+        const xfadeSec = 4.0;
+        let isCrossfading = false;
+
+        const onTimeUpdate = (curDeck, nextDeck, nextKey) => {
+            if (!this.standaloneLoopActive) return;
+            const dur = curDeck.duration;
+            const curTime = curDeck.currentTime;
+            if (!Number.isFinite(dur) || dur <= xfadeSec) return;
+            const remaining = dur - curTime;
+
+            if (remaining <= xfadeSec && !isCrossfading && remaining > 0.1) {
+                isCrossfading = true;
+                nextDeck.src = fileUrl;
+                nextDeck.currentTime = 0;
+                nextDeck.volume = 0.0001;
+
+                const p = nextDeck.play();
+                if (p && typeof p.then === 'function') {
+                    p.then(() => {
+                        const fadeStart = performance.now();
+                        const fadeDuration = xfadeSec * 1000;
+
+                        const step = (now) => {
+                            if (!this.standaloneLoopActive) return;
+                            const elapsed = now - fadeStart;
+                            const progress = Math.min(1.0, elapsed / fadeDuration);
+                            const masterVol = (this.standaloneMediaAudio && typeof this.standaloneMediaAudio.volume === 'number')
+                                ? this.standaloneMediaAudio.volume
+                                : calibratedVol;
+
+                            const angle = progress * (Math.PI / 2);
+                            nextDeck.volume = Math.max(0, Math.min(1.0, masterVol * Math.sin(angle)));
+                            curDeck.volume = Math.max(0, Math.min(1.0, masterVol * Math.cos(angle)));
+
+                            if (progress < 1.0) {
+                                requestAnimationFrame(step);
+                            } else {
+                                curDeck.pause();
+                                curDeck.currentTime = 0;
+                                activeDeck = nextKey;
+                                this.standaloneMediaAudio = nextDeck;
+                                isCrossfading = false;
+                            }
+                        };
+                        requestAnimationFrame(step);
+                    }).catch(() => {
+                        isCrossfading = false;
+                    });
+                }
+            }
+        };
+
+        this.standaloneLoopActive = true;
+        this._deckATimeUpdate = () => { if (activeDeck === 'A') onTimeUpdate(deckA, deckB, 'B'); };
+        this._deckBTimeUpdate = () => { if (activeDeck === 'B') onTimeUpdate(deckB, deckA, 'A'); };
+
+        deckA.addEventListener('timeupdate', this._deckATimeUpdate);
+        deckB.addEventListener('timeupdate', this._deckBTimeUpdate);
+
+        const p = deckA.play();
+        if (p && typeof p.then === 'function') {
+            p.then(() => {
+                this.stopProceduralNature();
+            }).catch(e => {
+                console.warn("Standalone media playback blocked, running procedural nature bed:", e);
+                this.startProceduralNature(this.activeNoiseType);
+            });
         }
-        try {
-            if (this.standaloneMediaAudio.src !== fileUrl) {
-                this.standaloneMediaAudio.src = fileUrl;
-            }
-            this.standaloneMediaAudio.loop = true;
-            this.standaloneMediaAudio.volume = Math.max(0, Math.min(1, Number(vol) || 0.5));
-            const p = this.standaloneMediaAudio.play();
-            if (p && typeof p.then === 'function') {
-                p.then(() => {
-                    this.stopProceduralNature();
-                }).catch(e => {
-                    console.warn("Standalone media playback blocked, running procedural nature bed:", e);
-                    this.startProceduralNature(this.activeNoiseType);
-                });
-            }
-        } catch (e) {
-            console.warn("Could not start standalone media audio:", e);
-            this.startProceduralNature(this.activeNoiseType);
+    }
+
+    stopStandaloneMediaAudio() {
+        this.standaloneLoopActive = false;
+        if (this.standaloneDeckA) {
+            try { this.standaloneDeckA.pause(); this.standaloneDeckA.currentTime = 0; } catch (_) {}
+            if (this._deckATimeUpdate) this.standaloneDeckA.removeEventListener('timeupdate', this._deckATimeUpdate);
+        }
+        if (this.standaloneDeckB) {
+            try { this.standaloneDeckB.pause(); this.standaloneDeckB.currentTime = 0; } catch (_) {}
+            if (this._deckBTimeUpdate) this.standaloneDeckB.removeEventListener('timeupdate', this._deckBTimeUpdate);
+        }
+        if (this.standaloneMediaAudio) {
+            try { this.standaloneMediaAudio.pause(); this.standaloneMediaAudio.currentTime = 0; } catch (_) {}
         }
     }
 
@@ -1147,15 +1291,63 @@ class TinnitusAudioEngine {
         try {
             const convolver = this.ctx.createConvolver();
             const rate = this.ctx.sampleRate;
-            const length = Math.floor(rate * 1.4);
+            // 2.2 second rich acoustic room & spatial diffusion response
+            const length = Math.floor(rate * 2.2);
             const impulse = this.ctx.createBuffer(2, length, rate);
             const left = impulse.getChannelData(0);
             const right = impulse.getChannelData(1);
+
+            // 1. Spatially-rich discrete early reflection taps (combines room dimensions + stereo widening)
+            const earlyTapsL = [
+                { delaySec: 0.017, gain: 0.62 },
+                { delaySec: 0.034, gain: -0.52 },
+                { delaySec: 0.057, gain: 0.44 },
+                { delaySec: 0.083, gain: -0.38 },
+                { delaySec: 0.114, gain: 0.32 },
+                { delaySec: 0.151, gain: -0.26 },
+                { delaySec: 0.194, gain: 0.20 }
+            ];
+            const earlyTapsR = [
+                { delaySec: 0.021, gain: -0.58 },
+                { delaySec: 0.041, gain: 0.49 },
+                { delaySec: 0.065, gain: -0.42 },
+                { delaySec: 0.095, gain: 0.35 },
+                { delaySec: 0.129, gain: -0.29 },
+                { delaySec: 0.168, gain: 0.23 },
+                { delaySec: 0.212, gain: -0.18 }
+            ];
+
+            // 2. Synthesize dense diffused acoustic tail with frequency-dependent air absorption
+            let lpL = 0;
+            let lpR = 0;
             for (let i = 0; i < length; i++) {
-                const decay = Math.exp(-i / (rate * 0.32));
-                left[i] = (Math.random() * 2 - 1) * decay;
-                right[i] = (Math.random() * 2 - 1) * decay;
+                const t = i / rate;
+                // Decay envelope (approx 1.8s T60)
+                const env = Math.exp(-t * 2.4);
+
+                // Damping factor simulates progressive high-frequency wall/air absorption
+                const damp = Math.max(0.12, 0.75 - (t * 0.38));
+
+                const noiseL = (Math.random() * 2 - 1);
+                const noiseR = (Math.random() * 2 - 1);
+
+                lpL = lpL * (1 - damp) + noiseL * damp;
+                lpR = lpR * (1 - damp) + noiseR * damp;
+
+                left[i] = lpL * env * 0.85;
+                right[i] = lpR * env * 0.85;
             }
+
+            // Inject early reflections into the impulse
+            earlyTapsL.forEach(tap => {
+                const idx = Math.floor(tap.delaySec * rate);
+                if (idx < length) left[idx] += tap.gain;
+            });
+            earlyTapsR.forEach(tap => {
+                const idx = Math.floor(tap.delaySec * rate);
+                if (idx < length) right[idx] += tap.gain;
+            });
+
             convolver.buffer = impulse;
             this.reverbNode = convolver;
             this.reverbGain = this.ctx.createGain();
@@ -1177,7 +1369,11 @@ class TinnitusAudioEngine {
             try { this.noiseChainEnd.connect(rev); } catch(_) {}
         }
         if (this.reverbGain) {
-            this.reverbGain.gain.setTargetAtTime(val * 0.65, this.ctx.currentTime, 0.04);
+            const targetGain = val <= 0.001 ? 0 : Math.min(0.95, val * 0.95);
+            try {
+                this.reverbGain.gain.cancelScheduledValues(this.ctx.currentTime);
+                this.reverbGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.03);
+            } catch (_) {}
         }
     }
 
@@ -1422,10 +1618,22 @@ class TinnitusAudioEngine {
 
         this.noiseFallbackSettings = null;
         const soundscapeGainFactor = (typeof SOUNDSCAPE_GAIN_FACTORS !== 'undefined' && SOUNDSCAPE_GAIN_FACTORS[type]) ? SOUNDSCAPE_GAIN_FACTORS[type] : 1.0;
-        const calibratedVol = Math.max(0, Math.min(1.0, (Number(vol) || 0.5) * soundscapeGainFactor));
-        this.noiseGain.gain.setTargetAtTime(calibratedVol, this.ctx.currentTime, 0.04);
-        if (this.standaloneMediaAudio && !this.standaloneMediaAudio.paused) {
-            this.standaloneMediaAudio.volume = Math.max(0, Math.min(1, Number(calibratedVol) || 0.5));
+        const rawVol = (typeof vol === 'number' && Number.isFinite(vol)) ? Math.max(0, Math.min(1.0, vol)) : Math.max(0, Math.min(1.0, parseFloat(vol) || 0));
+        const calibratedVol = rawVol <= 0.001 ? 0 : Math.max(0, Math.min(1.0, rawVol * soundscapeGainFactor));
+        if (calibratedVol === 0) {
+            this.noiseGain.gain.cancelScheduledValues(this.ctx.currentTime);
+            this.noiseGain.gain.setValueAtTime(0, this.ctx.currentTime);
+        } else {
+            this.noiseGain.gain.setTargetAtTime(calibratedVol, this.ctx.currentTime, 0.04);
+        }
+        if (this.standaloneMediaAudio) {
+            this.standaloneMediaAudio.volume = Math.max(0, Math.min(1.0, calibratedVol));
+        }
+        if (this.standaloneDeckA) {
+            this.standaloneDeckA.volume = Math.max(0, Math.min(1.0, calibratedVol));
+        }
+        if (this.standaloneDeckB) {
+            this.standaloneDeckB.volume = Math.max(0, Math.min(1.0, calibratedVol));
         }
 
         // Clean up previous notch flanking presence node
@@ -1466,13 +1674,15 @@ class TinnitusAudioEngine {
                 flankSrc.buffer = flankBuf;
                 flankSrc.loop = true;
 
+                // Wide, gentle high-frequency presence filter (Q = 0.65, ~1.5 octaves)
+                // Eliminates resonant sideband peaks and prevents the hollow "saddle" valley / secondary notch artifact
                 const flankBand = this.ctx.createBiquadFilter();
                 flankBand.type = "bandpass";
                 flankBand.frequency.setValueAtTime(matchedFreq, this.ctx.currentTime);
-                flankBand.Q.setValueAtTime(2.8, this.ctx.currentTime);
+                flankBand.Q.setValueAtTime(0.65, this.ctx.currentTime);
 
                 this.notchFlankGain = this.ctx.createGain();
-                const infillGain = Math.max(0.06, Math.min(0.20, calibratedVol * 0.35));
+                const infillGain = calibratedVol <= 0.001 ? 0 : Math.max(0.02, Math.min(0.18, calibratedVol * 0.30));
                 this.notchFlankGain.gain.setValueAtTime(infillGain, this.ctx.currentTime);
 
                 flankSrc.connect(flankBand);
@@ -1480,6 +1690,7 @@ class TinnitusAudioEngine {
                 this.notchFlankGain.connect(this.noiseGain);
                 flankSrc.start(this.ctx.currentTime);
                 this.notchFlankSource = flankSrc;
+                this.notchFlankBand = flankBand;
             } catch (_) {}
         }
 
@@ -1594,14 +1805,17 @@ class TinnitusAudioEngine {
         chainEnd.connect(this.noiseSubmaster || this.masterVolume);
         this.noiseChainEnd = chainEnd;
 
-        if (effects.reverb !== undefined && Number(effects.reverb) > 0) {
-            const revNode = this.getOrCreateReverbNode();
-            if (revNode && this.reverbGain) {
-                chainEnd.connect(revNode);
-                this.reverbGain.gain.setTargetAtTime(Math.min(0.65, Number(effects.reverb) * 0.5), this.ctx.currentTime, 0.05);
-            }
-        } else if (this.reverbGain) {
-            this.reverbGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04);
+        const revNode = this.getOrCreateReverbNode();
+        if (revNode) {
+            try { chainEnd.connect(revNode); } catch (_) {}
+        }
+        if (this.reverbGain) {
+            const revAmount = (effects.reverb !== undefined) ? Number(effects.reverb) : (document.getElementById('noiseReverbSlider') ? parseFloat(document.getElementById('noiseReverbSlider').value) || 0 : 0);
+            const targetGain = revAmount <= 0.001 ? 0 : Math.min(0.95, revAmount * 0.95);
+            try {
+                this.reverbGain.gain.cancelScheduledValues(this.ctx.currentTime);
+                this.reverbGain.gain.setValueAtTime(targetGain, this.ctx.currentTime);
+            } catch (_) {}
         }
 
         this.updateMediaSession(
@@ -1622,6 +1836,7 @@ class TinnitusAudioEngine {
     stopNoise(fadeMs = 60) {
         this.noiseFallbackSettings = null;
         this.stopSeamlessAudioLoop();
+        this.stopStandaloneMediaAudio();
         if (this.standaloneMediaAudio) {
             try { this.standaloneMediaAudio.pause(); } catch(e) {}
             this.standaloneMediaAudio.currentTime = 0;
@@ -2260,30 +2475,26 @@ class TinnitusAudioEngine {
     }
 
     computeCRSweepEndpoints(innerFreq, outerFreq, sweepDirection) {
+        const minF = Math.min(innerFreq, outerFreq);
+        const maxF = Math.max(innerFreq, outerFreq);
+        // True log-uniform random sample across the full designated stimulation range
+        const sampleRandomFreq = () => minF * Math.pow(maxF / minF, 0.04 + Math.random() * 0.92);
+
         let startFreq, endFreq;
-        if (sweepDirection === "straight") {
-            const r = 0.2 + Math.random() * 0.6;
-            const steady = outerFreq + r * (innerFreq - outerFreq);
-            startFreq = steady;
-            endFreq = steady;
-        } else if (sweepDirection === "toward" || sweepDirection === "toward-pitch" || sweepDirection === "toward-notch") {
-            // Toward: starts away from line (outerFreq) and moves toward line (innerFreq)
-            // Lower flank: sweeps up from lower value to pitch value
-            // Upper flank: sweeps down from higher value to pitch value
-            startFreq = outerFreq;
+        if (sweepDirection === "toward" || sweepDirection === "toward-pitch" || sweepDirection === "toward-notch") {
+            // Sweeps inward from a randomized position in the outer flank toward the pitch / notch edge
+            startFreq = sampleRandomFreq();
             endFreq = innerFreq;
         } else if (sweepDirection === "away" || sweepDirection === "away-pitch" || sweepDirection === "away-notch") {
-            // Away: starts near line (innerFreq) and moves away from line (outerFreq)
-            // Lower flank: sweeps down from pitch value to lower value
-            // Upper flank: sweeps up from pitch value to higher value
+            // Sweeps outward from near the pitch / notch edge toward a randomized position in the flank
             startFreq = innerFreq;
-            endFreq = outerFreq;
+            endFreq = sampleRandomFreq();
         } else {
-            // Random: strictly within flank bounds
-            const r1 = 0.05 + Math.random() * 0.9;
-            const r2 = 0.05 + Math.random() * 0.9;
-            startFreq = outerFreq + r1 * (innerFreq - outerFreq);
-            endFreq = outerFreq + r2 * (innerFreq - outerFreq);
+            // Default: Steady discrete pitch within the prescribed octave range (inside or outside of notch)
+            // Steady tone is the clinical gold standard for CR therapy (covers both "straight" and "random" points)
+            const f = sampleRandomFreq();
+            startFreq = f;
+            endFreq = f;
         }
         return { startFreq, endFreq };
     }
@@ -2346,8 +2557,25 @@ class TinnitusAudioEngine {
         this.crRangeOctaves = crOctaves;
         this.crRangePercent = crOctaves === 0.5 ? 41.4 : Math.round((Math.pow(2, crOctaves) - 1) * 100);
 
-        this.crVolume = Math.max(0, Math.min(1, Number(vol) || 0));
+        this.crVolume = Math.max(0, Math.min(1, (typeof vol === 'number' && Number.isFinite(vol)) ? vol : parseFloat(vol) || 0));
+        if (this.crOscs && Array.isArray(this.crOscs) && this.crOscs.length > 0 && this.ctx && this.ctx.state === "running") {
+            const now = this.ctx.currentTime;
+            const liveVoiceLevel = this.crVolume <= 0.001 ? 0 : Math.max(0.02, (this.crVolume * 0.35) / Math.sqrt(Math.max(1, this.crVoiceCount || 1)));
+            this.crOscs.forEach(({ gain }) => {
+                try {
+                    gain.gain.cancelScheduledValues(now);
+                    if (liveVoiceLevel === 0) {
+                        gain.gain.setValueAtTime(0, now);
+                    } else {
+                        gain.gain.setTargetAtTime(liveVoiceLevel, now, 0.02);
+                    }
+                } catch (_) {}
+            });
+        }
+        const prevVoiceCount = this.crVoiceCount;
         this.crVoiceCount = Math.max(1, Math.min(3, Math.round(Number(options.voiceCount) || 1)));
+        const voiceCountChanged = (typeof prevVoiceCount === 'number' && prevVoiceCount !== this.crVoiceCount);
+
         const validSweeps = ["straight", "random", "toward", "away", "toward-pitch", "away-pitch", "toward-notch", "away-notch"];
         this.crSweepDirection = validSweeps.includes(options.sweepDirection)
             ? options.sweepDirection
@@ -2369,6 +2597,21 @@ class TinnitusAudioEngine {
 
         if (!this.crVoiceTimers) this.crVoiceTimers = [null, null, null];
 
+        // If voice count changed live while running, smoothly stop active oscillators and hot-reload immediately
+        if (voiceCountChanged && this.isStarted && this.ctx && this.ctx.state === "running") {
+            if (this.crOscs && this.crOscs.length > 0) {
+                const now = this.ctx.currentTime;
+                this.crOscs.forEach(({ osc, gain }) => {
+                    try {
+                        gain.gain.cancelScheduledValues(now);
+                        gain.gain.linearRampToValueAtTime(0, now + 0.02);
+                        osc.stop(now + 0.025);
+                    } catch (_) {}
+                });
+                this.crOscs = [];
+            }
+        }
+
         if (this.crDurationMode === "random") {
             // Cancel fixed interval if active
             if (this.crInterval) {
@@ -2382,13 +2625,11 @@ class TinnitusAudioEngine {
                     this.crVoiceTimers[s] = null;
                 }
             }
-            // Launch independent asynchronous timer loop for each voice slot
-            const isAnyVoiceRunning = this.crVoiceTimers.slice(0, this.crVoiceCount).some(t => t !== null) ||
-                (this.crOscs && this.crOscs.length > 0 && prevMode === "random");
-            if (!isAnyVoiceRunning || prevMode !== "random") {
-                for (let s = 0; s < this.crVoiceCount; s++) {
+            // Launch independent asynchronous timer loop for each active voice slot
+            for (let s = 0; s < this.crVoiceCount; s++) {
+                if (!this.crVoiceTimers[s] || voiceCountChanged || prevMode !== "random") {
                     if (this.crVoiceTimers[s]) clearTimeout(this.crVoiceTimers[s]);
-                    const staggerMs = s * 220; // gentle initial stagger so voices do not sound in sync
+                    const staggerMs = s * 160; // gentle initial stagger so voices do not sound in sync
                     this.crVoiceTimers[s] = setTimeout(() => {
                         this.crVoiceTimers[s] = null;
                         this.playCRVoiceSlot(s);
@@ -2403,7 +2644,11 @@ class TinnitusAudioEngine {
                     this.crVoiceTimers[s] = null;
                 }
             }
-            if (!this.crInterval) {
+            if (!this.crInterval || voiceCountChanged) {
+                if (this.crInterval) {
+                    clearTimeout(this.crInterval);
+                    this.crInterval = null;
+                }
                 this.crNextStartTime = this.ctx.currentTime + 0.02;
                 this.playNextCRTone();
             }
@@ -2421,10 +2666,8 @@ class TinnitusAudioEngine {
         const targetFreq = this.crFrequencies[targetIdx];
         this.crSlotTargetSteps[slotIndex] = (targetIdx + 1) % numTargets;
 
-        // Select flank (alternating lower/upper for balance)
-        if (!this.crSlotFlankSteps) this.crSlotFlankSteps = [0, 1, 0];
-        const isAbove = (this.crSlotFlankSteps[slotIndex] % 2 === 1);
-        this.crSlotFlankSteps[slotIndex] = (this.crSlotFlankSteps[slotIndex] + 1) % 4;
+        // Stochastic flank selection across lower and upper stimulation bands
+        const isAbove = Math.random() < 0.5;
 
         const allPitches = [...new Set(this.crFrequencies)].sort((a, b) => a - b);
         const bounds = this.computeCRFlankBounds(targetFreq, isAbove, this.crRangeOctaves, this.crNotchOctaves, allPitches, this.crNotchPlacement);
@@ -2437,7 +2680,8 @@ class TinnitusAudioEngine {
 
         const now = this.ctx.currentTime;
         const startAt = now + 0.01;
-        const voiceLevel = Math.max(0.08, (this.crVolume * 0.35) / Math.sqrt(this.crVoiceCount));
+        const rawCrVol = (typeof this.crVolume === 'number' && Number.isFinite(this.crVolume)) ? Math.max(0, Math.min(1.0, this.crVolume)) : 0;
+        const voiceLevel = rawCrVol <= 0.001 ? 0 : Math.max(0.02, (rawCrVol * 0.35) / Math.sqrt(this.crVoiceCount));
 
         const osc = this.ctx.createOscillator();
         const gain = this.ctx.createGain();
@@ -2534,7 +2778,7 @@ class TinnitusAudioEngine {
             let chosenEnd = 0;
 
             const prevVoicesForThisTarget = scheduledVoices.filter(v => Math.round(v.targetFreq) === Math.round(targetFreq)).length;
-            const isAbove = ((this.crFlankStep + prevVoicesForThisTarget) % 2 === 1);
+            const isAbove = (voiceIdx === 0) ? (Math.random() < 0.5) : !scheduledVoices[voiceIdx - 1]?.isAbove;
             const flankVoiceIndex = Math.floor(prevVoicesForThisTarget / 2);
 
             const bounds = this.computeCRFlankBounds(targetFreq, isAbove, this.crRangeOctaves, this.crNotchOctaves, allPitches, this.crNotchPlacement);
@@ -2550,10 +2794,7 @@ class TinnitusAudioEngine {
             }
 
             for (let attempt = 0; attempt < 32; attempt++) {
-                const attemptJitter = attempt > 0 ? (Math.random() * 0.1 - 0.05) : 0;
-                const curOuter = vOuter + attemptJitter * (vInner - vOuter);
-                const curInner = vInner - attemptJitter * (vInner - vOuter);
-                const endpoints = this.computeCRSweepEndpoints(curInner, curOuter, this.crSweepDirection);
+                const endpoints = this.computeCRSweepEndpoints(vInner, vOuter, this.crSweepDirection);
 
                 const isConflicting = scheduledVoices.some(voice =>
                     !areTonesFarEnoughApart(endpoints.startFreq, endpoints.endFreq, voice.startFrequency, voice.endFrequency)
@@ -2570,6 +2811,7 @@ class TinnitusAudioEngine {
             if (foundSafeTone) {
                 scheduledVoices.push({
                     targetFreq,
+                    isAbove,
                     startFrequency: chosenStart,
                     endFrequency: chosenEnd,
                     voiceDuration: duration,
@@ -2579,27 +2821,26 @@ class TinnitusAudioEngine {
             }
         }
 
-        this.crFlankStep = (this.crFlankStep + 1) % 4;
-
         if (scheduledVoices.length === 0) {
             const targetFreq = candidateBases[0] || this.crFrequencies[0] || 4000;
-            const isAbove = (this.crFlankStep % 2 === 1);
+            const isAbove = Math.random() < 0.5;
             const bounds = this.computeCRFlankBounds(targetFreq, isAbove, this.crRangeOctaves, this.crNotchOctaves, allPitches, this.crNotchPlacement);
             const endpoints = this.computeCRSweepEndpoints(bounds.innerFreq, bounds.outerFreq, this.crSweepDirection);
             scheduledVoices.push({
                 targetFreq,
+                isAbove,
                 startFrequency: endpoints.startFreq,
                 endFrequency: endpoints.endFreq,
                 voiceDuration: duration,
                 voiceAttack: Math.min(0.04, duration * 0.15),
                 voiceRelease: Math.min(0.05, duration * 0.15)
             });
-            this.crFlankStep = (this.crFlankStep + 1) % 4;
         }
 
         const now = this.ctx.currentTime;
         const startAt = Math.max(this.crNextStartTime ?? now, now + 0.01);
-        const voiceLevel = Math.max(0.08, (this.crVolume * 0.35) / Math.sqrt(scheduledVoices.length));
+        const rawCrVol = (typeof this.crVolume === 'number' && Number.isFinite(this.crVolume)) ? Math.max(0, Math.min(1.0, this.crVolume)) : 0;
+        const voiceLevel = rawCrVol <= 0.001 ? 0 : Math.max(0.02, (rawCrVol * 0.35) / Math.sqrt(scheduledVoices.length));
         const activeFrequencies = [];
 
         scheduledVoices.forEach(voice => {
