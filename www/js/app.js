@@ -1583,15 +1583,21 @@ function drawSpectrumAnalyzer() {
         }
 
         const normalizeSpectrumLevel = (rawLevel, freq, nq) => {
-            if (rawLevel <= 1 || freq >= nq) return 0;
-            // Perceptual acoustic tilt: high frequencies in nature naturally have lower electrical voltage;
-            // gentle +4dB boost across 400-8000 Hz reveals authentic raindrops, surf hiss, and wind whispers
-            const tilt = 1.0 + Math.min(1.4, Math.max(0, (freq - 400) / 4500) * 0.95);
-            const boosted = rawLevel * tilt;
-            // Perceptual square-root normalization:
-            // Lifts quiet natural acoustic beds (raw 8-30) into vivid teal activity (0.18-0.34) without Infill,
-            // while preserving peak headroom for therapy tones and active notches
-            const norm = Math.sqrt(Math.min(255, boosted) / 255);
+            if (rawLevel <= 2 || freq >= nq) return 0;
+            // 1. Acoustic low-end compensation: sub-bass rumble (< 500 Hz, e.g. rolling thunder, ocean surge)
+            // has disproportionately massive voltage that blows out visualizers; gentle attenuation preserves natural thunder dynamics
+            const lowScale = freq < 500 ? (0.62 + 0.38 * (freq / 500)) : 1.0;
+            // 2. High-frequency acoustic air lift: nature recordings naturally roll off at -6 dB/octave above 1.5 kHz;
+            // this lifts fine rain sizzle and wind air so it remains visible without dropping off a cliff
+            const highTilt = freq > 1000 ? (1.0 + Math.min(1.35, ((freq - 1000) / 4500) * 1.1)) : 1.0;
+            const scaled = rawLevel * lowScale * highTilt;
+            const x = scaled / 255;
+            // 3. Balanced perceptual curve:
+            // - Quiet ambient sounds (raw 8-25) sit gently at 0.14-0.26 (deep oceanic teal, calming and organic)
+            // - Normal soundscapes (raw 40-100) sit comfortably at 0.28-0.45 (oceanic teal to soft electric cyan waves, NOT yellow!)
+            // - Heavy thunder swells & surf peaks (raw 140-190) reach 0.58-0.75 (electric cyan to soft emerald)
+            // - Pure matched therapy tones & CR pulses (raw 220+) reach 0.82-1.0 (warm golden amber)
+            const norm = Math.pow(x, 0.78) / (1 + 0.12 * Math.pow(x, 1.4));
             return Math.max(0, Math.min(1, norm));
         };
 
@@ -1777,36 +1783,36 @@ function drawSpectrumAnalyzer() {
                 const normalizedLevel = normalizeSpectrumLevel(level, frequency, nyquist);
                 const intensity = normalizedLevel;
 
-                // High-contrast, balanced scientific spectrogram heatmap palette:
-                // 0.00-0.08: Deep obsidian black (#02060d) -> Carved notch / silence
-                // 0.08-0.34: Oceanic deep teal -> Natural soundscape presence (rain, surf, wind)
-                // 0.34-0.65: Vibrant electric cyan -> Active acoustic relief spectrum & infill
-                // 0.65-0.85: Bright lime / emerald green -> Prominent harmonics
-                // 0.85-1.00: Warm golden amber -> Peak therapeutic energy
+                // Balanced scientific spectrogram heatmap palette:
+                // 0.00-0.07: Deep obsidian black (#02060d) -> Carved notch void / silence
+                // 0.07-0.34: Oceanic deep teal -> Natural soundscapes (rain, surf, forest breeze)
+                // 0.34-0.62: Electric cyan -> Active acoustic presence & soundscape waves
+                // 0.62-0.82: Emerald green -> Strong natural swells & harmonics
+                // 0.82-1.00: Warm golden amber -> Peak therapy tones (Tone 1, CR pulses)
                 let red, green, blue;
-                if (intensity < 0.08) {
-                    const mix = intensity / 0.08;
+                if (intensity < 0.07) {
+                    const mix = intensity / 0.07;
                     red = Math.round(2 + mix * 4);
                     green = Math.round(6 + mix * 14);
                     blue = Math.round(13 + mix * 25);
                 } else if (intensity < 0.34) {
-                    const mix = (intensity - 0.08) / 0.26;
+                    const mix = (intensity - 0.07) / 0.27;
                     red = Math.round(6 * (1 - mix));
                     green = Math.round(20 + mix * 105);
                     blue = Math.round(38 + mix * 115);
-                } else if (intensity < 0.65) {
-                    const mix = (intensity - 0.34) / 0.31;
-                    red = Math.round(mix * 20);
+                } else if (intensity < 0.62) {
+                    const mix = (intensity - 0.34) / 0.28;
+                    red = Math.round(mix * 18);
                     green = Math.round(125 + mix * 115);
                     blue = Math.round(153 + mix * 102);
-                } else if (intensity < 0.85) {
-                    const mix = (intensity - 0.65) / 0.20;
-                    red = Math.round(20 + mix * 180);
+                } else if (intensity < 0.82) {
+                    const mix = (intensity - 0.62) / 0.20;
+                    red = Math.round(18 + mix * 180);
                     green = Math.round(240 - mix * 50);
                     blue = Math.round(255 * (1 - mix * 0.9));
                 } else {
-                    const mix = (intensity - 0.85) / 0.15;
-                    red = Math.round(200 + mix * 50);
+                    const mix = (intensity - 0.82) / 0.18;
+                    red = Math.round(198 + mix * 52);
                     green = Math.round(190 - mix * 30);
                     blue = Math.round(25 * (1 - mix));
                 }
@@ -5542,7 +5548,8 @@ function updateTherapyMix() {
             swellEndBpm: parseFloat(document.getElementById('breathSweepEnd')?.value || 6),
             swellDurationMin: parseFloat(document.getElementById('breathSweepDuration')?.value || 10),
             dusk: (isPro || isOneClickActive) && Boolean(document.getElementById('effectDuskWarmth')?.checked),
-            reverb: parseFloat(document.getElementById('noiseReverbSlider')?.value || 0.2),
+            reverb: document.getElementById('noiseReverbSlider') ? parseFloat(document.getElementById('noiseReverbSlider').value) : 0,
+            tone: document.getElementById('noiseToneSlider') ? parseFloat(document.getElementById('noiseToneSlider').value) : 0.5,
             gammaDepth: parseFloat(document.getElementById('gammaDepthSelect')?.value || 0.85)
         };
 
@@ -5830,11 +5837,40 @@ function updateTopStatusChips() {
     }
 }
 
+function updateNoiseReverbLabel(val) {
+    const lbl = document.getElementById('noiseReverbLabel');
+    if (!lbl) return;
+    const pct = Math.round(val * 100);
+    if (pct === 0) lbl.textContent = 'Dry (0%)';
+    else if (pct < 35) lbl.textContent = `Subtle (${pct}%)`;
+    else if (pct < 70) lbl.textContent = `Cozy Room (${pct}%)`;
+    else lbl.textContent = `Open Space (${pct}%)`;
+}
+
+function updateNoiseToneLabel(val) {
+    const lbl = document.getElementById('noiseToneLabel');
+    if (!lbl) return;
+    const pct = Math.round(val * 100);
+    if (pct === 50) lbl.textContent = 'Balanced (50%)';
+    else if (pct < 50) lbl.textContent = `Warm (${pct}%)`;
+    else lbl.textContent = `Crisp (${pct}%)`;
+}
+
 // Live listener for Acoustic Space & Room Diffusion slider
 document.getElementById('noiseReverbSlider')?.addEventListener('input', (e) => {
-    const val = parseFloat(e.target.value || 0.2);
+    const val = parseFloat(e.target.value ?? 0);
+    updateNoiseReverbLabel(val);
     if (audio.isStarted && audio.setNoiseReverb) {
         audio.setNoiseReverb(val);
+    }
+});
+
+// Live listener for Tone Brightness slider
+document.getElementById('noiseToneSlider')?.addEventListener('input', (e) => {
+    const val = parseFloat(e.target.value ?? 0.5);
+    updateNoiseToneLabel(val);
+    if (audio.isStarted && audio.setNoiseTone) {
+        audio.setNoiseTone(val);
     }
 });
 
@@ -11338,6 +11374,7 @@ function updateSuiteButtonsUI() {
         {
             toggleId: 'masterNoiseToggle',
             btnId: 'btnToggleNoise',
+            cardId: 'moduleCardNoise',
             lightId: 'lightNoise',
             badgeId: 'badgeNoise',
             hintId: 'hintNoise'
@@ -11345,6 +11382,7 @@ function updateSuiteButtonsUI() {
         {
             toggleId: 'masterTherapyToggle',
             btnId: 'btnToggleCR',
+            cardId: 'moduleCardCR',
             lightId: 'lightCR',
             badgeId: 'badgeCR',
             hintId: 'hintCR'
@@ -11352,6 +11390,7 @@ function updateSuiteButtonsUI() {
         {
             toggleId: 'masterBinauralToggle',
             btnId: 'btnToggleBinaural',
+            cardId: 'moduleCardBinaural',
             lightId: 'lightBinaural',
             badgeId: 'badgeBinaural',
             hintId: 'hintBinaural'
@@ -11362,6 +11401,7 @@ function updateSuiteButtonsUI() {
         const toggle = document.getElementById(cfg.toggleId);
         const isOn = toggle ? toggle.checked : false;
         const btn = document.getElementById(cfg.btnId);
+        const card = document.getElementById(cfg.cardId);
         const light = document.getElementById(cfg.lightId);
         const badge = document.getElementById(cfg.badgeId);
         const hint = document.getElementById(cfg.hintId);
@@ -11369,6 +11409,9 @@ function updateSuiteButtonsUI() {
         if (btn) {
             btn.classList.toggle('active', isOn);
             btn.setAttribute('aria-checked', isOn ? 'true' : 'false');
+        }
+        if (card) {
+            card.classList.toggle('active', isOn);
         }
         if (light) {
             light.classList.toggle('on', isOn);

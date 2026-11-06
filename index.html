@@ -1363,33 +1363,36 @@
             </button>
         </div>
         <div class="view-card-panel" id="therapyCard">
-            <div class="suite-modules-interactive-grid">
-                <!-- Column 1 (Left): Masking Noise & Music -->
-                <div class="suite-module-column" id="moduleCardNoise">
-                    <button type="button" class="suite-module-card-btn" id="btnToggleNoise" role="switch" aria-checked="false" title="Click to turn Masking Noise ON or OFF">
-                        <div class="suite-card-top-row">
-                            <span class="suite-indicator-led" id="lightNoise"></span>
-                            <span class="suite-status-pill" id="badgeNoise">OFF</span>
-                        </div>
-                        <div class="suite-card-icon-frame">
-                            <img src="assets/icons/masking_noise.png" alt="Masking Noise" class="suite-card-icon-img">
-                        </div>
-                        <div class="suite-card-title">Masking Noise &amp; Music</div>
-                        <div class="suite-card-desc">Broadband soothing sound that gently blankets your ringing</div>
-                        <div class="suite-card-hint">Tap to Turn <span class="hint-action" id="hintNoise">ON</span></div>
-                        <input type="checkbox" id="masterNoiseToggle" class="sr-only" aria-label="Toggle Masking Noise">
-                    </button>
-                    <!-- Aligned Controls Underneath Button -->
-                    <div class="suite-module-controls">
-                        <button type="button" class="suite-tune-btn" data-nav="viewNoise" title="Open parameters for Masking Noise and Notch filters">
+            <div class="suite-rack-container">
+                <!-- Rack Strip 1: Masking Noise & Music -->
+                <div class="suite-rack-strip suite-module-column" id="moduleCardNoise">
+                    <div class="rack-strip-top">
+                        <button type="button" class="suite-module-card-btn rack-strip-toggle-btn" id="btnToggleNoise" role="switch" aria-checked="false" title="Click to turn Masking Noise ON or OFF">
+                            <div class="rack-strip-icon-box">
+                                <img src="assets/icons/masking_noise.png" alt="Masking Noise" class="rack-strip-icon-img">
+                                <span class="suite-indicator-led" id="lightNoise"></span>
+                            </div>
+                            <div class="rack-strip-info">
+                                <div class="rack-strip-title-row">
+                                    <span class="rack-strip-title">Masking Noise &amp; Music</span>
+                                    <span class="suite-status-pill" id="badgeNoise">OFF</span>
+                                </div>
+                                <div class="rack-strip-desc">Broadband soothing sound that gently blankets your ringing</div>
+                            </div>
+                            <input type="checkbox" id="masterNoiseToggle" class="sr-only" aria-label="Toggle Masking Noise">
+                            <span class="sr-only hint-action" id="hintNoise">ON</span>
+                        </button>
+                        <button type="button" class="suite-tune-btn rack-tune-btn" data-nav="viewNoise" title="Open parameters for Masking Noise and Notch filters">
                             <span>Settings &rarr;</span>
                         </button>
-                        <div class="suite-volume-row">
+                    </div>
+                    <div class="rack-strip-controls suite-module-controls">
+                        <div class="rack-strip-slider-wrap">
                             <span class="vol-label-tag">Vol</span>
                             <input type="range" id="noiseVolumeSlider" min="0" max="1" step="0.01" value="0.5" aria-label="Noise Volume">
                             <span id="noiseVolLabel" class="vol-num-pill">50%</span>
                         </div>
-                        <div class="module-output-meter-row">
+                        <div class="module-output-meter-row rack-meter-row">
                             <span class="output-meter-label">OUT</span>
                             <div class="output-meter-track">
                                 <div class="output-meter-fill" id="meterFillNoise" style="width: 0%;"></div>
@@ -1399,32 +1402,35 @@
                     </div>
                 </div>
 
-                <!-- Column 2 (Middle): Acoustic CR Neuromodulation -->
-                <div class="suite-module-column" id="moduleCardCR">
-                    <button type="button" class="suite-module-card-btn" id="btnToggleCR" role="switch" aria-checked="false" title="Click to turn Acoustic CR ON or OFF">
-                        <div class="suite-card-top-row">
-                            <span class="suite-indicator-led" id="lightCR"></span>
-                            <span class="suite-status-pill" id="badgeCR">OFF</span>
-                        </div>
-                        <div class="suite-card-icon-frame">
-                            <img src="assets/icons/acoustic_cr.png" alt="Acoustic CR" class="suite-card-icon-img">
-                        </div>
-                        <div class="suite-card-title">Acoustic CR Therapy</div>
-                        <div class="suite-card-desc">Targeted tones that desynchronize auditory neural firing</div>
-                        <div class="suite-card-hint">Tap to Turn <span class="hint-action" id="hintCR">ON</span></div>
-                        <input type="checkbox" id="masterTherapyToggle" class="sr-only" aria-label="Toggle Acoustic CR">
-                    </button>
-                    <!-- Aligned Controls Underneath Button -->
-                    <div class="suite-module-controls">
-                        <button type="button" class="suite-tune-btn" data-nav="viewCR" title="Open parameters for Acoustic CR tones and timings">
+                <!-- Rack Strip 2: Acoustic CR Neuromodulation -->
+                <div class="suite-rack-strip suite-module-column" id="moduleCardCR">
+                    <div class="rack-strip-top">
+                        <button type="button" class="suite-module-card-btn rack-strip-toggle-btn" id="btnToggleCR" role="switch" aria-checked="false" title="Click to turn Acoustic CR ON or OFF">
+                            <div class="rack-strip-icon-box">
+                                <img src="assets/icons/acoustic_cr.png" alt="Acoustic CR" class="rack-strip-icon-img">
+                                <span class="suite-indicator-led" id="lightCR"></span>
+                            </div>
+                            <div class="rack-strip-info">
+                                <div class="rack-strip-title-row">
+                                    <span class="rack-strip-title">Acoustic CR Therapy</span>
+                                    <span class="suite-status-pill" id="badgeCR">OFF</span>
+                                </div>
+                                <div class="rack-strip-desc">Targeted tones that desynchronize auditory neural firing</div>
+                            </div>
+                            <input type="checkbox" id="masterTherapyToggle" class="sr-only" aria-label="Toggle Acoustic CR">
+                            <span class="sr-only hint-action" id="hintCR">ON</span>
+                        </button>
+                        <button type="button" class="suite-tune-btn rack-tune-btn" data-nav="viewCR" title="Open parameters for Acoustic CR tones and timings">
                             <span>Settings &rarr;</span>
                         </button>
-                        <div class="suite-volume-row">
+                    </div>
+                    <div class="rack-strip-controls suite-module-controls">
+                        <div class="rack-strip-slider-wrap">
                             <span class="vol-label-tag">Vol</span>
                             <input type="range" id="therapyVolumeSlider" min="0" max="1" step="0.01" value="0.5" aria-label="CR Volume">
                             <span id="therapyVolLabel" class="vol-num-pill">50%</span>
                         </div>
-                        <div class="module-output-meter-row">
+                        <div class="module-output-meter-row rack-meter-row">
                             <span class="output-meter-label">OUT</span>
                             <div class="output-meter-track">
                                 <div class="output-meter-fill" id="meterFillCR" style="width: 0%;"></div>
@@ -1434,32 +1440,35 @@
                     </div>
                 </div>
 
-                <!-- Column 3 (Right): Binaural Beats Engine -->
-                <div class="suite-module-column" id="moduleCardBinaural">
-                    <button type="button" class="suite-module-card-btn" id="btnToggleBinaural" role="switch" aria-checked="false" title="Click to turn Binaural Beats ON or OFF">
-                        <div class="suite-card-top-row">
-                            <span class="suite-indicator-led" id="lightBinaural"></span>
-                            <span class="suite-status-pill" id="badgeBinaural">OFF</span>
-                        </div>
-                        <div class="suite-card-icon-frame">
-                            <img src="assets/icons/binaural_beats.png" alt="Binaural Beats" class="suite-card-icon-img">
-                        </div>
-                        <div class="suite-card-title">Binaural Beats</div>
-                        <div class="suite-card-desc">Calming wave frequencies for focus, deep rest, and sleep</div>
-                        <div class="suite-card-hint">Tap to Turn <span class="hint-action" id="hintBinaural">ON</span></div>
-                        <input type="checkbox" id="masterBinauralToggle" class="sr-only" aria-label="Toggle Binaural Beats">
-                    </button>
-                    <!-- Aligned Controls Underneath Button -->
-                    <div class="suite-module-controls">
-                        <button type="button" class="suite-tune-btn" data-nav="viewBinaural" title="Open parameters for brainwave programs and carrier frequencies">
+                <!-- Rack Strip 3: Binaural Beats Engine -->
+                <div class="suite-rack-strip suite-module-column" id="moduleCardBinaural">
+                    <div class="rack-strip-top">
+                        <button type="button" class="suite-module-card-btn rack-strip-toggle-btn" id="btnToggleBinaural" role="switch" aria-checked="false" title="Click to turn Binaural Beats ON or OFF">
+                            <div class="rack-strip-icon-box">
+                                <img src="assets/icons/binaural_beats.png" alt="Binaural Beats" class="rack-strip-icon-img">
+                                <span class="suite-indicator-led" id="lightBinaural"></span>
+                            </div>
+                            <div class="rack-strip-info">
+                                <div class="rack-strip-title-row">
+                                    <span class="rack-strip-title">Binaural Beats</span>
+                                    <span class="suite-status-pill" id="badgeBinaural">OFF</span>
+                                </div>
+                                <div class="rack-strip-desc">Calming wave frequencies for focus, deep rest, and sleep</div>
+                            </div>
+                            <input type="checkbox" id="masterBinauralToggle" class="sr-only" aria-label="Toggle Binaural Beats">
+                            <span class="sr-only hint-action" id="hintBinaural">ON</span>
+                        </button>
+                        <button type="button" class="suite-tune-btn rack-tune-btn" data-nav="viewBinaural" title="Open parameters for brainwave programs and carrier frequencies">
                             <span>Settings &rarr;</span>
                         </button>
-                        <div class="suite-volume-row">
+                    </div>
+                    <div class="rack-strip-controls suite-module-controls">
+                        <div class="rack-strip-slider-wrap">
                             <span class="vol-label-tag">Vol</span>
                             <input type="range" id="binauralVolumeSlider" min="0" max="1" step="0.01" value="0.3" aria-label="Binaural Volume">
                             <span id="binauralVolLabel" class="vol-num-pill">30%</span>
                         </div>
-                        <div class="module-output-meter-row">
+                        <div class="module-output-meter-row rack-meter-row">
                             <span class="output-meter-label">OUT</span>
                             <div class="output-meter-track">
                                 <div class="output-meter-fill" id="meterFillBinaural" style="width: 0%;"></div>
@@ -1598,23 +1607,43 @@
                     </optgroup>
                 </select>
 
-                <!-- Advanced Soundscape DSP & Acoustic Space Drawer (Pro Feature - Collapsed by default) -->
-                <details class="clinical-advanced-drawer pro-only" id="soundscapeAdvancedDrawer">
-                    <summary>Advanced Noise &amp; Soundscape Settings</summary>
-                    <div class="advanced-drawer-body">
-                        <!-- Acoustic Space & Room Diffusion Slider -->
-                        <div class="deck-control-group" style="margin-bottom: 10px;">
-                            <div class="attribute-label-row">
-                                <label for="noiseReverbSlider">Acoustic Space &amp; Room Diffusion</label>
-                                <span id="noiseReverbLabel" class="vol-readout-pill">Dry (0%)</span>
-                            </div>
-                            <input type="range" id="noiseReverbSlider" min="0" max="1" step="0.01" value="0">
-                            <div style="display: flex; justify-content: space-between; font-size: 9px; color: var(--text-muted); margin-top: 2px;">
-                                <span>Dry (In-Ear)</span>
-                                <span>Cozy Living Room</span>
-                                <span>Open Relief</span>
-                            </div>
+                <!-- Live Acoustic Tone & Room Reverb (Direct Real-time DSP) -->
+                <div class="deck-control-group noise-tone-reverb-box">
+                    <div class="noise-dsp-box-title">
+                        Acoustic Tone &amp; Ambience
+                    </div>
+                    <!-- Tone Color / Brightness Slider -->
+                    <div class="noise-slider-item">
+                        <div class="attribute-label-row">
+                            <label for="noiseToneSlider">Tone Brightness</label>
+                            <span id="noiseToneLabel" class="vol-readout-pill">Balanced (50%)</span>
                         </div>
+                        <input type="range" id="noiseToneSlider" min="0" max="1" step="0.01" value="0.5">
+                        <div class="slider-subtext-row">
+                            <span>Warm &amp; Dark</span>
+                            <span>Natural</span>
+                            <span>Crisp &amp; Bright</span>
+                        </div>
+                    </div>
+                    <!-- Acoustic Space & Room Diffusion Slider -->
+                    <div class="noise-slider-item" style="margin-top: 10px;">
+                        <div class="attribute-label-row">
+                            <label for="noiseReverbSlider">Reverb &amp; Diffusion</label>
+                            <span id="noiseReverbLabel" class="vol-readout-pill">Dry (0%)</span>
+                        </div>
+                        <input type="range" id="noiseReverbSlider" min="0" max="1" step="0.01" value="0">
+                        <div class="slider-subtext-row">
+                            <span>Dry (In-Ear)</span>
+                            <span>Cozy Room</span>
+                            <span>Open Space</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Advanced Soundscape DSP Drawer (Pro Feature - Collapsed by default) -->
+                <details class="clinical-advanced-drawer pro-only" id="soundscapeAdvancedDrawer">
+                    <summary>Advanced Soundscape Enhancers</summary>
+                    <div class="advanced-drawer-body">
 
                         <!-- Notch Bandwidth Note -->
                         <div class="deck-control-group" style="margin-bottom: 10px; font-size: 11px; color: var(--text-muted);">

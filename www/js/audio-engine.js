@@ -1173,8 +1173,20 @@ class TinnitusAudioEngine {
         if (!this.ctx || !this.isStarted) return;
         const val = Math.max(0, Math.min(1, Number(amount) || 0));
         const rev = this.getOrCreateReverbNode();
+        if (this.noiseChainEnd && rev) {
+            try { this.noiseChainEnd.connect(rev); } catch(_) {}
+        }
         if (this.reverbGain) {
-            this.reverbGain.gain.setTargetAtTime(val * 0.5, this.ctx.currentTime, 0.04);
+            this.reverbGain.gain.setTargetAtTime(val * 0.65, this.ctx.currentTime, 0.04);
+        }
+    }
+
+    setNoiseTone(amount) {
+        if (!this.ctx || !this.isStarted) return;
+        const val = Math.max(0, Math.min(1, (amount !== undefined && amount !== null) ? Number(amount) : 0.5));
+        if (this.noiseToneFilter) {
+            const db = val < 0.5 ? -14 * (1 - (val / 0.5)) : 8 * ((val - 0.5) / 0.5);
+            this.noiseToneFilter.gain.setTargetAtTime(db, this.ctx.currentTime, 0.04);
         }
     }
 
@@ -1521,6 +1533,17 @@ class TinnitusAudioEngine {
         if (this.noisePanner) { try { this.noisePanner.disconnect(); } catch(e){} this.noisePanner = null; }
         if (this.noiseSwellGain) { try { this.noiseSwellGain.disconnect(); } catch(e){} this.noiseSwellGain = null; }
         if (this.noiseDuskFilter) { try { this.noiseDuskFilter.disconnect(); } catch(e){} this.noiseDuskFilter = null; }
+        if (this.noiseToneFilter) { try { this.noiseToneFilter.disconnect(); } catch(e){} this.noiseToneFilter = null; }
+
+        // Dynamic Tone Color / Brightness Filter (High-Shelf: Warm/Dark <-> Crisp/Bright)
+        this.noiseToneFilter = this.ctx.createBiquadFilter();
+        this.noiseToneFilter.type = "highshelf";
+        this.noiseToneFilter.frequency.setValueAtTime(3200, this.ctx.currentTime);
+        const toneVal = (effects.tone !== undefined && effects.tone !== null) ? Number(effects.tone) : 0.5;
+        const toneDb = toneVal < 0.5 ? -14 * (1 - (toneVal / 0.5)) : 8 * ((toneVal - 0.5) / 0.5);
+        this.noiseToneFilter.gain.setValueAtTime(toneDb, this.ctx.currentTime);
+        chainEnd.connect(this.noiseToneFilter);
+        chainEnd = this.noiseToneFilter;
 
         if (effects.dusk) {
             this.noiseDuskFilter = this.ctx.createBiquadFilter();
@@ -1569,6 +1592,7 @@ class TinnitusAudioEngine {
         }
 
         chainEnd.connect(this.noiseSubmaster || this.masterVolume);
+        this.noiseChainEnd = chainEnd;
 
         if (effects.reverb !== undefined && Number(effects.reverb) > 0) {
             const revNode = this.getOrCreateReverbNode();
@@ -1660,6 +1684,8 @@ class TinnitusAudioEngine {
         if (this.noisePanner) { try { this.noisePanner.disconnect(); } catch(e){} this.noisePanner = null; }
         if (this.noiseSwellGain) { try { this.noiseSwellGain.disconnect(); } catch(e){} this.noiseSwellGain = null; }
         if (this.noiseDuskFilter) { try { this.noiseDuskFilter.disconnect(); } catch(e){} this.noiseDuskFilter = null; }
+        if (this.noiseToneFilter) { try { this.noiseToneFilter.disconnect(); } catch(e){} this.noiseToneFilter = null; }
+        this.noiseChainEnd = null;
         if (this.notchFlankSource) {
             try { this.notchFlankSource.stop(); } catch(e){}
             try { this.notchFlankSource.disconnect(); } catch(e){}
