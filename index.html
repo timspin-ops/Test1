@@ -1131,6 +1131,18 @@
                 </div>
             </div>
 
+            <!-- Earphone Volume Baseline Calibration (Prominent in Audio Lab) -->
+            <button type="button" id="openCalibrationBtn" class="audio-lab-baseline-btn" title="Calibrate device volume with a 1 kHz conversational reference tone (~60 dBA) for accurate tracking">
+                <span class="baseline-btn-left">
+                    <span class="baseline-btn-icon">🎧</span>
+                    <span class="baseline-btn-text">
+                        <strong>Earphone Volume Baseline Check</strong>
+                        <small>Calibrate 1 kHz conversational anchor (~60 dBA) before matching</small>
+                    </span>
+                </span>
+                <span class="baseline-btn-arrow">Start &rarr;</span>
+            </button>
+
             <!-- Optional Collapsible Drawer: Sound Timbre, Ear Balance & Synthesis (Collapsed as Standard) -->
             <details class="clinical-advanced-drawer" id="pitchTimbreDrawer" style="margin-top: 12px;">
                 <summary>Sound Timbre, Ear Balance &amp; Synthesis (Optional)</summary>
@@ -1138,9 +1150,6 @@
                     <div class="deck-box-header" style="margin-bottom: 8px;">
                         <span class="deck-box-title">Timbre &amp; Spatial Calibration</span>
                         <div style="display: flex; align-items: center; gap: 6px;">
-                            <button type="button" id="openCalibrationBtn" class="calibration-trigger-btn" title="Calibrate device volume with a conversational reference tone for apples-to-apples tracking">
-                                Baseline Check
-                            </button>
                             <span class="deck-box-badge" id="activeToneIndicator">Tone 1 (Primary)</span>
                         </div>
                     </div>
@@ -1418,6 +1427,9 @@
                         <div class="suite-volume-row">
                             <input type="range" id="therapyVolumeSlider" min="0" max="1" step="0.01" value="0.5" aria-label="CR Volume">
                             <span id="therapyVolLabel" class="vol-num-pill">50%</span>
+                        </div>
+                        <div class="suite-volume-guidance-hint" style="font-size: 10px; color: var(--text-muted); line-height: 1.25; margin-top: 3px;">
+                            💡 Tip: Set volume so tones blend with your tinnitus rather than drowning it out.
                         </div>
                         <div class="module-output-meter-row">
                             <span class="output-meter-label">OUT</span>
@@ -1766,7 +1778,9 @@
             <span class="therapy-accordion-chip" id="crAccordionChip">&plusmn;1/6 Oct • Standard</span>
         </div>
         <div class="view-card-panel" id="crPanel">
-
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4; padding: 7px 12px; background: rgba(0, 240, 255, 0.04); border-left: 3px solid var(--primary-cyan, #00f0ff); border-radius: 4px;">
+                    💡 <strong>Clinical Volume Rule:</strong> Set volume at the "mixing point" where gentle tones blend softly with your tinnitus rather than drowning it out completely.
+                </div>
 
                 <!-- Advanced CR Parameters & Timing Drawer (Open by default for 1-click access) -->
                 <details class="clinical-advanced-drawer pro-only" id="crAdvancedDrawer" open>
@@ -1811,6 +1825,7 @@
                                 </label>
                                 <select id="crDurationPreset" class="attribute-select cr-dropdown-select">
                                     <option value="fixed-2.0" selected>2.0s Fixed (Standard)</option>
+                                    <option value="clinical-tass">Clinical 1.5 Hz (3:2 ON/OFF)</option>
                                     <option value="fixed-0.12">120 ms Fixed (Rapid Pulses)</option>
                                     <option value="fixed-0.5">0.5s Fixed</option>
                                     <option value="fixed-1.0">1.0s Fixed</option>
@@ -1887,9 +1902,18 @@
                 <details class="clinical-advanced-drawer cr-explainer-drawer" style="margin-top: 10px;">
                     <summary style="font-size: 12px; color: var(--text-secondary); opacity: 0.85;">ℹ What is Acoustic CR Neuromodulation?</summary>
                     <div class="cr-explainer-card" style="margin-top: 8px;">
-                        <p class="cr-explainer-text">
+                        <p class="cr-explainer-text" style="margin-bottom: 8px;">
                             Developed by neuroscientist Prof. Peter Tass at the Jülich Research Centre. When tinnitus occurs, brain cells get stuck in an abnormal synchronized loop—firing together in lockstep. Acoustic CR delivers gentle tones surrounding your tinnitus pitch in a desynchronizing pattern to break the loop and reset your auditory brain to quiet.
                         </p>
+                        <div style="background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.18); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: #cbd5e1;">
+                            <strong style="color: var(--primary-cyan, #00f0ff); display: block; margin-bottom: 4px;">🔬 Clinical Protocol Summary:</strong>
+                            <ul style="margin: 0; padding-left: 16px; color: #cbd5e1;">
+                                <li><strong>Tone Placement:</strong> 4 discrete pure tones placed outside the tinnitus notch (&plusmn;1/6 to &plusmn;1/4 octave) to desynchronize tonotopic neurons without stimulating the ringing pitch.</li>
+                                <li><strong>3:2 ON/OFF Cycles:</strong> Alternates 3 cycles of desynchronizing bursts with 2 cycles of silence (1.5 Hz rhythm) so uncoupled neurons can settle.</li>
+                                <li><strong>Recommended Schedule:</strong> 3 &times; 1-hour sessions per day (or 4–6 hours total) over 12–24 weeks for sustained synaptic plasticity.</li>
+                                <li><strong>Volume Rule (Mixing Point):</strong> Keep volume just slightly above hearing threshold (+5 to +15 dB SL) where tones gently blend with your tinnitus. Never drown it out completely—full masking blocks neuroplastic habituation.</li>
+                            </ul>
+                        </div>
                     </div>
                 </details>
                 
@@ -2429,6 +2453,15 @@
             <p>
                 Developed by Prof. Peter A. Tass at the Jülich Research Centre. Pathological tinnitus is characterized by clusters of neurons firing in abnormal phase-synchrony (like a crowd chanting in unison). Acoustic CR delivers brief pure tones clustered narrowly above and below the tinnitus frequency in a pseudo-random, desynchronizing sequence. This induces phase-resetting across sub-populations, driving synaptic unlearning and long-term neuroplastic desynchronization.
             </p>
+            <div style="background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 8px; padding: 10px 14px; margin: 8px 0 12px; font-size: 12px; line-height: 1.55; color: #cbd5e1;">
+                <strong style="color: var(--primary-cyan, #00f0ff); display: block; margin-bottom: 4px;">🔬 Key Clinical Protocol Parameters (Tass et al.):</strong>
+                <ul style="margin: 0; padding-left: 18px;">
+                    <li><strong>Stimulation Spacing:</strong> 4 discrete pure tones outside the tinnitus notch (&plusmn;1/6 to &plusmn;1/4 octave) desynchronize hyperactive networks without exciting the tinnitus pitch.</li>
+                    <li><strong>3:2 Macro-Cycles:</strong> 3 cycles of desynchronizing stimulation bursts alternating with 2 cycles of silence (1.5 Hz rhythm) allowing uncoupled neurons to stabilize.</li>
+                    <li><strong>Optimal Schedule:</strong> 3 &times; 1-hour sessions per day (or 4–6 hours total) for 12–24 weeks for lasting synaptic remodeling.</li>
+                    <li><strong>Volume Rule (Mixing Point):</strong> Just supra-threshold (+5 to +15 dB SL), where tones blend with tinnitus rather than completely drowning it out (full masking stops neuroplastic habituation).</li>
+                </ul>
+            </div>
             <p style="font-size: 11px; color: var(--text-secondary); margin-top: -4px;">
                 <em>References:</em><br>
                 • Tass, P. A., Adamchic, I., Freund, H. J., von Stackelberg, T., & Hauptmann, C. (2012). "Counteracting tinnitus by acoustic coordinated reset neuromodulation." <em>Restorative Neurology and Neuroscience</em>, 30(2), 137–159.<br>
@@ -2460,6 +2493,12 @@
             <p>
                 Because smartphone hardware volume controls and headphone drivers vary in acoustic sensitivity (dB SPL per milliwatt), absolute hardware volume cannot be dictated programmatically by Web Audio. Standardized audiological practice establishes a biological reference by playing a 1,000 Hz warble tone (-20 dBFS) and instructing the listener to calibrate device hardware to conversational speech loudness (~60 dBA). All subsequent tinnitus matches then reliably reflect Sensation Level (dB SL) above conversational threshold, ensuring true session-to-session comparability.
             </p>
+            <div style="margin-top: 10px;">
+                <button type="button" class="btn-open-calibration-modal" style="background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; color: var(--primary-cyan, #00f0ff); padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                    <span>🎧</span>
+                    <span>Launch Volume Baseline Calibration (~60 dBA)</span>
+                </button>
+            </div>
 
             <h3>6. 40 Hz Gamma Sensory Stimulation Research: Auditory &amp; Visual Rhythms</h3>
             <p>
@@ -4319,6 +4358,12 @@
                 <div class="settings-actions-row" style="margin-top: 10px;">
                     <button type="button" id="btnSettingsQuickWizard" class="settings-secondary-btn" style="flex: 1; border-color: rgba(245, 158, 11, 0.35); color: #f59e0b;">&#9889; 30s Quick Match</button>
                     <button type="button" id="btnSettingsDetailedWizard" class="settings-secondary-btn" style="flex: 1; border-color: rgba(0, 240, 255, 0.35); color: var(--primary-cyan);">&#128300; Detailed 2AFC Wizard</button>
+                </div>
+                <div style="margin-top: 8px;">
+                    <button type="button" id="btnSettingsVolumeCal" class="settings-secondary-btn btn-open-calibration-modal" style="width: 100%; border-color: rgba(0, 240, 255, 0.25); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <span>🎧</span>
+                        <span>Earphone Volume Baseline Check (~60 dBA)</span>
+                    </button>
                 </div>
             </div>
 

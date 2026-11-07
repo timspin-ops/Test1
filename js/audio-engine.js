@@ -2650,7 +2650,7 @@ class TinnitusAudioEngine {
             : Math.abs(this.crRangeOctaves - 0.25) < 0.01 ? '1/4'
             : '½';
         const toneCountText = this.crVoiceCount === 1 ? '1 tone' : `${this.crVoiceCount} tones`;
-        const modeText = this.crDurationMode === "random" ? 'async random' : 'fixed';
+        const modeText = this.crDurationMode === "clinical-tass" ? 'Clinical 1.5Hz (3:2)' : (this.crDurationMode === "random" ? 'async random' : 'fixed');
         collapsedTherapyText.innerText = `(CR ${toneCountText}: ${octLabel} Oct · ${modeText})`;
     }
 
@@ -2727,8 +2727,9 @@ class TinnitusAudioEngine {
             : "outside";
         // Optional: keep CR tones / sweep ends outside the noise notch band
         this.crNotchOctaves = Math.max(0, Math.min(0.5, Number(options.notchOctaves) || 0));
+        const isClinical = (durationSettings.mode === "clinical-tass" || durationSettings.preset === "clinical-tass" || options.durationPreset === "clinical-tass");
         const prevMode = this.crDurationMode;
-        this.crDurationMode = durationSettings.mode === "random" ? "random" : "fixed";
+        this.crDurationMode = isClinical ? "clinical-tass" : (durationSettings.mode === "random" ? "random" : "fixed");
         const durationBounds = [durationSettings.min, durationSettings.max]
             .map(value => Math.max(0.05, Math.min(10, Number(value) || 1)))
             .sort((left, right) => left - right);
@@ -2882,9 +2883,10 @@ class TinnitusAudioEngine {
 
     playNextCRTone() {
         if (!this.isStarted || this.crFrequencies.length === 0) return;
-        if (this.crDurationMode !== "fixed") return;
+        if (this.crDurationMode !== "fixed" && this.crDurationMode !== "clinical-tass") return;
 
-        const maxVoices = Math.max(1, Math.min(3, Math.round(Number(this.crVoiceCount) || 1)));
+        const isClinical = this.crDurationMode === "clinical-tass";
+        const maxVoices = isClinical ? 1 : Math.max(1, Math.min(3, Math.round(Number(this.crVoiceCount) || 1)));
         const scheduledVoices = [];
 
         // Distribute simultaneous voices sequentially across ALL active matched frequencies/overtones
@@ -2909,7 +2911,7 @@ class TinnitusAudioEngine {
             return Math.abs(fA_start - fB_start) >= minSepStart && Math.abs(fA_end - fB_end) >= minSepEnd;
         };
 
-        const duration = this.crCycleSeconds;
+        const duration = isClinical ? 0.145 : this.crCycleSeconds;
         const allPitches = [...new Set(this.crFrequencies)].sort((a, b) => a - b);
         if (typeof this.crFlankStep !== 'number') this.crFlankStep = 0;
 
@@ -2957,8 +2959,8 @@ class TinnitusAudioEngine {
                     startFrequency: chosenStart,
                     endFrequency: chosenEnd,
                     voiceDuration: duration,
-                    voiceAttack: Math.min(0.04, duration * 0.15),
-                    voiceRelease: Math.min(0.05, duration * 0.15)
+                    voiceAttack: isClinical ? 0.015 : Math.min(0.04, duration * 0.15),
+                    voiceRelease: isClinical ? 0.015 : Math.min(0.05, duration * 0.15)
                 });
             }
         }
@@ -2974,8 +2976,8 @@ class TinnitusAudioEngine {
                 startFrequency: endpoints.startFreq,
                 endFrequency: endpoints.endFreq,
                 voiceDuration: duration,
-                voiceAttack: Math.min(0.04, duration * 0.15),
-                voiceRelease: Math.min(0.05, duration * 0.15)
+                voiceAttack: isClinical ? 0.015 : Math.min(0.04, duration * 0.15),
+                voiceRelease: isClinical ? 0.015 : Math.min(0.05, duration * 0.15)
             });
         }
 
@@ -3028,7 +3030,17 @@ class TinnitusAudioEngine {
                 : `${Math.round(voice.startFrequency)}`);
         });
 
-        this.crNextStartTime = startAt + duration;
+        if (isClinical) {
+            this.crClinicalStep = ((this.crClinicalStep || 0) + 1);
+            // In 1.5 Hz CR, 1 cycle = 4 tones. 3 cycles ON = 12 tones.
+            // After 12 tones, pause for 2 full cycles (1.334 seconds).
+            const isMacroPause = (this.crClinicalStep % 12 === 0);
+            const stepGap = 0.022; // 145ms burst + 22ms gap = 167ms (1.5 Hz per tone slot)
+            const pauseSec = isMacroPause ? 1.334 : 0;
+            this.crNextStartTime = startAt + duration + stepGap + pauseSec;
+        } else {
+            this.crNextStartTime = startAt + duration;
+        }
 
         if (typeof triggerBimodalHaptic === 'function') {
             try { triggerBimodalHaptic(35); } catch (_) {}
@@ -3040,7 +3052,7 @@ class TinnitusAudioEngine {
         const nextScheduleDelay = Math.max(0, (this.crNextStartTime - now - lookAhead) * 1000);
         this.crInterval = setTimeout(() => {
             this.crInterval = null;
-            if (this.isStarted && this.crDurationMode === "fixed") {
+            if (this.isStarted && (this.crDurationMode === "fixed" || this.crDurationMode === "clinical-tass")) {
                 this.playNextCRTone();
             }
         }, nextScheduleDelay);
@@ -3077,6 +3089,7 @@ class TinnitusAudioEngine {
         this.crOscs = [];
         this.crFrequencyBag = [];
         this.crNextStartTime = null;
+        this.crClinicalStep = 0;
         const collapsedTherapyText = document.getElementById('collapsedTherapyText');
         if (collapsedTherapyText) collapsedTherapyText.innerText = "(Status: Stopped)";
     }

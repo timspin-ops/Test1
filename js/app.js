@@ -5520,10 +5520,21 @@ function getCRFrequencies(baseFreq = primaryToneState.frequency) {
 }
 
 function getCRDurationSettings() {
+    const preset = document.getElementById('crDurationPreset')?.value;
+    if (preset === 'clinical-tass') {
+        return {
+            mode: 'clinical-tass',
+            preset: 'clinical-tass',
+            fixed: 0.15,
+            min: 0.15,
+            max: 0.15
+        };
+    }
     const mode = document.querySelector('input[name="durationMode"]:checked')?.value ||
                  document.querySelector('.cr-dur-mode-btn.active')?.dataset.mode || "fixed";
     return {
         mode,
+        preset: preset || 'fixed-2.0',
         fixed: parseFloat(document.getElementById('fixedDuration')?.value || 2),
         min: parseFloat(document.getElementById('randomDurationMin')?.value || 0.5),
         max: parseFloat(document.getElementById('randomDurationMax')?.value || 2.5)
@@ -7798,6 +7809,9 @@ function applyInstantTherapyPreset(presetKey) {
         if (duskCheck) duskCheck.checked = false;
         if (orbitCheck) orbitCheck.checked = false;
 
+        const crDurEl = document.getElementById('crDurationPreset');
+        if (crDurEl) crDurEl.value = 'clinical-tass';
+
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = false;
         if (crToggle) crToggle.checked = true;
@@ -8637,7 +8651,9 @@ function syncDurationControls() {
     // Sync dropdown preset selection
     const presetSelect = document.getElementById('crDurationPreset');
     if (presetSelect) {
-        if (!isRandom) {
+        if (presetSelect.value === 'clinical-tass') {
+            // Keep clinical-tass preset selected
+        } else if (!isRandom) {
             const fixedVal = parseFloat(document.getElementById('fixedDuration')?.value || 2);
             if (Math.abs(fixedVal - 2.0) < 0.01) presetSelect.value = 'fixed-2.0';
             else if (Math.abs(fixedVal - 0.12) < 0.01) presetSelect.value = 'fixed-0.12';
@@ -9461,7 +9477,9 @@ function initCalibrationModal() {
         modal.hidden = true;
     };
 
-    openBtn?.addEventListener('click', openModal);
+    document.querySelectorAll('#openCalibrationBtn, .btn-open-calibration-modal, #btnSettingsVolumeCal').forEach(btn => {
+        btn.addEventListener('click', openModal);
+    });
     closeBtn?.addEventListener('click', closeModal);
     cancelBtn?.addEventListener('click', closeModal);
     doneBtn?.addEventListener('click', () => {
@@ -9991,7 +10009,7 @@ const JOURNEY_METADATA_MAP = {
     'focus': { title: 'Focus Flow', sub: 'Soft green noise with gentle focus waves' },
     'masking': { title: 'Instant Masking', sub: 'Calibrated soothing sound bed tuned to your pitch' },
     'stress': { title: 'Stress Release', sub: 'Relaxing rain with calming low rhythm' },
-    'cr-neuromod': { title: 'Acoustic Reset Tones', sub: 'Gentle 4-tone alternating sequence around your ringing' },
+    'cr-neuromod': { title: 'Acoustic Reset Tones', sub: 'Clinical 1.5 Hz desynchronization (3:2 ON/OFF cycle)' },
     'gamma-sweep': { title: 'Gamma Wave Sweep', sub: 'Soothing progression from calm alpha to clear gamma' },
     'gamma40-sensory': { title: '40 Hz Gentle Pulse', sub: 'Soft amplitude-modulated rhythmic soundscape' },
     'sleep': { title: 'Deep Sleep Waves', sub: 'Calming ocean surf with slow delta night waves' },
@@ -10428,7 +10446,11 @@ function initCRDurationControls() {
     if (presetSelect) {
         presetSelect.addEventListener('change', () => {
             const val = presetSelect.value;
-            if (val.startsWith('fixed-')) {
+            if (val === 'clinical-tass') {
+                if (fixedRadio) fixedRadio.checked = true;
+                const fixedInput = document.getElementById('fixedDuration');
+                if (fixedInput) fixedInput.value = 0.15;
+            } else if (val.startsWith('fixed-')) {
                 const sec = parseFloat(val.replace('fixed-', ''));
                 if (fixedRadio) fixedRadio.checked = true;
                 const fixedInput = document.getElementById('fixedDuration');
