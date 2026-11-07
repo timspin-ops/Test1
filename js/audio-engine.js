@@ -44,9 +44,11 @@ class TinnitusAudioEngine {
         this.mediaAudioBuffers = {};
         this.mediaBufferSource = null;
         try {
-            this.intelligentInfillEnabled = localStorage.getItem('tinie_intelligent_infill') !== 'false';
+            this.intelligentInfillEnabled = localStorage.getItem('tinie_intelligent_infill') === 'true';
+            this.intelligentInfillSpread = parseFloat(localStorage.getItem('tinie_intelligent_infill_spread')) || 0.25;
         } catch (_) {
-            this.intelligentInfillEnabled = true;
+            this.intelligentInfillEnabled = false;
+            this.intelligentInfillSpread = 0.25;
         }
         this.noiseBufferSource = null;
         this.customAudioBuffer = null;
@@ -64,6 +66,8 @@ class TinnitusAudioEngine {
         this.noiseDuskFilter = null;
         this.notchFlankGain = null;
         this.notchFlankSource = null;
+        this.notchFlankBands = [];
+        this.notchFlankBand = null;
         this.activeNoiseType = null;
         this.noiseFallbackSettings = null;
         this.customAudioUrl = null;
@@ -768,12 +772,32 @@ class TinnitusAudioEngine {
                 try { this.notchFlankGain.disconnect(); } catch(e){}
                 this.notchFlankGain = null;
             }
+            if (this.notchFlankBands) {
+                this.notchFlankBands.forEach(b => { try { b.disconnect(); } catch(e){} });
+                this.notchFlankBands = [];
+            }
             this.notchFlankBand = null;
         } else if (this.activeNoiseType && (this.noiseGain || (this.standaloneMediaAudio && !this.standaloneMediaAudio.paused)) && this.lastNotchTargets && this.lastNotchTargets.length > 0) {
             // Live update: re-engage infill seamlessly with freshest notch targets
             const curVol = (this.noiseGain && this.noiseGain.gain) ? this.noiseGain.gain.value : 0.5;
             const targetFreq = this.lastMatchedFreq || this.lastNotchTargets[0] || 6000;
             this.startNoise(this.activeNoiseType, curVol, true, targetFreq, this.notchOctaves || 0.1667, this.lastNotchTargets);
+        }
+    }
+
+    setIntelligentInfillSpread(spread) {
+        this.intelligentInfillSpread = Math.max(0.05, Math.min(1.0, Number(spread) || 0.25));
+        try {
+            localStorage.setItem('tinie_intelligent_infill_spread', this.intelligentInfillSpread);
+        } catch (_) {}
+        if (this.intelligentInfillEnabled && this.notchFlankBands && this.notchFlankBands.length > 0) {
+            const octBandwidth = Math.max(0.1, this.intelligentInfillSpread * 2);
+            const bandQ = 1 / (Math.pow(2, octBandwidth / 2) - Math.pow(2, -octBandwidth / 2));
+            this.notchFlankBands.forEach(b => {
+                if (b && b.Q && this.ctx) {
+                    b.Q.setTargetAtTime(bandQ, this.ctx.currentTime, 0.03);
+                }
+            });
         }
     }
 
@@ -812,8 +836,20 @@ class TinnitusAudioEngine {
             this.startNoise(this.activeNoiseType, curVol, cleanTargets.length > 0, this.lastMatchedFreq, octaves, cleanTargets);
         }
 
-        if (this.notchFlankBand && this.notchFlankBand.frequency && this.lastMatchedFreq) {
-            this.notchFlankBand.frequency.setTargetAtTime(this.lastMatchedFreq, this.ctx.currentTime, 0.03);
+        if (this.intelligentInfillEnabled && this.notchFlankBands && this.notchFlankBands.length === cleanTargets.length) {
+            const spreadVal = Math.max(0.05, Math.min(1.0, Number(this.intelligentInfillSpread) || 0.25));
+            const octBandwidth = Math.max(0.1, spreadVal * 2);
+            const bandQ = 1 / (Math.pow(2, octBandwidth / 2) - Math.pow(2, -octBandwidth / 2));
+            cleanTargets.forEach((freq, idx) => {
+                const band = this.notchFlankBands[idx];
+                if (band && band.frequency) {
+                    band.frequency.setTargetAtTime(freq, this.ctx.currentTime, 0.03);
+                    if (band.Q) band.Q.setTargetAtTime(bandQ, this.ctx.currentTime, 0.03);
+                }
+            });
+        } else if (this.intelligentInfillEnabled && this.activeNoiseType && cleanTargets.length > 0 && (!this.notchFlankBands || this.notchFlankBands.length !== cleanTargets.length)) {
+            const curVol = (this.noiseGain && this.noiseGain.gain) ? this.noiseGain.gain.value : 0.5;
+            this.startNoise(this.activeNoiseType, curVol, true, this.lastMatchedFreq, octaves, cleanTargets);
         }
     }
 
@@ -1642,21 +1678,26 @@ class TinnitusAudioEngine {
             try { this.notchFlankSource.disconnect(); } catch(e){}
             this.notchFlankSource = null;
         }
+        if (this.notchFlankBands) {
+            this.notchFlankBands.forEach(b => { try { b.disconnect(); } catch(e){} });
+            this.notchFlankBands = [];
+        }
         if (this.notchFlankGain) {
             try { this.notchFlankGain.disconnect(); } catch(e){}
             this.notchFlankGain = null;
         }
+        this.notchFlankBand = null;
 
         // Track parameters for live dynamic settings updates
         this.lastMatchedFreq = matchedFreq;
         this.lastNotchTargets = notchTargets;
 
-        // Flanking acoustic presence: for darker soundscapes (brown noise, ocean surf, rain) with high-frequency tinnitus,
-        // inject a gentle, comforting high-frequency air frame so lateral inhibition neurons are properly stimulated
-        // without forcing the user to blast overall volume.
+        // Flanking acoustic presence: for darker soundscapes (brown noise, ocean surf, rain) with matched tinnitus,
+        // inject targeted soothing noise around EACH matched frequency so lateral inhibition neurons are properly stimulated
+        // on either side of each notch without blasting overall volume.
         const isDarkSoundscape = type.startsWith('media-') || ['brown', 'ocean', 'surf', 'rain', 'green', 'pink'].includes(type);
-        const isIntelligentInfillOn = this.intelligentInfillEnabled !== false;
-        const needsFlankPresence = isIntelligentInfillOn && notchEnabled && notchTargets.length > 0 && matchedFreq >= 1500 && isDarkSoundscape;
+        const isIntelligentInfillOn = this.intelligentInfillEnabled === true;
+        const needsFlankPresence = isIntelligentInfillOn && notchEnabled && notchTargets.length > 0 && isDarkSoundscape;
         if (needsFlankPresence && this.noiseGain) {
             try {
                 const flankBufSize = Math.floor(this.ctx.sampleRate * 2.0);
@@ -1674,23 +1715,32 @@ class TinnitusAudioEngine {
                 flankSrc.buffer = flankBuf;
                 flankSrc.loop = true;
 
-                // Wide, gentle high-frequency presence filter (Q = 0.65, ~1.5 octaves)
-                // Eliminates resonant sideband peaks and prevents the hollow "saddle" valley / secondary notch artifact
-                const flankBand = this.ctx.createBiquadFilter();
-                flankBand.type = "bandpass";
-                flankBand.frequency.setValueAtTime(matchedFreq, this.ctx.currentTime);
-                flankBand.Q.setValueAtTime(0.65, this.ctx.currentTime);
-
                 this.notchFlankGain = this.ctx.createGain();
                 const infillGain = calibratedVol <= 0.001 ? 0 : Math.max(0.02, Math.min(0.18, calibratedVol * 0.30));
                 this.notchFlankGain.gain.setValueAtTime(infillGain, this.ctx.currentTime);
 
-                flankSrc.connect(flankBand);
-                flankBand.connect(this.notchFlankGain);
+                this.notchFlankBands = [];
+                // Calculate bandpass Q dynamically from selected infill spread (default +/- 1/4 octave)
+                const spreadVal = Math.max(0.05, Math.min(1.0, Number(this.intelligentInfillSpread) || 0.25));
+                const octBandwidth = Math.max(0.1, spreadVal * 2);
+                const bandQ = 1 / (Math.pow(2, octBandwidth / 2) - Math.pow(2, -octBandwidth / 2));
+                notchTargets.forEach(freq => {
+                    const numF = Number(freq);
+                    if (Number.isFinite(numF) && numF >= 100 && numF <= 22000) {
+                        const band = this.ctx.createBiquadFilter();
+                        band.type = "bandpass";
+                        band.frequency.setValueAtTime(numF, this.ctx.currentTime);
+                        band.Q.setValueAtTime(bandQ, this.ctx.currentTime);
+                        flankSrc.connect(band);
+                        band.connect(this.notchFlankGain);
+                        this.notchFlankBands.push(band);
+                    }
+                });
+
                 this.notchFlankGain.connect(this.noiseGain);
                 flankSrc.start(this.ctx.currentTime);
                 this.notchFlankSource = flankSrc;
-                this.notchFlankBand = flankBand;
+                this.notchFlankBand = this.notchFlankBands[0] || null;
             } catch (_) {}
         }
 
@@ -1906,10 +1956,15 @@ class TinnitusAudioEngine {
             try { this.notchFlankSource.disconnect(); } catch(e){}
             this.notchFlankSource = null;
         }
+        if (this.notchFlankBands) {
+            this.notchFlankBands.forEach(b => { try { b.disconnect(); } catch(e){} });
+            this.notchFlankBands = [];
+        }
         if (this.notchFlankGain) {
             try { this.notchFlankGain.disconnect(); } catch(e){}
             this.notchFlankGain = null;
         }
+        this.notchFlankBand = null;
         this.noiseFilter = null;
     }
 
@@ -2480,23 +2535,52 @@ class TinnitusAudioEngine {
         // True log-uniform random sample across the full designated stimulation range
         const sampleRandomFreq = () => minF * Math.pow(maxF / minF, 0.04 + Math.random() * 0.92);
 
+        // When "random" points mode is selected, randomly choose between toward, away, and straight on each burst
+        let effectiveDirection = sweepDirection;
+        if (effectiveDirection === "random") {
+            const roll = Math.random();
+            if (roll < 0.33333) {
+                effectiveDirection = "toward";
+            } else if (roll < 0.66667) {
+                effectiveDirection = "away";
+            } else {
+                effectiveDirection = "straight";
+            }
+        }
+
         let startFreq, endFreq;
-        if (sweepDirection === "toward" || sweepDirection === "toward-pitch" || sweepDirection === "toward-notch") {
+        if (effectiveDirection === "toward" || effectiveDirection === "toward-pitch" || effectiveDirection === "toward-notch") {
             // Sweeps inward from a randomized position in the outer flank toward the pitch / notch edge
-            startFreq = sampleRandomFreq();
+            let flankFreq;
+            if (innerFreq <= minF * 1.001) {
+                // innerFreq is at lower bound; sweep inward (downward) from outer upper flank
+                flankFreq = minF * Math.pow(maxF / minF, 0.22 + Math.random() * 0.76);
+            } else {
+                // innerFreq is at upper bound; sweep inward (upward) from outer lower flank
+                flankFreq = minF * Math.pow(maxF / minF, 0.02 + Math.random() * 0.76);
+            }
+            startFreq = flankFreq;
             endFreq = innerFreq;
-        } else if (sweepDirection === "away" || sweepDirection === "away-pitch" || sweepDirection === "away-notch") {
+        } else if (effectiveDirection === "away" || effectiveDirection === "away-pitch" || effectiveDirection === "away-notch") {
             // Sweeps outward from near the pitch / notch edge toward a randomized position in the flank
+            let flankFreq;
+            if (innerFreq <= minF * 1.001) {
+                // innerFreq is at lower bound; sweep outward (upward) into upper flank
+                flankFreq = minF * Math.pow(maxF / minF, 0.22 + Math.random() * 0.76);
+            } else {
+                // innerFreq is at upper bound; sweep outward (downward) into lower flank
+                flankFreq = minF * Math.pow(maxF / minF, 0.02 + Math.random() * 0.76);
+            }
             startFreq = innerFreq;
-            endFreq = sampleRandomFreq();
+            endFreq = flankFreq;
         } else {
             // Default: Steady discrete pitch within the prescribed octave range (inside or outside of notch)
-            // Steady tone is the clinical gold standard for CR therapy (covers both "straight" and "random" points)
+            // Steady tone is the clinical gold standard for CR therapy (covers "straight")
             const f = sampleRandomFreq();
             startFreq = f;
             endFreq = f;
         }
-        return { startFreq, endFreq };
+        return { startFreq, endFreq, effectiveDirection };
     }
 
     updateCRStatusReadout() {

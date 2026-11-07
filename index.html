@@ -1033,38 +1033,9 @@
                         <span class="deck-box-title">Frequency Fine-Tuner</span>
                     </div>
 
-                    <!-- Tone Slots Selector Tabs (Directly at top so all tones are visible next to slider) -->
-                    <div class="pitch-tone-selector-tabs" id="pitchToneSelectorTabs" role="tablist" aria-label="Tinnitus Tone Slots">
-                        <button type="button" id="tabTone0" class="pitch-tone-tab active" role="tab" aria-selected="true" title="Tone 1 (Primary Tinnitus Pitch)">
-                            <span class="tab-tone-badge" id="tabToneBadge0">1</span>
-                            <span class="tab-tone-title" id="tabToneTitle0">Tone 1</span>
-                            <span id="tabToneSub0" class="tab-tone-freq">6,000 Hz</span>
-                            <span id="tabToneStatus0" class="tab-tone-status"></span>
-                        </button>
-                        <button type="button" id="tabTone1" class="pitch-tone-tab is-add" role="tab" aria-selected="false" title="Tone 2 (Secondary Pitch or Add Tone 2)">
-                            <span class="tab-tone-badge" id="tabToneBadge1">2</span>
-                            <span class="tab-tone-title" id="tabToneTitle1">Tone 2</span>
-                            <span id="tabToneSub1" class="tab-tone-freq">+ Add</span>
-                            <span id="tabToneStatus1" class="tab-tone-status"></span>
-                            <span class="tab-tone-remove-x" data-remove-slot="1" title="Remove Tone 2" aria-label="Remove Tone 2" style="display:none;">✕</span>
-                        </button>
-                        <button type="button" id="tabTone2" class="pitch-tone-tab is-add" role="tab" aria-selected="false" title="Tone 3 (Tertiary Pitch or Add Tone 3)">
-                            <span class="tab-tone-badge" id="tabToneBadge2">3</span>
-                            <span class="tab-tone-title" id="tabToneTitle2">Tone 3</span>
-                            <span id="tabToneSub2" class="tab-tone-freq">+ Add</span>
-                            <span id="tabToneStatus2" class="tab-tone-status"></span>
-                            <span class="tab-tone-remove-x" data-remove-slot="2" title="Remove Tone 3" aria-label="Remove Tone 3" style="display:none;">✕</span>
-                        </button>
-                    </div>
-
-                    <!-- Consolidated Compact Control Console: Digital Frequency Readout, Audition Play & Match Action -->
+                    <!-- Consolidated Control Console: Match on Left, Compact Tone Pills on Right -->
                     <div class="pitch-console-top-row">
-                        <div class="freq-display-wrap">
-                            <span id="freqText" class="freq-large-value">6000</span>
-                            <span class="freq-unit">Hz</span>
-                        </div>
                         <div class="pitch-console-action-group">
-                            <button type="button" class="audition-btn play-selected-tone play-retro-btn" id="btnPlayTone" title="Play audition tone" aria-label="Audition Tone">▶ Play</button>
                             <div class="center-match-action-row">
                                 <div id="matchToneNormalWrap" class="match-tone-normal-wrap">
                                     <button type="button" id="matchToneBtn" class="match-tone-compact-btn" title="Confirm frequency match">
@@ -1072,6 +1043,31 @@
                                     </button>
                                 </div>
                             </div>
+                        </div>
+
+                        <!-- Compact Matched Tone Tabs (Ultra-narrow T1, T2, T3 badges) -->
+                        <div class="pitch-tone-selector-tabs compact-horizontal-strip" id="pitchToneSelectorTabs" role="tablist" aria-label="Tinnitus Tone Slots">
+                            <button type="button" id="tabTone0" class="pitch-tone-tab active" role="tab" aria-selected="true" title="Tone 1 (Primary Tinnitus Pitch)" style="display:none;">
+                                <span class="tab-tone-badge" id="tabToneBadge0">T1</span>
+                                <span class="tab-tone-title" id="tabToneTitle0" style="display:none;">Tone 1</span>
+                                <span id="tabToneSub0" class="tab-tone-freq">6,000 Hz</span>
+                                <span id="tabToneStatus0" class="tab-tone-status" style="display:none;"></span>
+                                <span class="tab-tone-remove-x" data-remove-slot="0" title="Remove Tone 1" aria-label="Remove Tone 1" style="display:none;">✕</span>
+                            </button>
+                            <button type="button" id="tabTone1" class="pitch-tone-tab" role="tab" aria-selected="false" title="Tone 2" style="display:none;">
+                                <span class="tab-tone-badge" id="tabToneBadge1">T2</span>
+                                <span class="tab-tone-title" id="tabToneTitle1" style="display:none;">Tone 2</span>
+                                <span id="tabToneSub1" class="tab-tone-freq"></span>
+                                <span id="tabToneStatus1" class="tab-tone-status" style="display:none;"></span>
+                                <span class="tab-tone-remove-x" data-remove-slot="1" title="Remove Tone 2" aria-label="Remove Tone 2" style="display:none;">✕</span>
+                            </button>
+                            <button type="button" id="tabTone2" class="pitch-tone-tab" role="tab" aria-selected="false" title="Tone 3" style="display:none;">
+                                <span class="tab-tone-badge" id="tabToneBadge2">T3</span>
+                                <span class="tab-tone-title" id="tabToneTitle2" style="display:none;">Tone 3</span>
+                                <span id="tabToneSub2" class="tab-tone-freq"></span>
+                                <span id="tabToneStatus2" class="tab-tone-status" style="display:none;"></span>
+                                <span class="tab-tone-remove-x" data-remove-slot="2" title="Remove Tone 3" aria-label="Remove Tone 3" style="display:none;">✕</span>
+                            </button>
                         </div>
                     </div>
 
@@ -1081,11 +1077,13 @@
                         <span>Above 8 kHz natural sensitivity drops. Keep volume at comfortable levels.</span>
                     </div>
 
-                    <!-- Extended Frequency Slider with Markers -->
+                    <!-- Extended Frequency Slider with Live Frequency Display in Label Bar -->
                     <div class="freq-slider-control-block">
                         <div class="freq-slider-label-bar">
                             <span class="freq-slider-title">Pitch Slider (100 Hz – 18 kHz)</span>
-                            <span class="freq-slider-hint">Drag slider or use ± fine-tune buttons below</span>
+                            <span class="vol-num-pill freq-slider-live-pill" id="sliderFreqPill">
+                                <span id="freqText" class="freq-large-value">6,000</span> <span class="freq-unit">Hz</span>
+                            </span>
                         </div>
                         <input type="range" id="freqSlider" min="100" max="18000" value="6000" aria-label="Frequency in Hertz">
                         <div class="freq-slider-scale">
@@ -1097,14 +1095,14 @@
                         </div>
                     </div>
 
-                    <!-- Stepper Deck: Compact Tactile Step Pills -->
-                    <div class="tone-step-deck" aria-label="Frequency audition and step controls">
+                    <!-- Stepper Deck: Compact Tactile Step Pills with Play Button Centered in the Row -->
+                    <div class="tone-step-deck" id="freqStepperRow" aria-label="Frequency audition and step controls">
                         <div class="tone-step-subgroup">
                             <button type="button" class="audition-btn" data-primary-change="-1000">-1k</button>
                             <button type="button" class="audition-btn" data-primary-change="-100">-100</button>
                             <button type="button" class="audition-btn" data-primary-change="-10">-10</button>
                         </div>
-                        <span class="tone-step-divider" aria-hidden="true"></span>
+                        <button type="button" class="audition-btn play-selected-tone play-retro-btn play-stepper-center" id="btnPlayTone" title="Play audition tone" aria-label="Audition Tone">▶ Play</button>
                         <div class="tone-step-subgroup">
                             <button type="button" class="audition-btn" data-primary-change="10">+10</button>
                             <button type="button" class="audition-btn" data-primary-change="100">+100</button>
@@ -1770,29 +1768,18 @@
         <div class="view-card-panel" id="crPanel">
 
 
-                <!-- Plain English Explainer Callout -->
-                <div class="cr-explainer-card">
-                    <div class="cr-explainer-title">What is Acoustic CR Neuromodulation?</div>
-                    <p class="cr-explainer-text">
-                        Developed by neuroscientist Prof. Peter Tass at the Jülich Research Centre. When tinnitus occurs, brain cells get stuck in an abnormal synchronized loop—firing together in lockstep. Acoustic CR delivers gentle tones surrounding your tinnitus pitch in a desynchronizing pattern to break the loop and reset your auditory brain to quiet.
-                    </p>
-                </div>
-
-                <!-- Advanced CR Parameters & Timing Drawer (Pro Feature - Collapsed by default) -->
-                <details class="clinical-advanced-drawer pro-only" id="crAdvancedDrawer">
+                <!-- Advanced CR Parameters & Timing Drawer (Open by default for 1-click access) -->
+                <details class="clinical-advanced-drawer pro-only" id="crAdvancedDrawer" open>
                     <summary>Advanced Acoustic CR Settings</summary>
                     <div class="advanced-drawer-body">
-                        <!-- Compact Minimal 2x2 Dropdowns Grid -->
+                        <!-- Compact Balanced 2-Column Dropdowns Grid -->
                         <div class="cr-advanced-dropdowns-grid">
                             <!-- Cell 1: Stimulation Bandwidth (Default: ±1/6 Octave Clinical Standard) -->
                             <div class="cr-control-cell">
-                                <div class="attribute-label-row">
-                                    <label class="attribute-label" for="therapyRange">
-                                        Stimulation Bandwidth
-                                        <button type="button" class="setting-info-btn" data-setting-info="therapyRange" title="What is this? Tap for details" aria-label="Info on CR Stimulation Range">ⓘ</button>
-                                    </label>
-                                    <span class="vol-readout-pill" id="therapyRangeReadout">&plusmn;1/6 Oct • Clinical Std</span>
-                                </div>
+                                <label class="attribute-label" for="therapyRange">
+                                    Stimulation Bandwidth
+                                    <button type="button" class="setting-info-btn" data-setting-info="therapyRange" title="What is this? Tap for details" aria-label="Info on CR Stimulation Range">ⓘ</button>
+                                </label>
                                 <select id="therapyRange" class="attribute-select cr-dropdown-select">
                                     <option value="0.1667" selected>&plusmn;1/6 Octave (Standard)</option>
                                     <option value="0.25">&plusmn;1/4 Octave</option>
@@ -1801,7 +1788,8 @@
                                     <option value="0.5">&plusmn;1/2 Octave (Wide Flanks)</option>
                                 </select>
                             </div>
-                            <!-- Cell 1: Pitch Movement & Trajectory (Default: Straight Tone) -->
+
+                            <!-- Cell 2: Pitch Movement & Trajectory (Default: Straight Tone) -->
                             <div class="cr-control-cell">
                                 <label class="attribute-label" for="crSweepDirection">
                                     Pitch Movement &amp; Trajectory
@@ -1809,21 +1797,18 @@
                                 </label>
                                 <select id="crSweepDirection" class="attribute-select cr-dropdown-select">
                                     <option value="straight" selected>Steady Tone (Standard)</option>
-                                    <option value="random">Random Points (Dynamic Jump)</option>
+                                    <option value="random">Random Points (Toward / Away / Steady)</option>
                                     <option value="toward">Toward Pitch (Inward Sweep)</option>
                                     <option value="away">Away from Pitch (Outward Sweep)</option>
                                 </select>
                             </div>
 
-                            <!-- Cell 2: Duration & Timing (Default: 2.0s Fixed) -->
+                            <!-- Cell 3: Duration & Timing (Default: 2.0s Fixed) -->
                             <div class="cr-control-cell">
-                                <div class="attribute-label-row">
-                                    <label class="attribute-label" for="crDurationPreset">
-                                        Duration &amp; Timing
-                                        <button type="button" class="setting-info-btn" data-setting-info="crDuration" title="What is this? Tap for details" aria-label="Info on CR Duration">ⓘ</button>
-                                    </label>
-                                    <span class="vol-readout-pill" id="crDurationReadout">2.0s Fixed</span>
-                                </div>
+                                <label class="attribute-label" for="crDurationPreset">
+                                    Duration &amp; Timing
+                                    <button type="button" class="setting-info-btn" data-setting-info="crDuration" title="What is this? Tap for details" aria-label="Info on CR Duration">ⓘ</button>
+                                </label>
                                 <select id="crDurationPreset" class="attribute-select cr-dropdown-select">
                                     <option value="fixed-2.0" selected>2.0s Fixed (Standard)</option>
                                     <option value="fixed-0.12">120 ms Fixed (Rapid Pulses)</option>
@@ -1837,7 +1822,7 @@
                                 </select>
                             </div>
 
-                            <!-- Cell 3: Notch Relationship (Inside or Outside of Notch) -->
+                            <!-- Cell 4: Notch Relationship (Inside or Outside of Notch) -->
                             <div class="cr-control-cell">
                                 <label class="attribute-label" for="crNotchPlacement">
                                     Notch Relationship
@@ -1850,7 +1835,7 @@
                                 </select>
                             </div>
 
-                            <!-- Cell 4: Simultaneous Tones (Default: 1 Tone) -->
+                            <!-- Cell 5: Simultaneous Tones (Default: 1 Tone) -->
                             <div class="cr-control-cell">
                                 <label class="attribute-label" for="crVoiceCount">
                                     Simultaneous Tones
@@ -1895,6 +1880,16 @@
                             <input type="radio" name="durationMode" value="random">
                             <input type="checkbox" id="crNotchAvoid" checked>
                         </div>
+                    </div>
+                </details>
+
+                <!-- Optional Explainer Accordion (Kept underneath so settings open immediately) -->
+                <details class="clinical-advanced-drawer cr-explainer-drawer" style="margin-top: 10px;">
+                    <summary style="font-size: 12px; color: var(--text-secondary); opacity: 0.85;">ℹ What is Acoustic CR Neuromodulation?</summary>
+                    <div class="cr-explainer-card" style="margin-top: 8px;">
+                        <p class="cr-explainer-text">
+                            Developed by neuroscientist Prof. Peter Tass at the Jülich Research Centre. When tinnitus occurs, brain cells get stuck in an abnormal synchronized loop—firing together in lockstep. Acoustic CR delivers gentle tones surrounding your tinnitus pitch in a desynchronizing pattern to break the loop and reset your auditory brain to quiet.
+                        </p>
                     </div>
                 </details>
                 
@@ -2849,12 +2844,12 @@
         </div>
         <div style="padding: 16px 20px 22px;">
             <p id="pitchPromptFeatureContext" style="font-size: 13.5px; line-height: 1.55; color: #cbd5e1; margin-bottom: 14px;">
-                To give you the most targeted acoustic relief, Tinie shapes precision notch filters, Acoustic CR neuromodulation, and binaural soundscapes around your specific tinnitus frequency.
+                This option requires a match to your tinnitus pitch to shape effective acoustic relief.
             </p>
             <div style="background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 12px; padding: 12px 14px; margin-bottom: 20px; font-size: 12.5px; color: #e2e8f0; display: flex; align-items: flex-start; gap: 10px;">
                 <span style="font-size: 18px; line-height: 1;">🎯</span>
                 <div>
-                    <strong style="color: #00f0ff; display: block; margin-bottom: 2px;">Pitch matching is required before accessing this feature.</strong>
+                    <strong style="color: #00f0ff; display: block; margin-bottom: 2px;">Pitch matching is required for this option.</strong>
                     Would you like to match your pitch now? It only takes 30 seconds.
                 </div>
             </div>
@@ -2863,7 +2858,7 @@
                     Cancel / Not Now
                 </button>
                 <button type="button" id="btnPitchPromptGo" class="btn-primary" style="padding: 10px 18px; font-size: 13px; font-weight: 700; background: linear-gradient(135deg, #00f0ff, #0077ff); color: #020b14; border: none; border-radius: 10px; cursor: pointer;">
-                    Yes, Match My Pitch →
+                    🎯 Quick Match Pitch →
                 </button>
             </div>
         </div>
@@ -4383,9 +4378,24 @@
                         <p class="settings-item-sub">Energizes lateral inhibition flanks with a whisper-quiet acoustic bed when listening to real nature recordings (ocean, rain, wind). Ensures the tinnitus notch actively suppresses ringing even when nature sounds roll off at high frequencies.</p>
                     </div>
                     <label class="ios-switch">
-                        <input type="checkbox" id="toggleIntelligentInfillSetting" checked>
+                        <input type="checkbox" id="toggleIntelligentInfillSetting">
                         <span class="ios-slider"></span>
                     </label>
+                </div>
+
+                <!-- Infill Spread Bandwidth Sub-Option -->
+                <div id="infillSpreadRow" class="settings-sub-control-row" style="display: none; margin-top: 10px; padding: 10px 14px; background: rgba(0, 240, 255, 0.04); border: 1px solid rgba(0, 240, 255, 0.16); border-radius: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span style="font-size: 11.5px; font-weight: 600; color: var(--text-primary, #f1f5f9);">Infill Spread Bandwidth</span>
+                        <span id="infillSpreadLabel" class="vol-num-pill" style="font-size: 10.5px; padding: 2px 8px; color: var(--accent-cyan); background: rgba(0,240,255,0.12); border: 1px solid rgba(0,240,255,0.25); border-radius: 999px;">±¼ Octave</span>
+                    </div>
+                    <div class="settings-pill-options" id="infillSpreadPills" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <button type="button" class="settings-pill-btn" data-spread="0.0833">1/12 Oct</button>
+                        <button type="button" class="settings-pill-btn" data-spread="0.125">1/8 Oct</button>
+                        <button type="button" class="settings-pill-btn" data-spread="0.1667">1/6 Oct</button>
+                        <button type="button" class="settings-pill-btn active" data-spread="0.25">±¼ Octave</button>
+                        <button type="button" class="settings-pill-btn" data-spread="0.5">±½ Octave</button>
+                    </div>
                 </div>
             </div>
 
