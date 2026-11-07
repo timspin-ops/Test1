@@ -305,7 +305,7 @@ class TinnitusAudioEngine {
         drawSpectrumAnalyzer();
     }
 
-    stopAll(fadeMs = 60) {
+    stopAll(fadeMs = 80) {
         if (this.masterVolume && this.masterVolume.gain && this.masterVolume.gain.value > 0.05) {
             this.savedMasterVolume = this.masterVolume.gain.value;
         }
@@ -316,15 +316,38 @@ class TinnitusAudioEngine {
         this.stopBinaural(fadeMs);
         this.stopCRTherapy();
         
-        Object.values(this.harmonicOscs).forEach(osc => {
-            try { osc.stop(); } catch(e) {}
-            try { osc.disconnect(); } catch(e) {}
-        });
-        Object.values(this.harmonicGains).forEach(gain => { try { gain.disconnect(); } catch(e) {} });
-        Object.values(this.harmonicPanners).forEach(panner => { try { panner.disconnect(); } catch(e) {} });
+        const oldHarmonicOscs = Object.values(this.harmonicOscs);
+        const oldHarmonicGains = Object.values(this.harmonicGains);
+        const oldHarmonicPanners = Object.values(this.harmonicPanners);
         this.harmonicOscs = {};
         this.harmonicGains = {};
         this.harmonicPanners = {};
+
+        if (this.ctx && this.ctx.state === "running" && fadeMs > 0) {
+            const now = this.ctx.currentTime;
+            oldHarmonicGains.forEach(gain => {
+                try {
+                    gain.gain.cancelScheduledValues(now);
+                    gain.gain.setValueAtTime(gain.gain.value, now);
+                    gain.gain.linearRampToValueAtTime(0.0001, now + (fadeMs / 1000));
+                } catch (_) {}
+            });
+            setTimeout(() => {
+                oldHarmonicOscs.forEach(osc => {
+                    try { osc.stop(); } catch(e) {}
+                    try { osc.disconnect(); } catch(e) {}
+                });
+                oldHarmonicGains.forEach(gain => { try { gain.disconnect(); } catch(e) {} });
+                oldHarmonicPanners.forEach(panner => { try { panner.disconnect(); } catch(e) {} });
+            }, fadeMs + 20);
+        } else {
+            oldHarmonicOscs.forEach(osc => {
+                try { osc.stop(); } catch(e) {}
+                try { osc.disconnect(); } catch(e) {}
+            });
+            oldHarmonicGains.forEach(gain => { try { gain.disconnect(); } catch(e) {} });
+            oldHarmonicPanners.forEach(panner => { try { panner.disconnect(); } catch(e) {} });
+        }
         
         setTimeout(() => {
             if (this.ctx && this.ctx.state !== "closed" && !this.isStarted) {
@@ -732,26 +755,41 @@ class TinnitusAudioEngine {
         this.seamlessLoopState.timer = setInterval(checkSchedule, 500);
     }
 
-    stopSeamlessAudioLoop() {
+    stopSeamlessAudioLoop(fadeMs = 80) {
         if (this.seamlessLoopState) {
-            this.seamlessLoopState.active = false;
-            if (this.seamlessLoopState.timer) {
-                clearInterval(this.seamlessLoopState.timer);
-                this.seamlessLoopState.timer = null;
+            const state = this.seamlessLoopState;
+            this.seamlessLoopState = null;
+            state.active = false;
+            if (state.timer) {
+                clearInterval(state.timer);
+                state.timer = null;
             }
-            if (Array.isArray(this.seamlessLoopState.activeVoices)) {
-                this.seamlessLoopState.activeVoices.forEach(v => {
+            const voices = Array.isArray(state.activeVoices) ? state.activeVoices.slice() : [];
+            const busNode = state.busNode;
+
+            if (busNode && this.ctx && this.ctx.state === "running" && fadeMs > 0) {
+                try {
+                    const now = this.ctx.currentTime;
+                    busNode.gain.cancelScheduledValues(now);
+                    busNode.gain.setValueAtTime(busNode.gain.value, now);
+                    busNode.gain.linearRampToValueAtTime(0.0001, now + (fadeMs / 1000));
+                } catch (_) {}
+                setTimeout(() => {
+                    voices.forEach(v => {
+                        try { if (v.src) v.src.stop(); } catch (_) {}
+                        try { if (v.src) v.src.disconnect(); } catch (_) {}
+                        try { if (v.gain) v.gain.disconnect(); } catch (_) {}
+                    });
+                    try { if (busNode) busNode.disconnect(); } catch (_) {}
+                }, fadeMs + 20);
+            } else {
+                voices.forEach(v => {
                     try { if (v.src) v.src.stop(); } catch (_) {}
                     try { if (v.src) v.src.disconnect(); } catch (_) {}
                     try { if (v.gain) v.gain.disconnect(); } catch (_) {}
                 });
-                this.seamlessLoopState.activeVoices = [];
+                try { if (busNode) busNode.disconnect(); } catch (_) {}
             }
-            if (this.seamlessLoopState.busNode) {
-                try { this.seamlessLoopState.busNode.disconnect(); } catch (_) {}
-                this.seamlessLoopState.busNode = null;
-            }
-            this.seamlessLoopState = null;
         }
     }
 
@@ -857,7 +895,7 @@ class TinnitusAudioEngine {
         if (!buffer || !this.ctx || !this.noiseGain) return;
         this.stopProceduralNature();
         if (this.standaloneMediaAudio) {
-            try { this.standaloneMediaAudio.pause(); } catch (e) {}
+            this.stopStandaloneMediaAudio(80);
         }
         if (this.mediaBufferSource) {
             try { this.mediaBufferSource.stop(); } catch (e) {}
@@ -967,18 +1005,42 @@ class TinnitusAudioEngine {
         }
     }
 
-    stopStandaloneMediaAudio() {
+    stopStandaloneMediaAudio(fadeMs = 80) {
         this.standaloneLoopActive = false;
-        if (this.standaloneDeckA) {
-            try { this.standaloneDeckA.pause(); this.standaloneDeckA.currentTime = 0; } catch (_) {}
-            if (this._deckATimeUpdate) this.standaloneDeckA.removeEventListener('timeupdate', this._deckATimeUpdate);
+        const deckA = this.standaloneDeckA;
+        const deckB = this.standaloneDeckB;
+        const mediaAudio = this.standaloneMediaAudio;
+
+        if (this._deckATimeUpdate && deckA) {
+            try { deckA.removeEventListener('timeupdate', this._deckATimeUpdate); } catch (_) {}
         }
-        if (this.standaloneDeckB) {
-            try { this.standaloneDeckB.pause(); this.standaloneDeckB.currentTime = 0; } catch (_) {}
-            if (this._deckBTimeUpdate) this.standaloneDeckB.removeEventListener('timeupdate', this._deckBTimeUpdate);
+        if (this._deckBTimeUpdate && deckB) {
+            try { deckB.removeEventListener('timeupdate', this._deckBTimeUpdate); } catch (_) {}
         }
-        if (this.standaloneMediaAudio) {
-            try { this.standaloneMediaAudio.pause(); this.standaloneMediaAudio.currentTime = 0; } catch (_) {}
+
+        const activeAudios = [deckA, deckB, mediaAudio].filter(a => a && !a.paused && a.volume > 0.001);
+        if (activeAudios.length > 0 && fadeMs > 0) {
+            const startTime = performance.now();
+            const initialVols = activeAudios.map(a => a.volume);
+            const fadeInterval = setInterval(() => {
+                const elapsed = performance.now() - startTime;
+                const progress = Math.min(1.0, elapsed / fadeMs);
+                activeAudios.forEach((a, i) => {
+                    try { a.volume = Math.max(0, initialVols[i] * (1.0 - progress)); } catch (_) {}
+                });
+                if (progress >= 1.0) {
+                    clearInterval(fadeInterval);
+                    activeAudios.forEach(a => {
+                        try { a.pause(); a.currentTime = 0; } catch (_) {}
+                    });
+                }
+            }, 10);
+        } else {
+            [deckA, deckB, mediaAudio].forEach(a => {
+                if (a) {
+                    try { a.pause(); a.currentTime = 0; } catch (_) {}
+                }
+            });
         }
     }
 
@@ -1448,7 +1510,7 @@ class TinnitusAudioEngine {
             : [];
         const sameSource = this.activeNoiseType === type && this.noiseGain;
         if (!sameSource) {
-            this.stopNoise(60);
+            this.stopNoise(80);
             this.activeNoiseType = type;
             this.noiseGain = this.ctx.createGain();
             this.noiseGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
@@ -1456,7 +1518,7 @@ class TinnitusAudioEngine {
             if (type === "custom-file") {
                 this.stopProceduralNature();
                 if (this.standaloneMediaAudio) {
-                    try { this.standaloneMediaAudio.pause(); } catch(e) {}
+                    this.stopStandaloneMediaAudio(80);
                 }
                 if (this.customAudioBuffer) {
                     this.playCustomAudioBuffer();
@@ -1543,7 +1605,7 @@ class TinnitusAudioEngine {
                             this.mediaAudioBuffers[type] = decoded;
                             if (this.activeNoiseType === type && this.noiseGain) {
                                 if (this.standaloneMediaAudio) {
-                                    try { this.standaloneMediaAudio.pause(); } catch(e){}
+                                    this.stopStandaloneMediaAudio(80);
                                 }
                                 this.stopProceduralNature();
                                 this.playMediaAudioBuffer(decoded);
@@ -1883,14 +1945,10 @@ class TinnitusAudioEngine {
         }
     }
 
-    stopNoise(fadeMs = 60) {
+    stopNoise(fadeMs = 80) {
         this.noiseFallbackSettings = null;
-        this.stopSeamlessAudioLoop();
-        this.stopStandaloneMediaAudio();
-        if (this.standaloneMediaAudio) {
-            try { this.standaloneMediaAudio.pause(); } catch(e) {}
-            this.standaloneMediaAudio.currentTime = 0;
-        }
+        this.stopSeamlessAudioLoop(fadeMs);
+        this.stopStandaloneMediaAudio(fadeMs);
 
         const oldGain = this.noiseGain;
         const oldNoiseBuf = this.noiseBufferSource;
@@ -2397,7 +2455,7 @@ class TinnitusAudioEngine {
         );
     }
 
-    stopBinaural(fadeMs = 60) {
+    stopBinaural(fadeMs = 80) {
         const oldGain = this.binauralGain;
         const oldOscL = this.binauralOscL;
         const oldOscR = this.binauralOscR;
@@ -2431,7 +2489,7 @@ class TinnitusAudioEngine {
                 }
                 oldFilters.forEach(f => { try { f.disconnect(); } catch(e){} });
                 try { oldGain.disconnect(); } catch(e){}
-            }, Math.min(fadeMs + 10, 45));
+            }, fadeMs + 25);
         } else {
             try { if (oldOscL) oldOscL.stop(); } catch(e){}
             try { if (oldOscL) oldOscL.disconnect(); } catch(e){}

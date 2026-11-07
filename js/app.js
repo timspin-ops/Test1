@@ -15623,29 +15623,7 @@ function renderConsumerFavorites() {
         var displayItems = [];
         var userPresets = (typeof getSavedUserPresets === 'function') ? getSavedUserPresets() : [];
 
-        // Priority 1: User's starred favorites (explicitly pinned with star icon)
-        quickFavIds.forEach(function(favId) {
-            var meta = (typeof JOURNEY_METADATA_MAP !== 'undefined') ? JOURNEY_METADATA_MAP[favId] : null;
-            var customMix = customMixes.find(function(c) { return c.id === favId || ('custom-' + c.id) === favId; });
-            var customPreset = userPresets.find(function(p) { return p.id === favId || ('custom-' + p.id) === favId; });
-
-            var title = meta ? meta.title : (customMix ? customMix.name : (customPreset ? customPreset.name : null));
-            if (!title) {
-                title = favId.replace(/[-_]/g, ' ').replace(/\b\w/g, function(l){ return l.toUpperCase(); });
-            }
-
-            if (!displayItems.some(function(d) { return d.id === favId; })) {
-                displayItems.push({
-                    id: favId,
-                    name: '⭐ ' + title,
-                    isPreset: !customMix,
-                    presetKey: favId,
-                    mixObj: customMix
-                });
-            }
-        });
-
-        // Priority 2: User's custom created mixes not already pinned in favorites
+        // Priority 1: User's saved custom mixes shown FIRST on home page in front of favorited mixes
         customMixes.forEach(function(m) {
             if (!displayItems.some(function(d) { return d.id === m.id || d.id === ('custom-' + m.id); })) {
                 displayItems.push({
@@ -15655,6 +15633,30 @@ function renderConsumerFavorites() {
                     mixObj: m
                 });
             }
+        });
+
+        // Priority 2: User's starred favorites (explicitly pinned with star icon)
+        quickFavIds.forEach(function(favId) {
+            // Skip if this custom mix is already placed up front
+            if (displayItems.some(function(d) { return d.id === favId || ('custom-' + d.id) === favId || d.id === ('custom-' + favId); })) {
+                return;
+            }
+            var meta = (typeof JOURNEY_METADATA_MAP !== 'undefined') ? JOURNEY_METADATA_MAP[favId] : null;
+            var customMix = customMixes.find(function(c) { return c.id === favId || ('custom-' + c.id) === favId; });
+            var customPreset = userPresets.find(function(p) { return p.id === favId || ('custom-' + p.id) === favId; });
+
+            var title = meta ? meta.title : (customMix ? customMix.name : (customPreset ? customPreset.name : null));
+            if (!title) {
+                title = favId.replace(/[-_]/g, ' ').replace(/\b\w/g, function(l){ return l.toUpperCase(); });
+            }
+
+            displayItems.push({
+                id: favId,
+                name: '⭐ ' + title,
+                isPreset: !customMix,
+                presetKey: favId,
+                mixObj: customMix
+            });
         });
 
         // Limit to 10 items for a fast, responsive scrollable shelf
