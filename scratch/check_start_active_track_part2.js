@@ -1,5 +1,0 @@
-const fs = require('fs');
-const src = fs.readFileSync('js/app.js', 'utf8');
-
-const idx = src.indexOf('track.type === \'preset\'');
-console.log(src.slice(idx, idx + 2000));

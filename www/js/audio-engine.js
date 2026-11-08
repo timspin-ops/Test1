@@ -1,6 +1,7 @@
 // Perceptual Loudness Normalization Factors:
 // Ensures all authentic recordings start with consistent perceived loudness across environments
 const SOUNDSCAPE_GAIN_FACTORS = {
+    "media-kailash-path": 1.15,        // The Kailash Path ambient mountain tapestry
     "media-rain-thunder": 2.25,        // Rain bed boosted so gentle rain matches other tracks
     "media-ocean-shoreline": 1.95,     // Real Gentle Coastline Wash boosted for clear presence
     "media-windstorm": 1.70,           // Windstorm atmospheric bed boost
@@ -44,8 +45,8 @@ class TinnitusAudioEngine {
         this.mediaAudioBuffers = {};
         this.mediaBufferSource = null;
         try {
-            this.intelligentInfillEnabled = localStorage.getItem('tinie_intelligent_infill') === 'true';
-            this.intelligentInfillSpread = parseFloat(localStorage.getItem('tinie_intelligent_infill_spread')) || 0.25;
+            this.intelligentInfillEnabled = (localStorage.getItem('acutone_intelligent_infill') === 'true' || localStorage.getItem('tinie_intelligent_infill') === 'true');
+            this.intelligentInfillSpread = parseFloat(localStorage.getItem('acutone_intelligent_infill_spread') || localStorage.getItem('tinie_intelligent_infill_spread')) || 0.25;
         } catch (_) {
             this.intelligentInfillEnabled = false;
             this.intelligentInfillSpread = 0.25;
@@ -148,7 +149,9 @@ class TinnitusAudioEngine {
             try { this.ctx.resume().catch(() => {}); } catch(_) {}
         }
         this.startBackgroundKeepAlive();
-        if (typeof window.tinieResumeTherapy === 'function') {
+        if (typeof window.sonoraResumeTherapy === 'function') {
+            window.sonoraResumeTherapy();
+        } else if (typeof window.tinieResumeTherapy === 'function') {
             window.tinieResumeTherapy();
         }
     }
@@ -617,9 +620,30 @@ class TinnitusAudioEngine {
         this.stopSeamlessAudioLoop();
         if (!buffer || !this.ctx || !targetGainNode) return;
 
-        const dur = buffer.duration;
-        // Deep equal-power crossfade duration: 5.0 seconds (or 10% for short tracks)
-        const xfade = Math.max(2.5, Math.min(6.0, dur * 0.10));
+        let dur = buffer.duration;
+        let trailingSilenceSec = 0;
+
+        // Auto-detect trailing silence in the PCM audio buffer (e.g. tracks that end in silence)
+        try {
+            const channelData = buffer.getChannelData(0);
+            const sampleRate = buffer.sampleRate;
+            let lastAudibleSample = channelData.length - 1;
+            const silenceThreshold = 0.004; // ~ -48 dB silence gate
+            while (lastAudibleSample > 0 && Math.abs(channelData[lastAudibleSample]) < silenceThreshold) {
+                lastAudibleSample--;
+            }
+            const audibleDuration = (lastAudibleSample + 1) / sampleRate;
+            if (audibleDuration < dur - 1.0) {
+                trailingSilenceSec = dur - audibleDuration;
+                dur = Math.max(6.0, audibleDuration);
+            }
+        } catch (_) {}
+
+        // For longer ambient / music soundscapes (like The Kailash Path), use a generous equal-power crossfade (8-10s)
+        const isLongTrack = dur >= 60;
+        const xfade = isLongTrack
+            ? Math.max(6.0, Math.min(10.0, dur * 0.05))
+            : Math.max(2.5, Math.min(6.0, dur * 0.10));
         const activeSegment = Math.max(1.0, dur - xfade);
 
         // Precompute equal-power curves (sum of squares = sin^2 + cos^2 = 1.0, 0 dB volume dip!)
@@ -797,6 +821,7 @@ class TinnitusAudioEngine {
     setIntelligentInfill(enabled) {
         this.intelligentInfillEnabled = !!enabled;
         try {
+            localStorage.setItem('acutone_intelligent_infill', this.intelligentInfillEnabled ? 'true' : 'false');
             localStorage.setItem('tinie_intelligent_infill', this.intelligentInfillEnabled ? 'true' : 'false');
         } catch (_) {}
 
@@ -826,6 +851,7 @@ class TinnitusAudioEngine {
     setIntelligentInfillSpread(spread) {
         this.intelligentInfillSpread = Math.max(0.05, Math.min(1.0, Number(spread) || 0.25));
         try {
+            localStorage.setItem('acutone_intelligent_infill_spread', this.intelligentInfillSpread);
             localStorage.setItem('tinie_intelligent_infill_spread', this.intelligentInfillSpread);
         } catch (_) {}
         if (this.intelligentInfillEnabled && this.notchFlankBands && this.notchFlankBands.length > 0) {
@@ -1526,6 +1552,7 @@ class TinnitusAudioEngine {
                 // When awaiting custom file upload, stay completely silent (no pink noise or rain)
             } else if (type.startsWith("media-")) {
                 const files = {
+                    "media-kailash-path": "kailash-path.mp3",
                     "media-rain-thunder": "calystheranylen-rain-with-thunderstorm-370981.mp3",
                     "media-relaxing-rain": "dragon-studio-relaxing-rain-444802.mp3",
                     "media-windstorm": "dragon-studio-windstorm-ambience-372486.mp3",
@@ -1932,7 +1959,7 @@ class TinnitusAudioEngine {
 
         this.updateMediaSession(
             `${type.startsWith('media-') ? 'Natural Soundscape' : type.charAt(0).toUpperCase() + type.slice(1) + ' Noise'}`,
-            'Tinie Masking Therapy',
+            'AcuTone Masking Therapy',
             'playing'
         );
     }
@@ -1945,7 +1972,7 @@ class TinnitusAudioEngine {
         }
     }
 
-    stopNoise(fadeMs = 80) {
+    stopNoise(fadeMs = 160) {
         this.noiseFallbackSettings = null;
         this.stopSeamlessAudioLoop(fadeMs);
         this.stopStandaloneMediaAudio(fadeMs);
@@ -1955,11 +1982,44 @@ class TinnitusAudioEngine {
         const oldMediaBuf = this.mediaBufferSource;
         const oldCustomBuf = this.customBufferSource;
         const oldFilters = (this.noiseFilters || []).slice();
+        const oldPanner = this.noisePanner;
+        const oldSwellGain = this.noiseSwellGain;
+        const oldDusk = this.noiseDuskFilter;
+        const oldTone = this.noiseToneFilter;
+        const oldFlankSrc = this.notchFlankSource;
+        const oldFlankGain = this.notchFlankGain;
+        const oldFlankBands = (this.notchFlankBands || []).slice();
+        const oldOrbitLFO = this.orbitLFO;
+        const oldSwellLFO = this.swellLFO;
+        const oldGammaLfo = this._gammaNoiseLfo;
+        const oldGammaGain = this._gammaNoiseLfoGain;
+
         this.noiseFilters = [];
         this.noiseGain = null;
         this.noiseBufferSource = null;
         this.mediaBufferSource = null;
         this.customBufferSource = null;
+        this.activeNoiseType = null;
+        this.noisePanner = null;
+        this.noiseSwellGain = null;
+        this.noiseDuskFilter = null;
+        this.noiseToneFilter = null;
+        this.notchFlankSource = null;
+        this.notchFlankGain = null;
+        this.notchFlankBands = [];
+        this.notchFlankBand = null;
+        this.noiseFilter = null;
+        this.noiseChainEnd = null;
+        this.orbitLFO = null;
+        this.swellLFO = null;
+        this._gammaNoiseLfo = null;
+        this._gammaNoiseLfoGain = null;
+
+        this.stopProceduralNature();
+
+        if (this.reverbGain && this.ctx && this.ctx.state === "running") {
+            try { this.reverbGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04); } catch(e) {}
+        }
 
         if (oldGain && this.ctx && this.ctx.state === "running" && fadeMs > 0) {
             try {
@@ -1976,8 +2036,19 @@ class TinnitusAudioEngine {
                 try { if (oldCustomBuf) oldCustomBuf.stop(); } catch(e) {}
                 try { if (oldCustomBuf) oldCustomBuf.disconnect(); } catch(e) {}
                 oldFilters.forEach(f => { try { f.disconnect(); } catch(e) {} });
+                try { if (oldOrbitLFO) { oldOrbitLFO.stop(); oldOrbitLFO.disconnect(); } } catch(e){}
+                try { if (oldSwellLFO) { oldSwellLFO.stop(); oldSwellLFO.disconnect(); } } catch(e){}
+                try { if (oldGammaLfo) { oldGammaLfo.stop(); oldGammaLfo.disconnect(); } } catch(e){}
+                try { if (oldGammaGain) oldGammaGain.disconnect(); } catch(e){}
+                try { if (oldPanner) oldPanner.disconnect(); } catch(e){}
+                try { if (oldSwellGain) oldSwellGain.disconnect(); } catch(e){}
+                try { if (oldDusk) oldDusk.disconnect(); } catch(e){}
+                try { if (oldTone) oldTone.disconnect(); } catch(e){}
+                try { if (oldFlankSrc) { oldFlankSrc.stop(); oldFlankSrc.disconnect(); } } catch(e){}
+                oldFlankBands.forEach(b => { try { b.disconnect(); } catch(e){} });
+                try { if (oldFlankGain) oldFlankGain.disconnect(); } catch(e){}
                 try { oldGain.disconnect(); } catch(e) {}
-            }, fadeMs + 20);
+            }, fadeMs + 25);
         } else {
             try { if (oldNoiseBuf) oldNoiseBuf.stop(); } catch(e) {}
             try { if (oldNoiseBuf) oldNoiseBuf.disconnect(); } catch(e) {}
@@ -1986,65 +2057,46 @@ class TinnitusAudioEngine {
             try { if (oldCustomBuf) oldCustomBuf.stop(); } catch(e) {}
             try { if (oldCustomBuf) oldCustomBuf.disconnect(); } catch(e) {}
             oldFilters.forEach(f => { try { f.disconnect(); } catch(e) {} });
+            try { if (oldOrbitLFO) { oldOrbitLFO.stop(); oldOrbitLFO.disconnect(); } } catch(e){}
+            try { if (oldSwellLFO) { oldSwellLFO.stop(); oldSwellLFO.disconnect(); } } catch(e){}
+            try { if (oldGammaLfo) { oldGammaLfo.stop(); oldGammaLfo.disconnect(); } } catch(e){}
+            try { if (oldGammaGain) oldGammaGain.disconnect(); } catch(e){}
+            try { if (oldPanner) oldPanner.disconnect(); } catch(e){}
+            try { if (oldSwellGain) oldSwellGain.disconnect(); } catch(e){}
+            try { if (oldDusk) oldDusk.disconnect(); } catch(e){}
+            try { if (oldTone) oldTone.disconnect(); } catch(e){}
+            try { if (oldFlankSrc) { oldFlankSrc.stop(); oldFlankSrc.disconnect(); } } catch(e){}
+            oldFlankBands.forEach(b => { try { b.disconnect(); } catch(e){} });
+            try { if (oldFlankGain) oldFlankGain.disconnect(); } catch(e){}
             try { if (oldGain) oldGain.disconnect(); } catch(e) {}
         }
-
-        this.noiseBufferSource = null;
-        this.mediaBufferSource = null;
-        this.customBufferSource = null;
-        this.noiseFilters = [];
-        this.noiseGain = null;
-        this.activeNoiseType = null;
-        this.stopProceduralNature();
-
-        if (this.reverbGain && this.ctx && this.ctx.state === "running") {
-            try { this.reverbGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.02); } catch(e) {}
-        }
-        if (this.orbitLFO) { try { this.orbitLFO.stop(); } catch(e){} try { this.orbitLFO.disconnect(); } catch(e){} this.orbitLFO = null; }
-        if (this.swellLFO) { try { this.swellLFO.stop(); } catch(e){} try { this.swellLFO.disconnect(); } catch(e){} this.swellLFO = null; }
-        if (this._gammaNoiseLfo) { try { this._gammaNoiseLfo.stop(); } catch(e){} try { this._gammaNoiseLfo.disconnect(); } catch(e){} this._gammaNoiseLfo = null; }
-        if (this._gammaNoiseLfoGain) { try { this._gammaNoiseLfoGain.disconnect(); } catch(e){} this._gammaNoiseLfoGain = null; }
-        if (this.noisePanner) { try { this.noisePanner.disconnect(); } catch(e){} this.noisePanner = null; }
-        if (this.noiseSwellGain) { try { this.noiseSwellGain.disconnect(); } catch(e){} this.noiseSwellGain = null; }
-        if (this.noiseDuskFilter) { try { this.noiseDuskFilter.disconnect(); } catch(e){} this.noiseDuskFilter = null; }
-        if (this.noiseToneFilter) { try { this.noiseToneFilter.disconnect(); } catch(e){} this.noiseToneFilter = null; }
-        this.noiseChainEnd = null;
-        if (this.notchFlankSource) {
-            try { this.notchFlankSource.stop(); } catch(e){}
-            try { this.notchFlankSource.disconnect(); } catch(e){}
-            this.notchFlankSource = null;
-        }
-        if (this.notchFlankBands) {
-            this.notchFlankBands.forEach(b => { try { b.disconnect(); } catch(e){} });
-            this.notchFlankBands = [];
-        }
-        if (this.notchFlankGain) {
-            try { this.notchFlankGain.disconnect(); } catch(e){}
-            this.notchFlankGain = null;
-        }
-        this.notchFlankBand = null;
-        this.noiseFilter = null;
     }
 
-    updateMediaSession(title = 'Tinie Tinnitus Relief', subtitle = 'Personalized Auditory Therapy', state = 'playing') {
+    updateMediaSession(title = 'AcuTone Sound Relief', subtitle = 'Personalized Auditory Therapy', state = 'playing') {
         if (!('mediaSession' in navigator)) return;
         try {
             navigator.mediaSession.metadata = new MediaMetadata({
                 title: title,
-                artist: 'Tinie Auditory Care',
+                artist: 'AcuTone Auditory Care',
                 album: subtitle
             });
             navigator.mediaSession.playbackState = state;
             if (!this.mediaSessionHandlersAttached) {
                 this.mediaSessionHandlersAttached = true;
                 navigator.mediaSession.setActionHandler('play', () => {
-                    if (typeof window.tinieResumeTherapy === 'function') window.tinieResumeTherapy();
+                    if (typeof window.acutoneResumeTherapy === 'function') window.acutoneResumeTherapy();
+                    else if (typeof window.sonoraResumeTherapy === 'function') window.sonoraResumeTherapy();
+                    else if (typeof window.tinieResumeTherapy === 'function') window.tinieResumeTherapy();
                 });
                 navigator.mediaSession.setActionHandler('pause', () => {
-                    if (typeof window.tiniePauseTherapy === 'function') window.tiniePauseTherapy();
+                    if (typeof window.acutonePauseTherapy === 'function') window.acutonePauseTherapy();
+                    else if (typeof window.sonoraPauseTherapy === 'function') window.sonoraPauseTherapy();
+                    else if (typeof window.tiniePauseTherapy === 'function') window.tiniePauseTherapy();
                 });
                 navigator.mediaSession.setActionHandler('stop', () => {
-                    if (typeof window.tiniePauseTherapy === 'function') {
+                    if (typeof window.sonoraPauseTherapy === 'function') {
+                        window.sonoraPauseTherapy();
+                    } else if (typeof window.tiniePauseTherapy === 'function') {
                         window.tiniePauseTherapy();
                     } else {
                         this.stopAll();
@@ -2450,7 +2502,7 @@ class TinnitusAudioEngine {
 
         this.updateMediaSession(
             `${carrier === 'sine' ? 'Sine' : 'Noise'} ${isIsochronic ? 'Isochronic' : 'Binaural'} (${finalBeat.toFixed(1)} Hz)`,
-            'Tinie Brainwave Entrainment',
+            'AcuTone Brainwave Entrainment',
             'playing'
         );
     }
@@ -2736,7 +2788,7 @@ class TinnitusAudioEngine {
         this.crDurationMin = durationBounds[0];
         this.crDurationMax = durationBounds[1];
         this.crCycleSeconds = Math.max(0.05, Math.min(10, Number(durationSettings.fixed) || 2));
-        this.updateMediaSession('Acoustic CR Neuromodulation', 'Tinie Desynchronization Therapy', 'playing');
+        this.updateMediaSession('Acoustic CR Neuromodulation', 'AcuTone Desynchronization Therapy', 'playing');
 
         if (!this.crVoiceTimers) this.crVoiceTimers = [null, null, null];
 

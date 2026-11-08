@@ -882,6 +882,11 @@ body.is-resizing-visualizer #stickyAnalyzer {
     color: #ef4444;
 }
 
+.pitch-console-top-row .pitch-tone-tab .tab-tone-title,
+.pitch-console-top-row .pitch-tone-tab .tab-tone-status {
+    display: none !important;
+}
+
 .freq-slider-label-bar {
     display: flex;
     justify-content: space-between;
@@ -6839,7 +6844,7 @@ body.in-pitch-match .dock-play-btn:not(.playing) {
 }
 
 /* ==========================================================================
-   TINIE CLINICAL PRO™ MONETIZATION & IN-APP PURCHASE PAYWALL
+   SONORA CLINICAL PRO™ MONETIZATION & IN-APP PURCHASE PAYWALL
    ========================================================================== */
 
 /* Locked state styling when Pro is NOT unlocked */
@@ -6859,7 +6864,7 @@ body.is-pro-unlocked .pro-only {
     border-color: rgba(0, 240, 255, 0.25) !important;
 }
 
-/* When user has paid (Tinie Pro Unlocked), remove lock/unlock badges completely for a clean, pristine UI */
+/* When user has paid (AcuTone Pro Unlocked), remove lock/unlock badges completely for a clean, pristine UI */
 body.is-pro-unlocked .pro-tag,
 body.is-pro-unlocked .pro-pill-badge,
 body.is-pro-unlocked .lock-glyph,
@@ -11463,6 +11468,11 @@ body.in-relief-journeys #stickyAnalyzer {
     flex-direction: column;
     gap: 4px;
     min-width: 0;
+}
+
+.cr-advanced-dropdowns-grid .cr-control-cell:nth-child(5) {
+    grid-column: 1 / -1;
+    max-width: 100%;
 }
 
 .cr-control-cell .attribute-label {
@@ -16447,7 +16457,7 @@ body.in-pitch-match .container {
 
 
 /* ==========================================================================
-   Tinie Sound Relief — Living Hearth Button (Apple Design Award Edition)
+   AcuTone Sound Relief — Living Hearth Button (Apple Design Award Edition)
    Living botanical forest with flex-traveling pines, fluid barrel wave surf,
    and focus flow inward streamlines.
    ========================================================================== */

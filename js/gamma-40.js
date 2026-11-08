@@ -32,8 +32,8 @@
     // 1. COMPLIANCE & LEGAL STRINGS
     // =========================================================================
     const COMPLIANCE = {
-        DISCLAIMER_KEY: 'tinie_gamma40_disclaimer_accepted',
-        VISUAL_WARNING_KEY: 'tinie_gamma40_visual_warning_accepted',
+        DISCLAIMER_KEY: 'acutone_gamma40_disclaimer_accepted',
+        VISUAL_WARNING_KEY: 'acutone_gamma40_visual_warning_accepted',
         LEGAL_DISCLAIMER_TEXT:
             "This feature is not intended to diagnose, treat, cure, or prevent any disease.\n\n" +
             "Research involving 40 Hz sensory stimulation is ongoing and remains an active area of scientific investigation.\n\n" +
@@ -680,7 +680,7 @@
 
         isLegalDisclaimerAccepted() {
             try {
-                return localStorage.getItem(COMPLIANCE.DISCLAIMER_KEY) === 'true';
+                return localStorage.getItem(COMPLIANCE.DISCLAIMER_KEY) === 'true' || localStorage.getItem('tinie_gamma40_disclaimer_accepted') === 'true';
             } catch (e) {
                 return false;
             }
@@ -697,7 +697,7 @@
 
         isVisualWarningAccepted() {
             try {
-                return localStorage.getItem(COMPLIANCE.VISUAL_WARNING_KEY) === 'true';
+                return localStorage.getItem(COMPLIANCE.VISUAL_WARNING_KEY) === 'true' || localStorage.getItem('tinie_gamma40_visual_warning_accepted') === 'true';
             } catch (e) {
                 return false;
             }

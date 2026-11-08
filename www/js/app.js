@@ -1,5 +1,24 @@
-// js/app.js - Clinical Tinnitus Suite Controller
+// js/app.js - AcuTone Clinical Acoustic Suite Controller
+var AcuTonePro = null;
+var SonoraPro = null;
 var TiniePro = null;
+
+// Transparent Backward Compatibility & Key Migration for existing users
+(function migrateLegacyAcuToneKeys() {
+    try {
+        if (typeof localStorage === 'undefined') return;
+        for (var i = 0; i < localStorage.length; i++) {
+            var key = localStorage.key(i);
+            if (key && (key.startsWith('tinie_') || key.startsWith('sonora_'))) {
+                var suffix = key.startsWith('tinie_') ? key.substring(6) : key.substring(7);
+                var acutoneKey = 'acutone_' + suffix;
+                if (localStorage.getItem(acutoneKey) === null) {
+                    localStorage.setItem(acutoneKey, localStorage.getItem(key));
+                }
+            }
+        }
+    } catch (_) {}
+})();
 
 function escapeHTML(str) {
     return String(str || '')
@@ -254,22 +273,16 @@ function renderToneDeckTabs() {
             tab.classList.remove('is-add');
             tab.setAttribute('aria-selected', String(activeToneIndex === i));
             if (badge) badge.textContent = `T${i + 1}`;
-            if (title) title.textContent = `Tone ${i + 1}`;
+            if (title) {
+                title.textContent = '';
+                title.style.display = 'none';
+            }
             if (sub) sub.textContent = `${Math.round(slot.frequency).toLocaleString()} Hz`;
-            if (status) status.textContent = '✓';
+            if (status) {
+                status.textContent = '';
+                status.style.display = 'none';
+            }
             if (removeX) removeX.style.display = (i > 0) ? 'inline-flex' : 'none';
-        } else if (i === nextUnmatchedIndex && activeToneIndex !== i && toneSlots.some(t => t.matched)) {
-            // Subtle next-tone stepper trigger when currently reviewing/updating a matched tone
-            tab.style.display = 'inline-flex';
-            tab.classList.remove('matched');
-            tab.classList.remove('active');
-            tab.classList.add('is-add');
-            tab.setAttribute('aria-selected', 'false');
-            if (badge) badge.textContent = '+';
-            if (title) title.textContent = `Tone ${i + 1}`;
-            if (sub) sub.textContent = `Tone ${i + 1}`;
-            if (status) status.textContent = '';
-            if (removeX) removeX.style.display = 'none';
         } else {
             // Unmatched slots are hidden - no bulky + Add boxes per user requirement
             tab.style.display = 'none';
@@ -1083,9 +1096,21 @@ document.getElementById('matchToneBtn')?.addEventListener('click', () => {
         showQuickFavToast(`✓ Tone 1 Matched!`, `${Math.round(tone.frequency).toLocaleString()} Hz saved · Harmonic Overtones Active`);
         showMatchButton(`✓ Update Tone 1`);
     } else if (wasAlreadyMatched) {
-        // User clicked Update on an already matched tone: stay on current tone
+        // User clicked Update on an already matched tone
         showQuickFavToast(`✓ Tone ${activeToneIndex + 1} Updated!`, `${Math.round(tone.frequency).toLocaleString()} Hz saved`);
-        showMatchButton(`✓ Update Tone ${activeToneIndex + 1}`);
+        let nextUnmatched = -1;
+        for (let idx = 0; idx < toneSlots.length; idx++) {
+            if (!toneSlots[idx].matched) {
+                nextUnmatched = idx;
+                break;
+            }
+        }
+        if (nextUnmatched !== -1) {
+            loadToneIntoEditor(nextUnmatched);
+            showMatchButton(`🎯 Match Tone ${nextUnmatched + 1}`);
+        } else {
+            showMatchButton(`✓ Update Tone ${activeToneIndex + 1}`);
+        }
     } else {
         // Fresh match: advance to next unmatched tone slot (1 -> 2 -> 3)
         let nextUnmatched = -1;
@@ -3206,14 +3231,16 @@ function renderNeuralTendrilsVisualizer(rawTimestamp, state) {
 // Tinie Clinical Pro™ Entitlement & Monetization Engine
 // Cross-Platform Ready: Apple StoreKit (iOS), Google Play Billing (Android), Capacitor & Web
 // ==========================================================================
-TiniePro = window.tiniePro = window.TiniePro = {
-    _storageKey: 'tinie_pro_unlocked',
+AcuTonePro = SonoraPro = TiniePro = window.acutonePro = window.AcuTonePro = window.sonoraPro = window.SonoraPro = window.tiniePro = window.TiniePro = {
+    _storageKey: 'acutone_pro_unlocked',
+    _sonoraStorageKey: 'sonora_pro_unlocked',
+    _legacyStorageKey: 'tinie_pro_unlocked',
     _unlocked: null,
 
     isUnlocked() {
         if (this._unlocked !== null) return this._unlocked;
         try {
-            this._unlocked = localStorage.getItem(this._storageKey) === 'true';
+            this._unlocked = (localStorage.getItem(this._storageKey) === 'true' || localStorage.getItem(this._sonoraStorageKey) === 'true' || localStorage.getItem(this._legacyStorageKey) === 'true');
         } catch (e) {
             this._unlocked = false;
         }
@@ -3223,11 +3250,13 @@ TiniePro = window.tiniePro = window.TiniePro = {
     unlock(source = 'purchase') {
         this._unlocked = true;
         try {
-            localStorage.setItem(this._storageKey, 'true');
+            localStorage.setItem(this._storageKey, 'true'); try { localStorage.setItem(this._sonoraStorageKey, 'true'); localStorage.setItem(this._legacyStorageKey, 'true'); } catch(_) {}
         } catch (e) {}
         this.updateUI();
+        window.dispatchEvent(new CustomEvent('acutone:pro-unlocked', { detail: { source } }));
+        window.dispatchEvent(new CustomEvent('sonora:pro-unlocked', { detail: { source } }));
         window.dispatchEvent(new CustomEvent('tinie:pro-unlocked', { detail: { source } }));
-        addLogEntry('⭐ Tinie Pro™ Unlocked', `Full clinical suite activated (${source})`, 'system');
+        addLogEntry('⭐ AcuTone Pro™ Unlocked', `Full clinical suite activated (${source})`, 'system');
         setAppMode('pro', true);
         this.hidePaywall();
     },
@@ -3235,9 +3264,11 @@ TiniePro = window.tiniePro = window.TiniePro = {
     lock(source = 'manual') {
         this._unlocked = false;
         try {
-            localStorage.removeItem(this._storageKey);
+            localStorage.removeItem(this._storageKey); try { localStorage.removeItem(this._sonoraStorageKey); localStorage.removeItem(this._legacyStorageKey); } catch(_) {}
         } catch (e) {}
         this.updateUI();
+        window.dispatchEvent(new CustomEvent('acutone:pro-locked', { detail: { source } }));
+        window.dispatchEvent(new CustomEvent('sonora:pro-locked', { detail: { source } }));
         window.dispatchEvent(new CustomEvent('tinie:pro-locked', { detail: { source } }));
         addLogEntry('🔒 Mode Reset', 'Reverted to Free Simple Tier', 'system');
         setAppMode('simple', true);
@@ -3259,7 +3290,7 @@ TiniePro = window.tiniePro = window.TiniePro = {
         const modal = document.getElementById('tinieProModal');
         const contextEl = document.getElementById('proModalFeatureContext');
         if (contextEl && featureName) {
-            contextEl.textContent = `Unlock ${featureName} and all advanced acoustic tools with Tinie Pro™.`;
+            contextEl.textContent = `Unlock ${featureName} and all advanced acoustic tools with AcuTone Pro™.`;
         }
         if (modal) {
             modal.hidden = false;
@@ -3316,16 +3347,16 @@ TiniePro = window.tiniePro = window.TiniePro = {
             }
 
             // 4. Web Browser / PC Simulation Dialog
-            const planLabel = productId === 'tinie_pro_lifetime' ? 'Tinie Pro Lifetime ($39.99 one-time)' : 'Tinie Pro Annual Membership ($19.99/yr · 7-Day Free Trial)';
+            const planLabel = productId === 'tinie_pro_lifetime' ? 'AcuTone Pro Lifetime ($39.99 one-time)' : 'AcuTone Pro Annual Membership ($19.99/yr · 7-Day Free Trial)';
             const confirmed = window.confirm(
-                "⚡ Tinie Pro™ In-App Purchase\n\n" +
+                "⚡ AcuTone Pro™ In-App Purchase\n\n" +
                 `Selected Plan: ${planLabel}\n` +
                 "Native Bridge: iOS StoreKit 2 & Google Play Billing Ready\n\n" +
                 "Simulate successful purchase now to unlock all Pro acoustic wellness tools?"
             );
             if (confirmed) {
                 this.unlock('simulated_purchase');
-                alert("🎉 Purchase Successful! All Tinie Pro features, calibrated MP3 soundscapes, Acoustic CR neuromodulation, and waypoints are now fully unlocked.");
+                alert("🎉 Purchase Successful! All AcuTone Pro features, calibrated MP3 soundscapes, Acoustic CR neuromodulation, and waypoints are now fully unlocked.");
             }
         } catch (err) {
             console.error('Purchase failed:', err);
@@ -3372,14 +3403,14 @@ TiniePro = window.tiniePro = window.TiniePro = {
             }
 
             if (this.isUnlocked()) {
-                alert("✓ Tinie Pro Lifetime is already active on this device.");
+                alert("✓ AcuTone Pro Lifetime is already active on this device.");
                 this.hidePaywall();
             } else {
                 const code = prompt("No previous App Store / Google Play receipt was found on this device.\n\nIf you have a Clinical Pass or Testing Promo Code, enter it below:");
                 if (code) {
                     if (this.validatePromoCode(code)) {
                         this.unlock('promo_code');
-                        alert("🎉 Code validated! Tinie Pro Lifetime unlocked.");
+                        alert("🎉 Code validated! AcuTone Pro Lifetime unlocked.");
                     } else {
                         alert("Invalid code. Please check and try again.");
                     }
@@ -3397,7 +3428,7 @@ TiniePro = window.tiniePro = window.TiniePro = {
     validatePromoCode(code) {
         if (!code) return false;
         const clean = code.trim().toUpperCase();
-        const validCodes = ['PRO', 'CLINICAL', 'TEST', 'VIP', 'TINIE2026', 'DEMO', 'AUDIOLOGY', 'LIFETIME'];
+        const validCodes = ['PRO', 'CLINICAL', 'TEST', 'VIP', 'ACUTONE', 'ACUTONE2026', 'SONORA2026', 'TINIE2026', 'DEMO', 'AUDIOLOGY', 'LIFETIME'];
         return validCodes.includes(clean);
     },
 
@@ -3411,7 +3442,7 @@ TiniePro = window.tiniePro = window.TiniePro = {
         const testToggleBtn = document.getElementById('btnProfileTestToggle');
 
         if (titleEl) {
-            titleEl.textContent = unlocked ? '⭐ Tinie Pro™ (Lifetime)' : 'Free Simple Tier';
+            titleEl.textContent = unlocked ? '⭐ AcuTone Pro™ (Lifetime)' : 'Free Simple Tier';
             titleEl.style.color = unlocked ? '#ffb703' : '#fff';
         }
         if (descEl) {
@@ -3531,7 +3562,7 @@ TiniePro = window.tiniePro = window.TiniePro = {
             this.showPaywall('Membership & Tier Settings');
         });
         document.getElementById('btnProfileUpgrade')?.addEventListener('click', () => {
-            this.showPaywall('Tinie Pro Lifetime');
+            this.showPaywall('AcuTone Pro Lifetime');
         });
         document.getElementById('btnProfileRestore')?.addEventListener('click', () => {
             this.restorePurchases();
@@ -7537,7 +7568,7 @@ function detectAtmosphereFromJourney(title, sub, noiseType, presetKey, tags) {
     var text = [title, sub, noiseType, presetKey, (Array.isArray(tags) ? tags.join(' ') : '')].filter(Boolean).join(' ').toLowerCase();
 
     // 1. Rain keywords
-    if (text.includes('rain') || text.includes('thunder') || text.includes('storm') || text.includes('drizzle') || text.includes('water') || text.includes('shower') || text.includes('stress') || text.includes('brook') || text.includes('stream') || text.includes('waterfall')) {
+    if (text.includes('kailash') || text.includes('rain') || text.includes('thunder') || text.includes('storm') || text.includes('drizzle') || text.includes('water') || text.includes('shower') || text.includes('stress') || text.includes('brook') || text.includes('stream') || text.includes('waterfall')) {
         return 'rain';
     }
     // 2. Ocean / Surf / Deep Sleep keywords
@@ -7674,7 +7705,25 @@ function applyInstantTherapyPreset(presetKey) {
 
     let journeyName = '';
 
-        if (presetKey === 'babbling-brook') {
+        if (presetKey === 'kailash-path') {
+        journeyName = 'The Kailash Path';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-kailash-path';
+        if (noiseVolEl) noiseVolEl.value = '0.50';
+        if (reverbSlider) reverbSlider.value = '0.15';
+        if (swellCheck) swellCheck.checked = false;
+        if (duskCheck) duskCheck.checked = false;
+        if (orbitCheck) orbitCheck.checked = false;
+
+        if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
+        if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
+        if (binauralDurationEl) binauralDurationEl.value = '30';
+        if (binauralVolEl) binauralVolEl.value = '0.15';
+
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = false;
+        if (crToggle) crToggle.checked = false;
+
+    } else if (presetKey === 'babbling-brook') {
         journeyName = 'Babbling Brook Stream';
         if (noiseTypeEl) noiseTypeEl.value = 'media-babbling-brook';
         if (noiseVolEl) noiseVolEl.value = '0.52';
@@ -9519,7 +9568,7 @@ function initCalibrationModal() {
 }
 
 // MediaSession Lock-Screen Playback Callbacks (iOS / Android Background Audio)
-window.tinieResumeTherapy = function() {
+window.acutoneResumeTherapy = window.sonoraResumeTherapy = window.tinieResumeTherapy = function() {
     if (window.audio && typeof window.audio.ensureRunning === 'function') {
         window.audio.ensureRunning();
     }
@@ -9548,7 +9597,7 @@ window.tinieResumeTherapy = function() {
     }
 };
 
-window.tiniePauseTherapy = function() {
+window.acutonePauseTherapy = window.sonoraPauseTherapy = window.tiniePauseTherapy = function() {
     if (typeof stopAllComfortAudio === 'function') {
         stopAllComfortAudio();
     } else if (window.audio && typeof window.audio.stopAll === 'function') {
@@ -10001,6 +10050,7 @@ function initOctaveConfusionCheck() {
 // Quick Favorites (1-Tap Dashboard Launcher & Star Toggle on Cards)
 // =========================================================================
 const JOURNEY_METADATA_MAP = {
+    'kailash-path': { title: 'The Kailash Path', sub: 'Drawn out notes & spacey wisps · Tibetan mountain ambient journey' },
     'babbling-brook': { title: 'Mountain Brook', sub: 'Flowing water with gentle ambient clarity' },
     'wind-whiteout': { title: 'Calm Breeze', sub: 'Soothing mountain wind with notched air filter' },
     'thunder-serenity': { title: 'Rain & Thunder', sub: 'Steady rain with distant warm thunder' },
@@ -13549,12 +13599,12 @@ function initConsumerWellnessSystem() {
             '<div class="doctor-report-section">' +
                 '<h4>Sound Technology &amp; Habituation Methodology</h4>' +
                 '<p style="margin:0; font-size:11px; line-height:1.45; color:#94a3b8;">' +
-                    'Tinie Sound Relief provides calibrated Acoustic Coordinated Reset (CR) neuromodulation soundscapes, notched broadband noise, ' +
+                    'AcuTone Sound Relief provides calibrated Acoustic Coordinated Reset (CR) neuromodulation soundscapes, notched broadband noise, ' +
                     'and gentle acoustic ambient layers designed to support auditory cortex habituation and autonomic relaxation.' +
                 '</p>' +
             '</div>' +
             '<div style="margin-top:14px; padding:10px 12px; background:rgba(255,255,255,0.03); border-radius:8px; font-size:10.5px; line-height:1.4; color:#64748b; border:1px solid rgba(255,255,255,0.06);">' +
-                '<strong>Health Notice:</strong> Tinie Sound Relief is an acoustic wellness and sound habituation companion. ' +
+                '<strong>Health Notice:</strong> AcuTone Sound Relief is an acoustic wellness and sound habituation companion. ' +
                 'This summary reflects self-reported listening time and acoustic preference data for informational sharing with your hearing specialist or care provider. It does not provide medical diagnosis or treatment.' +
             '</div>';
 
@@ -13610,7 +13660,7 @@ function initConsumerWellnessSystem() {
             var checkins = getDailyCheckIns();
             var listeningLog = {};
             try { listeningLog = JSON.parse(localStorage.getItem('tinie_listening_log') || '{}'); } catch(_) {}
-            var plainText = 'TINIE SOUND RELIEF — ACOUSTIC WELLNESS & HABITUATION SUMMARY\n' +
+            var plainText = 'ACUTONE SOUND RELIEF — ACOUSTIC WELLNESS & HABITUATION SUMMARY\n' +
                 'Generated: ' + new Date().toLocaleDateString() + '\n\n' +
                 '1. ACOUSTIC PROFILE\n' +
                 '• Calibrated Pitch: ' + (isMatched ? pFreq + ' Hz' : 'In Progress') + '\n' +
@@ -15908,7 +15958,20 @@ function initNowPlayingIslandController() {
     var btnDisclaimers = document.getElementById('btnSettingsDisclaimers');
     if (btnDisclaimers) {
         btnDisclaimers.addEventListener('click', function() {
-            alert('Tinie is an acoustic wellness companion for sound habituation and relaxation. It is not a medical device and does not diagnose or treat medical conditions. Always consult an audiologist or physician for persistent hearing symptoms.');
+            var settingsModal = document.getElementById('consumerSettingsModal') || document.getElementById('settingsModal');
+            if (settingsModal) {
+                settingsModal.setAttribute('hidden', '');
+                settingsModal.style.display = 'none';
+            }
+            if (typeof switchAppView === 'function') {
+                switchAppView('viewAbout');
+                setTimeout(function() {
+                    var el = document.getElementById('officialDisclaimerCard');
+                    if (el && el.scrollIntoView) {
+                        el.scrollIntoView({ behavior: 'smooth' });
+                    }
+                }, 120);
+            }
         });
     }
 
@@ -15928,7 +15991,7 @@ function initNowPlayingIslandController() {
     var tierTitle = document.getElementById('settingsMembershipTierTitle');
     var tierDesc = document.getElementById('settingsMembershipTierDesc');
     if (tierBadge) tierBadge.textContent = isPro ? '⭐ Pro Active' : 'Free Tier';
-    if (tierTitle) tierTitle.textContent = isPro ? 'Tinie Pro™ Full Access' : 'Free Acoustic Suite';
+    if (tierTitle) tierTitle.textContent = isPro ? 'AcuTone Pro™ Full Access' : 'Free Acoustic Suite';
     if (tierDesc) tierDesc.textContent = isPro ? 'Personalized sound carving, rhythmic cycles, focus waves & infinite soundscapes.' : 'Standard soothing ambient soundscapes and basic habituation check-ins.';
 }
 

@@ -1,5 +1,5 @@
 /**
- * Tinie Sound Relief — Living Hearth Button Controller v3.1 (Apple Lens Edition)
+ * AcuTone Sound Relief — Living Hearth Button Controller v3.1 (Apple Lens Edition)
  * Living botanical forest, fluid ocean barrel wave, living rainstorm, and inward focus flow.
  * High-performance SVG SMIL + CSS compositor-accelerated rendering.
  */
