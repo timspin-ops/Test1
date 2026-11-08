@@ -223,8 +223,8 @@ class TinnitusAudioEngine {
         
         this.analyser = this.ctx.createAnalyser();
         this.analyser.fftSize = 8192;
-        this.analyser.minDecibels = -70;
-        this.analyser.maxDecibels = -12;
+        this.analyser.minDecibels = -90;
+        this.analyser.maxDecibels = -10;
         this.analyser.smoothingTimeConstant = 0.35;
 
         // Multi-Band Headphone & Hearing Boundary Compensation Equalizer (2 kHz, 4 kHz, 8 kHz, 12 kHz)
@@ -265,11 +265,11 @@ class TinnitusAudioEngine {
         this.analyserR = this.ctx.createAnalyser();
         this.analyserL.fftSize = 8192;
         this.analyserR.fftSize = 8192;
-        this.analyserL.minDecibels = -70;
-        this.analyserL.maxDecibels = -12;
+        this.analyserL.minDecibels = -90;
+        this.analyserL.maxDecibels = -10;
         this.analyserL.smoothingTimeConstant = 0.35;
-        this.analyserR.minDecibels = -70;
-        this.analyserR.maxDecibels = -12;
+        this.analyserR.minDecibels = -90;
+        this.analyserR.maxDecibels = -10;
         this.analyserR.smoothingTimeConstant = 0.35;
         this.compressor.connect(this.channelSplitter);
         this.channelSplitter.connect(this.analyserL, 0);
@@ -639,7 +639,7 @@ class TinnitusAudioEngine {
             const sampleRate = buffer.sampleRate;
             const totalSamples = channelData.length;
             const windowSize = Math.max(512, Math.floor(sampleRate * 0.05)); // 50ms window
-            const silenceRms = 0.005; // ~ -46 dB silence threshold
+            const silenceRms = 0.0008; // ~ -62 dB silence threshold (preserves soft ambient wisps and decay tails)
 
             // 1. Detect lead-in silence (scan forward up to first 12 seconds)
             const maxLeadScan = Math.min(totalSamples, Math.floor(sampleRate * 12.0));
@@ -1590,7 +1590,7 @@ class TinnitusAudioEngine {
             : [];
         const sameSource = this.activeNoiseType === type && this.noiseGain;
         if (!sameSource) {
-            this.stopNoise(80);
+            this.stopNoise(350);
             this.activeNoiseType = type;
             this.noiseGain = this.ctx.createGain();
             this.noiseGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
@@ -1803,7 +1803,7 @@ class TinnitusAudioEngine {
             this.noiseGain.gain.cancelScheduledValues(this.ctx.currentTime);
             this.noiseGain.gain.setValueAtTime(0, this.ctx.currentTime);
         } else {
-            this.noiseGain.gain.setTargetAtTime(calibratedVol, this.ctx.currentTime, 0.04);
+            this.noiseGain.gain.setTargetAtTime(calibratedVol, this.ctx.currentTime, 0.12);
         }
         if (this.standaloneMediaAudio) {
             this.standaloneMediaAudio.volume = Math.max(0, Math.min(1.0, calibratedVol));
@@ -1859,28 +1859,44 @@ class TinnitusAudioEngine {
                 flankSrc.loop = true;
 
                 this.notchFlankGain = this.ctx.createGain();
-                const infillGain = calibratedVol <= 0.001 ? 0 : Math.max(0.02, Math.min(0.18, calibratedVol * 0.30));
+                const infillGain = calibratedVol <= 0.001 ? 0 : Math.max(0.04, Math.min(0.24, calibratedVol * 0.40));
                 this.notchFlankGain.gain.setValueAtTime(infillGain, this.ctx.currentTime);
 
                 this.notchFlankBands = [];
                 // Calculate bandpass Q dynamically from selected infill spread (default +/- 1/4 octave)
                 const spreadVal = Math.max(0.05, Math.min(1.0, Number(this.intelligentInfillSpread) || 0.25));
-                const octBandwidth = Math.max(0.1, spreadVal * 2);
+                const octBandwidth = Math.max(0.08, spreadVal);
                 const bandQ = 1 / (Math.pow(2, octBandwidth / 2) - Math.pow(2, -octBandwidth / 2));
+                const notchOctVal = Math.max(0.02, Math.min(0.5, Number(notchWidth) || 0.1667));
+
                 notchTargets.forEach(freq => {
                     const numF = Number(freq);
                     if (Number.isFinite(numF) && numF >= 100 && numF <= 22000) {
-                        const band = this.ctx.createBiquadFilter();
-                        band.type = "bandpass";
-                        band.frequency.setValueAtTime(numF, this.ctx.currentTime);
-                        band.Q.setValueAtTime(bandQ, this.ctx.currentTime);
-                        flankSrc.connect(band);
-                        band.connect(this.notchFlankGain);
-                        this.notchFlankBands.push(band);
+                        // Lateral Inhibition Flanking: Lower and Upper resonance bands OUTSIDE the notch
+                        const halfNotch = notchOctVal / 2;
+                        const fLow = Math.max(80, numF * Math.pow(2, -(halfNotch + spreadVal * 0.45)));
+                        const fHigh = Math.min(22000, numF * Math.pow(2, +(halfNotch + spreadVal * 0.45)));
+
+                        const bandLow = this.ctx.createBiquadFilter();
+                        bandLow.type = "bandpass";
+                        bandLow.frequency.setValueAtTime(fLow, this.ctx.currentTime);
+                        bandLow.Q.setValueAtTime(bandQ, this.ctx.currentTime);
+                        flankSrc.connect(bandLow);
+                        bandLow.connect(this.notchFlankGain);
+                        this.notchFlankBands.push(bandLow);
+
+                        const bandHigh = this.ctx.createBiquadFilter();
+                        bandHigh.type = "bandpass";
+                        bandHigh.frequency.setValueAtTime(fHigh, this.ctx.currentTime);
+                        bandHigh.Q.setValueAtTime(bandQ, this.ctx.currentTime);
+                        flankSrc.connect(bandHigh);
+                        bandHigh.connect(this.notchFlankGain);
+                        this.notchFlankBands.push(bandHigh);
                     }
                 });
 
-                this.notchFlankGain.connect(this.noiseGain);
+                // Route directly to noiseSubmaster / masterVolume so infill noise is NOT erased by the notch filter!
+                this.notchFlankGain.connect(this.noiseSubmaster || this.masterVolume);
                 flankSrc.start(this.ctx.currentTime);
                 this.notchFlankSource = flankSrc;
                 this.notchFlankBand = this.notchFlankBands[0] || null;
@@ -2026,7 +2042,7 @@ class TinnitusAudioEngine {
         }
     }
 
-    stopNoise(fadeMs = 160) {
+    stopNoise(fadeMs = 350) {
         this.noiseFallbackSettings = null;
         this.stopSeamlessAudioLoop(fadeMs);
         this.stopStandaloneMediaAudio(fadeMs);
@@ -2239,7 +2255,7 @@ class TinnitusAudioEngine {
             timerMins = 0;
         }
 
-        const baseCarrier = Math.max(20, Math.min(this.ctx.sampleRate * 0.4, Number(customSettings.fundamental) || 400));
+        const baseCarrier = Math.max(20, Math.min(this.ctx.sampleRate * 0.4, Number(customSettings.fundamental) || 216));
         const curveType = customSettings.curveType || "relaxed";
         const deliveryMode = customSettings.deliveryMode || "binaural";
         const isIsochronic = deliveryMode === "isochronic";
@@ -2320,12 +2336,38 @@ class TinnitusAudioEngine {
 
         const merger = this.ctx.createChannelMerger(2);
 
-        // Relaxed S-Curve generator: glides to ~85% of target by mid-session, then drifts comfortably
+        // Relaxed S-Curve & Clinical Staircase Sleep Staging generator
         const generateCurvePoints = (startVal, endVal, type, count = 64) => {
             const arr = new Float32Array(count);
             for (let i = 0; i < count; i++) {
                 const t = i / (count - 1);
                 let factor = t;
+
+                // Clinical Polysomnography Staircase Sleep Staging:
+                // Phase 1 (0% - 15%): Alpha 10.0 Hz calm relaxation plateau
+                // Transition 1 (15% - 22%): Smooth cosine descent Alpha (10 Hz) -> Theta (5.5 Hz)
+                // Phase 2 (22% - 45%): Theta 5.5 Hz sleep onset plateau (stage N1/N2)
+                // Transition 2 (45% - 55%): Smooth cosine descent Theta (5.5 Hz) -> Delta (1.8 Hz)
+                // Phase 3 (55% - 100%): Delta 1.8 Hz slow-wave sleep plateau (stage N3)
+                if (type === "staircase-sleep" || type === "sleep" || (beatType === "deep-sleep" && type !== "linear")) {
+                    if (t <= 0.15) {
+                        arr[i] = baseCarrier + 10.0;
+                    } else if (t <= 0.22) {
+                        const u = (t - 0.15) / 0.07;
+                        const f = 0.5 * (1 - Math.cos(Math.PI * u));
+                        arr[i] = baseCarrier + (10.0 - (10.0 - 5.5) * f);
+                    } else if (t <= 0.45) {
+                        arr[i] = baseCarrier + 5.5;
+                    } else if (t <= 0.55) {
+                        const u = (t - 0.45) / 0.10;
+                        const f = 0.5 * (1 - Math.cos(Math.PI * u));
+                        arr[i] = baseCarrier + (5.5 - (5.5 - 1.8) * f);
+                    } else {
+                        arr[i] = baseCarrier + 1.8;
+                    }
+                    continue;
+                }
+
                 if (type === "relaxed") {
                     if (endVal < startVal) {
                         const k = 9;
@@ -2426,6 +2468,8 @@ class TinnitusAudioEngine {
                 const filter = this.ctx.createBiquadFilter();
                 filter.type = "bandpass";
                 filter.frequency.setValueAtTime(baseCarrier, this.ctx.currentTime);
+                // Argon ERB Tuning (Q = 4.5 at 220 Hz for rich acoustic texture without flanged whoosh)
+                filter.Q.setValueAtTime(4.5, this.ctx.currentTime);
                 src.connect(filter);
                 filter.connect(this.isochronicPulseGain);
                 src.start();
@@ -2503,6 +2547,9 @@ class TinnitusAudioEngine {
             const filterR = this.ctx.createBiquadFilter();
             filterL.type = "bandpass";
             filterR.type = "bandpass";
+            // Argon ERB Tuning (Q = 4.5 at 220 Hz): tight bandwidth locks into MSO phase-locking without hollow flanging
+            filterL.Q.setValueAtTime(4.5, this.ctx.currentTime);
+            filterR.Q.setValueAtTime(4.5, this.ctx.currentTime);
             
             filterL.frequency.setValueAtTime(baseCarrier, this.ctx.currentTime);
             
@@ -2561,7 +2608,7 @@ class TinnitusAudioEngine {
         );
     }
 
-    stopBinaural(fadeMs = 80) {
+    stopBinaural(fadeMs = 350) {
         const oldGain = this.binauralGain;
         const oldOscL = this.binauralOscL;
         const oldOscR = this.binauralOscR;
@@ -2761,6 +2808,10 @@ class TinnitusAudioEngine {
     }
 
     startCRTherapy(frequencies, range, vol, durationSettings, options = {}) {
+        if (!frequencies || !Array.isArray(frequencies) || frequencies.length === 0) {
+            this.stopCRTherapy();
+            return;
+        }
         if (!this.isStarted) this.init();
         this.ensureRunning();
         const nyquist = this.ctx.sampleRate / 2;
@@ -3193,6 +3244,7 @@ class TinnitusAudioEngine {
             }, 50);
         });
         this.crOscs = [];
+        this.crFrequencies = [];
         this.crFrequencyBag = [];
         this.crNextStartTime = null;
         this.crClinicalStep = 0;

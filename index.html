@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body class="mode-simple consumer-mode">
+<body class="mode-simple consumer-mode visualizer-hidden">
 <!-- Sticky Interactive Spectrum & Waterfall Analyzer -->
 <div id="stickyAnalyzer">
     <div class="analyzer-top-bar">
@@ -40,6 +40,9 @@
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
                 </svg>
                 <span>Settings</span>
+            </button>
+            <button id="btnQuickCollapseVisualizer" type="button" class="analyzer-action-btn" aria-label="Hide Visualizer" title="Collapse &amp; hide visualizer">
+                <span>✕ Hide</span>
             </button>
             <button id="fullscreenBtn" type="button" class="analyzer-action-btn" aria-label="Toggle Fullscreen">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
@@ -164,6 +167,9 @@
             <span class="consumer-tagline">Acoustic Comfort</span>
         </div>
         <div class="consumer-header-actions">
+            <button type="button" class="consumer-header-pill-btn" id="btnHeaderToggleVisualizer" aria-label="Toggle Sound Visualizer" title="Toggle Sound Wave Visualizer">
+                <span>👁️ Visualizer</span>
+            </button>
             <button type="button" class="consumer-header-pill-btn" id="btnHeaderProgress" aria-label="My Progress">
                 <span>📈 Progress</span>
             </button>
@@ -240,14 +246,24 @@
     </div>
 
     <!-- Calming Sound Profile Status Banner -->
-    <div class="sound-profile-status-card" id="cardProfileStatusBanner" role="button" tabindex="0">
-        <div class="status-icon-bubble">✨</div>
-        <div class="status-text-group">
-            <span class="status-kicker">SOUND COMFORT PROFILE</span>
-            <strong class="status-headline" id="consumerProfileHeadline">Not tuned yet • Find your sound</strong>
-            <span class="status-subline">Match your ringing tone so every sound is carved around your ears.</span>
+    <div class="sound-profile-status-card" id="cardProfileStatusBanner">
+        <div class="status-card-main-content" id="profileStatusMainContent" style="display: flex; align-items: center; gap: 14px; width: 100%;">
+            <div class="status-icon-bubble" id="profileStatusIcon">🎯</div>
+            <div class="status-text-group">
+                <span class="status-kicker" id="consumerProfileKicker">NO MATCHED PITCH YET</span>
+                <strong class="status-headline" id="consumerProfileHeadline">Match Your Tinnitus Pitch</strong>
+                <span class="status-subline" id="consumerProfileSubline">Match your ringing pitch once so notch filters and soundscapes are precision-carved to your ears. You'll only need to do this once.</span>
+            </div>
+            <span class="status-action-arrow" id="profileStatusArrow" style="display: none;">&rarr;</span>
         </div>
-        <span class="status-action-arrow">&rarr;</span>
+        <div class="profile-match-options-grid" id="profileMatchOptionsGrid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; width: 100%;">
+            <button type="button" class="btn-quick-match-option" id="btnHomeLaunchQuick" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border-radius: 10px; background: rgba(0, 240, 255, 0.12); border: 1px solid rgba(0, 240, 255, 0.4); color: var(--primary-cyan); font-weight: 700; font-size: 12px; cursor: pointer;">
+                <span>⚡ Quick Match (Slide &amp; Lock-in)</span>
+            </button>
+            <button type="button" class="btn-detailed-match-option" id="btnHomeLaunchDetailed" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border-radius: 10px; background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(0, 119, 255, 0.35)); border: 1px solid rgba(0, 240, 255, 0.6); color: #fff; font-weight: 700; font-size: 12px; cursor: pointer;">
+                <span>🔬 Detailed Match (Adaptive A/B)</span>
+            </button>
+        </div>
     </div>
 </div>
 
@@ -402,19 +418,24 @@
         <button type="button" class="btn-return-sanctuary consumer-return-btn" data-back-to="viewReliefNow" aria-label="Return to Relief">← Relief</button>
     </div>
 
-    <!-- 1. Guided Tuning Wizard (First & Tight) -->
-    <div class="guided-wizard-compact-card" id="cardFindSoundWizard">
-        <div class="guided-wizard-compact-left">
+    <!-- 1. Guided Tuning Wizards (Quick vs Detailed) -->
+    <div class="guided-wizard-compact-card" id="cardFindSoundWizard" style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
             <div class="guided-wizard-badge-row">
-                <span class="guided-wizard-pill">RECOMMENDED</span>
-                <span class="guided-wizard-time">30 SECONDS</span>
+                <span class="guided-wizard-pill">CHOICE OF 2 WIZARDS</span>
+                <span class="guided-wizard-time">QUICK OR DETAILED</span>
             </div>
-            <strong class="guided-wizard-title">Guided Tuning Wizard</strong>
-            <p class="guided-wizard-desc">Compare two gentle sounds to pinpoint your ringing frequency step-by-step.</p>
         </div>
-        <button type="button" class="btn-start-guided-wizard" id="btnLaunchQuickWizard">
-            <span>Start Wizard &rarr;</span>
-        </button>
+        <strong class="guided-wizard-title" style="font-size: 15px; margin-top: -2px;">Choose Your Pitch Matching Wizard</strong>
+        <p class="guided-wizard-desc" style="margin-top: -4px;">Pick rapid interactive tuning or scientific two-alternative forced choice testing.</p>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
+            <button type="button" class="btn-start-guided-wizard" id="btnLaunchQuickWizard" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; font-size: 12px;">
+                <span>⚡ Quick Match (Slide &amp; Lock-in)</span>
+            </button>
+            <button type="button" class="btn-start-guided-wizard" id="btnLaunchDetailedWizard" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; font-size: 12px; background: linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(0, 119, 255, 0.35)); border-color: rgba(0, 240, 255, 0.5); color: #fff;">
+                <span>🔬 Detailed Match (Adaptive A/B)</span>
+            </button>
+        </div>
     </div>
 
     <div class="tuning-section-divider">
@@ -596,6 +617,77 @@
             <div class="trend-day"><span class="dot-empty"></span><span>S</span></div>
         </div>
         <p class="trend-explainer">Green = 30+ minutes of sound, yellow = a shorter session, empty = no listening.</p>
+    </div>
+
+    <!-- Habituation Roadmap & The 3 Golden Rules -->
+    <div class="habituation-roadmap-card">
+        <div class="roadmap-card-header">
+            <div class="roadmap-icon-bubble">📘</div>
+            <div class="roadmap-title-group">
+                <span class="roadmap-kicker">CLINICAL NEUROPLASTIC ROADMAP</span>
+                <strong class="roadmap-title">Habituation Milestones &amp; 3 Golden Rules</strong>
+                <span class="roadmap-sub">What to expect over 24 weeks of sustained acoustic comfort sound</span>
+            </div>
+        </div>
+
+        <details class="roadmap-details-drawer">
+            <summary class="roadmap-details-summary">
+                <span>View 24-Week Milestones &amp; Daily Rules</span>
+                <span class="roadmap-chevron">▾</span>
+            </summary>
+            
+            <!-- 4 Milestones Timeline -->
+            <div class="roadmap-timeline">
+                <div class="timeline-step">
+                    <div class="step-badge">DAY 1 – 7</div>
+                    <div class="step-content">
+                        <strong>Immediate Relief &amp; Edge-Blunting</strong>
+                        <p>The piercing, metallic edge of your ringing is softened by your soothing sound blanket. Sleep onset is gentler. Tinnitus may seem temporarily louder when headphones come off (normal contrast effect).</p>
+                    </div>
+                </div>
+
+                <div class="timeline-step">
+                    <div class="step-badge">WEEK 2 – 4</div>
+                    <div class="step-content">
+                        <strong>Autonomic Reset &amp; Reduced Distress</strong>
+                        <p>Fight-or-flight panic de-links from the sound. When you notice your tinnitus, heart rate and anxiety stay calm. You realize you had 20–45 minute windows without thinking about your sound.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-step">
+                    <div class="step-badge">WEEK 6 – 12</div>
+                    <div class="step-content">
+                        <strong>Lateral Inhibition &amp; Volume Dips</strong>
+                        <p>Border neurons release inhibitory GABA transmitters around your notch. The sound begins to feel "thinner" and less intrusive, with noticeable periods of residual quiet after sessions.</p>
+                    </div>
+                </div>
+
+                <div class="timeline-step">
+                    <div class="step-badge">MONTH 3 – 6</div>
+                    <div class="step-content">
+                        <strong>Synaptic Unlearning &amp; True Habituation</strong>
+                        <p>Central gain recalibrates. Your brain's salience network classifies the sound as neutral background noise (like a refrigerator hum) and filters it out of conscious perception.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- The 3 Golden Daily Rules -->
+            <div class="roadmap-golden-rules">
+                <span class="rules-kicker">3 PRACTICAL DAILY HABITS</span>
+                <div class="rule-box">
+                    <strong>1. The Mixing Point (Never Drown It Out)</strong>
+                    <p>Set volume so your comfort sound and your tinnitus blend gently together. If you drown it out completely, your brain cannot learn that the sound is harmless.</p>
+                </div>
+                <div class="rule-box">
+                    <strong>2. The 60-Minute Daily Rhythm</strong>
+                    <p>Neuroplasticity rewards daily consistency over marathon listening. Aim for 60 to 90 minutes every day across 1 or 2 calm sessions.</p>
+                </div>
+                <div class="rule-box">
+                    <strong>3. Banish Silence From Your World</strong>
+                    <p>In total silence, your brain turns its internal volume knob up to hear. Keep low-level ambient textures or gentle nature soundscapes playing nearby.</p>
+                </div>
+            </div>
+        </details>
     </div>
 
     <!-- Export Summary for Audiologist / Care Provider -->
@@ -1442,9 +1534,6 @@
                             <input type="range" id="therapyVolumeSlider" min="0" max="1" step="0.01" value="0.5" aria-label="CR Volume">
                             <span id="therapyVolLabel" class="vol-num-pill">50%</span>
                         </div>
-                        <div class="suite-volume-guidance-hint" style="font-size: 10px; color: var(--text-muted); line-height: 1.25; margin-top: 3px;">
-                            💡 Tip: Set volume so tones blend with your tinnitus rather than drowning it out.
-                        </div>
                         <div class="module-output-meter-row">
                             <span class="output-meter-label">OUT</span>
                             <div class="output-meter-track">
@@ -1488,6 +1577,11 @@
                         </div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Acoustic CR Volume Guidance Tip (Centered underneath module grid to preserve perfect 3-column symmetry) -->
+            <div class="suite-volume-guidance-hint" id="suiteCrGuidanceTip">
+                💡 <strong>Acoustic CR Tip:</strong> Set volume so tones blend gently with your tinnitus rather than drowning it out.
             </div>
 
             <!-- Suite Companion Row: Phone Haptics -->
@@ -1806,7 +1900,7 @@
                             <!-- Cell 1: Stimulation Bandwidth (Default: ±1/6 Octave Clinical Standard) -->
                             <div class="cr-control-cell">
                                 <label class="attribute-label" for="therapyRange">
-                                    Stimulation Bandwidth
+                                    <span>Stimulation Bandwidth</span>
                                     <button type="button" class="setting-info-btn" data-setting-info="therapyRange" title="What is this? Tap for details" aria-label="Info on CR Stimulation Range">ⓘ</button>
                                 </label>
                                 <select id="therapyRange" class="attribute-select cr-dropdown-select">
@@ -1821,7 +1915,7 @@
                             <!-- Cell 2: Pitch Movement & Trajectory (Default: Straight Tone) -->
                             <div class="cr-control-cell">
                                 <label class="attribute-label" for="crSweepDirection">
-                                    Pitch Movement &amp; Trajectory
+                                    <span>Pitch Movement &amp; Trajectory</span>
                                     <button type="button" class="setting-info-btn" data-setting-info="crSweepDirection" title="What is this? Tap for details" aria-label="Info on CR Pitch Movement">ⓘ</button>
                                 </label>
                                 <select id="crSweepDirection" class="attribute-select cr-dropdown-select">
@@ -1835,7 +1929,7 @@
                             <!-- Cell 3: Duration & Timing (Default: 2.0s Fixed) -->
                             <div class="cr-control-cell">
                                 <label class="attribute-label" for="crDurationPreset">
-                                    Duration &amp; Timing
+                                    <span>Duration &amp; Timing</span>
                                     <button type="button" class="setting-info-btn" data-setting-info="crDuration" title="What is this? Tap for details" aria-label="Info on CR Duration">ⓘ</button>
                                 </label>
                                 <select id="crDurationPreset" class="attribute-select cr-dropdown-select">
@@ -1855,7 +1949,7 @@
                             <!-- Cell 4: Notch Relationship (Inside or Outside of Notch) -->
                             <div class="cr-control-cell">
                                 <label class="attribute-label" for="crNotchPlacement">
-                                    Notch Relationship
+                                    <span>Notch Relationship</span>
                                     <button type="button" class="setting-info-btn" data-setting-info="crNotchPlacement" title="What is this? Tap for details" aria-label="Info on CR Notch Placement">ⓘ</button>
                                 </label>
                                 <select id="crNotchPlacement" class="attribute-select cr-dropdown-select">
@@ -1868,7 +1962,7 @@
                             <!-- Cell 5: Simultaneous Tones (Default: 1 Tone) -->
                             <div class="cr-control-cell">
                                 <label class="attribute-label" for="crVoiceCount">
-                                    Simultaneous Tones
+                                    <span>Simultaneous Tones</span>
                                     <button type="button" class="setting-info-btn" data-setting-info="crVoiceCount" title="What is this? Tap for details" aria-label="Info on Simultaneous Tones">ⓘ</button>
                                 </label>
                                 <select id="crVoiceCount" class="attribute-select cr-dropdown-select">
@@ -1974,10 +2068,10 @@
                 <div>
                     <label for="binauralPitchPreset" class="attribute-label">Carrier Resonance</label>
                     <select id="binauralPitchPreset" class="attribute-select">
-                        <option value="432" selected>432 Hz · Natural Harmony</option>
+                        <option value="216" selected>216 Hz · Optimal MSO Phase-Lock (Deep Comfort)</option>
+                        <option value="432">432 Hz · Natural Harmony</option>
                         <option value="528">528 Hz · Solfeggio Clarity</option>
                         <option value="174">174 Hz · Deep Grounding</option>
-                        <option value="216">216 Hz · Warm Low Hum</option>
                         <option value="400">400 Hz · Clinical Standard</option>
                         <option value="custom">Custom Fundamental</option>
                     </select>
@@ -2912,19 +3006,40 @@
             <p id="pitchPromptFeatureContext" style="font-size: 13.5px; line-height: 1.55; color: #cbd5e1; margin-bottom: 14px;">
                 This option requires a match to your tinnitus pitch to shape effective acoustic relief.
             </p>
-            <div style="background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 12px; padding: 12px 14px; margin-bottom: 20px; font-size: 12.5px; color: #e2e8f0; display: flex; align-items: flex-start; gap: 10px;">
+            <div style="background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 12.5px; color: #e2e8f0; display: flex; align-items: flex-start; gap: 10px;">
                 <span style="font-size: 18px; line-height: 1;">🎯</span>
                 <div>
-                    <strong style="color: #00f0ff; display: block; margin-bottom: 2px;">Pitch matching is required for this option.</strong>
-                    Would you like to match your pitch now? It only takes 30 seconds.
+                    <strong style="color: #00f0ff; display: block; margin-bottom: 2px;">Choose your matching method:</strong>
+                    Select either the rapid 30-second match for quick relief, or the clinical detailed wizard for deep precision.
                 </div>
             </div>
-            <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
-                <button type="button" id="btnPitchPromptSkip" class="btn-secondary" style="padding: 10px 14px; font-size: 12.5px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: #94a3b8; border-radius: 10px; cursor: pointer;">
-                    Cancel / Not Now
+            <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
+                <button type="button" id="btnPitchPromptQuick" class="btn-primary" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; font-size: 13px; font-weight: 700; background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.08)); border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24; border-radius: 10px; cursor: pointer; text-align: left;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span>⚡</span>
+                            <span>Quick Match (Slide &amp; Lock-in)</span>
+                            <span style="font-size: 9px; padding: 1px 6px; background: rgba(245, 158, 11, 0.25); border-radius: 4px; color: #fde68a;">SLIDE &amp; LOCK-IN</span>
+                        </div>
+                        <div style="font-size: 11px; font-weight: 400; color: #cbd5e1; margin-top: 2px;">Slide the analog frequency slider to match your ringing tone and lock in with 1 tap.</div>
+                    </div>
+                    <span style="font-size: 16px; margin-left: 8px;">→</span>
                 </button>
-                <button type="button" id="btnPitchPromptGo" class="btn-primary" style="padding: 10px 18px; font-size: 13px; font-weight: 700; background: linear-gradient(135deg, #00f0ff, #0077ff); color: #020b14; border: none; border-radius: 10px; cursor: pointer;">
-                    🎯 Quick Match Pitch →
+                <button type="button" id="btnPitchPromptDetailed" class="btn-primary" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; font-size: 13px; font-weight: 700; background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(0, 119, 255, 0.1)); border: 1px solid rgba(0, 240, 255, 0.45); color: var(--accent-cyan); border-radius: 10px; cursor: pointer; text-align: left;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span>🔬</span>
+                            <span>Detailed Match (Adaptive A/B)</span>
+                            <span style="font-size: 9px; padding: 1px 6px; background: rgba(0, 240, 255, 0.25); border-radius: 4px; color: #a5f3fc;">CLINICAL 2AFC</span>
+                        </div>
+                        <div style="font-size: 11px; font-weight: 400; color: #cbd5e1; margin-top: 2px;">Scientific two-alternative forced-choice comparisons (Tone A vs Tone B) to verify pitch.</div>
+                    </div>
+                    <span style="font-size: 16px; margin-left: 8px;">→</span>
+                </button>
+            </div>
+            <div style="display: flex; justify-content: flex-end;">
+                <button type="button" id="btnPitchPromptSkip" class="btn-secondary" style="padding: 9px 16px; font-size: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color: #94a3b8; border-radius: 10px; cursor: pointer;">
+                    Cancel / Not Now
                 </button>
             </div>
         </div>
@@ -2956,16 +3071,16 @@
                 <button type="button" id="btnCrPromptWizard" class="cr-prompt-choice-btn primary">
                     <span class="choice-btn-icon">🪄</span>
                     <div class="choice-btn-details">
-                        <strong>Use Guided Setup Wizard (Recommended)</strong>
-                        <span>Step-by-step volume baseline calibration, interactive frequency sweep, and automatic protocol setup.</span>
+                        <strong>⚡ Quick Match (Slide &amp; Lock-in)</strong>
+                        <span>Slide the intuitive frequency dial, listen, and lock in your tone in seconds.</span>
                     </div>
                 </button>
 
                 <button type="button" id="btnCrPromptManual" class="cr-prompt-choice-btn secondary">
                     <span class="choice-btn-icon">🎯</span>
                     <div class="choice-btn-details">
-                        <strong>Match Tone 1 Manually</strong>
-                        <span>Use the pitch slider and stepper buttons in Card 1 to match your tone and click "Match Tone 1".</span>
+                        <strong>🔬 Detailed Match (Adaptive A/B)</strong>
+                        <span>Scientific Tone A vs Tone B comparisons with octave and harmonic check.</span>
                     </div>
                 </button>
             </div>
@@ -3843,18 +3958,11 @@
                 <div id="detailedProgressBarFill" class="detailed-progress-fill" style="width: 15%;"></div>
             </div>
             <div class="detailed-progress-meta">
-                <span id="detailedStepCounterText">Comparison 1 of ~14</span>
-                <span id="detailedConfidenceIndicator" class="detailed-confidence-pill">Confidence: Initializing</span>
+                <span id="detailedStepCounterText">Comparison 1 of ~10</span>
             </div>
         </div>
 
         <div class="detailed-wizard-body">
-            <!-- REASSURANCE BANNER -->
-            <div class="detailed-reassurance-banner">
-                <span class="reassurance-icon">&#128161;</span>
-                <span>There are no wrong answers. Tinnitus often fluctuates slightly. We will guide you step by step to discover your auditory comfort profile.</span>
-            </div>
-
             <!-- STAGE 0: UPFRONT MULTI-TONE INTAKE -->
             <div id="detailedIntakeSection" class="detailed-intake-section">
                 <div class="detailed-stage-explainer-card">
@@ -3863,7 +3971,7 @@
                         <span style="font-size: 10px; color: var(--text-muted);">Tone Profile</span>
                     </div>
                     <div class="stage-explainer-title">How many distinct ringing sounds or tones do you hear?</div>
-                    <p class="stage-explainer-desc">Tell us upfront so we can guide you through matching each tone, check for octave confusion &amp; overtones for each one, and tailor your multi-tone acoustic comfort.</p>
+                    <p class="stage-explainer-desc">Tell us upfront so we can guide you through matching each tone, check for octave confusion &amp; overtones, and tailor your acoustic comfort.</p>
                 </div>
                 <div class="intake-tone-count-grid">
                     <button type="button" class="intake-tone-count-card active" data-tone-count="1">
@@ -3891,6 +3999,16 @@
                         <span class="intake-card-radio">&#9675;</span>
                     </button>
                 </div>
+
+                <!-- Helpful Clinical Recommendation for Multiple Tones -->
+                <div class="detailed-multitone-tip-card" style="margin-top: 10px; padding: 10px 14px; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 10px; display: flex; align-items: flex-start; gap: 10px; font-size: 11.5px; color: #cbd5e1; line-height: 1.45;">
+                    <span style="font-size: 16px; line-height: 1;">💡</span>
+                    <div>
+                        <strong style="color: #fbbf24; display: block; margin-bottom: 2px;">Recommendation for Multiple Sounds:</strong>
+                        If you hear more than one sound (e.g. a high whistle and a lower hiss), we suggest <strong>focusing on your highest frequency sound first</strong>. It is the clearest acoustic anchor for shaping your relief notch.
+                    </div>
+                </div>
+
                 <button type="button" id="btnStartGuidedMatching" class="settings-primary-btn" style="width: 100%; margin-top: 14px; padding: 12px; font-weight: 800; font-size: 14px;">
                     Start Matching Tone 1 &rarr;
                 </button>
@@ -3915,13 +4033,14 @@
                         <span style="font-size: 10px; color: var(--text-muted);" id="detailedStageStepIndicator">Step 1</span>
                     </div>
                     <div class="stage-explainer-title" id="detailedStageExplainerTitle">Which tone is closer in pitch to your tinnitus?</div>
-                    <p class="stage-explainer-desc" id="detailedStageExplainerDesc">We test binary frequency intervals across the audible spectrum (250 Hz – 16 kHz) to narrow in on your core ringing frequency.</p>
+                    <p class="stage-explainer-desc" id="detailedStageExplainerDesc">We test binary frequency intervals to narrow in on your core ringing frequency.</p>
                 </div>
 
-                <!-- 1-Tap Direct Match CTA ("That's It! That's My Match") -->
-                <div class="direct-match-cta-wrap">
-                    <button type="button" id="btnMatchFoundNow" class="btn-direct-match-found" title="I hear my tinnitus pitch right now! Lock in this frequency as my match">
-                        <span>&#127919; That's It! That's My Match (Lock In Now) &rarr;</span>
+                <!-- Replay Button (Placed Conveniently ABOVE the Matching Boxes) -->
+                <div class="detailed-replay-top-wrap">
+                    <button type="button" id="btnDetailedReplaySeq" class="detailed-replay-top-btn" title="Replay Tone A and Tone B sequence">
+                        <span id="replayPlayIcon">&#9654;</span>
+                        <span id="replayPlayLabel">Replay Tones (Tone A &rarr; Tone B)</span>
                     </button>
                 </div>
 
@@ -3937,7 +4056,6 @@
                         </div>
                         <strong class="ab-tone-title">Tone A is Closer</strong>
                         <span class="ab-seq-status" id="statusToneA">Ready</span>
-                        <div class="btn-card-exact-shortcut" id="btnExactToneA" role="button" tabindex="0" title="Tone A matches my sound exactly">&#127919; Exact Match</div>
                     </div>
 
                     <div class="ab-sequence-card detailed-tone-box" id="cardToneB" data-choice="B" role="button" tabindex="0" aria-label="Tone B is Closer">
@@ -3950,116 +4068,132 @@
                         </div>
                         <strong class="ab-tone-title">Tone B is Closer</strong>
                         <span class="ab-seq-status" id="statusToneB">Ready</span>
-                        <div class="btn-card-exact-shortcut" id="btnExactToneB" role="button" tabindex="0" title="Tone B matches my sound exactly">&#127919; Exact Match</div>
                     </div>
                 </div>
 
-                <!-- Other Options List Below (Same, Can't Tell, Can't Hear, Replay) -->
+                <!-- 1-Tap Direct Match CTA (Placed UNDERNEATH A-B Boxes in High-Discernment Color) -->
+                <div class="direct-match-cta-wrap">
+                    <button type="button" id="btnMatchFoundNow" class="btn-direct-match-found" title="I hear my tinnitus pitch right now! Lock in this frequency as my match">
+                        <span>&#127919; That's It! That's My Sound (Lock In Now) &rarr;</span>
+                    </button>
+                </div>
+
+                <!-- Other Options List Below (Same, Can't Tell, Can't Hear) -->
                 <div class="detailed-other-options-wrap">
-                    <span class="detailed-other-label">Other Responses:</span>
+                    <span class="detailed-other-label">Unsure?</span>
                     <div class="detailed-other-buttons-row">
                         <button type="button" class="detailed-secondary-choice-btn" data-choice="same" title="Both tones feel equally close">
                             <span>= Sound Same</span>
                         </button>
                         <button type="button" class="detailed-secondary-choice-btn" data-choice="cant_tell" title="Cannot tell a difference">
-                            <span>? Can't Tell</span>
+                            <span>? Not Sure</span>
                         </button>
                         <button type="button" class="detailed-secondary-choice-btn" data-choice="cant_hear" title="Cannot hear either tone">
                             <span>🔇 Can't Hear</span>
-                        </button>
-                        <button type="button" id="btnDetailedReplaySeq" class="detailed-secondary-choice-btn detailed-replay-chip" title="Replay Tone A and Tone B sequence">
-                            <span>&#9654; Replay A &rarr; B</span>
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- VIEW 2: FINAL PSYCHOACOUSTIC RESULTS SCREEN -->
+            <!-- VIEW 2: FINAL PSYCHOACOUSTIC RESULTS SCREEN (CALM, REASSURING, THE HARD PART IS OVER) -->
             <div id="detailedResultsSection" class="detailed-results-section" hidden>
                 <div class="detailed-results-card">
-                    <span class="results-badge">&#10003; AUDIOMETRIC MATCH COMPLETE</span>
-                    <h3 class="results-primary-freq" id="resultsPrimaryFreqDisplay">8,000 Hz</h3>
-                    <span class="results-range-text" id="resultsRangeDisplay">Target Zone: 7,650 &ndash; 8,350 Hz</span>
-
-                    <div class="results-grid">
-                        <div class="result-tile">
-                            <span class="result-tile-label">Confidence Score</span>
-                            <strong class="result-tile-val" id="resultsConfidenceVal">94% (High)</strong>
-                        </div>
-                        <div class="result-tile">
-                            <span class="result-tile-label">Octave Confusion</span>
-                            <strong class="result-tile-val" id="resultsOctaveVal">Checked &amp; Clean</strong>
-                        </div>
-                        <div class="result-tile">
-                            <span class="result-tile-label">Harmonic Profile</span>
-                            <strong class="result-tile-val" id="resultsHarmonicVal">Pure Fundamental</strong>
-                        </div>
-                        <div class="result-tile">
-                            <span class="result-tile-label">Secondary Tones</span>
-                            <strong class="result-tile-val" id="resultsSecondaryVal">None Detected</strong>
-                        </div>
-                    </div>
-
-                    <!-- Tone Audition & Optional Fine-Tuning Slider -->
-                    <div class="results-audition-row">
-                        <button type="button" id="btnResultsAudition" class="quick-audition-btn">&#9654; Audition Matched Tone</button>
-                        <span style="font-size: 11px; color: var(--text-muted);">Equal-loudness compensated</span>
-                    </div>
-
-                    <!-- Multi-Tone Discovery Card (Identify up to 3 Tinnitus Prequencies) -->
-                    <div class="wizard-multi-tone-panel">
-                        <div class="multi-tone-header">
-                            <span class="multi-tone-badge">MULTI-TONE MATCHING (UP TO 3 PITCHES)</span>
-                            <span class="multi-tone-subtitle" id="multiToneStatusLabel">Primary Tone Matched (1 of 3)</span>
-                        </div>
-                        <p style="font-size: 11px; line-height: 1.45; color: var(--text-secondary); margin: 0 0 8px 0;">
-                            Over 40% of people with tinnitus experience multiple tones simultaneously (e.g., a high piercing ring plus a secondary hiss or lower hum). You can identify and notch up to 3 separate tinnitus frequencies.
+                    <div class="results-celebration-header">
+                        <span class="results-badge" style="background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #34d399; font-size: 10.5px; padding: 4px 12px; font-weight: 800;">&#10003; TUNING COMPLETE • THE HARD PART IS OVER</span>
+                        <h2 style="font-size: 20px; font-weight: 800; color: #ffffff; margin: 10px 0 4px 0;">Your Sound Profile is Locked In</h2>
+                        <p style="font-size: 12px; color: #94a3b8; line-height: 1.45; margin: 0 0 14px 0;">
+                            You did the hard work. Your tinnitus notch filter has been customized and is ready to quiet this ringing.
                         </p>
-                        <div class="multi-tone-slots-row" id="wizardMatchedTonesList">
-                            <div class="multi-tone-slot active" id="slotBadgeTone1">
-                                <span class="slot-idx">Tone 1:</span>
-                                <strong class="slot-freq" id="slotFreqVal1">8,000 Hz</strong>
-                            </div>
-                            <div class="multi-tone-slot empty" id="slotBadgeTone2">
-                                <span class="slot-idx">Tone 2:</span>
-                                <span class="slot-freq" id="slotFreqVal2">None</span>
-                            </div>
-                            <div class="multi-tone-slot empty" id="slotBadgeTone3">
-                                <span class="slot-idx">Tone 3:</span>
-                                <span class="slot-freq" id="slotFreqVal3">None</span>
-                            </div>
-                        </div>
-                        <button type="button" id="btnAddSecondaryTone" class="btn-add-secondary-tone">
-                            <span>+ Match Secondary Tinnitus Tone (Tone 2)</span>
-                        </button>
                     </div>
 
-                    <!-- True Micro-Adjustment Slider & 1 Hz / 5 Hz Nudge Buttons -->
-                    <div class="results-slider-box">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                            <label for="resultsFineSlider" style="font-size: 11.5px; font-weight: 700; color: #fff;">
-                                Micro-Adjustment (&plusmn;300 Hz Fine Tuning):
-                            </label>
-                            <span id="resultsFineDisplay" style="font-size: 13px; font-weight: 800; color: var(--primary-cyan);">8,000 Hz</span>
-                        </div>
-                        <div class="micro-adjust-controls-row">
-                            <button type="button" class="micro-nudge-btn" id="btnNudgeMinus5" title="Step down 5 Hz">&minus;5 Hz</button>
-                            <button type="button" class="micro-nudge-btn" id="btnNudgeMinus1" title="Step down 1 Hz">&minus;1 Hz</button>
-                            <input type="range" id="resultsFineSlider" min="100" max="16000" step="1" value="8000" class="quick-slider" style="flex: 1;" aria-label="Micro adjustment frequency">
-                            <button type="button" class="micro-nudge-btn" id="btnNudgePlus1" title="Step up 1 Hz">+1 Hz</button>
-                            <button type="button" class="micro-nudge-btn" id="btnNudgePlus5" title="Step up 5 Hz">+5 Hz</button>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; font-size: 9.5px; color: var(--text-muted); margin-top: 4px;">
-                            <span id="microMinDisplay">7,700 Hz</span>
-                            <span style="color: var(--accent-cyan);">1 Hz • 5 Hz Micro-Steps</span>
-                            <span id="microMaxDisplay">8,300 Hz</span>
-                        </div>
+                    <!-- Hero Matched Frequency Display -->
+                    <div class="matched-freq-hero-box" style="background: rgba(0, 240, 255, 0.08); border: 1.5px solid rgba(0, 240, 255, 0.35); border-radius: 14px; padding: 14px; margin-bottom: 16px;">
+                        <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--accent-cyan);">Matched Tinnitus Frequency</span>
+                        <h3 class="results-primary-freq" id="resultsPrimaryFreqDisplay" style="font-size: 36px; font-weight: 800; color: #00f0ff; margin: 4px 0;">8,000 Hz</h3>
+                        <span class="results-range-text" id="resultsRangeDisplay" style="margin: 0; font-size: 11.5px; color: #94a3b8;">Notch Filter Comfort Zone: 7,550 &ndash; 8,450 Hz</span>
                     </div>
 
-                    <!-- Commit Button -->
-                    <button type="button" id="btnDetailedApplyRelief" class="consumer-cta-btn" style="margin-top: 18px;">
-                        <span>&#10024; Save Profile &amp; Return to Relief</span>
+                    <!-- Single Prominent Primary Button -->
+                    <button type="button" id="btnDetailedApplyRelief" class="consumer-cta-btn" style="width: 100%; padding: 15px 20px; font-size: 15px; font-weight: 800; background: linear-gradient(135deg, #00f0ff 0%, #0077ff 100%); border: none; border-radius: 12px; box-shadow: 0 4px 20px rgba(0, 240, 255, 0.35); cursor: pointer; color: #020b14;">
+                        <span>&#10024; Start Acoustic Relief Now &rarr;</span>
                     </button>
+
+                    <!-- Optional Advanced Details (Unobtrusive Collapsible Drawer) -->
+                    <details class="results-advanced-details" style="margin-top: 14px; text-align: left; background: rgba(15, 23, 42, 0.5); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 8px 12px;">
+                        <summary style="font-size: 11px; font-weight: 700; color: var(--text-muted); cursor: pointer; user-select: none;">
+                            <span>⚙️ Fine-tuning or additional tones (Optional)</span>
+                        </summary>
+
+                        <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+                            <!-- Results Diagnostic Grid -->
+                            <div class="results-grid">
+                                <div class="result-tile">
+                                    <span class="result-tile-label">Confidence Score</span>
+                                    <strong class="result-tile-val" id="resultsConfidenceVal">94% (High)</strong>
+                                </div>
+                                <div class="result-tile">
+                                    <span class="result-tile-label">Octave Check</span>
+                                    <strong class="result-tile-val" id="resultsOctaveVal">Verified Fundamental</strong>
+                                </div>
+                                <div class="result-tile">
+                                    <span class="result-tile-label">Harmonic Profile</span>
+                                    <strong class="result-tile-val" id="resultsHarmonicVal">Pure Fundamental</strong>
+                                </div>
+                                <div class="result-tile">
+                                    <span class="result-tile-label">Secondary Tones</span>
+                                    <strong class="result-tile-val" id="resultsSecondaryVal">None Detected</strong>
+                                </div>
+                            </div>
+
+                            <!-- Tone Audition -->
+                            <div class="results-audition-row" style="margin: 10px 0;">
+                                <button type="button" id="btnResultsAudition" class="quick-audition-btn">&#9654; Audition Matched Tone</button>
+                                <span style="font-size: 10.5px; color: var(--text-muted);">Equal-loudness compensated</span>
+                            </div>
+
+                            <!-- Multi-Tone Discovery Panel -->
+                            <div class="wizard-multi-tone-panel">
+                                <div class="multi-tone-header">
+                                    <span class="multi-tone-badge">MULTI-TONE MATCHING (UP TO 3 PITCHES)</span>
+                                    <span class="multi-tone-subtitle" id="multiToneStatusLabel">Primary Tone Matched (1 of 3)</span>
+                                </div>
+                                <div class="multi-tone-slots-row" id="wizardMatchedTonesList">
+                                    <div class="multi-tone-slot active" id="slotBadgeTone1">
+                                        <span class="slot-idx">Tone 1:</span>
+                                        <strong class="slot-freq" id="slotFreqVal1">8,000 Hz</strong>
+                                    </div>
+                                    <div class="multi-tone-slot empty" id="slotBadgeTone2">
+                                        <span class="slot-idx">Tone 2:</span>
+                                        <span class="slot-freq" id="slotFreqVal2">None</span>
+                                    </div>
+                                    <div class="multi-tone-slot empty" id="slotBadgeTone3">
+                                        <span class="slot-idx">Tone 3:</span>
+                                        <span class="slot-freq" id="slotFreqVal3">None</span>
+                                    </div>
+                                </div>
+                                <button type="button" id="btnAddSecondaryTone" class="btn-add-secondary-tone">
+                                    <span>+ Match Secondary Tinnitus Tone</span>
+                                </button>
+                            </div>
+
+                            <!-- True Micro-Adjustment Slider & 1 Hz / 5 Hz Nudge Buttons -->
+                            <div class="results-slider-box" style="margin-top: 10px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                                    <label for="resultsFineSlider" style="font-size: 11px; font-weight: 700; color: #fff;">
+                                        Micro-Adjustment (&plusmn;300 Hz Fine Tuning):
+                                    </label>
+                                    <span id="resultsFineDisplay" style="font-size: 12px; font-weight: 800; color: var(--primary-cyan);">8,000 Hz</span>
+                                </div>
+                                <div class="micro-adjust-controls-row">
+                                    <button type="button" class="micro-nudge-btn" id="btnNudgeMinus5" title="Step down 5 Hz">&minus;5 Hz</button>
+                                    <button type="button" class="micro-nudge-btn" id="btnNudgeMinus1" title="Step down 1 Hz">&minus;1 Hz</button>
+                                    <input type="range" id="resultsFineSlider" min="100" max="16000" step="1" value="8000" class="quick-slider" style="flex: 1;" aria-label="Micro adjustment frequency">
+                                    <button type="button" class="micro-nudge-btn" id="btnNudgePlus1" title="Step up 1 Hz">+1 Hz</button>
+                                    <button type="button" class="micro-nudge-btn" id="btnNudgePlus5" title="Step up 5 Hz">+5 Hz</button>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
                 </div>
             </div>
         </div>
@@ -4392,8 +4526,8 @@
                 <strong class="settings-item-title" style="display: block; margin-top: 4px;">Tinnitus Frequency Wizards</strong>
                 <p class="settings-item-sub">Choose a rapid 30-second match for quick relief or clinical forced-choice testing.</p>
                 <div class="settings-actions-row" style="margin-top: 10px;">
-                    <button type="button" id="btnSettingsQuickWizard" class="settings-secondary-btn" style="flex: 1; border-color: rgba(245, 158, 11, 0.35); color: #f59e0b;">&#9889; 30s Quick Match</button>
-                    <button type="button" id="btnSettingsDetailedWizard" class="settings-secondary-btn" style="flex: 1; border-color: rgba(0, 240, 255, 0.35); color: var(--primary-cyan);">&#128300; Detailed 2AFC Wizard</button>
+                    <button type="button" id="btnSettingsQuickWizard" class="settings-secondary-btn" style="flex: 1; border-color: rgba(245, 158, 11, 0.35); color: #f59e0b;">&#9889; Quick Match (Slide &amp; Lock-in)</button>
+                    <button type="button" id="btnSettingsDetailedWizard" class="settings-secondary-btn" style="flex: 1; border-color: rgba(0, 240, 255, 0.35); color: var(--primary-cyan);">&#128300; Detailed Match (Adaptive A/B)</button>
                 </div>
                 <div style="margin-top: 8px;">
                     <button type="button" id="btnSettingsVolumeCal" class="settings-secondary-btn btn-open-calibration-modal" style="width: 100%; border-color: rgba(0, 240, 255, 0.25); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px;">
@@ -4500,7 +4634,6 @@
                 <p class="settings-item-sub">AcuTone uses acoustic habituation, tailored notch filtering to give auditory neurons a rest, and rhythmic cycles to reduce ringing awareness.</p>
                 <div class="settings-actions-row">
                     <button type="button" id="btnSettingsOpenAbout" class="settings-secondary-btn">📖 How It Works &amp; Science Guide</button>
-                    <button type="button" id="btnSettingsOpenWizard" class="settings-secondary-btn">✨ Guided Setup Wizard</button>
                     <button type="button" id="btnSettingsDisclaimers" class="settings-secondary-btn">🛡️ Disclaimers &amp; Safety</button>
                 </div>
             </div>

@@ -1,0 +1,261 @@
+[
+  {
+    "icon": "acoustic_cr.png",
+    "usedInHtml": true,
+    "usedInApp": true,
+    "htmlMatches": [
+      "<img src=\"assets/icons/acoustic_cr.png\" alt=\"Acoustic CR\" class=\"instant-btn-art\">",
+      "<img src=\"assets/icons/acoustic_cr.png\" alt=\"Acoustic CR\" class=\"suite-card-icon-img\">"
+    ]
+  },
+  {
+    "icon": "alpha_relaxation.png",
+    "usedInHtml": false,
+    "usedInApp": false,
+    "htmlMatches": []
+  },
+  {
+    "icon": "binaural_beats.png",
+    "usedInHtml": true,
+    "usedInApp": true,
+    "htmlMatches": [
+      "<img src=\"assets/icons/binaural_beats.png\" alt=\"Binaural Beats\" class=\"suite-card-icon-img\">"
+    ]
+  },
+  {
+    "icon": "brown_noise.png",
+    "usedInHtml": false,
+    "usedInApp": false,
+    "htmlMatches": []
+  },
+  {
+    "icon": "calm_restoration.png",
+    "usedInHtml": true,
+    "usedInApp": true,
+    "htmlMatches": [
+      "<img src=\"assets/icons/calm_restoration.png\" alt=\"Anxiety Reset\" class=\"instant-btn-art\">",
+      "<img src=\"assets/icons/calm_restoration.png\" alt=\"Thunder Serenity\">"
+    ]
+  },
+  {
+    "icon": "deep_focus.png",
+    "usedInHtml": false,
+    "usedInApp": false,
+    "htmlMatches": []
+  },
+  {
+    "icon": "deep_sleep_sanctuary.png",
+    "usedInHtml": true,
+    "usedInApp": true,
+    "htmlMatches": [
+      "<img src=\"assets/icons/deep_sleep_sanctuary.png\" alt=\"1-Click Sleep Sanctuary\" class=\"showcase-art-img\">",
+      "<img src=\"assets/icons/deep_sleep_sanctuary.png\" alt=\"Deep Sleep\">"
+    ]
+  },
+  {
+    "icon": "dream_enhancement.png",
+    "usedInHtml": false,
+    "usedInApp": false,
+    "htmlMatches": []
+  },
+  {
+    "icon": "focus_flow.png",
+    "usedInHtml": true,
+    "usedInApp": true,
+    "htmlMatches": [
+      "<img src=\"assets/icons/focus_flow.png\" alt=\"Calm Focus\" class=\"instant-btn-art\">"
+    ]
+  },
+  {
+    "icon": "frequency_discovery.png",
+    "usedInHtml": true,
+    "usedInApp": false,
+    "htmlMatches": [
+      "<img src=\"assets/icons/frequency_discovery.png\" alt=\"Frequency Discovery\">"
+    ]
+  },
+  {
+    "icon": "gamma_stimulation.png",
+    "usedInHtml": true,
+    "usedInApp": true,
+    "htmlMatches": [
+      "<img src=\"assets/icons/gamma_stimulation.png\" alt=\"Gamma 40 Sensory Stimulation\" class=\"showcase-art-img\">",
+      "<img src=\"assets/icons/gamma_stimulation.png\" alt=\"Gamma Sweep\" class=\"instant-btn-art\">"
+    ]
+  },
+  {
+    "icon": "improvement_insights.png",
+    "usedInHtml": false,
+    "usedInApp": false,
+    "htmlMatches": []
+  },
+  {
+    "icon": "instant_relief.png",
+    "usedInHtml": true,
+    "usedInApp": false,
+    "htmlMatches": [
+      "<img src=\"assets/icons/instant_relief.png\" alt=\"1-Click Instant Relief\" class=\"showcase-art-img\">"
+    ]
+  },
+  {
+    "icon": "learn_resources.png",
+    "usedInHtml": true,
+    "usedInApp": false,
+    "htmlMatches": [
+      "<img src=\"assets/icons/learn_resources.png\" alt=\"Clinical Science\" class=\"showcase-art-img\">"
+    ]
+  },
+  {
+    "icon": "listening_check.png",
+    "usedInHtml": true,
+    "usedInApp": false,
+    "htmlMatches": [
+      "<img src=\"assets/icons/listening_check.png\" alt=\"Hearing Check &amp; Tracking\" class=\"showcase-art-img\">",
+      "<img src=\"assets/icons/listening_check.png\" alt=\"Listening Check\">",
+      "<img src=\"assets/icons/listening_check.png\" alt=\"Headphone Boundary Calibration\">"
+    ]
+  },
+  {
+    "icon": "masking_noise.png",
+    "usedInHtml": true,
+    "usedInApp": true,
+    "htmlMatches": [
+      "<img src=\"assets/icons/masking_noise.png\" alt=\"Masking\" class=\"instant-btn-art\">",
+      "<img src=\"assets/icons/masking_noise.png\" alt=\"Masking Noise\" class=\"suite-card-icon-img\">"
+    ]
+  },
+  {
+    "icon": "mindfulness_mode.png",
+    "usedInHtml": false,
+    "usedInApp": true,
+    "htmlMatches": []
+  },
+  {
+    "icon": "nature_soundscapes.png",
+    "usedInHtml": true,
+    "usedInApp": true,
+    "htmlMatches": [
+      "<img src=\"assets/icons/nature_soundscapes.png\" alt=\"Forest Twilight\">"
+    ]
+  },
+  {
+    "icon": "night_relief.png",
+    "usedInHtml": true,
+    "usedInApp": false,
+    "htmlMatches": [
+      "<img src=\"assets/icons/night_relief.png\" alt=\"Night Relief\">"
+    ]
+  },
+  {
+    "icon": "ocean_waves.png",
+    "usedInHtml": false,
+    "usedInApp": true,
+    "htmlMatches": []
+  },
+  {
+    "icon": "pink_noise.png",
+    "usedInHtml": false,
+    "usedInApp": false,
+    "htmlMatches": []
+  },
+  {
+    "icon": "pitch_matching.png",
+    "usedInHtml": true,
+    "usedInApp": false,
+    "htmlMatches": [
+      "<img src=\"assets/icons/pitch_matching.png\" alt=\"Pitch Matching\" class=\"showcase-art-img\">"
+    ]
+  },
+  {
+    "icon": "privacy_security.png",
+    "usedInHtml": false,
+    "usedInApp": false,
+    "htmlMatches": []
+  },
+  {
+    "icon": "profile.png",
+    "usedInHtml": false,
+    "usedInApp": false,
+    "htmlMatches": []
+  },
+  {
+    "icon": "progress_tracking.png",
+    "usedInHtml": false,
+    "usedInApp": false,
+    "htmlMatches": []
+  },
+  {
+    "icon": "rainfall.png",
+    "usedInHtml": false,
+    "usedInApp": true,
+    "htmlMatches": []
+  },
+  {
+    "icon": "reminders.png",
+    "usedInHtml": false,
+    "usedInApp": false,
+    "htmlMatches": []
+  },
+  {
+    "icon": "settings.png",
+    "usedInHtml": false,
+    "usedInApp": false,
+    "htmlMatches": []
+  },
+  {
+    "icon": "severity_assessment.png",
+    "usedInHtml": true,
+    "usedInApp": false,
+    "htmlMatches": [
+      "<img src=\"assets/icons/severity_assessment.png\" alt=\"Severity Assessment\">"
+    ]
+  },
+  {
+    "icon": "simple_mode.png",
+    "usedInHtml": false,
+    "usedInApp": false,
+    "htmlMatches": []
+  },
+  {
+    "icon": "sleep_journey.png",
+    "usedInHtml": true,
+    "usedInApp": false,
+    "htmlMatches": [
+      "<img src=\"assets/icons/sleep_journey.png\" alt=\"Sleep Journey\">"
+    ]
+  },
+  {
+    "icon": "sound_therapy_suite.png",
+    "usedInHtml": true,
+    "usedInApp": false,
+    "htmlMatches": [
+      "<img src=\"assets/icons/sound_therapy_suite.png\" alt=\"Sound Therapy Suite\" class=\"showcase-art-img\">"
+    ]
+  },
+  {
+    "icon": "support.png",
+    "usedInHtml": false,
+    "usedInApp": false,
+    "htmlMatches": []
+  },
+  {
+    "icon": "theta_state.png",
+    "usedInHtml": false,
+    "usedInApp": true,
+    "htmlMatches": []
+  },
+  {
+    "icon": "tinnitus_profile.png",
+    "usedInHtml": true,
+    "usedInApp": false,
+    "htmlMatches": [
+      "<img src=\"assets/icons/tinnitus_profile.png\" alt=\"Tinnitus Profile\">"
+    ]
+  },
+  {
+    "icon": "white_noise.png",
+    "usedInHtml": false,
+    "usedInApp": false,
+    "htmlMatches": []
+  }
+]
