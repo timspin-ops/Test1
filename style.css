@@ -2596,7 +2596,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 .sound-advanced-grid label,
-.advanced-drawer-body label:not(.effect-checkbox-label):not(.breath-sweep-label):not(.checkbox-label),
+.advanced-drawer-body label:not(.effect-checkbox-label):not(.breath-sweep-label):not(.checkbox-label):not(.ios-switch),
 .cr-advanced-dropdowns-grid label {
     font-size: 12.5px !important;
     font-weight: 600 !important;
@@ -12327,6 +12327,7 @@ body.in-acoustic-studio .master-audio-dock {
 /* Greeting Card */
 .consumer-greeting-card {
     margin-bottom: 24px;
+    min-height: 72px;
 }
 
 .greeting-time {
@@ -12335,15 +12336,28 @@ body.in-acoustic-studio .master-audio-dock {
     color: var(--text-muted, #94a3b8);
     text-transform: uppercase;
     letter-spacing: 0.5px;
+    display: block;
 }
 
 .greeting-quote {
-    font-size: 20px;
+    font-size: 19px;
     font-weight: 700;
     color: #fff;
     margin: 4px 0 0 0;
     line-height: 1.35;
     letter-spacing: -0.3px;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: 1;
+    transform: translateY(0);
+    will-change: opacity, transform;
+}
+
+.greeting-quote.fade-out {
+    opacity: 0;
+    transform: translateY(-4px);
 }
 
 /* The Breathing Hearth */
@@ -14246,11 +14260,193 @@ body[data-atmo="sleep"] .hearth-circle-btn.playing {
     padding: 14px;
 }
 
-.settings-row-toggle {
+.consumer-settings-body .clinical-advanced-drawer {
+    margin-top: 0;
+    margin-bottom: 4px;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+}
+
+.consumer-settings-body .clinical-advanced-drawer summary {
+    padding: 12px 14px;
+    font-size: 13.5px;
+}
+
+.consumer-settings-body .clinical-advanced-drawer .advanced-drawer-body {
+    padding: 12px 14px 14px;
+}
+
+/* =========================================================================
+   Drawer Close Button & Enhancer Toggle Buttons
+   ========================================================================= */
+.drawer-summary-wrap {
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    gap: 14px;
+    justify-content: space-between;
+    width: 100%;
+    padding-right: 8px;
+    gap: 8px;
+    text-align: left;
+    flex: 1;
+    margin-right: 8px;
+}
+
+.drawer-summary-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    text-align: left;
+    color: #ffffff;
+}
+
+.drawer-bottom-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 14px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.drawer-close-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 8px;
+    color: var(--text-secondary, #94a3b8);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.drawer-close-btn:hover {
+    background: rgba(0, 240, 255, 0.1);
+    border-color: rgba(0, 240, 255, 0.35);
+    color: #ffffff;
+}
+
+/* Compact Left-Justified Soundscape Enhancers */
+.enhancer-buttons-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+    margin-bottom: 8px;
+}
+
+.enhancer-toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.enhancer-toggle-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s ease;
+    text-align: left;
+    color: #ffffff;
+}
+
+.enhancer-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(0, 240, 255, 0.3);
+}
+
+.enhancer-toggle-btn.active {
+    background: rgba(0, 240, 255, 0.12);
+    border-color: rgba(0, 240, 255, 0.5);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.18);
+}
+
+.enhancer-btn-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+.enhancer-toggle-btn.active .enhancer-btn-indicator {
+    background: #00f0ff;
+    border-color: #ffffff;
+    box-shadow: 0 0 6px #00f0ff;
+}
+
+.enhancer-btn-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    text-align: left;
+    min-width: 0;
+}
+
+.enhancer-btn-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #ffffff;
+    text-align: left;
+    letter-spacing: 0.2px;
+}
+
+.enhancer-btn-desc {
+    font-size: 10.5px;
+    color: var(--text-muted, #94a3b8);
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.enhancer-btn-state {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-muted, #94a3b8);
+    letter-spacing: 0.4px;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+.enhancer-toggle-btn.active .enhancer-btn-state {
+    background: rgba(0, 240, 255, 0.2);
+    color: #00f0ff;
+    border: 1px solid rgba(0, 240, 255, 0.4);
+}
+
+.settings-row-toggle {
+    display: flex !important;
+    flex-direction: row !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 16px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.settings-row-toggle > div:first-child {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    max-width: calc(100% - 56px) !important;
 }
 
 .settings-item-title {
@@ -14412,12 +14608,20 @@ body[data-atmo="sleep"] .hearth-circle-btn.playing {
 }
 
 /* iOS Toggle Switch */
-.ios-switch {
-    position: relative;
-    display: inline-block;
-    width: 44px;
-    height: 24px;
-    flex-shrink: 0;
+.ios-switch,
+label.ios-switch,
+.settings-row-toggle .ios-switch {
+    position: relative !important;
+    display: inline-block !important;
+    width: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    height: 24px !important;
+    flex: 0 0 44px !important;
+    flex-shrink: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
 }
 
 .ios-switch input {
@@ -16301,6 +16505,13 @@ body.visualizer-hidden.in-pitch-match .container {
     z-index: 3000 !important;
 }
 
+/* Modals launched from within settings (Earphone Baseline Calibration & Pitch Match Prompt) must sit above Settings */
+#calibrationModal,
+#boundaryCalibrationModal,
+#pitchMatchPromptModal {
+    z-index: 4000 !important;
+}
+
 
 /* ==========================================================================
    Prompt 15: Clickable A/B Boxes, Multi-Tone Wizard & Micro-Adjustment Styles
@@ -17781,6 +17992,13 @@ body.visualizer-hidden.in-pitch-match .container {
     background: rgba(0, 240, 255, 0.2);
     color: #ffffff;
     border-color: #00f0ff;
+}
+
+#btnHeaderToggleVisualizer.active {
+    background: rgba(0, 240, 255, 0.22);
+    border-color: #00f0ff;
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
 }
 
 #btnQuickCollapseVisualizer {

@@ -1,16 +1,28 @@
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
-const files = ['index.html', 'style.css', 'js/gamma-40.js', 'js/hearth-button.js', 'js/app.js', 'js/audio-engine.js'];
-const targets = ['www', 'ios/App/App/public'];
+const files = [
+    'index.html',
+    'style.css',
+    'js/app.js',
+    'js/audio-engine.js',
+    'js/gamma-40.js',
+    'js/hearth-button.js'
+];
 
-files.forEach(f => {
-  const content = fs.readFileSync(f);
-  targets.forEach(t => {
-    const dest = path.join(t, f);
-    fs.mkdirSync(path.dirname(dest), { recursive: true });
-    fs.writeFileSync(dest, content);
-  });
-  console.log('Synced:', f);
+const targets = [
+    'www',
+    'ios/App/App/public'
+];
+
+targets.forEach(target => {
+    files.forEach(file => {
+        const src = path.join(__dirname, '..', file);
+        const dest = path.join(__dirname, '..', target, file);
+        fs.mkdirSync(path.dirname(dest), { recursive: true });
+        fs.copyFileSync(src, dest);
+    });
 });
-console.log('Sync complete.');
+
+console.log('Synchronized all files to targets successfully.');

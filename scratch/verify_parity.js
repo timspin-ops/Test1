@@ -1,34 +1,46 @@
 const fs = require('fs');
-const crypto = require('crypto');
 const path = require('path');
+const crypto = require('crypto');
 
-function getHash(filePath) {
-    const data = fs.readFileSync(filePath);
+function hashFile(p) {
+    const data = fs.readFileSync(p);
     return crypto.createHash('sha256').update(data).digest('hex');
 }
 
-const files = ['index.html', 'style.css', 'js/gamma-40.js', 'js/hearth-button.js', 'js/app.js', 'js/audio-engine.js'];
-const roots = ['', 'www/', 'ios/App/App/public/'];
+const files = [
+    'index.html',
+    'style.css',
+    'js/app.js',
+    'js/audio-engine.js',
+    'js/gamma-40.js',
+    'js/hearth-button.js'
+];
 
 let allMatched = true;
 
-files.forEach(file => {
-    const rootHash = getHash(file);
-    const wwwHash = getHash(path.join('www', file));
-    const iosHash = getHash(path.join('ios', 'App', 'App', 'public', file));
+files.forEach(f => {
+    const rootHash = hashFile(path.join(__dirname, '..', f));
+    const wwwHash = hashFile(path.join(__dirname, '..', 'www', f));
+    const iosHash = hashFile(path.join(__dirname, '..', 'ios/App/App/public', f));
 
-    const match = (rootHash === wwwHash && rootHash === iosHash);
-    console.log(`${file}: ${match ? '✓ MATCHED' : '✗ MISMATCH'}`);
-    if (!match) {
-        console.log(`  Root: ${rootHash}`);
-        console.log(`  WWW:  ${wwwHash}`);
-        console.log(`  iOS:  ${iosHash}`);
+    if (rootHash === wwwHash && rootHash === iosHash) {
+        console.log(`[OK] ${f}: SHA-256 match (${rootHash.slice(0, 10)}...)`);
+    } else {
+        console.error(`[MISMATCH] ${f}: root=${rootHash.slice(0, 8)}, www=${wwwHash.slice(0, 8)}, ios=${iosHash.slice(0, 8)}`);
         allMatched = false;
     }
 });
 
+// Check capacitor.config.json appId
+const cap = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'capacitor.config.json'), 'utf8'));
+console.log('capacitor.config.json appId:', cap.appId);
+if (cap.appId !== 'com.timsp.tinie') {
+    console.error('ERROR: appId is not com.timsp.tinie');
+    allMatched = false;
+}
+
 if (allMatched) {
-    console.log(`\nALL ${files.length} FILES VERIFIED WITH 100% SHA-256 PARITY ACROSS ROOT, WWW, AND IOS!`);
+    console.log('ALL PARITY CHECKS PASSED PERFECTLY!');
 } else {
     process.exit(1);
 }

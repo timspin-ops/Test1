@@ -185,7 +185,7 @@
     <!-- Gentle Affirmation Greeting -->
     <div class="consumer-greeting-card">
         <span class="greeting-time" id="consumerGreetingTime">Good Afternoon</span>
-        <h2 class="greeting-quote">"Let the sound fade into the background."</h2>
+        <h2 class="greeting-quote" id="consumerGreetingQuote">"Let the sound fade into the background."</h2>
     </div>
 
     <!-- The Breathing Hearth: One-Tap Primary Relief Button -->
@@ -418,94 +418,51 @@
         <button type="button" class="btn-return-sanctuary consumer-return-btn" data-back-to="viewReliefNow" aria-label="Return to Relief">← Relief</button>
     </div>
 
-    <!-- 1. Guided Tuning Wizards (Quick vs Detailed) -->
-    <div class="guided-wizard-compact-card" id="cardFindSoundWizard" style="display: flex; flex-direction: column; gap: 10px;">
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-            <div class="guided-wizard-badge-row">
-                <span class="guided-wizard-pill">CHOICE OF 2 WIZARDS</span>
-                <span class="guided-wizard-time">QUICK OR DETAILED</span>
-            </div>
-        </div>
-        <strong class="guided-wizard-title" style="font-size: 15px; margin-top: -2px;">Choose Your Pitch Matching Wizard</strong>
-        <p class="guided-wizard-desc" style="margin-top: -4px;">Pick rapid interactive tuning or scientific two-alternative forced choice testing.</p>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px;">
-            <button type="button" class="btn-start-guided-wizard" id="btnLaunchQuickWizard" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; font-size: 12px;">
-                <span>⚡ Quick Match (Slide &amp; Lock-in)</span>
-            </button>
-            <button type="button" class="btn-start-guided-wizard" id="btnLaunchDetailedWizard" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; font-size: 12px; background: linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(0, 119, 255, 0.35)); border-color: rgba(0, 240, 255, 0.5); color: #fff;">
-                <span>🔬 Detailed Match (Adaptive A/B)</span>
-            </button>
-        </div>
-    </div>
-
-    <div class="tuning-section-divider">
-        <span>OR TUNE BY SOUND TEXTURE</span>
-    </div>
-
-    <p class="tuning-intro-text">Select the sound texture that feels closest to your ears, then move the slider until it blends.</p>
-
-    <!-- 4 Metaphorical Character Cards -->
-    <div class="tuning-character-grid">
-        <button type="button" class="tuning-char-card active" data-char="ringing" data-base-freq="7500">
-            <span class="char-emoji">🔔</span>
-            <div class="char-meta">
-                <strong>Clean Whistle</strong>
-                <span>Pure tone or kettle ring</span>
-            </div>
+    <!-- Simple Segmented Toggle (Like Studio / Audio Lab switcher) -->
+    <div class="lab-nav-segmented-toggle" role="tablist" aria-label="Matching Method" style="margin: 0 auto 16px auto; max-width: 340px;">
+        <button type="button" class="lab-seg-btn active" id="btnModeQuickMatch" role="tab" aria-selected="true">
+            <span>⚡ Quick Match</span>
         </button>
-        <button type="button" class="tuning-char-card" data-char="hiss" data-base-freq="5500">
-            <span class="char-emoji">📻</span>
-            <div class="char-meta">
-                <strong>Soft Static / Hiss</strong>
-                <span>Gentle steam or TV static</span>
-            </div>
-        </button>
-        <button type="button" class="tuning-char-card" data-char="buzzing" data-base-freq="3200">
-            <span class="char-emoji">⚡</span>
-            <div class="char-meta">
-                <strong>Electric Ringing</strong>
-                <span>Fluorescent or wire hum</span>
-            </div>
-        </button>
-        <button type="button" class="tuning-char-card" data-char="humming" data-base-freq="350">
-            <span class="char-emoji">🌊</span>
-            <div class="char-meta">
-                <strong>Deep Humming Drone</strong>
-                <span>Motor or low fan drone</span>
-            </div>
+        <button type="button" class="lab-seg-btn" id="btnToggleToDetailedAB" role="tab" aria-selected="false">
+            <span>🔬 Detailed A/B Match</span>
         </button>
     </div>
 
-    <!-- Analog Rotary Tuning Canvas (Metaphorical Pitch Tuning) -->
-    <div class="analog-tuning-card">
+    <!-- Analog Rotary Tuning Card (Matching Slider + Listen + MATCH button) -->
+    <div class="analog-tuning-card" style="margin-bottom: 16px;">
         <div class="analog-tuning-top">
-            <span class="tuning-guide-label">Move slider until the sound blends</span>
+            <span class="tuning-guide-label" style="font-weight: 700; color: #fff;">Slide until the tone matches your tinnitus</span>
             <button type="button" class="tuning-listen-pill" id="btnTuningListen">▶ Listen Sample</button>
         </div>
 
+        <div style="display: flex; justify-content: center; align-items: baseline; gap: 4px; margin: 12px 0 6px;">
+            <span id="analogFreqReadout" style="font-size: 28px; font-weight: 800; color: var(--accent-cyan, #00f0ff); font-family: monospace;">6,000</span>
+            <span style="font-size: 13px; color: var(--text-muted, #94a3b8); font-weight: 600;">Hz</span>
+        </div>
+
         <div class="analog-slider-wrap">
-            <span class="analog-end-label">Lower</span>
+            <span class="analog-end-label">250 Hz (Deeper)</span>
             <input type="range" id="analogToneSlider" min="1" max="100" value="65" class="analog-range-slider" aria-label="Tune Pitch">
-            <span class="analog-end-label">Higher</span>
+            <span class="analog-end-label">14 kHz (Higher)</span>
         </div>
 
-        <div class="analog-helper-hint">
-            <span>Left: Deeper tones • Right: Higher whistle</span>
+        <div class="analog-helper-hint" style="margin-top: 6px; margin-bottom: 14px;">
+            <span>Move slider to audition • Tap Match Tone when it blends with your sound</span>
         </div>
 
-        <button type="button" id="btnSaveConsumerProfile" class="consumer-cta-btn">
-            <span>✓ Save My Sound Profile</span>
+        <button type="button" id="btnSaveConsumerProfile" class="consumer-cta-btn" style="width: 100%; justify-content: center; padding: 13px 20px; font-size: 14px; font-weight: 700;">
+            <span>🎯 Match Tone</span>
         </button>
     </div>
 
     <!-- Precision Pitch Matching Gateway (Audio Lab) at bottom -->
-    <div class="audio-lab-inline-box" id="cardGatewayToAudioLab">
+    <div class="audio-lab-inline-box" id="cardGatewayToAudioLab" style="margin-top: 0;">
         <div class="audio-lab-inline-text">
-            <strong>Looking for Precision Pitch Matching?</strong>
-            <span>Fine-tune individual tones and multi-notch filters in the Audio Lab.</span>
+            <strong>Looking for Advanced Precision Pitch Matching?</strong>
+            <span>Fine-tune multi-tones, harmonic intervals &amp; 1 Hz steppers in the Audio Lab.</span>
         </div>
         <button type="button" id="btnOpenAudioLabFromFindSound" class="audio-lab-inline-btn">
-            <span>Open Audio Lab &rarr;</span>
+            <span>🎯 Precision Pitch Matching (Take Me to Lab) &rarr;</span>
         </button>
     </div>
 </div>
@@ -1301,13 +1258,46 @@
                     </div>
 
                     <!-- Timbre Synthesis Controls -->
-                    <div class="sound-advanced-grid-title" style="margin-top: 12px;">Timbre Synthesis Controls</div>
+                    <div class="sound-advanced-grid-title" style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+                        <span>Timbre Synthesis Controls</span>
+                        <span id="timbrePresetIndicator" class="vol-num-pill" style="font-size: 10px; color: var(--accent-cyan, #00f0ff); background: rgba(0,240,255,0.1); border: 1px solid rgba(0,240,255,0.25); border-radius: 999px; padding: 2px 8px;">Ringing Tone</span>
+                    </div>
                     <div class="sound-advanced-grid">
-                        <label>Tone ↔ Noise Blend <input type="range" id="advBlend" min="0" max="1" step="0.01" value="0.5"></label>
-                        <label>Bandwidth (Hz) <input type="range" id="advBandwidth" min="100" max="2000" step="50" value="500"></label>
-                        <label>Harmonics Ratio <input type="range" id="advHarmonics" min="0" max="1" step="0.01" value="0.25"></label>
-                        <label>Frequency Drift LFO (Hz) <input type="range" id="advDrift" min="0" max="30" step="1" value="4"></label>
-                        <label>Pulse Tremolo Rate (Hz) <input type="range" id="advPulseRate" min="0.5" max="12" step="0.5" value="4"></label>
+                        <div class="deck-control-group">
+                            <div class="attribute-label-row">
+                                <label for="advBlend">Tone ↔ Noise Blend</label>
+                                <span id="advBlendVal" class="vol-readout-pill">5%</span>
+                            </div>
+                            <input type="range" id="advBlend" min="0" max="1" step="0.01" value="0.05">
+                        </div>
+                        <div class="deck-control-group">
+                            <div class="attribute-label-row">
+                                <label for="advBandwidth">Bandwidth</label>
+                                <span id="advBandwidthVal" class="vol-readout-pill">150 Hz</span>
+                            </div>
+                            <input type="range" id="advBandwidth" min="100" max="2000" step="50" value="150">
+                        </div>
+                        <div class="deck-control-group">
+                            <div class="attribute-label-row">
+                                <label for="advHarmonics">Harmonics Ratio</label>
+                                <span id="advHarmonicsVal" class="vol-readout-pill">8%</span>
+                            </div>
+                            <input type="range" id="advHarmonics" min="0" max="1" step="0.01" value="0.08">
+                        </div>
+                        <div class="deck-control-group">
+                            <div class="attribute-label-row">
+                                <label for="advDrift">Frequency Drift LFO</label>
+                                <span id="advDriftVal" class="vol-readout-pill">1 Hz</span>
+                            </div>
+                            <input type="range" id="advDrift" min="0" max="30" step="1" value="1">
+                        </div>
+                        <div class="deck-control-group">
+                            <div class="attribute-label-row">
+                                <label for="advPulseRate">Pulse Tremolo Rate</label>
+                                <span id="advPulseRateVal" class="vol-readout-pill">0.5 Hz</span>
+                            </div>
+                            <input type="range" id="advPulseRate" min="0.5" max="12" step="0.5" value="0.5">
+                        </div>
                     </div>
                 </div>
             </details>
@@ -1637,237 +1627,293 @@
             <span class="therapy-accordion-chip" id="noiseAccordionChip">Pink Noise • Broadband</span>
         </div>
         <div class="view-card-panel" id="noisePanel">
-
-
-                <!-- Primary Sound Atmosphere & Masking Source (At top of panel) -->
-                <div class="deck-control-group source-material-deck-card">
-                    <div class="source-material-header">
-                        <div class="source-material-title-wrap">
-                            <span class="source-material-icon">🌊</span>
-                            <label for="noiseType" class="source-material-title">1. Source Sound &amp; Atmosphere</label>
-                            <button type="button" class="setting-info-btn" data-setting-info="noiseType" title="What is this? Tap for details" aria-label="Info on Source Material">ⓘ</button>
+                <!-- 1. Source Sound & Atmosphere (Collapsible Box, default collapsed) -->
+                <details class="clinical-advanced-drawer" style="margin-top: 0; margin-bottom: 10px;">
+                    <summary>
+                        <div class="drawer-summary-wrap">
+                            <span class="drawer-summary-left">
+                                <span class="drawer-header-icon">🌊</span>
+                                <span>Source Sound &amp; Atmosphere</span>
+                            </span>
+                            <button type="button" class="setting-info-btn" data-setting-info="noiseType" title="What is this? Tap for details" aria-label="Info on Source Sound">ⓘ</button>
                         </div>
-                        <span class="source-material-badge">Primary Engine</span>
-                    </div>
-                    <div class="source-material-sub">Primary soothing audio source for masking &amp; notch carving</div>
-                    <div class="source-select-container">
-                        <select id="noiseType" class="attribute-select source-material-select">
-                            <optgroup label="Natural Field Recordings (Real Sound)">
-                                <option value="media-kailash-path">🏔️ The Kailash Path (Mountain Ambient) — by Chris Rose (BinaryAudio)</option>
-                                <option value="media-ocean-swell" selected>🌊 Ocean Swell (Relaxing Waves)</option>
-                                <option value="media-ocean-waves">🌊 Crashing Waves (Shoreline)</option>
-                                <option value="media-ocean-shoreline">🌊 Coastline Wash (Gentle Tide)</option>
-                                <option value="media-forest-rain">🌧️ Forest Rain (Soft Canopy)</option>
-                                <option value="media-rain-roof">🌧️ Rain on Roof (Deep Masking)</option>
-                                <option value="media-rain-thunder">🌧️ Rain &amp; Thunder (Storm) [PRO]</option>
-                                <option value="media-waterfall">💧 Mountain Waterfall (Cascade)</option>
-                                <option value="media-babbling-brook">💧 Babbling Brook (Stream)</option>
-                                <option value="media-forest-breeze">🌲 Forest Breeze (Wind &amp; Birds)</option>
-                                <option value="media-forest-wind">🌲 Pine Conifers (Windy Forest)</option>
-                                <option value="media-wind-birds">🍃 Open Windfield (Morning Air)</option>
-                                <option value="media-howling-wind">💨 Howling Wind (Storm Ambience)</option>
-                                <option value="media-forest-night">🌙 Forest Night (Night Crickets)</option>
-                            </optgroup>
-                            <optgroup label="Calibrated Colored Noises">
-                                <option value="pink">🌸 Pink Noise (Calibrated 1/f)</option>
-                                <option value="brown">🪵 Brown Noise (Deep Warm Rumble)</option>
-                                <option value="green">🍃 Green Noise (Mid-Spectrum Calm)</option>
-                                <option value="blue">🔷 Blue Noise (High-Pitch Mask)</option>
-                                <option value="violet">💜 Violet Noise (Ultra-High Hiss)</option>
-                                <option value="white">⚪ White Noise (Full Broadband)</option>
-                            </optgroup>
-                            <optgroup label="Neuromodulated Acoustic Soundscapes">
-                                <option value="gamma-40">⚡ 40 Hz Gamma (Neuromodulation)</option>
-                            </optgroup>
-                            <optgroup label="Custom Audio File">
-                                <option value="custom-file">📁 Custom Audio File [PRO]</option>
-                            </optgroup>
-                        </select>
-                        <div class="source-select-arrow" aria-hidden="true">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Live Acoustic Tone & Room Reverb (Direct Real-time DSP) -->
-                <div class="deck-control-group noise-tone-reverb-box">
-                    <div class="noise-dsp-box-title">
-                        Acoustic Tone &amp; Ambience
-                    </div>
-                    <!-- Tone Color / Brightness Slider -->
-                    <div class="noise-slider-item">
-                        <div class="attribute-label-row">
-                            <label for="noiseToneSlider">Tone Brightness</label>
-                            <span id="noiseToneLabel" class="vol-readout-pill">Balanced (50%)</span>
-                        </div>
-                        <input type="range" id="noiseToneSlider" min="0" max="1" step="0.01" value="0.5">
-                        <div class="slider-subtext-row">
-                            <span>Warm &amp; Dark</span>
-                            <span>Natural</span>
-                            <span>Crisp &amp; Bright</span>
-                        </div>
-                    </div>
-                    <!-- Acoustic Space & Room Diffusion Slider -->
-                    <div class="noise-slider-item" style="margin-top: 10px;">
-                        <div class="attribute-label-row">
-                            <label for="noiseReverbSlider">Reverb &amp; Diffusion</label>
-                            <span id="noiseReverbLabel" class="vol-readout-pill">Dry (0%)</span>
-                        </div>
-                        <input type="range" id="noiseReverbSlider" min="0" max="1" step="0.01" value="0">
-                        <div class="slider-subtext-row">
-                            <span>Dry (In-Ear)</span>
-                            <span>Cozy Room</span>
-                            <span>Open Space</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Tailored Notch Filter Deck Panel -->
-                <div class="filter-box-panel" style="margin-bottom: 10px;">
-                    <div class="simple-notch-status simple-only">
-                        <span id="simpleNotchStatusText">🎯 <strong>Tailored Tinnitus Notch:</strong> Not matched yet (Calibrate pitch to enable notch)</span>
-                    </div>
-                    <label class="pro-only" style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer;">
-                        <!-- Defaulted to CHECKED so user does not need to hunt for it -->
-                        <input type="checkbox" id="notchEnabled" checked>
-                        <span>Enable Tailored Notch Filter (Default Active)</span>
-                    </label>
-
-                    <!-- Prominent Notch Bandwidth Selector: 1/16, 1/8, 1/6, 1/4, 1/2 Octave -->
-                    <div class="notch-size-control-group" id="notchSizeControlGroup" style="margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
-                        <div class="attribute-label-row" style="margin-bottom: 6px;">
-                            <label class="attribute-label" for="notchWidth">
-                                Notch Bandwidth (Octaves)
-                                <button type="button" class="setting-info-btn" data-setting-info="notchWidth" title="What is notch size? Tap for details" aria-label="Info on Notch Size">ⓘ</button>
-                            </label>
-                            <span class="vol-readout-pill" id="notchSizeReadout">1/6 Oct · Standard</span>
-                        </div>
-                        <div class="notch-chip-segmented" role="radiogroup" aria-label="Notch Bandwidth">
-                            <button type="button" class="btn-notch-chip" data-notch="0.0625" title="Pinpoint narrow notch (1/16 Octave)">1/16 Oct</button>
-                            <button type="button" class="btn-notch-chip" data-notch="0.125" title="Narrow notch (1/8 Octave)">1/8 Oct</button>
-                            <button type="button" class="btn-notch-chip active" data-notch="0.1667" title="Clinical standard lateral inhibition notch (1/6 Octave)">1/6 Oct</button>
-                            <button type="button" class="btn-notch-chip" data-notch="0.25" title="Wide notch (1/4 Octave)">1/4 Oct</button>
-                            <button type="button" class="btn-notch-chip" data-notch="0.5" title="Extra-wide relief band (1/2 Octave)">1/2 Oct</button>
-                        </div>
-                        <select id="notchWidth" class="attribute-select" style="display: none;" aria-hidden="true">
-                            <option value="0.0625">Narrow (1/16 octave)</option>
-                            <option value="0.125">Narrow (1/8 octave)</option>
-                            <option value="0.0833">Narrow (1/12 octave)</option>
-                            <option value="0.1667" selected>Medium (1/6 octave · Clinical Standard)</option>
-                            <option value="0.25">Wide (1/4 octave)</option>
-                            <option value="0.5">Extra-Wide (1/2 octave)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Advanced Soundscape DSP Drawer (Pro Feature - Collapsed by default) -->
-                <details class="clinical-advanced-drawer pro-only" id="soundscapeAdvancedDrawer">
-                    <summary>Advanced Soundscape Enhancers</summary>
+                    </summary>
                     <div class="advanced-drawer-body">
-
-                        <!-- Notch Bandwidth Note -->
-                        <div class="deck-control-group" style="margin-bottom: 10px; font-size: 11px; color: var(--text-muted);">
-                            <span>🎯 <em>Notch Filter Bandwidth is controlled via the 5-step segmented chips above.</em></span>
+                        <div class="source-material-sub" style="margin-bottom: 8px;">Primary soothing audio source for masking &amp; notch carving</div>
+                        <div class="source-select-container">
+                            <select id="noiseType" class="attribute-select source-material-select">
+                                <optgroup label="Natural Field Recordings (Real Sound)">
+                                    <option value="media-kailash-path">🏔️ The Kailash Path (Mountain Ambient) — by Chris Rose (BinaryAudio)</option>
+                                    <option value="media-ocean-swell" selected>🌊 Ocean Swell (Relaxing Waves)</option>
+                                    <option value="media-ocean-waves">🌊 Crashing Waves (Shoreline)</option>
+                                    <option value="media-ocean-shoreline">🌊 Coastline Wash (Gentle Tide)</option>
+                                    <option value="media-forest-rain">🌧️ Forest Rain (Soft Canopy)</option>
+                                    <option value="media-rain-roof">🌧️ Rain on Roof (Deep Masking)</option>
+                                    <option value="media-rain-thunder">🌧️ Rain &amp; Thunder (Storm) [PRO]</option>
+                                    <option value="media-waterfall">💧 Mountain Waterfall (Cascade)</option>
+                                    <option value="media-babbling-brook">💧 Babbling Brook (Stream)</option>
+                                    <option value="media-forest-breeze">🌲 Forest Breeze (Wind &amp; Birds)</option>
+                                    <option value="media-forest-wind">🌲 Pine Conifers (Windy Forest)</option>
+                                    <option value="media-wind-birds">🍃 Open Windfield (Morning Air)</option>
+                                    <option value="media-howling-wind">💨 Howling Wind (Storm Ambience)</option>
+                                    <option value="media-forest-night">🌙 Forest Night (Night Crickets)</option>
+                                </optgroup>
+                                <optgroup label="Calibrated Colored Noises">
+                                    <option value="pink">🌸 Pink Noise (Calibrated 1/f)</option>
+                                    <option value="brown">🪵 Brown Noise (Deep Warm Rumble)</option>
+                                    <option value="green">🍃 Green Noise (Mid-Spectrum Calm)</option>
+                                    <option value="blue">🔷 Blue Noise (High-Pitch Mask)</option>
+                                    <option value="violet">💜 Violet Noise (Ultra-High Hiss)</option>
+                                    <option value="white">⚪ White Noise (Full Broadband)</option>
+                                </optgroup>
+                                <optgroup label="Neuromodulated Acoustic Soundscapes">
+                                    <option value="gamma-40">⚡ 40 Hz Gamma (Neuromodulation)</option>
+                                </optgroup>
+                                <optgroup label="Custom Audio File">
+                                    <option value="custom-file">📁 Custom Audio File [PRO]</option>
+                                </optgroup>
+                            </select>
+                            <div class="source-select-arrow" aria-hidden="true">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+                            </div>
                         </div>
 
-                        <!-- Psychoacoustic Effects & Soundscape Enhancers -->
-                        <div class="soundscape-effects-box" style="margin-top: 0; margin-bottom: 0;">
-                            <div class="effects-box-header">
-                                <span class="effects-box-title">Psychoacoustic Enhancers</span>
-                                <span class="effects-badge">Live DSP</span>
+                        <!-- Custom Audio File Upload Box -->
+                        <div id="customAudioContainer" class="custom-audio-dropzone" hidden style="margin-top: 10px;">
+                            <span>Click or tap to choose an audio file from your device</span>
+                            <input type="file" id="customAudioInput" accept="audio/*" style="display: none;">
+                            <div id="customAudioName" class="custom-file-badge">No file chosen yet</div>
+                        </div>
+
+                        <div class="drawer-bottom-actions">
+                            <button type="button" class="drawer-close-btn" onclick="this.closest('details').open = false;">
+                                <span>▲ Done / Close</span>
+                            </button>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 2. Acoustic Tone & Ambience (Collapsible Box, default collapsed) -->
+                <details class="clinical-advanced-drawer" style="margin-bottom: 10px;">
+                    <summary>
+                        <div class="drawer-summary-wrap">
+                            <span class="drawer-summary-left">
+                                <span class="drawer-header-icon">🎛️</span>
+                                <span>Acoustic Tone &amp; Ambience</span>
+                            </span>
+                            <button type="button" class="setting-info-btn" data-setting-info="acousticTone" title="What is this? Tap for details" aria-label="Info on Acoustic Tone">ⓘ</button>
+                        </div>
+                    </summary>
+                    <div class="advanced-drawer-body">
+                        <!-- Tone Color / Brightness Slider -->
+                        <div class="noise-slider-item">
+                            <div class="attribute-label-row">
+                                <label for="noiseToneSlider">Tone Brightness</label>
+                                <span id="noiseToneLabel" class="vol-readout-pill">Balanced (50%)</span>
                             </div>
-                            <div class="effects-grid">
-                                <label class="effect-checkbox-label" title="8D Spatial Orbit: Slowly glides masking across the stereo field to prevent auditory fatigue">
-                                    <input type="checkbox" id="effectSpatialOrbit">
-                                    <span class="effect-label-text">
-                                        <span class="effect-name-wrap"><strong>8D Spatial Orbit</strong> (Stereo Pan)</span>
-                                        <button type="button" class="setting-info-btn" data-setting-info="spatialOrbit" title="What is this? Tap for details" aria-label="Info on 8D Spatial Audio">ⓘ</button>
-                                    </span>
-                                </label>
-                                <label class="effect-checkbox-label" title="Ocean Swell Pacer: Rhythmic 6 breaths/min amplitude swell to trigger parasympathetic relaxation">
-                                    <input type="checkbox" id="effectBreathSwell">
-                                    <span class="effect-label-text">
-                                        <span class="effect-name-wrap"><strong>Ocean Swell</strong> (Breath Pacer)</span>
-                                        <button type="button" class="setting-info-btn" data-setting-info="breathSwell" title="What is this? Tap for details" aria-label="Info on Ocean Swell">ⓘ</button>
-                                    </span>
-                                </label>
-                                <label class="effect-checkbox-label" title="Dusk Warmth Filter: Softens sharp treble frequencies for hyperacusis comfort">
-                                    <input type="checkbox" id="effectDuskWarmth">
-                                    <span class="effect-label-text">
-                                        <span class="effect-name-wrap"><strong>Dusk Warmth</strong> (Treble Softener)</span>
-                                        <button type="button" class="setting-info-btn" data-setting-info="duskWarmth" title="What is this? Tap for details" aria-label="Info on Dusk Warmth">ⓘ</button>
-                                    </span>
-                                </label>
+                            <input type="range" id="noiseToneSlider" min="0" max="1" step="0.01" value="0.5">
+                            <div class="slider-subtext-row">
+                                <span>Warm &amp; Dark</span>
+                                <span>Natural</span>
+                                <span>Crisp &amp; Bright</span>
+                            </div>
+                        </div>
+                        <!-- Acoustic Space & Room Diffusion Slider -->
+                        <div class="noise-slider-item" style="margin-top: 12px;">
+                            <div class="attribute-label-row">
+                                <label for="noiseReverbSlider">Reverb &amp; Diffusion</label>
+                                <span id="noiseReverbLabel" class="vol-readout-pill">Dry (0%)</span>
+                            </div>
+                            <input type="range" id="noiseReverbSlider" min="0" max="1" step="0.01" value="0">
+                            <div class="slider-subtext-row">
+                                <span>Dry (In-Ear)</span>
+                                <span>Cozy Room</span>
+                                <span>Open Space</span>
+                            </div>
+                        </div>
+
+                        <div class="drawer-bottom-actions">
+                            <button type="button" class="drawer-close-btn" onclick="this.closest('details').open = false;">
+                                <span>▲ Done / Close</span>
+                            </button>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 3. Tailored Notch Filter (Default Active) (Collapsible Box, default collapsed) -->
+                <details class="clinical-advanced-drawer" style="margin-bottom: 10px;">
+                    <summary>
+                        <div class="drawer-summary-wrap">
+                            <span class="drawer-summary-left">
+                                <span class="drawer-header-icon">🎯</span>
+                                <span>Tailored Notch Filter (Default Active)</span>
+                            </span>
+                            <button type="button" class="setting-info-btn" data-setting-info="notchWidth" title="What is notch size? Tap for details" aria-label="Info on Notch Size">ⓘ</button>
+                        </div>
+                    </summary>
+                    <div class="advanced-drawer-body">
+                        <div class="simple-notch-status simple-only" style="margin-bottom: 8px;">
+                            <span id="simpleNotchStatusText">🎯 <strong>Tailored Tinnitus Notch:</strong> Not matched yet (Calibrate pitch to enable notch)</span>
+                        </div>
+                        <label class="pro-only" style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; margin-bottom: 8px;">
+                            <input type="checkbox" id="notchEnabled" checked>
+                            <span>Enable Tailored Notch Filter (Default Active)</span>
+                        </label>
+
+                        <!-- Prominent Notch Bandwidth Selector: 1/16, 1/8, 1/6, 1/4, 1/2 Octave -->
+                        <div class="notch-size-control-group" id="notchSizeControlGroup" style="padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+                            <div class="attribute-label-row" style="margin-bottom: 6px;">
+                                <label class="attribute-label" for="notchWidth">Notch Bandwidth (Octaves)</label>
+                                <span class="vol-readout-pill" id="notchSizeReadout">1/6 Oct · Standard</span>
+                            </div>
+                            <div class="notch-chip-segmented" role="radiogroup" aria-label="Notch Bandwidth">
+                                <button type="button" class="btn-notch-chip" data-notch="0.0625" title="Pinpoint narrow notch (1/16 Octave)">1/16 Oct</button>
+                                <button type="button" class="btn-notch-chip" data-notch="0.125" title="Narrow notch (1/8 Octave)">1/8 Oct</button>
+                                <button type="button" class="btn-notch-chip active" data-notch="0.1667" title="Clinical standard lateral inhibition notch (1/6 Octave)">1/6 Oct</button>
+                                <button type="button" class="btn-notch-chip" data-notch="0.25" title="Wide notch (1/4 Octave)">1/4 Oct</button>
+                                <button type="button" class="btn-notch-chip" data-notch="0.5" title="Extra-wide relief band (1/2 Octave)">1/2 Oct</button>
+                            </div>
+                            <select id="notchWidth" class="attribute-select" style="display: none;" aria-hidden="true">
+                                <option value="0.0625">Narrow (1/16 octave)</option>
+                                <option value="0.125">Narrow (1/8 octave)</option>
+                                <option value="0.0833">Narrow (1/12 octave)</option>
+                                <option value="0.1667" selected>Medium (1/6 octave · Clinical Standard)</option>
+                                <option value="0.25">Wide (1/4 octave)</option>
+                                <option value="0.5">Extra-Wide (1/2 octave)</option>
+                            </select>
+                        </div>
+
+                        <div class="drawer-bottom-actions">
+                            <button type="button" class="drawer-close-btn" onclick="this.closest('details').open = false;">
+                                <span>▲ Done / Close</span>
+                            </button>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 4. Sound Enhancers (Collapsible Box, default collapsed) -->
+                <details class="clinical-advanced-drawer pro-only" id="soundscapeAdvancedDrawer" style="margin-bottom: 10px;">
+                    <summary>
+                        <div class="drawer-summary-wrap">
+                            <span class="drawer-summary-left">
+                                <span class="drawer-header-icon">✨</span>
+                                <span>Soundscape Enhancers</span>
+                            </span>
+                            <button type="button" class="setting-info-btn" data-setting-info="soundscapeEnhancers" title="What are Soundscape Enhancers? Tap for details" aria-label="Info on Soundscape Enhancers">ⓘ</button>
+                        </div>
+                    </summary>
+                    <div class="advanced-drawer-body">
+                        <!-- Compact Left-Justified Enhancer Toggle Buttons -->
+                        <div class="enhancer-buttons-list">
+                            <!-- 8D Spatial Orbit -->
+                            <div class="enhancer-toggle-row">
+                                <button type="button" class="enhancer-toggle-btn" id="btnToggleSpatialOrbit" role="switch" aria-checked="false">
+                                    <span class="enhancer-btn-indicator"></span>
+                                    <div class="enhancer-btn-content">
+                                        <strong class="enhancer-btn-title">8D Spatial Orbit</strong>
+                                        <span class="enhancer-btn-desc">Gentle 360° stereo panning to reduce auditory fatigue</span>
+                                    </div>
+                                    <span class="enhancer-btn-state" id="stateSpatialOrbit">OFF</span>
+                                </button>
+                                <button type="button" class="setting-info-btn" data-setting-info="spatialOrbit" title="What is 8D Audio? Tap for details" aria-label="Info on 8D Spatial Audio">ⓘ</button>
+                                <input type="checkbox" id="effectSpatialOrbit" class="sr-only" aria-hidden="true">
                             </div>
 
-                            <!-- Pro Dynamic Breath Rate Sweep -->
-                            <div class="pro-only breath-sweep-config-row" id="breathSweepConfigRow">
-                                <div class="breath-sweep-top-row">
-                                    <label class="breath-sweep-label">
-                                        <input type="checkbox" id="effectBreathSweep">
-                                        <span class="breath-sweep-title"><strong>Dynamic Breath Rate Sweep</strong> (HRV Resonance)</span>
-                                        <button type="button" class="setting-info-btn" data-setting-info="breathSweep" title="What is this? Tap for details" aria-label="Info on Dynamic Breath Sweep">ⓘ</button>
-                                    </label>
-                                    <span class="pro-tag"><span class="lock-glyph">🔒</span> <span class="pro-text">PRO</span></span>
+                            <!-- Ocean Swell Pacer -->
+                            <div class="enhancer-toggle-row">
+                                <button type="button" class="enhancer-toggle-btn" id="btnToggleBreathSwell" role="switch" aria-checked="false">
+                                    <span class="enhancer-btn-indicator"></span>
+                                    <div class="enhancer-btn-content">
+                                        <strong class="enhancer-btn-title">Ocean Swell Pacer</strong>
+                                        <span class="enhancer-btn-desc">6 breaths/min calming parasympathetic amplitude waves</span>
+                                    </div>
+                                    <span class="enhancer-btn-state" id="stateBreathSwell">OFF</span>
+                                </button>
+                                <button type="button" class="setting-info-btn" data-setting-info="breathSwell" title="What is Ocean Swell? Tap for details" aria-label="Info on Ocean Swell">ⓘ</button>
+                                <input type="checkbox" id="effectBreathSwell" class="sr-only" aria-hidden="true">
+                            </div>
+
+                            <!-- Dusk Warmth Filter -->
+                            <div class="enhancer-toggle-row">
+                                <button type="button" class="enhancer-toggle-btn" id="btnToggleDuskWarmth" role="switch" aria-checked="false">
+                                    <span class="enhancer-btn-indicator"></span>
+                                    <div class="enhancer-btn-content">
+                                        <strong class="enhancer-btn-title">Dusk Warmth Filter</strong>
+                                        <span class="enhancer-btn-desc">Softens sharp high frequencies for hyperacusis comfort</span>
+                                    </div>
+                                    <span class="enhancer-btn-state" id="stateDuskWarmth">OFF</span>
+                                </button>
+                                <button type="button" class="setting-info-btn" data-setting-info="duskWarmth" title="What is Dusk Warmth? Tap for details" aria-label="Info on Dusk Warmth">ⓘ</button>
+                                <input type="checkbox" id="effectDuskWarmth" class="sr-only" aria-hidden="true">
+                            </div>
+
+                            <!-- Dynamic Breath Rate Sweep (PRO) -->
+                            <div class="enhancer-toggle-row pro-only">
+                                <button type="button" class="enhancer-toggle-btn" id="btnToggleBreathSweep" role="switch" aria-checked="false">
+                                    <span class="enhancer-btn-indicator"></span>
+                                    <div class="enhancer-btn-content">
+                                        <strong class="enhancer-btn-title">Dynamic Breath Sweep <span class="pro-tag-mini" style="font-size: 8px; padding: 1px 4px; background: rgba(245, 158, 11, 0.2); color: #f59e0b; border-radius: 4px; border: 1px solid rgba(245, 158, 11, 0.4);">PRO</span></strong>
+                                        <span class="enhancer-btn-desc">Gradual heart-rate variability down-regulation</span>
+                                    </div>
+                                    <span class="enhancer-btn-state" id="stateBreathSweep">OFF</span>
+                                </button>
+                                <button type="button" class="setting-info-btn" data-setting-info="breathSweep" title="What is Dynamic Breath Sweep? Tap for details" aria-label="Info on Dynamic Breath Sweep">ⓘ</button>
+                                <input type="checkbox" id="effectBreathSweep" class="sr-only" aria-hidden="true">
+                            </div>
+
+                            <!-- Breath Sweep Inputs -->
+                            <div class="breath-sweep-inputs" style="margin-top: 6px; padding: 8px 10px; background: rgba(0,0,0,0.25); border-radius: 8px;">
+                                <div class="breath-sweep-control-cell">
+                                    <span>From:</span>
+                                    <select id="breathSweepStart" class="attribute-select breath-sweep-select">
+                                        <option value="12">12 breaths/min</option>
+                                        <option value="10" selected>10 breaths/min</option>
+                                        <option value="8">8 breaths/min</option>
+                                    </select>
                                 </div>
-                                <div class="breath-sweep-inputs">
-                                    <div class="breath-sweep-control-cell">
-                                        <span>From:</span>
-                                        <select id="breathSweepStart" class="attribute-select breath-sweep-select">
-                                            <option value="12">12 breaths/min</option>
-                                            <option value="10" selected>10 breaths/min</option>
-                                            <option value="8">8 breaths/min</option>
-                                        </select>
-                                    </div>
-                                    <div class="breath-sweep-control-cell">
-                                        <span>Down to:</span>
-                                        <select id="breathSweepEnd" class="attribute-select breath-sweep-select">
-                                            <option value="6" selected>6 breaths/min</option>
-                                            <option value="5">5 breaths/min</option>
-                                            <option value="4">4 breaths/min</option>
-                                        </select>
-                                    </div>
-                                    <div class="breath-sweep-control-cell">
-                                        <span>Over:</span>
-                                        <select id="breathSweepDuration" class="attribute-select breath-sweep-select">
-                                            <option value="5">5 min</option>
-                                            <option value="10" selected>10 min</option>
-                                            <option value="15">15 min</option>
-                                            <option value="20">20 min</option>
-                                        </select>
-                                    </div>
+                                <div class="breath-sweep-control-cell">
+                                    <span>Down to:</span>
+                                    <select id="breathSweepEnd" class="attribute-select breath-sweep-select">
+                                        <option value="6" selected>6 breaths/min</option>
+                                        <option value="5">5 breaths/min</option>
+                                        <option value="4">4 breaths/min</option>
+                                    </select>
+                                </div>
+                                <div class="breath-sweep-control-cell">
+                                    <span>Over:</span>
+                                    <select id="breathSweepDuration" class="attribute-select breath-sweep-select">
+                                        <option value="5">5 min</option>
+                                        <option value="10" selected>10 min</option>
+                                        <option value="15">15 min</option>
+                                        <option value="20">20 min</option>
+                                    </select>
                                 </div>
                             </div>
                         </div>
 
                         <!-- 40 Hz Gamma Neuromodulation Options (Active when 40 Hz Gamma Soundscape is selected) -->
-                        <div id="gammaOptionsBlock" class="gamma-options-block" style="display: none; margin-top: 12px; padding: 12px; background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.25); border-radius: 8px;">
-                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-                                <strong style="color: #c084fc; font-size: 12.5px;">⚡ 40 Hz Gamma Neuromodulation</strong>
-                                <span class="effects-badge" style="background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border-color: rgba(168, 85, 247, 0.4);">40 Hz AM</span>
+                        <div id="gammaOptionsBlock" class="gamma-options-block" style="display: none; margin-top: 10px; padding: 10px; background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.25); border-radius: 8px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px;">
+                                <strong style="color: #c084fc; font-size: 12px;">⚡ 40 Hz Gamma Neuromodulation</strong>
+                                <span class="effects-badge" style="background: rgba(168, 85, 247, 0.2); color: #e9d5ff; border-color: rgba(168, 85, 247, 0.4); font-size: 9px; padding: 1px 6px;">40 Hz AM</span>
                             </div>
-                            <p style="font-size: 11px; color: var(--text-secondary); margin: 0 0 10px 0; line-height: 1.4;">
-                                Applies 40 Hz amplitude modulation to stimulate auditory cortex gamma synchrony. Pure acoustic neuromodulation with automatic notch filtering.
-                            </p>
-                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-                                <label for="gammaDepthSelect" style="font-size: 11.5px; color: #fff; font-weight: 600;">Modulation Depth:</label>
-                                <select id="gammaDepthSelect" class="attribute-select" style="width: auto; padding: 4px 10px; font-size: 11.5px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px;">
+                                <label for="gammaDepthSelect" style="font-size: 11px; color: #fff; font-weight: 600;">Modulation Depth:</label>
+                                <select id="gammaDepthSelect" class="attribute-select" style="width: auto; padding: 3px 8px; font-size: 11px;">
                                     <option value="0.5">Gentle (50%)</option>
                                     <option value="0.85" selected>Standard (85%)</option>
                                     <option value="1.0">Deep (100%)</option>
                                 </select>
                             </div>
                         </div>
+
+                        <div class="drawer-bottom-actions">
+                            <button type="button" class="drawer-close-btn" onclick="this.closest('details').open = false;">
+                                <span>▲ Done / Close</span>
+                            </button>
+                        </div>
                     </div>
                 </details>
-
-                <!-- Custom Audio File Upload Box -->
-                <div id="customAudioContainer" class="custom-audio-dropzone" hidden>
-                    <span>Click or tap to choose an audio file from your device</span>
-                    <input type="file" id="customAudioInput" accept="audio/*" style="display: none;">
-                    <div id="customAudioName" class="custom-file-badge">No file chosen yet</div>
-                </div>
-                
         </div>
     </div>
 
@@ -1887,6 +1933,35 @@
             <span class="therapy-accordion-chip" id="crAccordionChip">&plusmn;1/6 Oct • Standard</span>
         </div>
         <div class="view-card-panel" id="crPanel">
+                <!-- Clinical Volume Rule Callout (Above What is Acoustic CR Neuromodulation) -->
+                <div class="cr-volume-rule-callout" style="font-size: 12px; color: #cbd5e1; line-height: 1.45; padding: 10px 14px; background: rgba(0, 240, 255, 0.06); border-left: 3px solid var(--primary-cyan, #00f0ff); border-radius: 8px; margin-bottom: 12px;">
+                    💡 <strong>Clinical Volume Rule:</strong> Set volume at the "mixing point" where gentle tones blend softly with your tinnitus rather than drowning it out completely.
+                </div>
+
+                <!-- What is Acoustic CR Neuromodulation? (Collapsed at top of Advanced CR Therapy) -->
+                <details class="clinical-advanced-drawer cr-explainer-drawer" style="margin-top: 0; margin-bottom: 12px;">
+                    <summary style="font-size: 13.5px; color: #ffffff; font-weight: 700;">
+                        <span style="display: flex; align-items: center; gap: 8px;">
+                            <span>ℹ️</span>
+                            <span>What is Acoustic CR Neuromodulation?</span>
+                        </span>
+                    </summary>
+                    <div class="advanced-drawer-body">
+                        <p class="cr-explainer-text" style="margin-bottom: 8px; font-size: 13px; line-height: 1.55; color: #f1f5f9;">
+                            Developed by neuroscientist Prof. Peter Tass at the Jülich Research Centre. When tinnitus occurs, brain cells get stuck in an abnormal synchronized loop—firing together in lockstep. Acoustic CR delivers gentle tones surrounding your tinnitus pitch in a desynchronizing pattern to break the loop and reset your auditory brain to quiet.
+                        </p>
+                        <div style="background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.18); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: #cbd5e1;">
+                            <strong style="color: var(--primary-cyan, #00f0ff); display: block; margin-bottom: 4px;">🔬 Clinical Protocol Summary:</strong>
+                            <ul style="margin: 0; padding-left: 16px; color: #cbd5e1;">
+                                <li><strong>Tone Placement:</strong> 4 discrete pure tones placed outside the tinnitus notch (&plusmn;1/6 to &plusmn;1/4 octave) to desynchronize tonotopic neurons without stimulating the ringing pitch.</li>
+                                <li><strong>3:2 ON/OFF Cycles:</strong> Alternates 3 cycles of desynchronizing bursts with 2 cycles of silence (1.5 Hz rhythm) so uncoupled neurons can settle.</li>
+                                <li><strong>Recommended Schedule:</strong> 3 &times; 1-hour sessions per day (or 4–6 hours total) over 12–24 weeks for sustained synaptic plasticity.</li>
+                                <li><strong>Volume Rule (Mixing Point):</strong> Keep volume just slightly above hearing threshold (+5 to +15 dB SL) where tones gently blend with your tinnitus. Never drown it out completely—full masking blocks neuroplastic habituation.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </details>
+
                 <div style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4; padding: 7px 12px; background: rgba(0, 240, 255, 0.04); border-left: 3px solid var(--primary-cyan, #00f0ff); border-radius: 4px;">
                     💡 <strong>Clinical Volume Rule:</strong> Set volume at the "mixing point" where gentle tones blend softly with your tinnitus rather than drowning it out completely.
                 </div>
@@ -2007,24 +2082,7 @@
                     </div>
                 </details>
 
-                <!-- Optional Explainer Accordion (Kept underneath so settings open immediately) -->
-                <details class="clinical-advanced-drawer cr-explainer-drawer" style="margin-top: 10px;">
-                    <summary style="font-size: 12px; color: var(--text-secondary); opacity: 0.85;">ℹ What is Acoustic CR Neuromodulation?</summary>
-                    <div class="cr-explainer-card" style="margin-top: 8px;">
-                        <p class="cr-explainer-text" style="margin-bottom: 8px;">
-                            Developed by neuroscientist Prof. Peter Tass at the Jülich Research Centre. When tinnitus occurs, brain cells get stuck in an abnormal synchronized loop—firing together in lockstep. Acoustic CR delivers gentle tones surrounding your tinnitus pitch in a desynchronizing pattern to break the loop and reset your auditory brain to quiet.
-                        </p>
-                        <div style="background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.18); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: #cbd5e1;">
-                            <strong style="color: var(--primary-cyan, #00f0ff); display: block; margin-bottom: 4px;">🔬 Clinical Protocol Summary:</strong>
-                            <ul style="margin: 0; padding-left: 16px; color: #cbd5e1;">
-                                <li><strong>Tone Placement:</strong> 4 discrete pure tones placed outside the tinnitus notch (&plusmn;1/6 to &plusmn;1/4 octave) to desynchronize tonotopic neurons without stimulating the ringing pitch.</li>
-                                <li><strong>3:2 ON/OFF Cycles:</strong> Alternates 3 cycles of desynchronizing bursts with 2 cycles of silence (1.5 Hz rhythm) so uncoupled neurons can settle.</li>
-                                <li><strong>Recommended Schedule:</strong> 3 &times; 1-hour sessions per day (or 4–6 hours total) over 12–24 weeks for sustained synaptic plasticity.</li>
-                                <li><strong>Volume Rule (Mixing Point):</strong> Keep volume just slightly above hearing threshold (+5 to +15 dB SL) where tones gently blend with your tinnitus. Never drown it out completely—full masking blocks neuroplastic habituation.</li>
-                            </ul>
-                        </div>
-                    </div>
-                </details>
+
                 
         </div>
     </div>
@@ -2045,107 +2103,181 @@
             <span class="therapy-accordion-chip" id="binauralAccordionChip">Delta 2.5 Hz • S-Curve</span>
         </div>
         <div class="view-card-panel" id="binauralPanel">
+                <!-- Box 1: Entrainment Delivery Mode (Default collapsed - Top priority) -->
+                <details class="clinical-advanced-drawer" style="margin-top: 0; margin-bottom: 10px;">
+                    <summary>
+                        <div class="drawer-summary-wrap">
+                            <span class="drawer-summary-left">
+                                <span class="drawer-header-icon">🎧</span>
+                                <span>Entrainment Delivery Mode</span>
+                            </span>
+                            <button type="button" class="setting-info-btn" data-setting-info="binauralDelivery" title="What is this? Tap for details" aria-label="Info on Entrainment Delivery">ⓘ</button>
+                        </div>
+                    </summary>
+                    <div class="advanced-drawer-body">
+                        <label class="attribute-label" style="margin-bottom: 6px;">Pacing Delivery</label>
+                        <div class="tone-mode-segmented compact" id="binauralDeliveryWrap" role="radiogroup" aria-label="Entrainment delivery mode">
+                            <label class="tone-mode-btn active" id="deliveryBtnBinaural" title="Binaural Beats: Frequency offset between ears. Requires stereo headphones">
+                                <input type="radio" name="binauralDeliveryMode" value="binaural" checked hidden>
+                                <span>Binaural (Headphones)</span>
+                            </label>
+                            <label class="tone-mode-btn" id="deliveryBtnIsochronic" title="Isochronic Pulses: Rhythmic gain pulses. Effective on speakers or single-sided hearing">
+                                <input type="radio" name="binauralDeliveryMode" value="isochronic" hidden>
+                                <span>Isochronic (Speakers/Mono)</span>
+                            </label>
+                        </div>
 
+                        <div id="binauralRoutingLabel" class="status-pill" style="font-size: 11px; text-align: center; margin-top: 10px; width: 100%; display: block; box-sizing: border-box;">
+                            LEFT 432 Hz | RIGHT 434.5 Hz
+                        </div>
 
-                <div style="margin-bottom: 10px;">
-                    <label for="binauralCarrier" class="attribute-label" style="margin-bottom: 6px;">
-                        Carrier Waveform
-                        <button type="button" class="setting-info-btn" data-setting-info="binauralCarrier" title="What is this? Tap for details" aria-label="Info on Binaural Carrier">ⓘ</button>
-                    </label>
-                    <div class="ios-segmented-control" data-sync-select="binauralCarrier" role="radiogroup" aria-label="Carrier Waveform">
-                        <button type="button" class="ios-segment-btn active" data-val="sine">Pure Sine</button>
-                        <button type="button" class="ios-segment-btn" data-val="pink">Pink Noise</button>
-                        <button type="button" class="ios-segment-btn" data-val="brown">Brown Noise</button>
-                        <button type="button" class="ios-segment-btn" data-val="white">White Noise</button>
-                    </div>
-                    <select id="binauralCarrier" class="attribute-select" style="display: none;" aria-hidden="true">
-                        <option value="sine" selected>Pure Sine Wave</option>
-                        <option value="pink">Pink Noise Bandpass</option>
-                        <option value="brown">Brown Noise Bandpass</option>
-                        <option value="white">White Noise Bandpass</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="binauralPitchPreset" class="attribute-label">Carrier Resonance</label>
-                    <select id="binauralPitchPreset" class="attribute-select">
-                        <option value="216" selected>216 Hz · Optimal MSO Phase-Lock (Deep Comfort)</option>
-                        <option value="432">432 Hz · Natural Harmony</option>
-                        <option value="528">528 Hz · Solfeggio Clarity</option>
-                        <option value="174">174 Hz · Deep Grounding</option>
-                        <option value="400">400 Hz · Clinical Standard</option>
-                        <option value="custom">Custom Fundamental</option>
-                    </select>
-                </div>
-
-                <div style="margin-top: 8px;">
-                    <label class="attribute-label">Entrainment Delivery</label>
-                    <div class="tone-mode-segmented compact" id="binauralDeliveryWrap" role="radiogroup" aria-label="Entrainment delivery mode">
-                        <label class="tone-mode-btn active" id="deliveryBtnBinaural" title="Binaural Beats: Frequency offset between ears. Requires stereo headphones">
-                            <input type="radio" name="binauralDeliveryMode" value="binaural" checked hidden>
-                            <span>Binaural (Headphones)</span>
-                        </label>
-                        <label class="tone-mode-btn" id="deliveryBtnIsochronic" title="Isochronic Pulses: Rhythmic gain pulses. Effective on speakers or single-sided hearing">
-                            <input type="radio" name="binauralDeliveryMode" value="isochronic" hidden>
-                            <span>Isochronic (Speakers/Mono)</span>
-                        </label>
-                    </div>
-                </div>
-
-                <div id="binauralNotchBox" class="filter-box-panel" style="margin-top: 8px;" hidden>
-                    <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; font-size: 12px;">
-                        <input type="checkbox" id="binauralNotchEnabled" checked>
-                        <span>Tailored Tinnitus Notch (Default Active)</span>
-                    </label>
-                    <div id="binauralNotchStatus" style="font-size: 11px; color: var(--accent-emerald); margin-top: 4px; line-height: 1.3;">
-                        Notching matched tinnitus frequency (1/6 Octave)
-                    </div>
-                </div>
-
-                <div style="margin-top: 10px;">
-                    <div class="attribute-label-row" style="margin-bottom: 6px;">
-                        <label for="binauralBeatFreq" class="attribute-label">
-                            Target Brainwave State
-                            <button type="button" class="setting-info-btn" data-setting-info="binauralBeatFreq" title="What is this? Tap for details" aria-label="Info on Target Brainwave State">ⓘ</button>
-                        </label>
-                        <span class="vol-readout-pill" id="binauralBeatReadout">δ Delta · 2.5 Hz</span>
-                    </div>
-                    <div class="ios-segmented-control ios-segmented-5" data-sync-select="binauralBeatFreq" role="radiogroup" aria-label="Target Brainwave State">
-                        <button type="button" class="ios-segment-btn active" data-val="relaxing">δ Delta (2.5Hz)</button>
-                        <button type="button" class="ios-segment-btn" data-val="theta">θ Theta (6Hz)</button>
-                        <button type="button" class="ios-segment-btn" data-val="alpha">α Alpha (10Hz)</button>
-                        <button type="button" class="ios-segment-btn" data-val="beta">β Beta (20Hz)</button>
-                        <button type="button" class="ios-segment-btn" data-val="gamma">γ Gamma (40Hz)</button>
-                    </div>
-                    <select id="binauralBeatFreq" class="attribute-select" style="display: none;" aria-hidden="true">
-                        <option value="relaxing" selected>Delta (2.5 Hz · Deep Rest / Sleep)</option>
-                        <option value="theta">Theta (6.0 Hz · Meditative & Calm)</option>
-                        <option value="alpha">Alpha (10.0 Hz · Relaxed Alertness)</option>
-                        <option value="beta">Beta (20.0 Hz · Focus & Cognitive Active)</option>
-                        <option value="gamma">Gamma (40.0 Hz · Peak Focus & Sensory Binding)</option>
-                    </select>
-                </div>
-
-                <!-- Synchronized Visual Entrainment Pulse Orb -->
-                <div class="entrainment-orb-card" id="entrainmentOrbCard" title="Synchronized Visual Entrainment: Pulses at your exact brainwave beat frequency">
-                    <div class="entrainment-orb-halo" id="entrainmentOrbHalo">
-                        <div class="entrainment-orb-core">
-                            <span id="entrainmentHzReadout">2.5 Hz</span>
+                        <div class="drawer-bottom-actions">
+                            <button type="button" class="drawer-close-btn" onclick="this.closest('details').open = false;">
+                                <span>▲ Done / Close</span>
+                            </button>
                         </div>
                     </div>
-                    <div class="entrainment-orb-info">
-                        <div class="entrainment-orb-title" id="entrainmentOrbTitle">Delta Rest Synchrony</div>
-                        <div class="entrainment-orb-sub" id="entrainmentOrbSub">Stereo Beats · Idle (Enable Binaural Beats above)</div>
-                    </div>
-                </div>
+                </details>
 
-                <div id="binauralRoutingLabel" class="status-pill" style="font-size: 11px; text-align: center; margin-top: 8px;">
-                    LEFT 432 Hz | RIGHT 434.5 Hz
-                </div>
-
-                <details class="clinical-advanced-drawer pro-only" id="binauralAdvancedDrawer">
-                    <summary>Advanced Binaural Settings</summary>
+                <!-- Box 2: Carrier Waveform & Resonance (Default collapsed) -->
+                <details class="clinical-advanced-drawer" style="margin-bottom: 10px;">
+                    <summary>
+                        <div class="drawer-summary-wrap">
+                            <span class="drawer-summary-left">
+                                <span class="drawer-header-icon">〰️</span>
+                                <span>Carrier Waveform &amp; Resonance</span>
+                            </span>
+                            <button type="button" class="setting-info-btn" data-setting-info="binauralCarrier" title="What is this? Tap for details" aria-label="Info on Binaural Carrier">ⓘ</button>
+                        </div>
+                    </summary>
                     <div class="advanced-drawer-body">
-                        <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.4;">
+                        <label for="binauralCarrier" class="attribute-label" style="margin-bottom: 6px;">Carrier Waveform</label>
+                        <div class="ios-segmented-control" data-sync-select="binauralCarrier" role="radiogroup" aria-label="Carrier Waveform">
+                            <button type="button" class="ios-segment-btn active" data-val="sine">Pure Sine</button>
+                            <button type="button" class="ios-segment-btn" data-val="pink">Pink Noise</button>
+                            <button type="button" class="ios-segment-btn" data-val="brown">Brown Noise</button>
+                            <button type="button" class="ios-segment-btn" data-val="white">White Noise</button>
+                        </div>
+                        <select id="binauralCarrier" class="attribute-select" style="display: none;" aria-hidden="true">
+                            <option value="sine" selected>Pure Sine Wave</option>
+                            <option value="pink">Pink Noise Bandpass</option>
+                            <option value="brown">Brown Noise Bandpass</option>
+                            <option value="white">White Noise Bandpass</option>
+                        </select>
+
+                        <div style="margin-top: 10px;">
+                            <label for="binauralPitchPreset" class="attribute-label" style="margin-bottom: 4px;">Carrier Resonance</label>
+                            <select id="binauralPitchPreset" class="attribute-select">
+                                <option value="216" selected>216 Hz · Optimal MSO Phase-Lock (Deep Comfort)</option>
+                                <option value="432">432 Hz · Natural Harmony</option>
+                                <option value="528">528 Hz · Solfeggio Clarity</option>
+                                <option value="174">174 Hz · Deep Grounding</option>
+                                <option value="400">400 Hz · Clinical Standard</option>
+                                <option value="custom">Custom Fundamental</option>
+                            </select>
+                        </div>
+
+                        <div class="drawer-bottom-actions">
+                            <button type="button" class="drawer-close-btn" onclick="this.closest('details').open = false;">
+                                <span>▲ Done / Close</span>
+                            </button>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Box 3: Target Brainwave State (Default collapsed) -->
+                <details class="clinical-advanced-drawer" style="margin-bottom: 10px;">
+                    <summary>
+                        <div class="drawer-summary-wrap">
+                            <span class="drawer-summary-left">
+                                <span class="drawer-header-icon">🧠</span>
+                                <span>Target Brainwave State</span>
+                            </span>
+                            <button type="button" class="setting-info-btn" data-setting-info="binauralBeatFreq" title="What is this? Tap for details" aria-label="Info on Target Brainwave State">ⓘ</button>
+                        </div>
+                    </summary>
+                    <div class="advanced-drawer-body">
+                        <div class="attribute-label-row" style="margin-bottom: 6px;">
+                            <label for="binauralBeatFreq" class="attribute-label">Frequency Target</label>
+                            <span class="vol-readout-pill" id="binauralBeatReadout">δ Delta · 2.5 Hz</span>
+                        </div>
+                        <div class="ios-segmented-control ios-segmented-5" data-sync-select="binauralBeatFreq" role="radiogroup" aria-label="Target Brainwave State">
+                            <button type="button" class="ios-segment-btn active" data-val="relaxing">δ Delta (2.5Hz)</button>
+                            <button type="button" class="ios-segment-btn" data-val="theta">θ Theta (6Hz)</button>
+                            <button type="button" class="ios-segment-btn" data-val="alpha">α Alpha (10Hz)</button>
+                            <button type="button" class="ios-segment-btn" data-val="beta">β Beta (20Hz)</button>
+                            <button type="button" class="ios-segment-btn" data-val="gamma">γ Gamma (40Hz)</button>
+                        </div>
+                        <select id="binauralBeatFreq" class="attribute-select" style="display: none;" aria-hidden="true">
+                            <option value="relaxing" selected>Delta (2.5 Hz · Deep Rest / Sleep)</option>
+                            <option value="theta">Theta (6.0 Hz · Meditative &amp; Calm)</option>
+                            <option value="alpha">Alpha (10.0 Hz · Relaxed Alertness)</option>
+                            <option value="beta">Beta (20.0 Hz · Focus &amp; Cognitive Active)</option>
+                            <option value="gamma">Gamma (40.0 Hz · Peak Focus &amp; Sensory Binding)</option>
+                        </select>
+
+                        <!-- Synchronized Visual Entrainment Pulse Orb -->
+                        <div class="entrainment-orb-card" id="entrainmentOrbCard" title="Synchronized Visual Entrainment: Pulses at your exact brainwave beat frequency" style="margin-top: 10px;">
+                            <div class="entrainment-orb-halo" id="entrainmentOrbHalo">
+                                <div class="entrainment-orb-core">
+                                    <span id="entrainmentHzReadout">2.5 Hz</span>
+                                </div>
+                            </div>
+                            <div class="entrainment-orb-info">
+                                <div class="entrainment-orb-title" id="entrainmentOrbTitle">Delta Rest Synchrony</div>
+                                <div class="entrainment-orb-sub" id="entrainmentOrbSub">Stereo Beats · Idle (Enable Binaural Beats above)</div>
+                            </div>
+                        </div>
+
+                        <div class="drawer-bottom-actions">
+                            <button type="button" class="drawer-close-btn" onclick="this.closest('details').open = false;">
+                                <span>▲ Done / Close</span>
+                            </button>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Box 4: Tailored Tinnitus Notch (Default collapsed) -->
+                <details class="clinical-advanced-drawer" style="margin-bottom: 10px;">
+                    <summary>
+                        <div class="drawer-summary-wrap">
+                            <span class="drawer-summary-left">
+                                <span class="drawer-header-icon">🎯</span>
+                                <span>Tailored Tinnitus Notch</span>
+                            </span>
+                            <button type="button" class="setting-info-btn" data-setting-info="binauralNotch" title="What is this? Tap for details" aria-label="Info on Binaural Notch">ⓘ</button>
+                        </div>
+                    </summary>
+                    <div class="advanced-drawer-body">
+                        <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; font-size: 13px;">
+                            <input type="checkbox" id="binauralNotchEnabled" checked>
+                            <span>Tailored Tinnitus Notch (Default Active)</span>
+                        </label>
+                        <div id="binauralNotchStatus" style="font-size: 11.5px; color: var(--accent-emerald, #34d399); margin-top: 6px; line-height: 1.4;">
+                            Notching matched tinnitus frequency (1/6 Octave)
+                        </div>
+
+                        <div class="drawer-bottom-actions">
+                            <button type="button" class="drawer-close-btn" onclick="this.closest('details').open = false;">
+                                <span>▲ Done / Close</span>
+                            </button>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Box 5: Brainwave Journey & Sweeps (Default collapsed) -->
+                <details class="clinical-advanced-drawer pro-only" id="binauralAdvancedDrawer" style="margin-bottom: 10px;">
+                    <summary>
+                        <div class="drawer-summary-wrap">
+                            <span class="drawer-summary-left">
+                                <span class="drawer-header-icon">🚀</span>
+                                <span>Brainwave Journey &amp; Trajectories</span>
+                            </span>
+                            <button type="button" class="setting-info-btn" data-setting-info="binauralJourney" title="What is this? Tap for details" aria-label="Info on Brainwave Journey">ⓘ</button>
+                        </div>
+                    </summary>
+                    <div class="advanced-drawer-body">
+                        <p style="font-size: 11.5px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.4;">
                             <em>Stereo headphones required.</em> Gently steers brainwave activity over time using relaxed psychoacoustic entrainment.
                         </p>
 
@@ -2204,9 +2336,9 @@
 
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.08); flex-wrap: wrap; gap: 6px;">
                                 <div style="font-size: 10px; color: var(--text-muted); display: flex; align-items: center; gap: 4px;">
-                                    <span><strong>Click line</strong> to add point • <strong>Tap point</strong> to select • <strong>Drag</strong> to adjust • <strong>Dbl-click / &times;</strong> to delete</span>
+                                    <span><strong>Click line</strong> to add point • <strong>Tap point</strong> to select • <strong>Drag</strong> to adjust</span>
                                 </div>
-                                <div style="display: flex; gap: 6px; align-items: center;">
+                                <div style="display: gap: 6px; align-items: center;">
                                     <button type="button" id="binauralDeleteWaypointBtn" class="analyzer-action-btn danger" title="Remove selected waypoint" style="padding: 2px 8px; font-size: 10px; display: none; color: #f87171; border-color: rgba(239, 68, 68, 0.4);">× Delete Point</button>
                                     <button type="button" id="binauralAddWaypointBtn" class="analyzer-action-btn" title="Add waypoint in longest step" style="padding: 2px 8px; font-size: 10px;">+ Add Step</button>
                                     <button type="button" id="binauralResetWaypointsBtn" class="analyzer-action-btn" title="Reset curve to program default" style="padding: 2px 8px; font-size: 10px;">Reset Steps</button>
@@ -2216,18 +2348,20 @@
                             <div id="binauralStepsContainer" class="binaural-steps-chips-row" style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px;"></div>
                         </div>
 
-                        <div style="font-size: 10px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.35;">
-                            <strong>Multi-Step Brainwave Journey:</strong> Click anywhere directly on the graph line to add waypoints, just like in Audacity. Drag points to adjust frequency (Delta 0.5–4 Hz, Theta 4–8 Hz, Alpha 8–13 Hz, Beta 13–30 Hz, Gamma 30–40 Hz) and timing.
+                        <div style="font-size: 10px; color: var(--text-muted); margin-top: 6px; margin-bottom: 8px; line-height: 1.35;">
+                            <strong>Multi-Step Brainwave Journey:</strong> Click anywhere directly on the graph line to add waypoints, just like in Audacity. Drag points to adjust frequency and timing.
                         </div>
 
-                        
-
-                        <div id="binauralBeatReadout" class="status-pill" style="margin-top: 8px; display: inline-block;">BEAT: 10.0 → 2.5 Hz</div>
                         <input type="checkbox" id="binauralCustomEnabled" hidden>
                         <input type="checkbox" id="binauralSweepEnabled" checked hidden>
+
+                        <div class="drawer-bottom-actions">
+                            <button type="button" class="drawer-close-btn" onclick="this.closest('details').open = false;">
+                                <span>▲ Done / Close</span>
+                            </button>
+                        </div>
                     </div>
                 </details>
-                
         </div>
     </div>
 
@@ -2333,338 +2467,258 @@
         <div class="view-card-panel" id="aboutCard">
 
         <div class="clinical-guide-body">
-            <!-- Part 0: Personal Founder Story -->
-            <div class="guide-intro-card" style="margin-bottom: 20px; border-left: 3px solid #ffb703; background: linear-gradient(135deg, rgba(255, 183, 3, 0.08) 0%, rgba(15, 23, 42, 0.9) 100%);">
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                    <span style="font-size: 20px;">💬</span>
-                    <h3 class="guide-section-title" style="margin: 0; color: #ffb703;">Why AcuTone Was Built: A Personal Journey</h3>
-                </div>
-                <p style="font-size: 13px; line-height: 1.6; color: #e2e8f0; margin-bottom: 10px;">
-                    "I built AcuTone out of personal necessity. I have lived with severe, very loud tinnitus in both ears for over 20 years. Over two decades, I searched for effective tools, but nothing available combined all the scientifically grounded techniques—exact multi-tone pitch matching, Acoustic CR neuromodulation, dynamic notched nature soundscapes, and brainwave pacing—into a single, easy-to-use application without exploitative subscriptions or gimmicks. Nothing existed that would do what I needed, so I built it myself. My hope is that it brings you the same quiet, relief, and peace of mind that it gives me every single day."
-                </p>
-                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--text-muted); border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 8px;">
-                    <span>— Creator &amp; Fellow Tinnitus Sufferer</span>
-                    <span style="color: #34d399; font-weight: 700;">✓ 100% Independent • Zero Subscriptions</span>
-                </div>
-            </div>
-
-            
-            <!-- Stress, Nervous System & Tinnitus Relaxation Section -->
-            <div class="guide-intro-card" style="margin-bottom: 20px; border-left: 3px solid #10b981; background: linear-gradient(135deg, rgba(16, 185, 129, 0.07) 0%, rgba(15, 23, 42, 0.95) 100%);">
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                    <span style="font-size: 22px;">🌿</span>
-                    <h3 class="guide-section-title" style="margin: 0; color: #10b981;">The Stress &amp; Tinnitus Connection: Why Deep Relaxation Helps</h3>
-                </div>
-                <p style="font-size: 13.5px; line-height: 1.6; color: #f1f5f9; margin-bottom: 12px;">
-                    Many people notice that their tinnitus seems significantly louder or harsher on stressful days, after poor sleep, or during moments of tension. This is not your imagination—it is grounded in neuro-auditory science.
-                </p>
-                <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.6; color: #cbd5e1;">
-                    <div style="padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;">
-                        <strong style="color: #38bdf8;">1. The Limbic &amp; Autonomic Bridge:</strong>
-                        Your auditory brain does not operate in isolation; it is deeply connected to your limbic system (your emotional center) and your autonomic nervous system. When you experience stress, anxiety, or physical exhaustion, your body activates the sympathetic "fight-or-flight" response.
-                    </div>
-                    <div style="padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;">
-                        <strong style="color: #38bdf8;">2. The Internal "Volume Knob" (Central Gain):</strong>
-                        Under sympathetic arousal, your brain increases sensory vigilance. It turns up its internal sensitivity—known in audiology as <em>central auditory gain</em>. This heightened sensitivity makes the brain focus intensely on internal auditory phantom signals, making tinnitus ring louder and sharper.
-                    </div>
-                    <div style="padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;">
-                        <strong style="color: #38bdf8;">3. Breaking the Tension Loop:</strong>
-                        Tinnitus often forms a feedback loop: hearing the sound triggers annoyance or stress, and that stress dials up the sound. By providing calming natural acoustic environments, gentle theta and delta brainwave pacing, and rhythmic soothing tones:
-                        <ul style="margin: 6px 0 0 16px; padding: 0; color: #94a3b8;">
-                            <li>Helps shift your autonomic state into the parasympathetic "rest-and-digest" mode.</li>
-                            <li>Calms hyper-vigilance in the auditory pathways so your brain stops straining to amplify internal signals.</li>
-                            <li>Facilitates natural cognitive habituation, helping the sound fade gently into the background.</li>
-                        </ul>
-                    </div>
-                    <div style="padding: 10px 14px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; color: #34d399; font-size: 12px; line-height: 1.5;">
-                        <strong>🛡 Non-Medical Wellness Notice:</strong>
-                        AcuTone is an acoustic comfort, sound relaxation, and habituation aid designed for wellness. It is non-medical, does not diagnose, treat, or cure any medical condition, and is not a replacement for professional audiological or ENT evaluation.
-                    </div>
-                </div>
-            </div>
-
-            <!-- Part 0.5: What Tinnitus Actually Is (Simple, Human Explanation) -->
-            <div class="guide-intro-card" style="margin-bottom: 20px; border-left: 3px solid #00f0ff; background: linear-gradient(135deg, rgba(0, 240, 255, 0.06) 0%, rgba(15, 23, 42, 0.9) 100%);">
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                    <span style="font-size: 20px;">👂</span>
-                    <h3 class="guide-section-title" style="margin: 0; color: #00f0ff;">What Tinnitus Actually Is (In Simple Words)</h3>
-                </div>
-                <p style="font-size: 13.5px; line-height: 1.6; color: #f1f5f9; margin-bottom: 10px;">
-                    You do not need an audiology degree to understand what is happening inside your ears. Here is the simple truth:
-                </p>
-                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.6; color: #cbd5e1;">
-                    <div style="padding: 8px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 6px;">
-                        <strong>1. Sound hits your ears:</strong> Normal sound vibrates thousands of tiny microscopic hair cells inside your inner ear (the cochlea), which send all the different pitches up to your brain.
-                    </div>
-                    <div style="padding: 8px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 6px;">
-                        <strong>2. Frequencies go missing:</strong> When your ear experiences strain, loud noise, or natural aging, some of those tiny hair cells stop working. As a result, those specific pitches never make it to the brain.
-                    </div>
-                    <div style="padding: 8px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 6px;">
-                        <strong>3. Your brain fills in the blanks:</strong> Your brain expects to hear those missing sounds. When it doesn't receive them, it searches for them, turns up its internal sensitivity, and <em>fills in the blanks itself</em>. That phantom sound generated inside your brain is the ringing, hissing, or buzzing you hear.
-                    </div>
-                    <div style="padding: 8px 12px; background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.3); border-radius: 6px; color: #34d399;">
-                        <strong>✓ How AcuTone Helps:</strong> By accurately matching your missing frequencies and gently surrounding them with tailored soundscapes and desynchronizing acoustic rhythms, AcuTone gives your auditory brain what it needs so it can finally relax and stop straining to fill the silence.
-                    </div>
-                </div>
-            </div>
-            <div class="guide-intro-card">
-                <h3 class="guide-section-title">📘 How to Use AcuTone (Simple Step-by-Step Guide)</h3>
-                <p class="guide-section-sub">You do not need any technical knowledge to use this app. Follow these 4 easy steps to find relief:</p>
-
-                <div class="guide-steps-grid">
-                    <div class="guide-step-card">
-                        <div class="guide-step-number">1</div>
-                        <div class="guide-step-content">
-                            <strong>Choose Your Sound & Ear Balance</strong>
-                            <p>Look at the <strong>Timbre & Spatial</strong> box on the right. Pick what your tinnitus sounds like (such as <em>Ringing</em>, <em>Hiss</em>, or <em>Humming</em>), and choose whether you hear it in your Left ear (L), Right ear (R), or Center (Mid).</p>
+            <!-- Box 1: How It Works • The Science of Sound Relief (Open by default) -->
+            <details class="clinical-advanced-drawer" open style="margin-top: 0; margin-bottom: 12px; border-left: 3px solid #00f0ff;">
+                <summary>
+                    <span style="display: flex; align-items: center; gap: 8px;">
+                        <span>🔬</span>
+                        <span>How It Works • The Science of Sound Relief</span>
+                    </span>
+                </summary>
+                <div class="advanced-drawer-body">
+                    <p style="font-size: 13.5px; line-height: 1.6; color: #f1f5f9; margin-bottom: 10px;">
+                        You do not need an audiology degree to understand what is happening inside your ears:
+                    </p>
+                    <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 1.6; color: #cbd5e1;">
+                        <div style="padding: 8px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 6px;">
+                            <strong style="color: #38bdf8;">1. Sound hits your ears:</strong> Normal sound vibrates thousands of microscopic hair cells inside your inner ear (the cochlea), transmitting pitches to your brain.
                         </div>
-                    </div>
-
-                    <div class="guide-step-card">
-                        <div class="guide-step-number">2</div>
-                        <div class="guide-step-content">
-                            <strong>Slide & Hold to Match Your Pitch</strong>
-                            <p>Use the pitch slider and stepper buttons on the left. <strong>Hold down the ▶ button</strong> to hear the tone (it plays only while held). Adjust until it matches your tinnitus pitch, then tap <strong>🎯 Match Tone 1</strong>.</p>
+                        <div style="padding: 8px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 6px;">
+                            <strong style="color: #38bdf8;">2. Frequencies go missing:</strong> When your ear experiences strain, loud noise, or natural aging, certain hair cells stop sending signals to the auditory cortex.
                         </div>
-                    </div>
-
-                    <div class="guide-step-card">
-                        <div class="guide-step-number">3</div>
-                        <div class="guide-step-content">
-                            <strong>Hear More Than One Sound? (Optional)</strong>
-                            <p>Once you match Tone 1, the app asks: <em>"Do you hear another tone? [ Y ] [ N ]"</em>. Tap <strong>Y</strong> to match a second or third tone, or <strong>N</strong> if this is your only sound. You can edit or remove matched tones anytime in the Matched Frequencies list.</p>
+                        <div style="padding: 8px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 6px;">
+                            <strong style="color: #38bdf8;">3. Your brain fills in the blanks:</strong> Your brain turns up its internal sensitivity (central auditory gain) searching for missing pitches. That phantom signal is the ringing, hissing, or buzzing you hear.
                         </div>
-                    </div>
-
-                    <div class="guide-step-card">
-                        <div class="guide-step-number">4</div>
-                        <div class="guide-step-content">
-                            <strong>Soothing Relief & Binaural Journeys</strong>
-                            <p>Scroll down to the <strong>Sound Therapy Suite</strong>. Turn on tailored notched noise or peaceful rain. Open <strong>Advanced Binaural Settings</strong> to try relaxing brainwave programs (like <em>Slow Me Down</em> or <em>Deep Sleep</em>) with an S-shaped relaxed glide, or test the 60-second <strong>Residual Inhibition (RI) Rapid Test</strong> above.</p>
+                        <div style="padding: 8px 12px; background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.3); border-radius: 6px; color: #34d399;">
+                            <strong>✓ How AcuTone Helps:</strong> By accurately matching your missing frequencies and gently carving them out of soothing nature soundscapes (or flanking them with desynchronizing acoustic rhythms), AcuTone triggers natural lateral inhibition so hyperactive neurons calm down and stop straining.
                         </div>
                     </div>
                 </div>
-            </div>
+            </details>
 
-            <!-- Part 2: Why Do Some People Experience Multiple Tones and Overtones? -->
-            <div class="guide-explainer-section">
-                <h3 class="guide-section-title">🎹 Why Do Some People Experience Multiple Tones & Overtones?</h3>
-                <p>If your tinnitus sounds like two or three distinct pitches, or a rich whistling chord rather than a single beep, you are not alone. This is completely normal and happens for two simple physical reasons:</p>
-
-                <div class="guide-explainer-grid">
-                    <div class="guide-explainer-card">
-                        <div class="explainer-card-header">
-                            <span class="explainer-icon">🎹</span>
-                            <strong>The Ear Works Like a Piano Keyboard (Multiple Tones)</strong>
+            <!-- Box 2: Quick Start • 3 Steps to Relief (Clean, concise rewrite) -->
+            <details class="clinical-advanced-drawer" style="margin-bottom: 12px; border-left: 3px solid #38bdf8;">
+                <summary>
+                    <span style="display: flex; align-items: center; gap: 8px;">
+                        <span>📘</span>
+                        <span>Quick Start • 3 Simple Steps to Relief</span>
+                    </span>
+                </summary>
+                <div class="advanced-drawer-body">
+                    <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px; line-height: 1.6; color: #cbd5e1;">
+                        <div style="padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;">
+                            <strong style="color: #38bdf8;">Step 1: Match Your Pitch</strong>
+                            <p style="margin: 4px 0 0; color: #94a3b8;">Use the pitch slider or tap the Pitch Matching Wizard. Adjust until the tone matches your tinnitus, then tap <strong>Match Tone</strong>. Once saved, your profile is remembered permanently.</p>
                         </div>
-                        <p>
-                            Inside your inner ear (the cochlea), hearing works like a miniature piano keyboard. Thousands of tiny sensory hair cells are lined up in order from deep low notes to ultra-high notes.
-                        </p>
-                        <p>
-                            When parts of this "keyboard" experience fatigue—from loud music, power tools, stress, or age—those specific keys send less sound to your brain. To compensate, your auditory brain acts like an automatic stereo amplifier: it turns up its internal sensitivity (neural gain) at those exact spots. If two or three different spots are turning up the gain at once, you will perceive multiple separate tones, such as a low hum paired with a high-pitched ring.
-                        </p>
-                    </div>
-
-                    <div class="guide-explainer-card">
-                        <div class="explainer-card-header">
-                            <span class="explainer-icon">🎼</span>
-                            <strong>Natural Vibrations & Acoustic Harmonics (Overtones)</strong>
+                        <div style="padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;">
+                            <strong style="color: #38bdf8;">Step 2: Choose Your Atmosphere</strong>
+                            <p style="margin: 4px 0 0; color: #94a3b8;">Pick an organic soundscape like <em>Forest Air</em>, <em>Warm Rain</em>, or <em>Distant Surf</em>. AcuTone automatically notches out your tinnitus frequency so the damaged neurons get restful quiet.</p>
                         </div>
-                        <p>
-                            Think of plucking a guitar string: the string vibrates at its main note, but it also naturally ripples in halves, thirds, and quarters. These extra vibrations are called <strong>harmonics or overtones</strong> (like octaves and fifths), and they are what make a musical instrument sound warm and layered instead of flat.
-                        </p>
-                        <p>
-                            In the same way, the physical membranes of our inner ears naturally vibrate at harmonic multiples of our core pitch. For many people, what feels like a single complex ringing sound is actually a fundamental frequency vibrating alongside its natural harmonic overtones. AcuTone gives you both independent tone matching and harmonic overtone controls so you can replicate your exact sound profile.
-                        </p>
+                        <div style="padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;">
+                            <strong style="color: #38bdf8;">Step 3: Listen at the "Mixing Point"</strong>
+                            <p style="margin: 4px 0 0; color: #94a3b8;">Keep device volume gentle (~60 dBA)—just loud enough so the sound softly blends with your tinnitus, rather than blasting over it. This allows your brain to habituate naturally.</p>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </details>
 
-            <!-- Part 3: Plain-English Noise & Soundscape Decoder -->
-            <div class="guide-explainer-section">
-                <h3 class="guide-section-title">🎧 Plain-English Soundscape & Noise Decoder (What They Mean & Why Use Them)</h3>
-                <p>Not sure which soundscape to choose? Here is what each noise color and soundscape does, and why it helps, in plain English:</p>
-
-                <div class="guide-explainer-grid">
-                    <div class="guide-explainer-card">
-                        <div class="explainer-card-header">
-                            <span class="explainer-icon">🌸</span>
-                            <strong>Pink Noise (Balanced 1/f) · The Clinical Gold Standard</strong>
+            <!-- Box 3: Plain-English Soundscape & Noise Decoder -->
+            <details class="clinical-advanced-drawer" style="margin-bottom: 12px; border-left: 3px solid #f472b6;">
+                <summary>
+                    <span style="display: flex; align-items: center; gap: 8px;">
+                        <span>🎧</span>
+                        <span>Soundscapes &amp; Noise Colors Explained</span>
+                    </span>
+                </summary>
+                <div class="advanced-drawer-body">
+                    <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 12px;">Here is what each acoustic texture does and when to use it:</p>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; font-size: 12.5px; line-height: 1.55;">
+                        <div style="padding: 10px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 8px;">
+                            <strong style="color: #f472b6;">🌸 Pink Noise (Balanced 1/f)</strong>
+                            <p style="margin: 3px 0 0; color: #94a3b8;">Equal acoustic energy per octave. Balanced rainfall texture; clinical gold standard for tinnitus masking and lateral inhibition.</p>
                         </div>
-                        <p><strong>What it sounds like:</strong> Continuous gentle rainfall or wind through autumn trees.</p>
-                        <p><strong>Why use it:</strong> Pink noise has equal acoustic energy per octave. Because human ears are naturally more sensitive to mid-range pitches, our brains perceive pink noise as completely balanced and soothing. It is the number one clinically validated background sound for tinnitus masking and lateral inhibition.</p>
-                    </div>
-
-                    <div class="guide-explainer-card">
-                        <div class="explainer-card-header">
-                            <span class="explainer-icon">🐻</span>
-                            <strong>Brown Noise (Deep & Warm) · Deep Rest & Nighttime Sleep</strong>
+                        <div style="padding: 10px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 8px;">
+                            <strong style="color: #d97706;">🐻 Brown Noise (Deep &amp; Warm)</strong>
+                            <p style="margin: 3px 0 0; color: #94a3b8;">Deep waterfall rumble with rich low bass. Deeply calming for sleep and low-frequency humming tinnitus.</p>
                         </div>
-                        <p><strong>What it sounds like:</strong> A distant heavy waterfall or the deep, comforting hum of an airplane cabin.</p>
-                        <p><strong>Why use it:</strong> Brown noise rolls off high treble and emphasizes rich, warm bass. It is deeply calming for the nervous system, makes nighttime sleep easier, and is especially effective for people with low-frequency humming or roaring tinnitus.</p>
-                    </div>
-
-                    <div class="guide-explainer-card">
-                        <div class="explainer-card-header">
-                            <span class="explainer-icon">🌿</span>
-                            <strong>Green Noise (Nature-Centered) · Anxiety Relief & Calm Focus</strong>
+                        <div style="padding: 10px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 8px;">
+                            <strong style="color: #10b981;">🌿 Green Noise (Natural Center)</strong>
+                            <p style="margin: 3px 0 0; color: #94a3b8;">Concentrated near 500 Hz like forest breezes. Calms racing thoughts, anxiety, and enhances focus.</p>
                         </div>
-                        <p><strong>What it sounds like:</strong> A gentle mountain breeze or running river rapids in the forest.</p>
-                        <p><strong>Why use it:</strong> Green noise centers its energy around 500 Hz—the core acoustic signature of untouched natural environments. It quiets racing thoughts, reduces autonomic anxiety, and is renowned for helping with ADHD focus.</p>
-                    </div>
-
-                    <div class="guide-explainer-card">
-                        <div class="explainer-card-header">
-                            <span class="explainer-icon">🌊</span>
-                            <strong>Ocean Surf (Rolling Waves) · Autonomic Breath Pacer</strong>
+                        <div style="padding: 10px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 8px;">
+                            <strong style="color: #38bdf8;">🌊 Ocean Surf (Breathing Waves)</strong>
+                            <p style="margin: 3px 0 0; color: #94a3b8;">Gentle rhythmic swells rolling at 6 breaths per minute. Promotes vagus nerve parasympathetic relaxation.</p>
                         </div>
-                        <p><strong>What it sounds like:</strong> Rhythmic ocean waves washing onto a sandy beach.</p>
-                        <p><strong>Why use it:</strong> Unlike static noise, rolling waves rise and fall at a relaxed 6-breaths-per-minute pace. This gentle movement keeps your auditory attention engaged and triggers parasympathetic vagus nerve relaxation, easing stress-amplified tinnitus.</p>
-                    </div>
-
-                    <div class="guide-explainer-card">
-                        <div class="explainer-card-header">
-                            <span class="explainer-icon">🔷</span>
-                            <strong>Blue Noise (High-Pitch Masker) · For High Ringing (10k–14k Hz)</strong>
+                        <div style="padding: 10px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 8px;">
+                            <strong style="color: #60a5fa;">🔷 Blue &amp; Violet Noise (High Treble)</strong>
+                            <p style="margin: 3px 0 0; color: #94a3b8;">Crisp high-treble energy targeting ultra-high piercing rings (10 kHz–16 kHz) without loud overall volume.</p>
                         </div>
-                        <p><strong>What it sounds like:</strong> A fine, crisp hiss with emphasis on higher frequencies.</p>
-                        <p><strong>Why use it:</strong> Standard pink and brown noises lose power at high pitches. Blue noise increases power at higher octaves (+3 dB/octave), giving you targeted masking coverage for high-pitched ringing without having to turn the overall volume up loud.</p>
-                    </div>
-
-                    <div class="guide-explainer-card">
-                        <div class="explainer-card-header">
-                            <span class="explainer-icon">💜</span>
-                            <strong>Violet Noise (Ultra-High Treble) · For Piercing Tinnitus (12k–16k Hz)</strong>
-                        </div>
-                        <p><strong>What it sounds like:</strong> An airy, ultra-fine spray of high treble.</p>
-                        <p><strong>Why use it:</strong> Rising sharply (+6 dB/octave) toward the upper limits of human hearing, violet noise directly addresses ultra-high piercing hissing where other sound therapies cannot reach.</p>
                     </div>
                 </div>
-            </div>
+            </details>
 
-            <!-- Part 4: Clinical Science, Mechanisms of Action & Technical References -->
-            <h3 class="guide-section-title" style="margin-top: 24px;">🔬 Clinical Science & Peer-Reviewed References</h3>
-            <p>
-                Subjective tinnitus is commonly associated with hyperactive, pathologically synchronized firing in tonotopically mapped auditory cortex neurons following peripheral deafferentation or hair cell loss. AcuTone incorporates five established clinical acoustic mechanisms:
-            </p>
-
-            <h3>1. Tailored Notched Sound Therapy (TMNMT)</h3>
-            <p>
-                By digitally filtering out an octave notch centered precisely at the listener's matched tinnitus pitch, surrounding cortical auditory neurons receive stimulation while the hyperactive tinnitus neurons remain unstimulated. This activates <strong>lateral inhibition</strong>—a natural neuro-inhibitory mechanism where adjacent neurons suppress the firing of the central lesion band, leading to sustained reductions in perceived tinnitus loudness and cortical reorganization.
-            </p>
-            <p style="font-size: 11px; color: var(--text-secondary); margin-top: -4px;">
-                <em>References:</em><br>
-                • Okamoto, H., Stracke, H., Stoll, W., & Pantev, C. (2010). "Listening to tailor-made notched music reduces tinnitus loudness and tinnitus-related auditory cortex activity." <em>Proceedings of the National Academy of Sciences (PNAS)</em>, 107(3), 1207–1210.<br>
-                • Pantev, C., Okamoto, H., & Teismann, H. (2012). "Music-induced cortical plasticity: How sound therapy reshapes the tinnitus brain." <em>Annals of the New York Academy of Sciences</em>, 1252(1), 253–258.
-            </p>
-
-            <h3>2. Acoustic CR (Coordinated Reset) Neuromodulation</h3>
-            <p>
-                Developed by Prof. Peter A. Tass at the Jülich Research Centre. Pathological tinnitus is characterized by clusters of neurons firing in abnormal phase-synchrony (like a crowd chanting in unison). Acoustic CR delivers brief pure tones clustered narrowly above and below the tinnitus frequency in a pseudo-random, desynchronizing sequence. This induces phase-resetting across sub-populations, driving synaptic unlearning and long-term neuroplastic desynchronization.
-            </p>
-            <div style="background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 8px; padding: 10px 14px; margin: 8px 0 12px; font-size: 12px; line-height: 1.55; color: #cbd5e1;">
-                <strong style="color: var(--primary-cyan, #00f0ff); display: block; margin-bottom: 4px;">🔬 Key Clinical Protocol Parameters (Tass et al.):</strong>
-                <ul style="margin: 0; padding-left: 18px;">
-                    <li><strong>Stimulation Spacing:</strong> 4 discrete pure tones outside the tinnitus notch (&plusmn;1/6 to &plusmn;1/4 octave) desynchronize hyperactive networks without exciting the tinnitus pitch.</li>
-                    <li><strong>3:2 Macro-Cycles:</strong> 3 cycles of desynchronizing stimulation bursts alternating with 2 cycles of silence (1.5 Hz rhythm) allowing uncoupled neurons to stabilize.</li>
-                    <li><strong>Optimal Schedule:</strong> 3 &times; 1-hour sessions per day (or 4–6 hours total) for 12–24 weeks for lasting synaptic remodeling.</li>
-                    <li><strong>Volume Rule (Mixing Point):</strong> Just supra-threshold (+5 to +15 dB SL), where tones blend with tinnitus rather than completely drowning it out (full masking stops neuroplastic habituation).</li>
-                </ul>
-            </div>
-            <p style="font-size: 11px; color: var(--text-secondary); margin-top: -4px;">
-                <em>References:</em><br>
-                • Tass, P. A., Adamchic, I., Freund, H. J., von Stackelberg, T., & Hauptmann, C. (2012). "Counteracting tinnitus by acoustic coordinated reset neuromodulation." <em>Restorative Neurology and Neuroscience</em>, 30(2), 137–159.<br>
-                • Adamchic, I., Toth, T., Hauptmann, C., & Tass, P. A. (2014). "Reversing pathologically increased EEG power by acoustic CR neuromodulation in chronic tinnitus." <em>Frontiers in Systems Neuroscience</em>, 8, 110.
-            </p>
-
-            <h3>3. Residual Inhibition (RI) Rapid Testing</h3>
-            <p>
-                Presenting a narrowband noise centered at the tinnitus frequency at +10 to +15 dB above sensation threshold for 60 seconds frequently produces temporary complete or partial suppression of tinnitus (Residual Inhibition). This transient suppression confirms the central auditory origin and indicates high therapeutic responsiveness to acoustic masking.
-            </p>
-            <p style="font-size: 11px; color: var(--text-secondary); margin-top: -4px;">
-                <em>References:</em><br>
-                • Vernon, J. A., & Meikle, M. B. (1981). "Tinnitus: Clinical measurement and temporary suppression." <em>The Laryngoscope</em>, 91(12), 2038–2046.<br>
-                • Roberts, L. E. (2007). "Residual inhibition: Neuroplastic mechanisms and diagnostic utility." <em>Progress in Brain Research</em>, 166, 179–186.
-            </p>
-
-            <h3>4. Binaural & Isochronic Brainwave Entrainment</h3>
-            <p>
-                Presenting slightly detuned frequencies separately to each ear produces a psychoacoustic phantom beat within the superior olivary complex. AcuTone uses S-curve frequency trajectories to guide brainwaves smoothly from active states down to restorative Delta (2.5 Hz) and Theta (6 Hz), or up to 40 Hz Gamma for sensory binding and cognitive clarity. Isochronic amplitude pulsing provides equivalent cortical driving for single-sided or speaker listening.
-            </p>
-            <p style="font-size: 11px; color: var(--text-secondary); margin-top: -4px;">
-                <em>References:</em><br>
-                • Oster, G. (1973). "Auditory beats in the brain." <em>Scientific American</em>, 229(4), 94–102.<br>
-                • Chaieb, L., Wilpert, E. C., Reber, T. P., & Fell, J. (2015). "Auditory beat stimulation and its effects on cognition and electrophysiological brain states." <em>Frontiers in Psychiatry</em>, 6, 70.<br>
-                • Iaccarino, H. F., Tsai, L. H., et al. (2016). "Gamma frequency entrainment attenuates amyloid load and modifies microglia." <em>Nature</em>, 540(7632), 230–235.
-            </p>
-
-            <h3>5. Conversational Reference Anchor Calibration (dB SL Sensation Level)</h3>
-            <p>
-                Because smartphone hardware volume controls and headphone drivers vary in acoustic sensitivity (dB SPL per milliwatt), absolute hardware volume cannot be dictated programmatically by Web Audio. Standardized audiological practice establishes a biological reference by playing a 1,000 Hz warble tone (-20 dBFS) and instructing the listener to calibrate device hardware to conversational speech loudness (~60 dBA). All subsequent tinnitus matches then reliably reflect Sensation Level (dB SL) above conversational threshold, ensuring true session-to-session comparability.
-            </p>
-            <div style="margin-top: 10px;">
-                <button type="button" class="btn-open-calibration-modal" style="background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; color: var(--primary-cyan, #00f0ff); padding: 7px 14px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
-                    <span>🎧</span>
-                    <span>Launch Volume Baseline Calibration (~60 dBA)</span>
-                </button>
-            </div>
-
-            <h3>6. 40 Hz Gamma Sensory Stimulation Research: Auditory &amp; Visual Rhythms</h3>
-            <p>
-                Gamma refers to high-frequency electrical oscillations in the brain (typically 30–80 Hz, centered near 40 Hz), associated with conscious sensory binding and focused neural communication. Laboratory investigations (such as research led by Li-Huei Tsai and colleagues at MIT) have explored non-invasive 40 Hz sensory stimulation using rhythmic auditory clicks, amplitude-modulated noise, and gentle brightness pacing.
-            </p>
-            <p>
-                Researchers have investigated how periodic 40 Hz sensory inputs drive gamma oscillations across sensory and association cortices in animal and early-stage human observational studies. However, <strong>research is ongoing</strong>, and scientists are still evaluating mechanisms, optimal stimulation parameters, and long-term outcomes.
-            </p>
-            <p style="font-size: 11px; color: var(--text-secondary); margin-top: -4px;">
-                <em>Published Laboratory Studies &amp; Investigations:</em><br>
-                • Iaccarino, H. F., Singer, A. C., Martorell, A. J., et al. (2016). "Gamma frequency entrainment attenuates amyloid load and modifies microglia." <em>Nature</em>, 540(7632), 230–235.<br>
-                • Martorell, A. J., Paulson, A. L., Suk, H. J., et al. (2019). "Multi-sensory gamma stimulation ameliorates Alzheimer’s-associated pathology and improves cognition in mice." <em>Cell</em>, 177(2), 256–271.<br>
-                • Chan, D., Suk, H. J., Jackson, B. L., et al. (2022). "Gamma frequency sensory stimulation in mild probable Alzheimer’s disease." <em>Frontiers in Systems Neuroscience</em>, 16, 963002.
-            </p>
-            <p style="font-size: 12px; line-height: 1.5; color: #fef3c7; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-sm); padding: 10px 12px; margin-top: 8px;">
-                <strong>⚠️ Compliance &amp; Wellness Notice:</strong> Gamma 40 in this application is provided for relaxation, wellness, and educational purposes only. Research is ongoing, and no medical benefits or disease prevention outcomes are guaranteed. This feature does not diagnose, treat, cure, or prevent dementia, Alzheimer’s, or any medical condition.
-            </p>
-
-            <!-- Privacy & Data Security Guarantee Card -->
-            <div class="guide-intro-card" style="margin-top: 22px; border-left: 3px solid #34d399; background: linear-gradient(135deg, rgba(16, 185, 129, 0.08) 0%, rgba(15, 23, 42, 0.9) 100%);">
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
-                    <span style="font-size: 20px;">🔒</span>
-                    <h3 class="guide-section-title" style="margin: 0; color: #34d399;">Total Privacy Guarantee: Your Data Stays on Your Device</h3>
-                </div>
-                <p style="font-size: 13px; line-height: 1.6; color: #e2e8f0; margin-bottom: 8px;">
-                    We believe hearing perception and medical symptom logs are strictly personal. AcuTone is engineered from the ground up to be <strong>100% offline, local, and private</strong>:
-                </p>
-                <ul style="font-size: 12px; line-height: 1.6; color: #cbd5e1; margin: 0 0 10px 18px; padding: 0;">
-                    <li><strong>Zero Data Collection:</strong> We do not collect, track, store, or sell any of your data. We have zero interest in your personal information.</li>
-                    <li><strong>100% On-Device Storage:</strong> All pitch matches, daily distress scores, and personalized therapy settings remain strictly inside your device's local memory sandbox.</li>
-                    <li><strong>No Cloud Servers or Tracking SDKs:</strong> AcuTone functions completely without internet access. No analytics, no advertising trackers, and no remote profiles.</li>
-                    <li><strong>You Are in Full Control:</strong> When you copy your profile summary report, it copies directly to your device clipboard—nowhere else.</li>
-                </ul>
-            </div>
-
-            <!-- Official Medical & Audiological Safety Disclaimer -->
-            <div class="clinical-advisory-callout" id="officialDisclaimerCard" style="margin-top: 18px; border-left: 4px solid #f87171;">
-                <strong style="font-size: 14px; margin-bottom: 10px;">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                    Official Medical &amp; Audiological Safety Disclaimer
-                </strong>
-                <div style="display: flex; flex-direction: column; gap: 10px; font-size: 12px; line-height: 1.55; color: #cbd5e1;">
-                    <div style="background: rgba(0, 0, 0, 0.25); padding: 10px 12px; border-radius: 8px;">
-                        <strong style="color: #fca5a5; display: block; margin-bottom: 4px;">1. Non-Medical Acoustic Wellness Aid:</strong>
-                        This application is designed solely as a personal audio customization, relaxation, sleep support, and sound-habituation aid. It is <strong>not</strong> an FDA-cleared, CE-marked, or MHRA-registered medical device, hearing aid, or clinical diagnostic instrument. It is not intended, designed, or implied to diagnose, treat, mitigate, or cure tinnitus, hearing loss, or any underlying medical or neurological pathology.
-                    </div>
-                    <div style="background: rgba(0, 0, 0, 0.25); padding: 10px 12px; border-radius: 8px;">
-                        <strong style="color: #fca5a5; display: block; margin-bottom: 4px;">2. Medical &amp; Audiological Consultation Guidance:</strong>
-                        Tinnitus can occasionally be a symptom of a treatable medical condition. If you experience <strong>sudden-onset ringing</strong>, <strong>unilateral (one-sided) tinnitus</strong>, <strong>pulsatile tinnitus (rhythmic heartbeat sounds in the ear)</strong>, <strong>dizziness / vertigo</strong>, <strong>ear pain / discharge</strong>, or <strong>sudden changes in your hearing</strong>, discontinue use immediately and consult a licensed Otolaryngologist (ENT doctor), Audiologist, or medical physician promptly.
-                    </div>
-                    <div style="background: rgba(0, 0, 0, 0.25); padding: 10px 12px; border-radius: 8px;">
-                        <strong style="color: #fca5a5; display: block; margin-bottom: 4px;">3. Safe Listening &amp; Volume Calibration Practice:</strong>
-                        Always start sound therapy at a low, gentle volume and calibrate your device to a comfortable conversational baseline (~60 dBA). Never listen to tones, noise, or soundscapes at loud or uncomfortable levels. Sound therapy should be kept at the "mixing point" where sounds blend softly with your tinnitus rather than drowning it out completely. Take regular listening breaks if you experience auditory fatigue or discomfort.
+            <!-- Box 4: Why Do Some People Experience Multiple Tones & Overtones? -->
+            <details class="clinical-advanced-drawer" style="margin-bottom: 12px; border-left: 3px solid #a855f7;">
+                <summary>
+                    <span style="display: flex; align-items: center; gap: 8px;">
+                        <span>🎹</span>
+                        <span>Multiple Tones &amp; Overtones Explained</span>
+                    </span>
+                </summary>
+                <div class="advanced-drawer-body">
+                    <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 10px;">
+                        Hearing multiple pitches or whistling chords is completely normal and happens for two physical reasons:
+                    </p>
+                    <div style="display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; line-height: 1.55; color: #cbd5e1;">
+                        <div style="padding: 10px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 8px;">
+                            <strong style="color: #c084fc;">🎹 The Cochlear Piano Keyboard:</strong>
+                            Inside your cochlea, hair cells are arranged like piano keys from bass to treble. If two or three distinct spots experience strain, your brain turns up the volume on each spot at once, producing multiple distinct pitches (e.g. a low hum paired with a high whistle).
+                        </div>
+                        <div style="padding: 10px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 8px;">
+                            <strong style="color: #c084fc;">🎼 Acoustic Harmonics:</strong>
+                            Just like a vibrating guitar string produces natural overtones (octaves and fifths), your ear membranes naturally ripple at harmonic multiples of your core pitch. AcuTone lets you match multiple independent tones or add harmonic overtone layers.
+                        </div>
                     </div>
                 </div>
-            </div>
+            </details>
+
+            <!-- Box 5: The Stress & Tinnitus Connection (Moved lower down as requested) -->
+            <details class="clinical-advanced-drawer" style="margin-bottom: 12px; border-left: 3px solid #10b981;">
+                <summary>
+                    <span style="display: flex; align-items: center; gap: 8px;">
+                        <span>🌿</span>
+                        <span>The Stress &amp; Tinnitus Connection: Why Deep Relaxation Helps</span>
+                    </span>
+                </summary>
+                <div class="advanced-drawer-body">
+                    <p style="font-size: 13px; line-height: 1.6; color: #f1f5f9; margin-bottom: 10px;">
+                        Many people notice tinnitus is louder on stressful days or after poor sleep. This is not imagination—it is grounded in neuro-auditory science:
+                    </p>
+                    <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; line-height: 1.55; color: #cbd5e1;">
+                        <div style="padding: 8px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 6px;">
+                            <strong style="color: #34d399;">1. Limbic &amp; Autonomic Bridge:</strong> Your auditory cortex is directly linked to emotional and threat-detection circuits in the limbic system. Stress triggers sympathetic fight-or-flight arousal.
+                        </div>
+                        <div style="padding: 8px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 6px;">
+                            <strong style="color: #34d399;">2. Central Gain Elevation:</strong> Under stress, the brain turns up its sensory volume knob (central auditory gain). This makes internal tinnitus signals ring louder and sharper.
+                        </div>
+                        <div style="padding: 8px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 6px;">
+                            <strong style="color: #34d399;">3. Breaking the Tension Loop:</strong> Calming natural acoustics and gentle brainwave entrainment down-regulate autonomic arousal into parasympathetic rest-and-digest, easing hyper-vigilance so tinnitus recedes into the background.
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Box 6: Why AcuTone Was Built (Founder's Story) -->
+            <details class="clinical-advanced-drawer" style="margin-bottom: 12px; border-left: 3px solid #ffb703;">
+                <summary>
+                    <span style="display: flex; align-items: center; gap: 8px;">
+                        <span>💬</span>
+                        <span>Why AcuTone Was Built: A Personal Journey</span>
+                    </span>
+                </summary>
+                <div class="advanced-drawer-body">
+                    <p style="font-size: 13px; line-height: 1.6; color: #e2e8f0; margin-bottom: 10px;">
+                        "I built AcuTone out of personal necessity. I have lived with severe, very loud tinnitus in both ears for over 20 years. Over two decades, I searched for effective tools, but nothing available combined all the scientifically grounded techniques—exact multi-tone pitch matching, Acoustic CR neuromodulation, dynamic notched nature soundscapes, and brainwave pacing—into a single, easy-to-use application without exploitative subscriptions or gimmicks. Nothing existed that would do what I needed, so I built it myself. My hope is that it brings you the same quiet, relief, and peace of mind that it gives me every single day."
+                    </p>
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--text-muted); border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 8px;">
+                        <span>— Creator &amp; Fellow Tinnitus Sufferer</span>
+                        <span style="color: #34d399; font-weight: 700;">✓ 100% Independent • Zero Subscriptions</span>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Box 7: Total Privacy Guarantee -->
+            <details class="clinical-advanced-drawer" style="margin-bottom: 12px; border-left: 3px solid #34d399;">
+                <summary>
+                    <span style="display: flex; align-items: center; gap: 8px;">
+                        <span>🔒</span>
+                        <span>Total Privacy Guarantee: 100% On-Device &amp; Offline</span>
+                    </span>
+                </summary>
+                <div class="advanced-drawer-body">
+                    <p style="font-size: 13px; line-height: 1.6; color: #e2e8f0; margin-bottom: 8px;">
+                        We believe hearing perception and wellness symptom logs are strictly personal. AcuTone is engineered to be <strong>100% offline, local, and private</strong>:
+                    </p>
+                    <ul style="font-size: 12px; line-height: 1.6; color: #cbd5e1; margin: 0 0 8px 18px; padding: 0;">
+                        <li><strong>Zero Data Collection:</strong> We do not collect, track, store, or sell any user data.</li>
+                        <li><strong>100% On-Device Storage:</strong> All pitch matches, daily distress scores, and therapy profiles remain strictly inside your device's local memory sandbox.</li>
+                        <li><strong>No Cloud Servers or Tracking SDKs:</strong> Functions completely without internet access. No analytics, no advertising trackers.</li>
+                        <li><strong>You Are in Full Control:</strong> When you copy a profile report, it copies directly to your device clipboard—nowhere else.</li>
+                    </ul>
+                </div>
+            </details>
+
+            <!-- Box 8: Clinical Science & Peer-Reviewed Literature -->
+            <details class="clinical-advanced-drawer" style="margin-bottom: 12px; border-left: 3px solid #00f0ff;">
+                <summary>
+                    <span style="display: flex; align-items: center; gap: 8px;">
+                        <span>📑</span>
+                        <span>Clinical Science &amp; Peer-Reviewed Literature</span>
+                    </span>
+                </summary>
+                <div class="advanced-drawer-body">
+                    <p style="font-size: 12.5px; color: #cbd5e1; margin-bottom: 10px;">
+                        Subjective tinnitus is commonly associated with hyperactive, pathologically synchronized firing in tonotopically mapped auditory cortex neurons following peripheral deafferentation. AcuTone incorporates five established clinical acoustic mechanisms:
+                    </p>
+                    <div style="display: flex; flex-direction: column; gap: 12px; font-size: 12px; line-height: 1.55; color: #cbd5e1;">
+                        <div>
+                            <strong style="color: #38bdf8; font-size: 13px;">1. Tailored Notched Sound Therapy (TMNMT)</strong>
+                            <p style="margin: 2px 0;">Filtering out a notch centered at the matched tinnitus pitch allows surrounding neurons to be stimulated while tinnitus neurons rest, activating cortical <em>lateral inhibition</em> (Okamoto et al., 2010, PNAS; Pantev et al., 2012).</p>
+                        </div>
+                        <div>
+                            <strong style="color: #38bdf8; font-size: 13px;">2. Acoustic CR (Coordinated Reset) Neuromodulation</strong>
+                            <p style="margin: 2px 0;">Developed by Prof. Peter A. Tass at Jülich Research Centre. Delivers clustered pure tones outside the notch in pseudo-random sequences to desynchronize pathologically synchronized neural clusters (Tass et al., 2012; Adamchic et al., 2014).</p>
+                        </div>
+                        <div>
+                            <strong style="color: #38bdf8; font-size: 13px;">3. Residual Inhibition (RI) Rapid Testing</strong>
+                            <p style="margin: 2px 0;">Brief narrowband stimulation (+10 to +15 dB SL for 60s) temporarily suppresses tinnitus in responsive listeners, confirming central auditory origin (Vernon &amp; Meikle, 1981; Roberts, 2007).</p>
+                        </div>
+                        <div>
+                            <strong style="color: #38bdf8; font-size: 13px;">4. Binaural &amp; Isochronic Brainwave Entrainment</strong>
+                            <p style="margin: 2px 0;">Dichotic detuning creates phantom beats in the superior olivary complex, guiding brainwave trajectories smoothly down to Delta (2.5 Hz) and Theta (6 Hz), or up to 40 Hz Gamma (Oster, 1973; Chaieb et al., 2015).</p>
+                        </div>
+                        <div>
+                            <strong style="color: #38bdf8; font-size: 13px;">5. Conversational Reference Anchor Calibration (~60 dBA)</strong>
+                            <p style="margin: 2px 0 6px;">1,000 Hz reference warble tone calibrates device hardware volume against conversational speech, ensuring reproducible sensation levels (dB SL).</p>
+                            <button type="button" class="btn-open-calibration-modal" style="background: rgba(0, 240, 255, 0.08); border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 8px; color: var(--primary-cyan, #00f0ff); padding: 5px 12px; font-size: 11.5px; font-weight: 600; cursor: pointer;">
+                                🎧 Launch Volume Baseline Calibration (~60 dBA)
+                            </button>
+                        </div>
+                        <div>
+                            <strong style="color: #38bdf8; font-size: 13px;">6. 40 Hz Gamma Sensory Stimulation Research</strong>
+                            <p style="margin: 2px 0;">Laboratory investigations (MIT Tsai lab) exploring rhythmic 40 Hz auditory/visual rhythms for cognitive and sensory oscillation support (Iaccarino et al., 2016; Martorell et al., 2019).</p>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Box 9: Official Medical & Audiological Safety Disclaimer (Prominent at bottom) -->
+            <details class="clinical-advanced-drawer" id="officialDisclaimerCard" style="margin-bottom: 12px; border-left: 4px solid #f87171;" open>
+                <summary>
+                    <span style="display: flex; align-items: center; gap: 8px; color: #fca5a5;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span>Official Medical &amp; Audiological Safety Notice</span>
+                    </span>
+                </summary>
+                <div class="advanced-drawer-body">
+                    <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; line-height: 1.55; color: #cbd5e1;">
+                        <div style="background: rgba(0, 0, 0, 0.25); padding: 8px 12px; border-radius: 6px;">
+                            <strong style="color: #fca5a5; display: block; margin-bottom: 2px;">1. Non-Medical Wellness Aid:</strong>
+                            AcuTone is an acoustic comfort, sound relaxation, and habituation aid designed solely for personal wellness. It is <strong>not</strong> an FDA-cleared, CE-marked medical device or diagnostic instrument, and does not diagnose, treat, mitigate, or cure tinnitus or any underlying medical condition.
+                        </div>
+                        <div style="background: rgba(0, 0, 0, 0.25); padding: 8px 12px; border-radius: 6px;">
+                            <strong style="color: #fca5a5; display: block; margin-bottom: 2px;">2. Medical &amp; Audiological Consultation:</strong>
+                            Tinnitus can sometimes indicate a treatable medical condition. If you experience <strong>sudden-onset ringing</strong>, <strong>unilateral (one-sided) tinnitus</strong>, <strong>pulsatile tinnitus (rhythmic heartbeat whooshing)</strong>, <strong>dizziness / vertigo</strong>, <strong>ear pain / discharge</strong>, or <strong>sudden hearing loss</strong>, discontinue use immediately and seek professional evaluation from an Otolaryngologist (ENT physician) or Audiologist.
+                        </div>
+                        <div style="background: rgba(0, 0, 0, 0.25); padding: 8px 12px; border-radius: 6px;">
+                            <strong style="color: #fca5a5; display: block; margin-bottom: 2px;">3. Safe Listening Practices:</strong>
+                            Always listen at low to moderate conversational volumes (~60 dBA). Never play tones or soundscapes at uncomfortably loud volumes. Sound therapy should blend softly with your tinnitus at the "mixing point", not drown it out completely. Take regular listening breaks if you experience auditory fatigue.
+                        </div>
+                    </div>
+                </div>
+            </details>
         </div>
+            </div>
     
         </div>
     </div>
@@ -3949,7 +4003,12 @@
                 <h2 id="detailedWizardTitle" class="wizard-title">Precision Sound Matching</h2>
                 <p class="wizard-subtitle" id="detailedWizardSubtitle">Adaptive 2-alternative forced choice with octave confusion &amp; harmonic overtone analysis.</p>
             </div>
-            <button type="button" class="wizard-close-btn" id="btnCloseDetailedWizard" aria-label="Close Detailed Wizard">&times;</button>
+            <div style="display: flex; align-items: center; gap: 8px;">
+                <button type="button" class="btn-toggle-quick-setup" id="btnDetailedSwitchToQuick" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4); color: #fbbf24; border-radius: 8px; font-size: 11.5px; font-weight: 700; padding: 6px 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                    <span>⚡ Switch to Quick Match</span>
+                </button>
+                <button type="button" class="wizard-close-btn" id="btnCloseDetailedWizard" aria-label="Close Detailed Wizard">&times;</button>
+            </div>
         </div>
 
         <!-- Progress Indicator -->
@@ -4506,137 +4565,165 @@
         </div>
 
         <div class="consumer-settings-body">
-            <!-- 1. Membership / Pro Status (Replaced floating Pro button) -->
-            <div class="settings-group-card settings-pro-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <span class="pro-crown-badge">⭐ MEMBERSHIP STATUS</span>
-                    <span class="settings-tier-badge" id="settingsTierStatusBadge">Pro Active</span>
-                </div>
-                <strong class="settings-item-title" id="settingsMembershipTierTitle">AcuTone Pro™ Full Access</strong>
-                <p class="settings-item-sub" id="settingsMembershipTierDesc">Personalized sound carving, rhythmic cycles, focus waves &amp; infinite soundscapes.</p>
-                <div class="settings-actions-row">
-                    <button type="button" id="btnSettingsUpgrade" class="settings-primary-btn">⭐ Manage Membership / Upgrade</button>
-                    <button type="button" id="btnSettingsRestore" class="settings-secondary-btn">Restore Purchases</button>
-                </div>
-            </div>
-
-            <!-- Guided Pitch Matching Wizards (Relocated to Settings) -->
-            <div class="settings-group-card settings-wizards-card">
-                <span class="settings-group-badge" style="color: #f59e0b; background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.25);">&#9889; GUIDED MATCHING WIZARDS</span>
-                <strong class="settings-item-title" style="display: block; margin-top: 4px;">Tinnitus Frequency Wizards</strong>
-                <p class="settings-item-sub">Choose a rapid 30-second match for quick relief or clinical forced-choice testing.</p>
-                <div class="settings-actions-row" style="margin-top: 10px;">
-                    <button type="button" id="btnSettingsQuickWizard" class="settings-secondary-btn" style="flex: 1; border-color: rgba(245, 158, 11, 0.35); color: #f59e0b;">&#9889; Quick Match (Slide &amp; Lock-in)</button>
-                    <button type="button" id="btnSettingsDetailedWizard" class="settings-secondary-btn" style="flex: 1; border-color: rgba(0, 240, 255, 0.35); color: var(--primary-cyan);">&#128300; Detailed Match (Adaptive A/B)</button>
-                </div>
-                <div style="margin-top: 8px;">
-                    <button type="button" id="btnSettingsVolumeCal" class="settings-secondary-btn btn-open-calibration-modal" style="width: 100%; border-color: rgba(0, 240, 255, 0.25); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                        <span>🎧</span>
-                        <span>Earphone Volume Baseline Check (~60 dBA)</span>
+            <!-- Box 1: Guided Pitch Matching Wizard & Calibration (Collapsed by default) -->
+            <details class="clinical-advanced-drawer" style="margin-top: 0; margin-bottom: 10px;">
+                <summary>
+                    <span style="display: flex; align-items: center; gap: 8px;">
+                        <span>🧙</span>
+                        <span>Tinnitus Matching Wizard &amp; Calibration</span>
+                    </span>
+                </summary>
+                <div class="advanced-drawer-body">
+                    <p class="settings-item-sub" style="margin-bottom: 10px;">Choose between rapid intuitive slider tuning or clinical forced-choice A/B testing.</p>
+                    <button type="button" id="btnSettingsOpenWizard" class="settings-primary-btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 16px; font-size: 13px; font-weight: 700;">
+                        <span>🧙</span>
+                        <span>Start Tinnitus Matching Wizard</span>
                     </button>
-                </div>
-            </div>
-
-            <!-- 2. Audio & Visual Controls (Combined inside a single box) -->
-            <div class="settings-group-card settings-controls-box">
-                <span class="settings-group-badge" style="color: var(--accent-cyan, #00f0ff); background: rgba(0, 240, 255, 0.1); border-color: rgba(0, 240, 255, 0.25); margin-bottom: 10px; display: inline-block;">AUDIO &amp; DISPLAY CONTROLS</span>
-                
-                <!-- Sound Wave Visualizer Option -->
-                <div class="settings-row-toggle">
-                    <div style="flex: 1; padding-right: 12px;">
-                        <strong class="settings-item-title">Sound Wave Visualizer</strong>
-                        <p class="settings-item-sub">Display real-time sound waves &amp; notch animation on the Home Screen.</p>
+                    <div style="margin-top: 8px;">
+                        <button type="button" id="btnSettingsVolumeCal" class="settings-secondary-btn btn-open-calibration-modal" style="width: 100%; border-color: rgba(0, 240, 255, 0.25); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <span>🎧</span>
+                            <span>Earphone Volume Baseline Check (~60 dBA)</span>
+                        </button>
                     </div>
-                    <label class="ios-switch">
-                        <input type="checkbox" id="toggleMainVisualizerSetting">
-                        <span class="ios-slider"></span>
-                    </label>
-                </div>
-
-                <div class="settings-row-divider"></div>
-
-                <!-- Notch on All Sounds Option (Default ON) -->
-                <div class="settings-row-toggle">
-                    <div style="flex: 1; padding-right: 12px;">
-                        <strong class="settings-item-title">Notch Filter on All Sounds</strong>
-                        <p class="settings-item-sub">Automatically carve your matched tinnitus frequency out of all nature recordings and noise textures.</p>
+                    <div style="margin-top: 8px; display: flex; gap: 8px;">
+                        <button type="button" id="btnSettingsResetCalibration" class="settings-secondary-btn" style="flex: 1; border-color: rgba(239, 68, 68, 0.35); color: #f87171; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; padding: 7px 10px;">
+                            <span>🔄</span>
+                            <span>Reset Pitch Match</span>
+                        </button>
+                        <button type="button" id="btnSettingsResetListening" class="settings-secondary-btn" style="flex: 1; border-color: rgba(148, 163, 184, 0.35); color: #94a3b8; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; padding: 7px 10px;">
+                            <span>⏱️</span>
+                            <span>Reset Sound Hours</span>
+                        </button>
                     </div>
-                    <label class="ios-switch">
-                        <input type="checkbox" id="toggleNotchOnAllSetting" checked>
-                        <span class="ios-slider"></span>
-                    </label>
                 </div>
+            </details>
 
-                <div class="settings-row-divider"></div>
-
-                <!-- Acoustic CR Reset Tones with Nature Atmospheres Option (Default OFF) -->
-                <div class="settings-row-toggle">
-                    <div style="flex: 1; padding-right: 12px;">
-                        <strong class="settings-item-title">CR Therapy Tones with Nature</strong>
-                        <p class="settings-item-sub">Blend coordinated reset tones with Forest Air, Rain, and Surf when your sound profile is matched (Off by default for pure natural recordings).</p>
-                    </div>
-                    <label class="ios-switch">
-                        <input type="checkbox" id="toggleAtmoCRSetting">
-                        <span class="ios-slider"></span>
-                    </label>
-                </div>
-
-                <div class="settings-row-divider"></div>
-
-                <!-- Intelligent Spectral Notch Infill Option -->
-                <div class="settings-row-toggle">
-                    <div style="flex: 1; padding-right: 12px;">
-                        <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
-                            <strong class="settings-item-title">Intelligent Notch Infill</strong>
-                            <span class="settings-group-badge" style="color: var(--accent-cyan, #00f0ff); background: rgba(0, 240, 255, 0.12); border-color: rgba(0, 240, 255, 0.25); font-size: 8.5px; padding: 2px 6px;">CLINICAL</span>
+            <!-- Box 2: Audio & Acoustic Controls (Collapsed by default) -->
+            <details class="clinical-advanced-drawer" style="margin-bottom: 10px;">
+                <summary>
+                    <span style="display: flex; align-items: center; gap: 8px;">
+                        <span>🎛️</span>
+                        <span>Audio &amp; Therapy Controls</span>
+                    </span>
+                </summary>
+                <div class="advanced-drawer-body">
+                    <!-- Notch on All Sounds Option (Default ON) -->
+                    <div class="settings-row-toggle">
+                        <div style="flex: 1; padding-right: 12px;">
+                            <strong class="settings-item-title">Notch Filter on All Sounds</strong>
+                            <p class="settings-item-sub">Automatically carve your matched tinnitus frequency out of all nature recordings and noise textures.</p>
                         </div>
-                        <p class="settings-item-sub">Energizes lateral inhibition flanks with a whisper-quiet acoustic bed when listening to real nature recordings (ocean, rain, wind). Ensures the tinnitus notch actively suppresses ringing even when nature sounds roll off at high frequencies.</p>
+                        <label class="ios-switch">
+                            <input type="checkbox" id="toggleNotchOnAllSetting" checked>
+                            <span class="ios-slider"></span>
+                        </label>
                     </div>
-                    <label class="ios-switch">
-                        <input type="checkbox" id="toggleIntelligentInfillSetting">
-                        <span class="ios-slider"></span>
-                    </label>
-                </div>
 
-                <!-- Infill Spread Bandwidth Sub-Option -->
-                <div id="infillSpreadRow" class="settings-sub-control-row" style="display: none; margin-top: 10px; padding: 10px 14px; background: rgba(0, 240, 255, 0.04); border: 1px solid rgba(0, 240, 255, 0.16); border-radius: 8px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <span style="font-size: 11.5px; font-weight: 600; color: var(--text-primary, #f1f5f9);">Infill Spread Bandwidth</span>
-                        <span id="infillSpreadLabel" class="vol-num-pill" style="font-size: 10.5px; padding: 2px 8px; color: var(--accent-cyan); background: rgba(0,240,255,0.12); border: 1px solid rgba(0,240,255,0.25); border-radius: 999px;">±¼ Octave</span>
+                    <div class="settings-row-divider"></div>
+
+                    <!-- Acoustic CR Reset Tones with Nature Atmospheres Option (Default OFF) -->
+                    <div class="settings-row-toggle">
+                        <div style="flex: 1; padding-right: 12px;">
+                            <strong class="settings-item-title">CR Therapy Tones with Nature</strong>
+                            <p class="settings-item-sub">Blend coordinated reset tones with Forest Air, Rain, and Surf when your sound profile is matched (Off by default for pure natural recordings).</p>
+                        </div>
+                        <label class="ios-switch">
+                            <input type="checkbox" id="toggleAtmoCRSetting">
+                            <span class="ios-slider"></span>
+                        </label>
                     </div>
-                    <div class="settings-pill-options" id="infillSpreadPills" style="display: flex; gap: 6px; flex-wrap: wrap;">
-                        <button type="button" class="settings-pill-btn" data-spread="0.0833">1/12 Oct</button>
-                        <button type="button" class="settings-pill-btn" data-spread="0.125">1/8 Oct</button>
-                        <button type="button" class="settings-pill-btn" data-spread="0.1667">1/6 Oct</button>
-                        <button type="button" class="settings-pill-btn active" data-spread="0.25">±¼ Octave</button>
-                        <button type="button" class="settings-pill-btn" data-spread="0.5">±½ Octave</button>
+
+                    <div class="settings-row-divider"></div>
+
+                    <!-- Intelligent Spectral Notch Infill Option -->
+                    <div class="settings-row-toggle">
+                        <div style="flex: 1; padding-right: 12px;">
+                            <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 3px;">
+                                <strong class="settings-item-title">Intelligent Notch Infill</strong>
+                                <span class="settings-group-badge" style="color: var(--accent-cyan, #00f0ff); background: rgba(0, 240, 255, 0.12); border-color: rgba(0, 240, 255, 0.25); font-size: 8.5px; padding: 2px 6px;">CLINICAL</span>
+                            </div>
+                            <p class="settings-item-sub">Energizes lateral inhibition flanks with a whisper-quiet acoustic bed when listening to real nature recordings (ocean, rain, wind). Ensures the tinnitus notch actively suppresses ringing even when nature sounds roll off at high frequencies.</p>
+                        </div>
+                        <label class="ios-switch">
+                            <input type="checkbox" id="toggleIntelligentInfillSetting">
+                            <span class="ios-slider"></span>
+                        </label>
+                    </div>
+
+                    <!-- Infill Spread Bandwidth Sub-Option -->
+                    <div id="infillSpreadRow" class="settings-sub-control-row" style="display: none; margin-top: 10px; padding: 10px 14px; background: rgba(0, 240, 255, 0.04); border: 1px solid rgba(0, 240, 255, 0.16); border-radius: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <span style="font-size: 11.5px; font-weight: 600; color: var(--text-primary, #f1f5f9);">Infill Spread Bandwidth</span>
+                            <span id="infillSpreadLabel" class="vol-num-pill" style="font-size: 10.5px; padding: 2px 8px; color: var(--accent-cyan); background: rgba(0,240,255,0.12); border: 1px solid rgba(0,240,255,0.25); border-radius: 999px;">±¼ Octave</span>
+                        </div>
+                        <div class="settings-pill-options" id="infillSpreadPills" style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            <button type="button" class="settings-pill-btn" data-spread="0.0833">1/12 Oct</button>
+                            <button type="button" class="settings-pill-btn" data-spread="0.125">1/8 Oct</button>
+                            <button type="button" class="settings-pill-btn" data-spread="0.1667">1/6 Oct</button>
+                            <button type="button" class="settings-pill-btn active" data-spread="0.25">±¼ Octave</button>
+                            <button type="button" class="settings-pill-btn" data-spread="0.5">±½ Octave</button>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </details>
 
-            <!-- 4. Night Light Atmosphere -->
-            <div class="settings-group-card">
-                <strong class="settings-item-title">Night Light Atmosphere</strong>
-                <p class="settings-item-sub">Choose screen luminance when resting in bed.</p>
-                <div class="settings-pill-options">
-                    <button type="button" class="settings-pill-btn active" data-settings-dimmer="indigo">🌙 Deep Indigo</button>
-                    <button type="button" class="settings-pill-btn" data-settings-dimmer="amber">🕯️ Warm Amber</button>
-                    <button type="button" class="settings-pill-btn" data-settings-dimmer="black">🌑 Pitch Dark (OLED)</button>
+            <!-- Box 3: Night Light Atmosphere (Collapsed by default) -->
+            <details class="clinical-advanced-drawer" style="margin-bottom: 10px;">
+                <summary>
+                    <span style="display: flex; align-items: center; gap: 8px;">
+                        <span>🌙</span>
+                        <span>Night Light Atmosphere</span>
+                    </span>
+                </summary>
+                <div class="advanced-drawer-body">
+                    <p class="settings-item-sub" style="margin-bottom: 8px;">Choose screen luminance when resting in bed.</p>
+                    <div class="settings-pill-options">
+                        <button type="button" class="settings-pill-btn active" data-settings-dimmer="indigo">🌙 Deep Indigo</button>
+                        <button type="button" class="settings-pill-btn" data-settings-dimmer="amber">🕯️ Warm Amber</button>
+                        <button type="button" class="settings-pill-btn" data-settings-dimmer="black">🌑 Pitch Dark (OLED)</button>
+                    </div>
                 </div>
-            </div>
+            </details>
 
-            <!-- 5. How It Works, Science & Safety (Consolidated into Settings) -->
-            <div class="settings-group-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                    <strong class="settings-item-title">How It Works • Science &amp; Safety</strong>
-                    <span style="font-size: 11px; color: var(--text-muted);">v2.4.0</span>
+            <!-- Box 4: Science, How It Works & Safety (Collapsed by default) -->
+            <details class="clinical-advanced-drawer" style="margin-bottom: 10px;">
+                <summary>
+                    <span style="display: flex; align-items: center; gap: 8px;">
+                        <span>📖</span>
+                        <span>How It Works, Science &amp; Safety Guide</span>
+                    </span>
+                </summary>
+                <div class="advanced-drawer-body">
+                    <p class="settings-item-sub" style="margin-bottom: 10px;">AcuTone uses acoustic habituation, tailored notch filtering to give auditory neurons a rest, and rhythmic cycles to reduce ringing awareness.</p>
+                    <div class="settings-actions-row">
+                        <button type="button" id="btnSettingsOpenAbout" class="settings-secondary-btn">📖 Open Science Guide</button>
+                        <button type="button" id="btnSettingsDisclaimers" class="settings-secondary-btn">🛡️ Safety &amp; Disclaimers</button>
+                    </div>
                 </div>
-                <p class="settings-item-sub">AcuTone uses acoustic habituation, tailored notch filtering to give auditory neurons a rest, and rhythmic cycles to reduce ringing awareness.</p>
-                <div class="settings-actions-row">
-                    <button type="button" id="btnSettingsOpenAbout" class="settings-secondary-btn">📖 How It Works &amp; Science Guide</button>
-                    <button type="button" id="btnSettingsDisclaimers" class="settings-secondary-btn">🛡️ Disclaimers &amp; Safety</button>
+            </details>
+
+            <!-- Box 5: Membership & Pro Status (Collapsed by default) -->
+            <details class="clinical-advanced-drawer" style="margin-bottom: 10px;">
+                <summary>
+                    <span style="display: flex; align-items: center; gap: 8px;">
+                        <span>⭐</span>
+                        <span>Membership &amp; Pro Access</span>
+                    </span>
+                </summary>
+                <div class="advanced-drawer-body">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <span class="pro-crown-badge">⭐ MEMBERSHIP STATUS</span>
+                        <span class="settings-tier-badge" id="settingsTierStatusBadge">Pro Active</span>
+                    </div>
+                    <strong class="settings-item-title" id="settingsMembershipTierTitle">AcuTone Pro™ Full Access</strong>
+                    <p class="settings-item-sub" id="settingsMembershipTierDesc">Personalized sound carving, rhythmic cycles, focus waves &amp; infinite soundscapes.</p>
+                    <div class="settings-actions-row" style="margin-top: 10px;">
+                        <button type="button" id="btnSettingsUpgrade" class="settings-primary-btn">⭐ Manage Membership / Upgrade</button>
+                        <button type="button" id="btnSettingsRestore" class="settings-secondary-btn">Restore Purchases</button>
+                    </div>
                 </div>
-            </div>
+            </details>
+        </div>
         </div>
     </div>
 </div>

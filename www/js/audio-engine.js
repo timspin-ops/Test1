@@ -225,7 +225,7 @@ class TinnitusAudioEngine {
         this.analyser.fftSize = 8192;
         this.analyser.minDecibels = -90;
         this.analyser.maxDecibels = -10;
-        this.analyser.smoothingTimeConstant = 0.35;
+        this.analyser.smoothingTimeConstant = 0.68;
 
         // Multi-Band Headphone & Hearing Boundary Compensation Equalizer (2 kHz, 4 kHz, 8 kHz, 12 kHz)
         this.eq2k = this.ctx.createBiquadFilter();
@@ -267,10 +267,10 @@ class TinnitusAudioEngine {
         this.analyserR.fftSize = 8192;
         this.analyserL.minDecibels = -90;
         this.analyserL.maxDecibels = -10;
-        this.analyserL.smoothingTimeConstant = 0.35;
+        this.analyserL.smoothingTimeConstant = 0.68;
         this.analyserR.minDecibels = -90;
         this.analyserR.maxDecibels = -10;
-        this.analyserR.smoothingTimeConstant = 0.35;
+        this.analyserR.smoothingTimeConstant = 0.68;
         this.compressor.connect(this.channelSplitter);
         this.channelSplitter.connect(this.analyserL, 0);
         this.channelSplitter.connect(this.analyserR, 1);
