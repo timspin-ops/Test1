@@ -1757,8 +1757,8 @@ function drawSpectrumAnalyzer() {
 
         const normalizeSpectrumLevel = (rawLevel, freq, nq) => {
             if (rawLevel <= 2 || freq >= nq) return 0;
-            // 1. Acoustic low-end compensation: sub-bass rumble (< 500 Hz, e.g. rolling thunder, ocean surge)
-            const lowScale = freq < 500 ? (0.65 + 0.35 * (freq / 500)) : 1.0;
+            // 1. Acoustic low-end compensation: sub-bass rumble (< 300 Hz) roll-off to avoid DC drift
+            const lowScale = freq < 300 ? (0.75 + 0.25 * (freq / 300)) : 1.0;
 
             // 2. Pure matched tone protection: ensure Tone 1, Tone 2, Tone 3 retain full crisp golden amber authority
             const activeTargets = (typeof targetFrequencies !== 'undefined' && targetFrequencies)
@@ -1767,34 +1767,26 @@ function drawSpectrumAnalyzer() {
             const isNearTone = activeTargets.some(f => Math.abs(freq - f) / f < 0.022);
 
             // 3. Synthetic broadband noise (pink, white, blue, violet, green, brown) has constant energy across all bins;
-            // damping prevents the visualizer from blowing out into a blinding solid yellow wall, keeping it in the calm oceanic teal/cyan zone (0.22 - 0.45)
+            // slight calibration keeps it from washing out, while all authentic recordings & music retain 100% natural dynamic range
             const activeType = (audio && audio.activeNoiseType) || document.getElementById('noiseType')?.value || '';
             const isSynthetic = ['white', 'pink', 'blue', 'violet', 'brown', 'green'].includes(activeType);
 
             let noiseScale = 1.0;
             if (isSynthetic && !isNearTone) {
                 if (activeType === 'blue' || activeType === 'violet') {
-                    noiseScale = 0.52;
-                } else if (activeType === 'white') {
-                    noiseScale = 0.55;
-                } else if (activeType === 'pink' || activeType === 'green') {
-                    noiseScale = 0.62;
-                } else {
                     noiseScale = 0.65;
+                } else if (activeType === 'white') {
+                    noiseScale = 0.68;
+                } else {
+                    noiseScale = 0.74;
                 }
             }
 
-            // High-frequency acoustic balance: roll off naturally above 3.5 kHz so the background
-            // stays calm and deep obsidian black, while preserving pure therapy tones (Tone 1, CR pulses)
-            let tilt = 1.0;
-            if (!isNearTone && freq > 3500) {
-                tilt = 1.0 / (1.0 + Math.pow((freq - 3500) / 4500, 1.6));
-            }
-
-            const scaled = rawLevel * lowScale * tilt * noiseScale;
+            // Natural high-frequency clarity: preserve true harmonic partials and overtones across the full spectrum
+            const scaled = rawLevel * lowScale * noiseScale;
             const x = Math.min(1.0, scaled / 255);
-            // Perceptual dynamic range gamma curve: keeps natural soundscapes nuanced and prevents saturation
-            const norm = Math.pow(x, 0.88);
+            // Perceptual dynamic range gamma curve: high contrast so quiet wisps glow while loud peaks burn bright
+            const norm = Math.pow(x, 1.05);
             return Math.max(0, Math.min(1, norm));
         };
 
@@ -2047,38 +2039,38 @@ function drawSpectrumAnalyzer() {
                 const normalizedLevel = normalizeSpectrumLevel(level, frequency, nyquist);
                 const intensity = normalizedLevel;
 
-                // Balanced scientific spectrogram heatmap palette:
-                // 0.00-0.07: Deep obsidian black (#02060d) -> Carved notch void / silence
-                // 0.07-0.34: Oceanic deep teal -> Natural soundscapes (rain, surf, forest breeze)
-                // 0.34-0.62: Electric cyan -> Active acoustic presence & soundscape waves
-                // 0.62-0.82: Emerald green -> Strong natural swells & harmonics
-                // 0.82-1.00: Warm golden amber -> Peak therapy tones (Tone 1, CR pulses)
+                // Audacity High-Contrast Plasma Spectrogram Colormap:
+                // 0.00-0.06: Obsidian Black (#02040a) -> Notch void / complete silence
+                // 0.06-0.26: Deep Midnight Violet & Indigo (#160634 to #440c70) -> Background noise floor
+                // 0.26-0.52: Radiant Magenta & Crimson (#9c1882 to #e0284c) -> Ambient body & wisps
+                // 0.52-0.76: Bright Flame Orange & Amber (#f67216 to #fbb824) -> Harmonic partials & strings
+                // 0.76-1.00: White-Hot Yellow & Pure White (#fef28c to #ffffff) -> Resonant peaks & therapy tones
                 let red, green, blue;
-                if (intensity < 0.07) {
-                    const mix = intensity / 0.07;
-                    red = Math.round(2 + mix * 4);
-                    green = Math.round(6 + mix * 14);
-                    blue = Math.round(13 + mix * 25);
-                } else if (intensity < 0.34) {
-                    const mix = (intensity - 0.07) / 0.27;
-                    red = Math.round(6 * (1 - mix));
-                    green = Math.round(20 + mix * 105);
-                    blue = Math.round(38 + mix * 115);
-                } else if (intensity < 0.62) {
-                    const mix = (intensity - 0.34) / 0.28;
-                    red = Math.round(mix * 18);
-                    green = Math.round(125 + mix * 115);
-                    blue = Math.round(153 + mix * 102);
-                } else if (intensity < 0.82) {
-                    const mix = (intensity - 0.62) / 0.20;
-                    red = Math.round(18 + mix * 180);
-                    green = Math.round(240 - mix * 50);
-                    blue = Math.round(255 * (1 - mix * 0.9));
+                if (intensity < 0.06) {
+                    const mix = intensity / 0.06;
+                    red = Math.round(2 + mix * 20);
+                    green = Math.round(4 + mix * 2);
+                    blue = Math.round(10 + mix * 42);
+                } else if (intensity < 0.26) {
+                    const mix = (intensity - 0.06) / 0.20;
+                    red = Math.round(22 + mix * 134);
+                    green = Math.round(6 + mix * 18);
+                    blue = Math.round(52 + mix * 78);
+                } else if (intensity < 0.52) {
+                    const mix = (intensity - 0.26) / 0.26;
+                    red = Math.round(156 + mix * 68);
+                    green = Math.round(24 + mix * 16);
+                    blue = Math.round(130 - mix * 90);
+                } else if (intensity < 0.76) {
+                    const mix = (intensity - 0.52) / 0.24;
+                    red = Math.round(224 + mix * 27);
+                    green = Math.round(40 + mix * 148);
+                    blue = Math.round(40 - mix * 16);
                 } else {
-                    const mix = (intensity - 0.82) / 0.18;
-                    red = Math.round(198 + mix * 52);
-                    green = Math.round(190 - mix * 30);
-                    blue = Math.round(25 * (1 - mix));
+                    const mix = (intensity - 0.76) / 0.24;
+                    red = Math.round(251 + mix * 4);
+                    green = Math.round(188 + mix * 67);
+                    blue = Math.round(24 + mix * 231);
                 }
 
                 const offset = x * 4;
@@ -6083,6 +6075,7 @@ function updateTopStatusChips() {
                 'blue': 'Blue Noise',
                 'violet': 'Violet Noise',
                 'custom-file': 'Loaded Audio',
+                'media-kailash-path': 'The Kailash Path (Chris Rose - BinaryAudio)',
                 'media-relaxing-rain': 'Rainfall',
                 'media-rain-thunder': 'Rain & Thunder',
                 'media-windstorm': 'Windstorm',
@@ -7648,7 +7641,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     // Allow natural sanctuary soundscapes & default favorites to play immediately without gating
     const isRelaxationPreset = [
-        'babbling-brook', 'wind-whiteout', 'thunder-serenity', 'sleep',
+        'kailash-path', 'babbling-brook', 'wind-whiteout', 'thunder-serenity', 'sleep',
         'oceanic-breath', 'forest-twilight', 'night-relief', 'masking', 'total-reset'
     ].includes(presetKey);
 
@@ -7705,14 +7698,16 @@ function applyInstantTherapyPreset(presetKey) {
 
     let journeyName = '';
 
-        if (presetKey === 'kailash-path') {
+    if (presetKey === 'kailash-path') {
         journeyName = 'The Kailash Path';
         if (noiseTypeEl) noiseTypeEl.value = 'media-kailash-path';
         if (noiseVolEl) noiseVolEl.value = '0.50';
-        if (reverbSlider) reverbSlider.value = '0.15';
-        if (swellCheck) swellCheck.checked = false;
+        if (reverbSlider) reverbSlider.value = '0.18';
+        if (swellCheck) swellCheck.checked = true; // Ocean Swell / Breath pacing!
         if (duskCheck) duskCheck.checked = false;
-        if (orbitCheck) orbitCheck.checked = false;
+        if (orbitCheck) orbitCheck.checked = true; // 8D Spatial drift / orbit!
+        if (notchCheck) notchCheck.checked = true; // STD Notch (1/6 octave)
+        if (notchWidthEl) notchWidthEl.value = '0.1667';
 
         if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
         if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
@@ -10050,7 +10045,7 @@ function initOctaveConfusionCheck() {
 // Quick Favorites (1-Tap Dashboard Launcher & Star Toggle on Cards)
 // =========================================================================
 const JOURNEY_METADATA_MAP = {
-    'kailash-path': { title: 'The Kailash Path', sub: 'Drawn out notes & spacey wisps · Tibetan mountain ambient journey' },
+    'kailash-path': { title: 'The Kailash Path', sub: 'Mountain ambient tapestry by Chris Rose (BinaryAudio) · STD Notch + Ocean Swell + 8D Spatial' },
     'babbling-brook': { title: 'Mountain Brook', sub: 'Flowing water with gentle ambient clarity' },
     'wind-whiteout': { title: 'Calm Breeze', sub: 'Soothing mountain wind with notched air filter' },
     'thunder-serenity': { title: 'Rain & Thunder', sub: 'Steady rain with distant warm thunder' },
@@ -10071,9 +10066,10 @@ const JOURNEY_METADATA_MAP = {
 };
 
 
-// 3 Default Favorites requested by user: Babbling Brook, Windstorm, Rain with Thunderstorm
+// Curated Default Favorites: The Kailash Path, Babbling Brook, Windstorm, Rain & Thunder
 function getDefaultFavoritesList() {
     return [
+        'kailash-path',       // The Kailash Path (Mountain Ambient Sanctuary)
         'babbling-brook',     // Babbling Brook Stream
         'wind-whiteout',      // Windstorm Ambience
         'thunder-serenity'    // Rain with Thunderstorm
@@ -10082,13 +10078,16 @@ function getDefaultFavoritesList() {
 
 function getQuickFavorites() {
     try {
-        const raw = localStorage.getItem('tinie_quick_favs');
+        const raw = localStorage.getItem('acutone_quick_favs') || localStorage.getItem('tinie_quick_favs');
         if (raw !== null) {
             let parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) {
-                if (!localStorage.getItem('tinie_favs_v5_clean_defaults')) {
-                    localStorage.setItem('tinie_favs_v5_clean_defaults', 'true');
-                    parsed = getDefaultFavoritesList();
+                if (!localStorage.getItem('acutone_favs_kailash_v1')) {
+                    localStorage.setItem('acutone_favs_kailash_v1', 'true');
+                    if (!parsed.includes('kailash-path')) {
+                        parsed.unshift('kailash-path');
+                    }
+                    localStorage.setItem('acutone_quick_favs', JSON.stringify(parsed));
                     localStorage.setItem('tinie_quick_favs', JSON.stringify(parsed));
                 }
                 return parsed.slice(0, 6);
@@ -10097,8 +10096,9 @@ function getQuickFavorites() {
     } catch {}
     try {
         const def = getDefaultFavoritesList();
+        localStorage.setItem('acutone_quick_favs', JSON.stringify(def));
         localStorage.setItem('tinie_quick_favs', JSON.stringify(def));
-        localStorage.setItem('tinie_favs_v5_clean_defaults', 'true');
+        localStorage.setItem('acutone_favs_kailash_v1', 'true');
         return def;
     } catch (_) {
         return getDefaultFavoritesList();

@@ -1,7 +1,7 @@
 // Perceptual Loudness Normalization Factors:
 // Ensures all authentic recordings start with consistent perceived loudness across environments
 const SOUNDSCAPE_GAIN_FACTORS = {
-    "media-kailash-path": 1.15,        // The Kailash Path ambient mountain tapestry
+    "media-kailash-path": 1.15,        // The Kailash Path by Chris Rose (BinaryAudio)
     "media-rain-thunder": 2.25,        // Rain bed boosted so gentle rain matches other tracks
     "media-ocean-shoreline": 1.95,     // Real Gentle Coastline Wash boosted for clear presence
     "media-windstorm": 1.70,           // Windstorm atmospheric bed boost
@@ -223,6 +223,9 @@ class TinnitusAudioEngine {
         
         this.analyser = this.ctx.createAnalyser();
         this.analyser.fftSize = 8192;
+        this.analyser.minDecibels = -70;
+        this.analyser.maxDecibels = -12;
+        this.analyser.smoothingTimeConstant = 0.35;
 
         // Multi-Band Headphone & Hearing Boundary Compensation Equalizer (2 kHz, 4 kHz, 8 kHz, 12 kHz)
         this.eq2k = this.ctx.createBiquadFilter();
@@ -262,6 +265,12 @@ class TinnitusAudioEngine {
         this.analyserR = this.ctx.createAnalyser();
         this.analyserL.fftSize = 8192;
         this.analyserR.fftSize = 8192;
+        this.analyserL.minDecibels = -70;
+        this.analyserL.maxDecibels = -12;
+        this.analyserL.smoothingTimeConstant = 0.35;
+        this.analyserR.minDecibels = -70;
+        this.analyserR.maxDecibels = -12;
+        this.analyserR.smoothingTimeConstant = 0.35;
         this.compressor.connect(this.channelSplitter);
         this.channelSplitter.connect(this.analyserL, 0);
         this.channelSplitter.connect(this.analyserR, 1);
@@ -620,31 +629,64 @@ class TinnitusAudioEngine {
         this.stopSeamlessAudioLoop();
         if (!buffer || !this.ctx || !targetGainNode) return;
 
-        let dur = buffer.duration;
-        let trailingSilenceSec = 0;
+        const rawDur = buffer.duration;
+        let leadInSec = 0;
+        let audibleDur = rawDur;
 
-        // Auto-detect trailing silence in the PCM audio buffer (e.g. tracks that end in silence)
+        // Auto-detect lead-in silence and trailing silence/isolated blips in the PCM audio buffer
         try {
             const channelData = buffer.getChannelData(0);
             const sampleRate = buffer.sampleRate;
-            let lastAudibleSample = channelData.length - 1;
-            const silenceThreshold = 0.004; // ~ -48 dB silence gate
-            while (lastAudibleSample > 0 && Math.abs(channelData[lastAudibleSample]) < silenceThreshold) {
-                lastAudibleSample--;
+            const totalSamples = channelData.length;
+            const windowSize = Math.max(512, Math.floor(sampleRate * 0.05)); // 50ms window
+            const silenceRms = 0.005; // ~ -46 dB silence threshold
+
+            // 1. Detect lead-in silence (scan forward up to first 12 seconds)
+            const maxLeadScan = Math.min(totalSamples, Math.floor(sampleRate * 12.0));
+            for (let i = 0; i < maxLeadScan; i += windowSize) {
+                let sumSq = 0;
+                const end = Math.min(totalSamples, i + windowSize);
+                for (let j = i; j < end; j++) sumSq += channelData[j] * channelData[j];
+                const rms = Math.sqrt(sumSq / (end - i));
+                if (rms >= silenceRms) {
+                    leadInSec = Math.max(0, (i / sampleRate) - 0.05); // leave 50ms breath
+                    break;
+                }
             }
-            const audibleDuration = (lastAudibleSample + 1) / sampleRate;
-            if (audibleDuration < dur - 1.0) {
-                trailingSilenceSec = dur - audibleDuration;
-                dur = Math.max(6.0, audibleDuration);
+
+            // 2. Detect trailing silence and ignore isolated tail blips (scan backward from end)
+            // Look for sustained musical energy: at least 3 consecutive 100ms windows >= silenceRms
+            const step100ms = Math.floor(sampleRate * 0.10);
+            let consecutiveAudible = 0;
+            let lastAudibleSample = totalSamples - 1;
+
+            for (let i = totalSamples - step100ms; i >= 0; i -= step100ms) {
+                let sumSq = 0;
+                for (let j = i; j < i + step100ms; j++) sumSq += channelData[j] * channelData[j];
+                const rms = Math.sqrt(sumSq / step100ms);
+                if (rms >= silenceRms) {
+                    consecutiveAudible++;
+                    if (consecutiveAudible >= 3) {
+                        lastAudibleSample = i + (step100ms * 3);
+                        break;
+                    }
+                } else {
+                    consecutiveAudible = 0;
+                }
+            }
+
+            const calcAudible = (lastAudibleSample + 1) / sampleRate;
+            if (calcAudible < rawDur - 0.5) {
+                audibleDur = Math.max(leadInSec + 8.0, calcAudible);
             }
         } catch (_) {}
 
-        // For longer ambient / music soundscapes (like The Kailash Path), use a generous equal-power crossfade (8-10s)
-        const isLongTrack = dur >= 60;
+        const activePlayDuration = Math.max(4.0, audibleDur - leadInSec);
+        const isLongTrack = activePlayDuration >= 60;
         const xfade = isLongTrack
-            ? Math.max(6.0, Math.min(10.0, dur * 0.05))
-            : Math.max(2.5, Math.min(6.0, dur * 0.10));
-        const activeSegment = Math.max(1.0, dur - xfade);
+            ? Math.max(8.0, Math.min(12.0, activePlayDuration * 0.05))
+            : Math.max(2.5, Math.min(6.0, activePlayDuration * 0.10));
+        const activeSegment = Math.max(1.0, activePlayDuration - xfade);
 
         // Precompute equal-power curves (sum of squares = sin^2 + cos^2 = 1.0, 0 dB volume dip!)
         const CURVE_POINTS = 256;
@@ -682,6 +724,8 @@ class TinnitusAudioEngine {
             busNode: busNode,
             targetGain: targetGainNode,
             xfade: xfade,
+            leadInSec: leadInSec,
+            activePlayDuration: activePlayDuration,
             activeSegment: activeSegment,
             fadeInCurve: fadeInCurve,
             fadeOutCurve: fadeOutCurve,
@@ -691,7 +735,7 @@ class TinnitusAudioEngine {
         };
 
         // If buffer is very short (< 6 seconds), fallback to hardware loop
-        if (dur <= xfade * 1.5) {
+        if (activePlayDuration <= xfade * 1.5) {
             const src = ctx.createBufferSource();
             src.buffer = buffer;
             src.loop = true;
@@ -724,9 +768,10 @@ class TinnitusAudioEngine {
             const voiceSrc = ctx.createBufferSource();
             voiceSrc.buffer = buffer;
             voiceSrc.connect(voiceGain);
-            voiceSrc.start(startTime);
+            // Start playback from leadInSec to skip dead air at the beginning
+            voiceSrc.start(startTime, leadInSec);
 
-            const voiceStop = startTime + dur + 0.2;
+            const voiceStop = startTime + activePlayDuration + 0.5;
             const voiceObj = {
                 src: voiceSrc,
                 gain: voiceGain,
@@ -752,13 +797,13 @@ class TinnitusAudioEngine {
         // Start Voice 1 immediately
         spawnVoice(now, true);
 
-        // Lookahead Loop Scheduler: runs every 500ms and schedules upcoming voices up to 8s in advance.
-        // Sample-accurate in hardware with zero timing jitter, zero drift, and zero dropouts!
+        // Lookahead Loop Scheduler: runs every 500ms and schedules upcoming voices up to 25s in advance.
+        // Pre-scheduling 25 seconds in Web Audio hardware makes looping 100% immune to iOS/WebKit timer throttling!
         const checkSchedule = () => {
             if (!this.seamlessLoopState || !this.seamlessLoopState.active) return;
 
             const curTime = ctx.currentTime;
-            const lookahead = curTime + 8.0;
+            const lookahead = curTime + 25.0;
 
             while (this.seamlessLoopState.nextStartTime <= lookahead) {
                 spawnVoice(this.seamlessLoopState.nextStartTime, false);
@@ -958,22 +1003,29 @@ class TinnitusAudioEngine {
 
         let activeDeck = 'A';
         deckA.src = fileUrl;
-        deckA.loop = false; // Never use native browser loop gap!
+        deckA.preload = 'auto';
+        deckA.loop = true; // Safety net: never drop dead into silence!
         deckA.volume = calibratedVol;
 
-        const xfadeSec = 4.0;
+        // Preload deck B immediately so crossfades never stall waiting on network/disk
+        deckB.src = fileUrl;
+        deckB.preload = 'auto';
+        deckB.loop = true;
+        deckB.volume = 0.0001;
+        try { deckB.load(); } catch (_) {}
+
+        const xfadeSec = 8.0;
         let isCrossfading = false;
 
         const onTimeUpdate = (curDeck, nextDeck, nextKey) => {
             if (!this.standaloneLoopActive) return;
             const dur = curDeck.duration;
             const curTime = curDeck.currentTime;
-            if (!Number.isFinite(dur) || dur <= xfadeSec) return;
+            if (!Number.isFinite(dur) || dur <= xfadeSec + 2.0) return;
             const remaining = dur - curTime;
 
-            if (remaining <= xfadeSec && !isCrossfading && remaining > 0.1) {
+            if (remaining <= xfadeSec + 1.0 && !isCrossfading && remaining > 0.2) {
                 isCrossfading = true;
-                nextDeck.src = fileUrl;
                 nextDeck.currentTime = 0;
                 nextDeck.volume = 0.0001;
 
@@ -1009,6 +1061,8 @@ class TinnitusAudioEngine {
                     }).catch(() => {
                         isCrossfading = false;
                     });
+                } else {
+                    isCrossfading = false;
                 }
             }
         };
