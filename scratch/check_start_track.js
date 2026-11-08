@@ -1,5 +1,5 @@
 const fs = require('fs');
-const js = fs.readFileSync('js/app.js', 'utf8');
+const appJs = fs.readFileSync('js/app.js', 'utf8');
 
-const p = js.indexOf('function startActiveHearthTrack');
-console.log(js.slice(p, p + 1400));
+const sIdx = appJs.indexOf('function startActiveHearthTrack(');
+console.log(appJs.slice(sIdx + 1500, sIdx + 4500));

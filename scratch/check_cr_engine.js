@@ -1,6 +1,5 @@
 const fs = require('fs');
-const lines = fs.readFileSync('js/audio-engine.js', 'utf8').split('\n');
+const engineJs = fs.readFileSync('js/audio-engine.js', 'utf8');
 
-for (let i = 2775; i < 2835; i++) {
-  console.log(`${i+1}: ${lines[i]}`);
-}
+const sIdx = engineJs.indexOf('startCRTherapy(');
+console.log(engineJs.slice(sIdx - 50, sIdx + 600));

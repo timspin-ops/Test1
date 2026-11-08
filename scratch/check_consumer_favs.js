@@ -1,5 +1,5 @@
 const fs = require('fs');
-const src = fs.readFileSync('js/app.js', 'utf8');
+const appJs = fs.readFileSync('js/app.js', 'utf8');
 
-const idx = src.indexOf('function renderConsumerFavorites');
-console.log(src.slice(idx, idx + 2000));
+const sIdx = appJs.indexOf('function renderConsumerFavorites(');
+console.log(appJs.slice(sIdx, sIdx + 1500));

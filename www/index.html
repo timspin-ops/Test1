@@ -14,7 +14,7 @@
     <div class="analyzer-top-bar">
         <div class="analyzer-status-chips">
             <span id="analyzerTargetBadge" class="analyzer-badge" style="display: none;"></span>
-            <span id="rangeLabel" class="analyzer-range-label">TARGETS: MATCH ONLY</span>
+            <span id="rangeLabel" class="analyzer-range-label">MATCH ONLY</span>
             <span id="statusChipNoise" class="analyzer-badge status-chip-live" hidden>🌊 Noise: Off</span>
             <span id="statusChipBinaural" class="analyzer-badge status-chip-live" hidden>🎧 Beat: Off</span>
             <span id="statusChipGamma" class="analyzer-badge status-chip-live" hidden>⚡ Gamma: Off</span>
@@ -276,7 +276,7 @@
             <h1 class="consumer-logo">Sleep Better</h1>
             <span class="consumer-tagline">Restful Nights</span>
         </div>
-        <button type="button" class="btn-return-sanctuary consumer-return-btn" data-back-to="viewReliefNow" aria-label="Return to Relief">← Relief</button>
+        <button type="button" class="btn-return-sanctuary consumer-return-btn" data-back-to="viewReliefNow" aria-label="Return to Home">← Home</button>
     </div>
 
     <!-- Sleep Hearth Button -->
@@ -365,9 +365,14 @@
      ========================================================================= -->
 <div class="app-view" id="viewLibrary" style="display: none;">
     <div class="library-header-bar">
-        <div class="library-header-left">
-            <h1 class="library-title">Library</h1>
-            <span class="library-subtitle">Curated Journeys &amp; Custom Mixes</span>
+        <div class="library-header-left" style="display: flex; align-items: center; gap: 10px;">
+            <button type="button" class="btn-library-back-home" id="btnLibraryBackToHome" data-back-to="viewReliefNow" aria-label="Back to Home" title="Return to Home Screen">
+                <span>← Home</span>
+            </button>
+            <div>
+                <h1 class="library-title">Library</h1>
+                <span class="library-subtitle">Curated Journeys &amp; Custom Mixes</span>
+            </div>
         </div>
         <div class="library-header-actions">
             <button type="button" class="btn-library-edit-toggle" id="btnLibraryToggleEdit" title="Edit Custom Mixes">
@@ -415,7 +420,7 @@
             <h1 class="consumer-logo">Find My Sound</h1>
             <span class="consumer-tagline">Personal Tuning</span>
         </div>
-        <button type="button" class="btn-return-sanctuary consumer-return-btn" data-back-to="viewReliefNow" aria-label="Return to Relief">← Relief</button>
+        <button type="button" class="btn-return-sanctuary consumer-return-btn" data-back-to="viewReliefNow" aria-label="Return to Home">← Home</button>
     </div>
 
     <!-- Simple Segmented Toggle (Like Studio / Audio Lab switcher) -->
@@ -473,8 +478,8 @@
 <div class="app-view" id="viewMyProgress">
     <div class="consumer-header-bar">
         <div class="consumer-brand-group">
-            <button type="button" class="btn-return-sanctuary consumer-header-back-btn" data-back-to="viewReliefNow" aria-label="Back to Relief">
-                <span>← Relief</span>
+            <button type="button" class="btn-return-sanctuary consumer-header-back-btn" data-back-to="viewReliefNow" aria-label="Back to Home">
+                <span>← Home</span>
             </button>
             <h1 class="consumer-logo">My Progress</h1>
             <span class="consumer-tagline">Peace • Sleep • Habituation</span>
@@ -1060,7 +1065,7 @@
                     <span>🎯 Audio Lab</span>
                 </button>
             </div>
-            <button type="button" class="btn-return-sanctuary compact-return-btn" aria-label="Return to Relief">← Relief</button>
+            <button type="button" class="btn-return-sanctuary compact-return-btn" aria-label="Return to Home">← Home</button>
         </div>
 
         <div class="view-header-bar">
@@ -1449,8 +1454,8 @@
 
         <!-- Compact Suite Header Strip: Directly Underneath Spectrum Analyzer -->
         <div class="suite-compact-header-strip">
-            <button type="button" class="compact-return-btn btn-suite-back-home" id="btnStudioBackToRelief" data-nav="viewReliefNow" title="Return to Relief (Home Screen)">
-                <span>&larr; Relief</span>
+            <button type="button" class="compact-return-btn btn-suite-back-home" id="btnStudioBackToRelief" data-nav="viewReliefNow" title="Return to Home Screen">
+                <span>&larr; Home</span>
             </button>
             <div class="lab-nav-segmented-toggle" role="tablist" aria-label="Lab Workspace Switcher">
                 <button type="button" class="lab-seg-btn active" data-nav="viewTherapySuite" role="tab" aria-selected="true">
@@ -3867,10 +3872,11 @@
     <button type="button" class="tab-bar-item active" id="btnTabReliefNow" role="tab" aria-selected="true" data-tab-target="viewReliefNow">
         <span class="tab-bar-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                <polyline points="9 22 9 12 15 12 15 22"/>
             </svg>
         </span>
-        <span class="tab-bar-label">Relief</span>
+        <span class="tab-bar-label">Home</span>
     </button>
     <button type="button" class="tab-bar-item" id="btnTabLibrary" role="tab" aria-selected="false" data-tab-target="viewLibrary">
         <span class="tab-bar-icon">
@@ -4733,7 +4739,7 @@
     <div class="wizard-modal-card manage-mixes-card" role="dialog" aria-modal="true" aria-labelledby="manageMixesTitle">
         <div class="wizard-header">
             <div class="wizard-title-group">
-                <span class="wizard-badge">Relief Bar</span>
+                <span class="wizard-badge">Home Favorites Bar</span>
                 <h2 id="manageMixesTitle" class="wizard-title">Manage Favorites &amp; Mixes</h2>
                 <p class="wizard-subtitle">Choose which journeys appear on your Home Screen bar.</p>
             </div>

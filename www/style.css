@@ -124,20 +124,27 @@ body.visualizer-hidden.in-pitch-match .container {
 }
 
 .analyzer-top-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex: none;
-    height: 26px;
-    margin-bottom: 4px;
-    gap: 8px;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    flex: none !important;
+    min-height: 28px !important;
+    height: 28px !important;
+    margin-bottom: 4px !important;
+    gap: 8px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
 }
 
 .analyzer-status-chips {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    overflow: hidden;
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
 }
 
 .analyzer-badge {
@@ -149,13 +156,22 @@ body.visualizer-hidden.in-pitch-match .container {
     font-size: 11px;
     padding: 2px 8px;
     border-radius: var(--radius-pill);
-    letter-spacing: 0.5px;
-    white-space: nowrap;
+    letter-spacing: 0.4px;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 240px;
+    flex-shrink: 1;
 }
 
 .analyzer-range-label {
     color: #64748b;
-    font-size: 11px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
     font-weight: 600;
     letter-spacing: 0.5px;
     text-transform: uppercase;
@@ -168,15 +184,16 @@ body.visualizer-hidden.in-pitch-match .container {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
-    font-size: 11px;
-    padding: 4px 10px;
+    font-size: 10.5px;
+    padding: 3px 8px;
     border-radius: var(--radius-sm);
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     cursor: pointer;
     transition: all 0.2s ease;
-    white-space: nowrap;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
 }
 
 .analyzer-action-btn:hover {
@@ -9644,10 +9661,11 @@ body:not(.is-pro-unlocked) details.clinical-advanced-drawer.pro-only summary::af
    ========================================================================== */
 
 .analyzer-top-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    flex-wrap: nowrap !important;
+    flex-shrink: 0 !important;
 }
 
 .viz-mode-pill-group {
@@ -17672,6 +17690,35 @@ body.visualizer-hidden.in-pitch-match .container {
     margin-top: 3px;
 }
 
+.btn-library-back-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    color: #e2e8f0;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+}
+.btn-library-back-home:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(0, 240, 255, 0.35);
+    color: #ffffff;
+}
+.btn-library-back-home:active {
+    transform: scale(0.96);
+    background: rgba(0, 240, 255, 0.18);
+    border-color: rgba(0, 240, 255, 0.5);
+    color: #00f0ff;
+}
+
 .library-header-actions {
     display: flex;
     align-items: center;
@@ -17848,19 +17895,32 @@ body.visualizer-hidden.in-pitch-match .container {
 .btn-lib-star {
     background: transparent;
     border: none;
-    font-size: 18px;
-    color: rgba(255, 255, 255, 0.25);
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.3);
     cursor: pointer;
     padding: 6px;
+    min-width: 38px;
+    min-height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     line-height: 1;
     transition: color 0.15s ease, transform 0.15s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    position: relative;
+    z-index: 3;
+}
+.btn-lib-star:hover {
+    color: #f59e0b;
+    transform: scale(1.1);
 }
 .btn-lib-star.is-fav {
     color: #f59e0b;
-    text-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
+    text-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
 }
 .btn-lib-star:active {
-    transform: scale(1.2);
+    transform: scale(1.25);
 }
 
 .btn-lib-delete-mix {
@@ -18241,4 +18301,23 @@ body.visualizer-hidden.in-pitch-match .container {
 .sound-advanced-grid select {
     width: 100% !important;
     margin-top: 2px !important;
+}
+
+/* Responsive Single-Row Top Bar for Visualizer (Never wrap onto canvas) */
+@media (max-width: 680px) {
+    .analyzer-status-chips .analyzer-badge {
+        max-width: 140px !important;
+        font-size: 10px !important;
+        padding: 2px 5px !important;
+    }
+    .analyzer-range-label {
+        display: none !important;
+    }
+    #fullscreenBtn span {
+        display: none !important;
+    }
+    .analyzer-action-btn {
+        padding: 3px 6px !important;
+        gap: 2px !important;
+    }
 }
