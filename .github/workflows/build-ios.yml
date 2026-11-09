@@ -77,7 +77,7 @@ jobs:
       # (Runs when deploy_to_testflight is true and secrets are set)
       # -----------------------------------------------------------
       - name: Deploy to TestFlight via Fastlane
-        if: ${{ inputs.deploy_to_testflight == true }}
+        if: ${{ github.event_name == 'push' || inputs.deploy_to_testflight == true }}
         env:
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
@@ -89,10 +89,10 @@ jobs:
           bundle exec fastlane beta || fastlane beta
 
       - name: Upload IPA Artifact
-        if: ${{ inputs.deploy_to_testflight == true }}
+        if: ${{ github.event_name == 'push' || inputs.deploy_to_testflight == true }}
         uses: actions/upload-artifact@v4
         with:
-          name: Tinie-iOS-IPA
+          name: CortexWave-iOS-IPA
           path: build/App/*.ipa
           if-no-files-found: warn
 

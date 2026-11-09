@@ -3477,11 +3477,13 @@ function renderNeuralTendrilsVisualizer(rawTimestamp, state) {
 // Cross-Platform Ready: Apple StoreKit (iOS), Google Play Billing (Android), Capacitor & Web
 // ==========================================================================
 CortexWavePro = SonoraPro = TiniePro = window.cortexwavePro = window.CortexWavePro = window.sonoraPro = window.SonoraPro = window.tiniePro = window.TiniePro = {
-    _storageKey: 'acutone_pro_unlocked',
+    _storageKey: 'cortexwave_pro_unlocked',
+    _acutoneStorageKey: 'acutone_pro_unlocked',
     _sonoraStorageKey: 'sonora_pro_unlocked',
     _legacyStorageKey: 'tinie_pro_unlocked',
-    _founderKey: 'acutone_founder_edition',
-    _firstVersionKey: 'acutone_first_installed_version',
+    _founderKey: 'cortexwave_founder_edition',
+    _acutoneFounderKey: 'acutone_founder_edition',
+    _firstVersionKey: 'cortexwave_first_installed_version',
     _v1LaunchUnlocked: true, // v1.0 App Store Launch: All Pro features unlocked & permanently grandfathered for v1.0 early adopters
     _unlocked: null,
 
@@ -3491,9 +3493,11 @@ CortexWavePro = SonoraPro = TiniePro = window.cortexwavePro = window.CortexWaveP
                 this._unlocked = true;
                 try {
                     localStorage.setItem(this._storageKey, 'true');
+                    localStorage.setItem(this._acutoneStorageKey, 'true');
                     localStorage.setItem(this._sonoraStorageKey, 'true');
                     localStorage.setItem(this._legacyStorageKey, 'true');
                     localStorage.setItem(this._founderKey, 'true');
+                    localStorage.setItem(this._acutoneFounderKey, 'true');
                     if (!localStorage.getItem(this._firstVersionKey)) {
                         localStorage.setItem(this._firstVersionKey, '1.0');
                     }
@@ -3505,9 +3509,11 @@ CortexWavePro = SonoraPro = TiniePro = window.cortexwavePro = window.CortexWaveP
         try {
             this._unlocked = (
                 localStorage.getItem(this._storageKey) === 'true' ||
+                localStorage.getItem(this._acutoneStorageKey) === 'true' ||
                 localStorage.getItem(this._sonoraStorageKey) === 'true' ||
                 localStorage.getItem(this._legacyStorageKey) === 'true' ||
-                localStorage.getItem(this._founderKey) === 'true'
+                localStorage.getItem(this._founderKey) === 'true' ||
+                localStorage.getItem(this._acutoneFounderKey) === 'true'
             );
         } catch (e) {
             this._unlocked = false;
