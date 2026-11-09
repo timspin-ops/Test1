@@ -11496,7 +11496,7 @@ function prepareStudioFromCurrentPlayback() {
         if (audio.isCRTherapyRunning || (audio.crOscs && audio.crOscs.length > 0)) {
             isCROn = true;
         }
-        if (audio.isBinauralRunning) {
+        if (audio.isBinauralRunning || audio.binauralGain || audio.binauralOscL || audio.binauralNoiseSource) {
             isBinOn = true;
         }
     }
@@ -11682,6 +11682,7 @@ function switchAppView(viewId, isBack = false) {
             visualizerDismissedOnBack = false;
         }
 
+        const prevAppViewId = currentAppViewId;
         if (isBack) {
             if (appViewHistory.length > 1 && appViewHistory[appViewHistory.length - 1] === currentAppViewId) {
                 appViewHistory.pop();
@@ -11702,8 +11703,13 @@ function switchAppView(viewId, isBack = false) {
         }
 
         if (viewId === 'viewTherapySuite') {
-            if (typeof syncStudioWithCurrentPlayback === 'function') {
+            const isReturningFromStudioSubView = ['viewNoise', 'viewCR', 'viewBinaural', 'viewCustomBinaural'].includes(prevAppViewId);
+            if (!isReturningFromStudioSubView && typeof syncStudioWithCurrentPlayback === 'function') {
                 prepareStudioFromCurrentPlayback();
+            } else {
+                if (typeof updateSuiteButtonsUI === 'function') updateSuiteButtonsUI();
+                if (typeof syncModuleVisibility === 'function') syncModuleVisibility();
+                if (typeof updateModuleOutputMeters === 'function') updateModuleOutputMeters();
             }
         }
 
@@ -14747,29 +14753,48 @@ function playRawMixLayers(f) {
     // 3. Binaural Beats Layer
     var binActive = (settings.masterBinaural !== undefined) ? !!settings.masterBinaural : ((settings.binOn !== undefined) ? !!settings.binOn : !!f.binOn);
     if (binActive && window.audio && typeof window.audio.startBinaural === 'function') {
-        var binCarrier = (settings.binauralCarrier && settings.binauralCarrier !== 'sine') ? settings.binauralCarrier : 'pink';
-        var binFund = settings.binauralPitchPreset !== undefined ? parseFloat(settings.binauralPitchPreset) : 220;
-        var binVol = Math.min(0.12, settings.binauralVolume !== undefined ? parseFloat(settings.binauralVolume) : 0.12);
-        var binProg = settings.binauralProgram || 'steady';
+        var binCarrier = settings.binauralCarrier || 'sine';
+        var binFund = settings.binauralPitchPreset !== undefined ? parseFloat(settings.binauralPitchPreset) : 432;
+        var binVol = settings.binauralVolume !== undefined ? parseFloat(settings.binauralVolume) : 0.3;
+        var binProg = settings.binauralProgram || 'calm-focus';
         var binDur = parseInt(settings.binauralDuration) || 30;
         var binCurve = settings.binauralCurveType || 'relaxed';
+        var deliveryMode = settings.binauralDeliveryMode || 'binaural';
 
-        window.audio.startBinaural(binCarrier, 'alpha', false, 0, binVol, {
+        let startBeat = 10.0;
+        let finalBeat = 2.5;
+        if (binProg === 'slow-down') { startBeat = 10.0; finalBeat = 2.5; }
+        else if (binProg === 'deep-sleep') { startBeat = 6.0; finalBeat = 1.5; }
+        else if (binProg === 'wake-up') { startBeat = 6.0; finalBeat = 18.0; }
+        else if (binProg === 'calm-focus') { startBeat = 14.0; finalBeat = 10.0; }
+        else if (binProg === 'gamma-peak') { startBeat = 10.0; finalBeat = 40.0; }
+        else if (binProg === 'steady') { startBeat = 2.5; finalBeat = 2.5; }
+
+        window.audio.startBinaural(binCarrier, binProg, binProg !== 'steady', binDur, binVol, {
             enabled: true,
             fundamental: binFund,
-            startBeat: 4,
-            endBeat: 4,
+            startBeat: startBeat,
+            endBeat: finalBeat,
             program: binProg,
             duration: binDur,
             curveType: binCurve,
-            deliveryMode: 'binaural'
+            deliveryMode: deliveryMode
         });
+        var bToggle = document.getElementById('masterBinauralToggle');
+        if (bToggle) bToggle.checked = true;
         layers.push('Spatial Beats');
     } else if (window.audio && typeof window.audio.stopBinaural === 'function') {
         window.audio.stopBinaural(80);
         var bToggle = document.getElementById('masterBinauralToggle');
         if (bToggle) bToggle.checked = false;
     }
+
+    // Keep Studio master toggles in sync with played mix layers
+    var nToggle = document.getElementById('masterNoiseToggle');
+    if (nToggle) nToggle.checked = noiseActive;
+    var cToggle = document.getElementById('masterTherapyToggle');
+    if (cToggle) cToggle.checked = crActive;
+    if (typeof updateSuiteButtonsUI === 'function') updateSuiteButtonsUI();
 
     // 4. Gamma 40Hz Layer
     if ((settings.gammaOn || f.gammaOn) && window.gamma40) {
@@ -16162,14 +16187,30 @@ function saveCustomMixToFavorites(name) {
         var noiseType = activeNoiseChip ? (activeNoiseChip.getAttribute('data-mix-noise') || 'brown') : (document.getElementById('noiseType')?.value || 'brown');
         var currentSuite = (typeof captureCurrentSuiteSettings === 'function') ? captureCurrentSuiteSettings() : null;
 
+        var modal = document.getElementById('quickMixModal');
+        var isModalVisible = modal && !modal.hasAttribute('hidden') && modal.style.display !== 'none';
+
+        var noiseOn = isModalVisible
+            ? Boolean(document.getElementById('mixToggleNoise')?.checked)
+            : (currentSuite?.masterNoise ?? Boolean(document.getElementById('masterNoiseToggle')?.checked));
+        var crOn = isModalVisible
+            ? Boolean(document.getElementById('mixToggleCR')?.checked)
+            : (currentSuite?.masterCR ?? Boolean(document.getElementById('masterTherapyToggle')?.checked));
+        var binOn = isModalVisible
+            ? Boolean(document.getElementById('mixToggleBinaural')?.checked)
+            : (currentSuite?.masterBinaural ?? Boolean(document.getElementById('masterBinauralToggle')?.checked));
+        var gammaOn = isModalVisible
+            ? Boolean(document.getElementById('mixToggleGamma')?.checked)
+            : (currentSuite?.gammaOn ?? Boolean(document.getElementById('toggleSuiteGamma')?.checked));
+
         var newFav = {
             id: 'fav_' + Date.now(),
             name: name,
             noiseType: noiseType,
-            noiseOn: !!(document.getElementById('mixToggleNoise')?.checked ?? currentSuite?.masterNoise ?? true),
-            crOn: !!(document.getElementById('mixToggleCR')?.checked ?? currentSuite?.masterCR ?? false),
-            binOn: !!(document.getElementById('mixToggleBinaural')?.checked ?? currentSuite?.masterBinaural ?? false),
-            gammaOn: !!(document.getElementById('mixToggleGamma')?.checked ?? currentSuite?.gammaOn ?? false),
+            noiseOn: noiseOn,
+            crOn: crOn,
+            binOn: binOn,
+            gammaOn: gammaOn,
             settings: currentSuite
         };
         favs.unshift(newFav);

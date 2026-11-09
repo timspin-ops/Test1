@@ -1,0 +1,10 @@
+const fs = require('fs');
+const content = fs.readFileSync('js/audio-engine.js', 'utf8');
+const lines = content.split('\n');
+console.log('Total lines:', lines.length);
+console.log('Line 3100:', lines[3099]);
+console.log('Line 3140:', lines[3139]);
+console.log('Line 3228:', lines[3227]);
+console.log('Line 3404:', lines[3403]);
+console.log('Line 3405:', lines[3404]);
+console.log('Line 3440:', lines[3439]);

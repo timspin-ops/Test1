@@ -93,7 +93,7 @@ html, body {
     -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border-cyan);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
-    padding: 6px 14px 4px 14px;
+    padding: max(env(safe-area-inset-top, 0px), 50px) 14px 4px 14px;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -12942,41 +12942,54 @@ body.oled-amber-mode {
 
 .audio-lab-inline-box {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 14px;
-    background: rgba(15, 23, 42, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 14px 16px;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(0, 240, 255, 0.18);
+    border-radius: 14px;
     margin-top: 14px;
+    text-align: left;
 }
 .audio-lab-inline-text {
-    flex: 1;
-    min-width: 0;
+    width: 100%;
 }
 .audio-lab-inline-text strong {
     display: block;
-    font-size: 12.5px;
-    color: #e2e8f0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 3px;
 }
 .audio-lab-inline-text span {
     display: block;
-    font-size: 11px;
+    font-size: 11.5px;
     color: #94a3b8;
-    margin-top: 2px;
+    line-height: 1.45;
 }
 .audio-lab-inline-btn {
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: rgba(0, 240, 255, 0.08);
+    border: 1px solid rgba(0, 240, 255, 0.25);
     color: var(--accent-cyan, #00f0ff);
-    font-size: 11.5px;
-    font-weight: 600;
-    padding: 6px 12px;
-    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 10px 16px;
+    border-radius: 10px;
     cursor: pointer;
-    flex-shrink: 0;
-    white-space: nowrap;
+    transition: all 0.2s ease;
+    text-align: center;
+    box-sizing: border-box;
+}
+.audio-lab-inline-btn:hover {
+    background: rgba(0, 240, 255, 0.18);
+    border-color: #00f0ff;
+    color: #ffffff;
 }
 
 .btn-now-playing-edit {
@@ -14685,11 +14698,11 @@ label.ios-switch,
 /* Floating Consumer Now Playing Island */
 .consumer-now-playing-island {
     position: fixed;
-    bottom: calc(58px + max(10px, env(safe-area-inset-bottom)));
+    bottom: calc(64px + max(12px, env(safe-area-inset-bottom)));
     left: 12px;
     right: 12px;
     z-index: 994;
-    background: rgba(15, 23, 42, 0.94);
+    background: rgba(15, 23, 42, 0.96);
     backdrop-filter: blur(24px);
     -webkit-backdrop-filter: blur(24px);
     border: 1px solid rgba(0, 240, 255, 0.35);
@@ -17667,11 +17680,22 @@ body.visualizer-hidden.in-pitch-match .container {
 }
 
 .library-header-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(7, 12, 22, 0.95);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    padding: max(env(safe-area-inset-top, 0px), 12px) 0 12px 0;
+    margin: 0 0 14px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 14px;
-    padding-top: 4px;
+}
+
+#viewLibrary {
+    padding-bottom: 160px !important;
 }
 
 .library-title {
@@ -18039,10 +18063,11 @@ body.visualizer-hidden.in-pitch-match .container {
     background: rgba(0, 240, 255, 0.08);
     border: 1px solid rgba(0, 240, 255, 0.3);
     color: var(--primary-cyan, #00f0ff);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    padding: 5px 10px;
-    border-radius: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    min-height: 40px;
     cursor: pointer;
     transition: all 0.2s ease;
     touch-action: manipulation;
