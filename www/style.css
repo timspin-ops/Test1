@@ -93,7 +93,7 @@ html, body {
     -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border-cyan);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
-    padding: max(env(safe-area-inset-top, 0px), 50px) 14px 4px 14px;
+    padding: calc(max(env(safe-area-inset-top, 0px), 54px) + 8px) 14px 4px 14px;
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -120,7 +120,7 @@ body.visualizer-hidden .container,
 body.visualizer-hidden.in-therapy-suite .container,
 body.visualizer-hidden.in-acoustic-studio .container,
 body.visualizer-hidden.in-pitch-match .container {
-    padding-top: 14px !important;
+    padding-top: calc(max(env(safe-area-inset-top, 0px), 54px) + 8px) !important;
 }
 
 .analyzer-top-bar {
@@ -12217,7 +12217,7 @@ body.in-acoustic-studio .master-audio-dock {
     justify-content: space-between;
     align-items: center;
     /* Push the title below the iPhone clock / battery / Dynamic Island */
-    padding: calc(env(safe-area-inset-top, 0px) + 14px) 4px 18px 4px;
+    padding: calc(max(env(safe-area-inset-top, 0px), 54px) + 8px) 4px 18px 4px;
     margin-bottom: 8px;
 }
 
@@ -16134,7 +16134,7 @@ label.ios-switch,
 }
 
 body.visualizer-hidden .container {
-    padding-top: 14px !important;
+    padding-top: calc(max(env(safe-area-inset-top, 0px), 54px) + 8px) !important;
 }
 
 /* In Create Mix / Sound Therapy Suite: Hide duplicate top master dock and place modules directly under analyzer */
@@ -17686,7 +17686,7 @@ body.visualizer-hidden.in-pitch-match .container {
     background: rgba(7, 12, 22, 0.95);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    padding: max(env(safe-area-inset-top, 0px), 12px) 0 12px 0;
+    padding: calc(max(env(safe-area-inset-top, 0px), 54px) + 8px) 0 12px 0;
     margin: 0 0 14px 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
@@ -18345,4 +18345,42 @@ body.visualizer-hidden.in-pitch-match .container {
         padding: 3px 6px !important;
         gap: 2px !important;
     }
+}
+
+
+/* Acoustic CR 3:2 Ratio Toggle Button */
+.cr-ratio-toggle-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 6px;
+    padding: 6px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    box-sizing: border-box;
+}
+
+.cr-ratio-toggle-btn.active {
+    background: rgba(0, 229, 255, 0.14) !important;
+    border-color: rgba(0, 229, 255, 0.5) !important;
+    color: var(--primary-cyan) !important;
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.18);
+}
+
+.cr-ratio-toggle-btn .ratio-indicator {
+    font-size: 8px;
+    color: #4ade80;
+    transition: color 0.15s;
+}
+
+.cr-ratio-toggle-btn:not(.active) .ratio-indicator {
+    color: #94a3b8;
 }

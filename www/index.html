@@ -2044,17 +2044,18 @@
                                     <button type="button" class="setting-info-btn" data-setting-info="crDuration" title="What is this? Tap for details" aria-label="Info on CR Duration">ⓘ</button>
                                 </label>
                                 <select id="crDurationPreset" class="attribute-select cr-dropdown-select">
-                                    <option value="fixed-2.0" selected>2.0s Fixed (Standard)</option>
-                                    <option value="clinical-tass">Clinical 1.5 Hz (3:2 ON/OFF)</option>
-                                    <option value="fixed-0.12">120 ms Fixed (Rapid Pulses)</option>
-                                    <option value="fixed-0.5">0.5s Fixed</option>
-                                    <option value="fixed-1.0">1.0s Fixed</option>
-                                    <option value="fixed-3.0">3.0s Fixed</option>
-                                    <option value="random-0.5-2.5">0.5s–2.5s Random (Dynamic Desync)</option>
-                                    <option value="random-0.12-0.5">0.12s–0.5s Random (Rapid Jitter)</option>
-                                    <option value="random-1.0-4.0">1.0s–4.0s Random (Slow Spread)</option>
+                                    <option value="1.5hz" selected>1.5 Hz (Standard)</option>
+                                    <option value="2.0hz">2.0 Hz (Fast Desync)</option>
+                                    <option value="1.0hz">1.0 Hz (Moderate)</option>
+                                    <option value="0.5hz">0.5 Hz (Relaxed / 2.0s)</option>
+                                    <option value="0.25hz">0.25 Hz (Slow / 4.0s)</option>
+                                    <option value="random">Random Desync (0.5s–2.5s)</option>
                                     <option value="custom">Custom Timing…</option>
                                 </select>
+                                <button type="button" class="cr-ratio-toggle-btn active" id="btnToggleCRThreeTwo" title="Toggle 3:2 Coordinated Reset ratio (3 cycles ON, 2 cycles pause)">
+                                    <span class="ratio-indicator">●</span>
+                                    <span id="btnToggleCRThreeTwoText">3:2 Ratio: ON (3 ON : 2 Pause)</span>
+                                </button>
                             </div>
 
                             <!-- Cell 4: Notch Relationship (Inside or Outside of Notch) -->
