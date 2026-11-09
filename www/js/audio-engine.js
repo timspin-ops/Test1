@@ -2274,7 +2274,7 @@ class TinnitusAudioEngine {
 
         this.updateMediaSession(
             `${type.startsWith('media-') ? 'Natural Soundscape' : type.charAt(0).toUpperCase() + type.slice(1) + ' Noise'}`,
-            'AcuTone Masking Therapy',
+            'CortexWave Masking Therapy',
             'playing'
         );
     }
@@ -2388,24 +2388,24 @@ class TinnitusAudioEngine {
         }
     }
 
-    updateMediaSession(title = 'AcuTone Sound Relief', subtitle = 'Personalized Auditory Therapy', state = 'playing') {
+    updateMediaSession(title = 'CortexWave Sound Relief', subtitle = 'Personalized Auditory Therapy', state = 'playing') {
         if (!('mediaSession' in navigator)) return;
         try {
             navigator.mediaSession.metadata = new MediaMetadata({
                 title: title,
-                artist: 'AcuTone Auditory Care',
+                artist: 'CortexWave Auditory Care',
                 album: subtitle
             });
             navigator.mediaSession.playbackState = state;
             if (!this.mediaSessionHandlersAttached) {
                 this.mediaSessionHandlersAttached = true;
                 navigator.mediaSession.setActionHandler('play', () => {
-                    if (typeof window.acutoneResumeTherapy === 'function') window.acutoneResumeTherapy();
+                    if (typeof window.cortexwaveResumeTherapy === 'function') window.cortexwaveResumeTherapy();
                     else if (typeof window.sonoraResumeTherapy === 'function') window.sonoraResumeTherapy();
                     else if (typeof window.tinieResumeTherapy === 'function') window.tinieResumeTherapy();
                 });
                 navigator.mediaSession.setActionHandler('pause', () => {
-                    if (typeof window.acutonePauseTherapy === 'function') window.acutonePauseTherapy();
+                    if (typeof window.cortexwavePauseTherapy === 'function') window.cortexwavePauseTherapy();
                     else if (typeof window.sonoraPauseTherapy === 'function') window.sonoraPauseTherapy();
                     else if (typeof window.tiniePauseTherapy === 'function') window.tiniePauseTherapy();
                 });
@@ -2851,7 +2851,7 @@ class TinnitusAudioEngine {
 
         this.updateMediaSession(
             `${carrier === 'sine' ? 'Sine' : 'Noise'} ${isIsochronic ? 'Isochronic' : 'Binaural'} (${finalBeat.toFixed(1)} Hz)`,
-            'AcuTone Brainwave Entrainment',
+            'CortexWave Brainwave Entrainment',
             'playing'
         );
     }
@@ -3149,7 +3149,7 @@ class TinnitusAudioEngine {
         }
 
         this.crCurrentConfigFingerprint = configFingerprint;
-        this.updateMediaSession('Acoustic CR Neuromodulation', 'AcuTone Desynchronization Therapy', 'playing');
+        this.updateMediaSession('Acoustic CR Neuromodulation', 'CortexWave Desynchronization Therapy', 'playing');
 
         // Cleanly stop any existing scheduled oscillators before starting fresh to prevent overlapping echo loops
         if (this.crOscs && this.crOscs.length > 0 && this.ctx && this.ctx.state === "running") {

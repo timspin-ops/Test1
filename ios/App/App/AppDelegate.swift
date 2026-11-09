@@ -16,11 +16,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     private func registerFounderEntitlementIfInitialLaunch() {
         let defaults = UserDefaults.standard
-        if defaults.string(forKey: "acutone_first_installed_version") == nil {
+        if defaults.string(forKey: "cortexwave_first_installed_version") == nil {
             let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
-            defaults.set(currentVersion, forKey: "acutone_first_installed_version")
+            defaults.set(currentVersion, forKey: "cortexwave_first_installed_version")
             if currentVersion == "1.0" || currentVersion == "1.0.0" {
-                defaults.set(true, forKey: "acutone_founder_edition")
+                defaults.set(true, forKey: "cortexwave_founder_edition")
             }
         }
     }
@@ -31,7 +31,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             try audioSession.setCategory(.playback, mode: .default, options: [.allowBluetooth, .allowBluetoothA2DP])
             try audioSession.setActive(true)
         } catch {
-            print("[AcuTone] Failed to set AVAudioSession category to playback: \(error)")
+            print("[CortexWave] Failed to set AVAudioSession category to playback: \(error)")
         }
     }
 
@@ -64,7 +64,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                             self.notifyWebAudioResume()
                         }
                     } catch {
-                        print("[AcuTone] Failed to reactivate AVAudioSession after interruption: \(error)")
+                        print("[CortexWave] Failed to reactivate AVAudioSession after interruption: \(error)")
                     }
                 }
             }

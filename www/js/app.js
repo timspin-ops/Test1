@@ -1,10 +1,10 @@
-// js/app.js - AcuTone Clinical Acoustic Suite Controller
-var AcuTonePro = null;
+// js/app.js - CortexWave Clinical Acoustic Suite Controller
+var CortexWavePro = null;
 var SonoraPro = null;
 var TiniePro = null;
 
 // Transparent Backward Compatibility & Key Migration for existing users
-(function migrateLegacyAcuToneKeys() {
+(function migrateLegacyCortexWaveKeys() {
     try {
         if (typeof localStorage === 'undefined') return;
         for (var i = 0; i < localStorage.length; i++) {
@@ -3476,7 +3476,7 @@ function renderNeuralTendrilsVisualizer(rawTimestamp, state) {
 // Tinie Clinical Pro™ Entitlement & Monetization Engine
 // Cross-Platform Ready: Apple StoreKit (iOS), Google Play Billing (Android), Capacitor & Web
 // ==========================================================================
-AcuTonePro = SonoraPro = TiniePro = window.acutonePro = window.AcuTonePro = window.sonoraPro = window.SonoraPro = window.tiniePro = window.TiniePro = {
+CortexWavePro = SonoraPro = TiniePro = window.cortexwavePro = window.CortexWavePro = window.sonoraPro = window.SonoraPro = window.tiniePro = window.TiniePro = {
     _storageKey: 'acutone_pro_unlocked',
     _sonoraStorageKey: 'sonora_pro_unlocked',
     _legacyStorageKey: 'tinie_pro_unlocked',
@@ -3521,10 +3521,10 @@ AcuTonePro = SonoraPro = TiniePro = window.acutonePro = window.AcuTonePro = wind
             localStorage.setItem(this._storageKey, 'true'); try { localStorage.setItem(this._sonoraStorageKey, 'true'); localStorage.setItem(this._legacyStorageKey, 'true'); } catch(_) {}
         } catch (e) {}
         this.updateUI();
-        window.dispatchEvent(new CustomEvent('acutone:pro-unlocked', { detail: { source } }));
+        window.dispatchEvent(new CustomEvent('cortexwave:pro-unlocked', { detail: { source } }));
         window.dispatchEvent(new CustomEvent('sonora:pro-unlocked', { detail: { source } }));
         window.dispatchEvent(new CustomEvent('tinie:pro-unlocked', { detail: { source } }));
-        addLogEntry('⭐ AcuTone Pro™ Unlocked', `Full clinical suite activated (${source})`, 'system');
+        addLogEntry('⭐ CortexWave Pro™ Unlocked', `Full clinical suite activated (${source})`, 'system');
         setAppMode('pro', true);
         this.hidePaywall();
     },
@@ -3535,7 +3535,7 @@ AcuTonePro = SonoraPro = TiniePro = window.acutonePro = window.AcuTonePro = wind
             localStorage.removeItem(this._storageKey); try { localStorage.removeItem(this._sonoraStorageKey); localStorage.removeItem(this._legacyStorageKey); } catch(_) {}
         } catch (e) {}
         this.updateUI();
-        window.dispatchEvent(new CustomEvent('acutone:pro-locked', { detail: { source } }));
+        window.dispatchEvent(new CustomEvent('cortexwave:pro-locked', { detail: { source } }));
         window.dispatchEvent(new CustomEvent('sonora:pro-locked', { detail: { source } }));
         window.dispatchEvent(new CustomEvent('tinie:pro-locked', { detail: { source } }));
         addLogEntry('🔒 Mode Reset', 'Reverted to Free Simple Tier', 'system');
@@ -3558,7 +3558,7 @@ AcuTonePro = SonoraPro = TiniePro = window.acutonePro = window.AcuTonePro = wind
         const modal = document.getElementById('tinieProModal');
         const contextEl = document.getElementById('proModalFeatureContext');
         if (contextEl && featureName) {
-            contextEl.textContent = `Unlock ${featureName} and all advanced acoustic tools with AcuTone Pro™.`;
+            contextEl.textContent = `Unlock ${featureName} and all advanced acoustic tools with CortexWave Pro™.`;
         }
         if (modal) {
             modal.hidden = false;
@@ -3615,16 +3615,16 @@ AcuTonePro = SonoraPro = TiniePro = window.acutonePro = window.AcuTonePro = wind
             }
 
             // 4. Web Browser / PC Simulation Dialog
-            const planLabel = productId === 'tinie_pro_lifetime' ? 'AcuTone Pro Lifetime ($39.99 one-time)' : 'AcuTone Pro Annual Membership ($19.99/yr · 7-Day Free Trial)';
+            const planLabel = productId === 'tinie_pro_lifetime' ? 'CortexWave Pro Lifetime ($39.99 one-time)' : 'CortexWave Pro Annual Membership ($19.99/yr · 7-Day Free Trial)';
             const confirmed = window.confirm(
-                "⚡ AcuTone Pro™ In-App Purchase\n\n" +
+                "⚡ CortexWave Pro™ In-App Purchase\n\n" +
                 `Selected Plan: ${planLabel}\n` +
                 "Native Bridge: iOS StoreKit 2 & Google Play Billing Ready\n\n" +
                 "Simulate successful purchase now to unlock all Pro acoustic wellness tools?"
             );
             if (confirmed) {
                 this.unlock('simulated_purchase');
-                alert("🎉 Purchase Successful! All AcuTone Pro features, calibrated MP3 soundscapes, Acoustic CR neuromodulation, and waypoints are now fully unlocked.");
+                alert("🎉 Purchase Successful! All CortexWave Pro features, calibrated MP3 soundscapes, Acoustic CR neuromodulation, and waypoints are now fully unlocked.");
             }
         } catch (err) {
             console.error('Purchase failed:', err);
@@ -3671,14 +3671,14 @@ AcuTonePro = SonoraPro = TiniePro = window.acutonePro = window.AcuTonePro = wind
             }
 
             if (this.isUnlocked()) {
-                alert("✓ AcuTone Pro Lifetime is already active on this device.");
+                alert("✓ CortexWave Pro Lifetime is already active on this device.");
                 this.hidePaywall();
             } else {
                 const code = prompt("No previous App Store / Google Play receipt was found on this device.\n\nIf you have a Clinical Pass or Testing Promo Code, enter it below:");
                 if (code) {
                     if (this.validatePromoCode(code)) {
                         this.unlock('promo_code');
-                        alert("🎉 Code validated! AcuTone Pro Lifetime unlocked.");
+                        alert("🎉 Code validated! CortexWave Pro Lifetime unlocked.");
                     } else {
                         alert("Invalid code. Please check and try again.");
                     }
@@ -3710,7 +3710,7 @@ AcuTonePro = SonoraPro = TiniePro = window.acutonePro = window.AcuTonePro = wind
         const testToggleBtn = document.getElementById('btnProfileTestToggle');
 
         if (titleEl) {
-            titleEl.textContent = unlocked ? '⭐ AcuTone Pro™ (Lifetime)' : 'Free Simple Tier';
+            titleEl.textContent = unlocked ? '⭐ CortexWave Pro™ (Lifetime)' : 'Free Simple Tier';
             titleEl.style.color = unlocked ? '#ffb703' : '#fff';
         }
         if (descEl) {
@@ -3830,7 +3830,7 @@ AcuTonePro = SonoraPro = TiniePro = window.acutonePro = window.AcuTonePro = wind
             this.showPaywall('Membership & Tier Settings');
         });
         document.getElementById('btnProfileUpgrade')?.addEventListener('click', () => {
-            this.showPaywall('AcuTone Pro Lifetime');
+            this.showPaywall('CortexWave Pro Lifetime');
         });
         document.getElementById('btnProfileRestore')?.addEventListener('click', () => {
             this.restorePurchases();
@@ -9996,7 +9996,7 @@ function initCalibrationModal() {
 }
 
 // MediaSession Lock-Screen Playback Callbacks (iOS / Android Background Audio)
-window.acutoneResumeTherapy = window.sonoraResumeTherapy = window.tinieResumeTherapy = function() {
+window.cortexwaveResumeTherapy = window.sonoraResumeTherapy = window.tinieResumeTherapy = function() {
     if (window.audio && typeof window.audio.ensureRunning === 'function') {
         window.audio.ensureRunning();
     }
@@ -10025,7 +10025,7 @@ window.acutoneResumeTherapy = window.sonoraResumeTherapy = window.tinieResumeThe
     }
 };
 
-window.acutonePauseTherapy = window.sonoraPauseTherapy = window.tiniePauseTherapy = function() {
+window.cortexwavePauseTherapy = window.sonoraPauseTherapy = window.tiniePauseTherapy = function() {
     if (typeof stopAllComfortAudio === 'function') {
         stopAllComfortAudio();
     } else if (window.audio && typeof window.audio.stopAll === 'function') {
@@ -14266,12 +14266,12 @@ function initConsumerWellnessSystem() {
             '<div class="doctor-report-section">' +
                 '<h4>Sound Technology &amp; Habituation Methodology</h4>' +
                 '<p style="margin:0; font-size:11px; line-height:1.45; color:#94a3b8;">' +
-                    'AcuTone Sound Relief provides calibrated Acoustic Coordinated Reset (CR) neuromodulation soundscapes, notched broadband noise, ' +
+                    'CortexWave Sound Relief provides calibrated Acoustic Coordinated Reset (CR) neuromodulation soundscapes, notched broadband noise, ' +
                     'and gentle acoustic ambient layers designed to support auditory cortex habituation and autonomic relaxation.' +
                 '</p>' +
             '</div>' +
             '<div style="margin-top:14px; padding:10px 12px; background:rgba(255,255,255,0.03); border-radius:8px; font-size:10.5px; line-height:1.4; color:#64748b; border:1px solid rgba(255,255,255,0.06);">' +
-                '<strong>Health Notice:</strong> AcuTone Sound Relief is an acoustic wellness and sound habituation companion. ' +
+                '<strong>Health Notice:</strong> CortexWave Sound Relief is an acoustic wellness and sound habituation companion. ' +
                 'This summary reflects self-reported listening time and acoustic preference data for informational sharing with your hearing specialist or care provider. It does not provide medical diagnosis or treatment.' +
             '</div>';
 
@@ -16956,7 +16956,7 @@ function initNowPlayingIslandController() {
     var tierTitle = document.getElementById('settingsMembershipTierTitle');
     var tierDesc = document.getElementById('settingsMembershipTierDesc');
     if (tierBadge) tierBadge.textContent = isPro ? '⭐ Pro Active' : 'Free Tier';
-    if (tierTitle) tierTitle.textContent = isPro ? 'AcuTone Pro™ Full Access' : 'Free Acoustic Suite';
+    if (tierTitle) tierTitle.textContent = isPro ? 'CortexWave Pro™ Full Access' : 'Free Acoustic Suite';
     if (tierDesc) tierDesc.textContent = isPro ? 'Personalized sound carving, rhythmic cycles, focus waves & infinite soundscapes.' : 'Standard soothing ambient soundscapes and basic habituation check-ins.';
 }
 
