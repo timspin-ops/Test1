@@ -2174,12 +2174,30 @@ function drawSpectrumAnalyzer() {
         // Ensure natural sound low-frequency presence (0 - 1500 Hz) is always visible on the display,
         // while comfortably framing the matched tone targets
         const maxTarget = Math.max(baseFreq, ...targetFrequencies, 8000);
-        const minFreq = 0;
+        const minFreq = 40;
         const maxFreq = Math.min(nyquist, Math.max(10000, Math.ceil((maxTarget + 2000) / 1000) * 1000));
         const frequencySpan = maxFreq - minFreq;
 
-        const xForFrequency = frequency =>
-            ((Math.max(minFreq, Math.min(maxFreq, frequency)) - minFreq) / frequencySpan) * canvas.width;
+        // Moore & Glasberg (1983) ERB-number scale (Cam scale) frequency warping:
+        // Cam(f) = 21.4 * log10(0.00437 * f + 1)
+        // Gives 100 Hz - 4 kHz musicality & acoustic texture ~70% screen width,
+        // while high frequencies (4 kHz - 12 kHz) are comfortably framed without dominating.
+        const camMin = 21.4 * Math.log10(0.00437 * minFreq + 1);
+        const camMax = 21.4 * Math.log10(0.00437 * maxFreq + 1);
+        const camSpan = Math.max(0.001, camMax - camMin);
+
+        const xForFrequency = frequency => {
+            const clampedF = Math.max(minFreq, Math.min(maxFreq, frequency));
+            const camF = 21.4 * Math.log10(0.00437 * clampedF + 1);
+            return ((camF - camMin) / camSpan) * canvas.width;
+        };
+
+        const frequencyForX = (x, totalW) => {
+            const w = totalW || canvas.width;
+            const u = Math.max(0, Math.min(1, x / w));
+            const cam = camMin + u * camSpan;
+            return Math.max(minFreq, (Math.pow(10, cam / 21.4) - 1) / 0.00437);
+        };
 
         // Waterfall history buffer continuity: only update range key without clearing history
         const rangeKey = `${minFreq}:${maxFreq}:${canvas.width}`;
@@ -2203,7 +2221,7 @@ function drawSpectrumAnalyzer() {
             const heatRow = analyzerHistoryContext.createImageData(canvas.width, 1);
 
             for (let x = 0; x < canvas.width; x++) {
-                const frequency = minFreq + (x / canvas.width) * frequencySpan;
+                const frequency = frequencyForX(x, canvas.width);
                 const binPosition = Math.max(0, Math.min(bufferLength - 1, (frequency / nyquist) * bufferLength));
                 const lowerBin = Math.floor(binPosition);
                 const upperBin = Math.min(bufferLength - 1, lowerBin + 1);
@@ -2279,11 +2297,8 @@ function drawSpectrumAnalyzer() {
             canvasCtx.drawImage(analyzerHistoryCanvas, 0, 0);
         }
 
-        const tickStep = frequencySpan >= 10000 ? 1000 : frequencySpan > 4000 ? 500 : 200;
-        const ticks = [];
-        for (let frequency = Math.ceil(minFreq / tickStep) * tickStep; frequency <= maxFreq; frequency += tickStep) {
-            ticks.push(frequency);
-        }
+        const tickCandidates = [100, 250, 500, 1000, 2000, 4000, 8000, 12000];
+        const ticks = tickCandidates.filter(f => f >= minFreq && f <= maxFreq);
 
         const spectrumHeight = spectrumCanvas.height;
         const spectrumBaseY = spectrumHeight - 12;
@@ -2296,7 +2311,7 @@ function drawSpectrumAnalyzer() {
         let spectrumPeak = 0;
 
         for (let x = 0; x < spectrumCanvas.width; x++) {
-            const frequency = minFreq + (x / spectrumCanvas.width) * frequencySpan;
+            const frequency = frequencyForX(x, spectrumCanvas.width);
             const binPosition = Math.max(0, Math.min(bufferLength - 1, (frequency / nyquist) * bufferLength));
             const lowerBin = Math.floor(binPosition);
             const upperBin = Math.min(bufferLength - 1, lowerBin + 1);
