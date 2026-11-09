@@ -2062,11 +2062,6 @@ function drawSpectrumAnalyzer() {
                     const rustle = Math.exp(-Math.pow((freq - 1800) / 1400, 2)) * 0.45;
                     const rollOff = 1 / (1 + Math.pow(freq / 2800, 3));
                     profile = (breeze + rustle) * rollOff;
-                } else {
-                    const breeze = Math.exp(-Math.pow((freq - 400) / 350, 2)) * 0.75;
-                    const birdChirp = (Math.sin(timeSec * 4.2) > 0.65 ? 1 : 0) * Math.exp(-Math.pow((freq - 3600) / 600, 2)) * 0.65;
-                    const rollOff = 1 / (1 + Math.pow(freq / 4500, 4));
-                    profile = (breeze + birdChirp) * rollOff;
                 } else if (activeType === 'media-forest-night') {
                     const hum = Math.exp(-Math.pow((freq - 320) / 260, 2)) * 0.65;
                     const cricketChirp = nightChirp * Math.exp(-Math.pow((freq - 4800) / 500, 2)) * 0.70;
