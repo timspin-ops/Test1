@@ -1,8 +1,9 @@
 // Perceptual Loudness Normalization Factors:
 // Ensures all authentic recordings start with consistent perceived loudness across environments
 const SOUNDSCAPE_GAIN_FACTORS = {
-    // Preserved Originals
+    // Signature Sanctuaries by Chris Rose
     "media-kailash-path": 1.15,
+    "media-neon-sunrise": 1.15,
     "media-rain-thunder": 2.25,
 
     // New Authentic Soundscapes
@@ -1751,8 +1752,9 @@ class TinnitusAudioEngine {
                 // When awaiting custom file upload, stay completely silent (no pink noise or rain)
             } else if (type.startsWith("media-")) {
                 const files = {
-                    // Preserved Originals
+                    // Signature Sanctuaries by Chris Rose
                     "media-kailash-path": "kailash-path.mp3",
+                    "media-neon-sunrise": "neon-sunrise.mp3",
                     "media-rain-thunder": "calystheranylen-rain-with-thunderstorm-370981.mp3",
 
                     // New Normalized High-Fidelity Soundscapes

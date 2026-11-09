@@ -860,6 +860,20 @@
                         <span class="sleep-card-badge">&#9654; Start Sanctuary</span>
                     </div>
 
+                    <!-- Neon Sunrise (Atmospheric Dawn Sanctuary by Chris Rose) -->
+                    <div class="sleep-journey-card instant-therapy-btn" data-preset="neon-sunrise" id="btnPresetNeonSunrise" role="button" tabindex="0">
+                        <span class="btn-card-fav" data-fav-id="neon-sunrise" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Neon Sunrise">☆</span>
+                        <div class="sleep-card-icon"><span style="font-size: 26px;">🌅</span></div>
+                        <div class="sleep-card-info">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                                <strong>Neon Sunrise</strong>
+                                <span class="pitch-req-pill" data-pitch-req-badge="true">🔒 Match Pitch First</span>
+                            </div>
+                            <span>Atmospheric Dawn Sanctuary by Chris Rose · STD Notch + Warm Ember + 8D Spatial</span>
+                        </div>
+                        <span class="sleep-card-badge">&#9654; Start Sanctuary</span>
+                    </div>
+
                     <!-- 1. Total Multi-Modal Reset (Notch + CR + Binaural - Requires Pitch Match) -->
                     <!-- Babbling Brook Stream (Natural Recording Default Favorite) -->
                     <div class="sleep-journey-card instant-therapy-btn" data-preset="babbling-brook" id="btnPresetBabblingBrook" role="button" tabindex="0">
@@ -1647,8 +1661,9 @@
                         <div class="source-material-sub" style="margin-bottom: 8px;">Primary soothing audio source for masking &amp; notch carving</div>
                         <div class="source-select-container">
                             <select id="noiseType" class="attribute-select source-material-select">
-                                <optgroup label="🏔️ Signature Sanctuary">
+                                <optgroup label="🏔️ Signature Sanctuaries — by Chris Rose">
                                     <option value="media-kailash-path">The Kailash Path (Mountain Sanctuary) — by Chris Rose</option>
+                                    <option value="media-neon-sunrise">Neon Sunrise (Atmospheric Dawn) — by Chris Rose</option>
                                 </optgroup>
                                 <optgroup label="🌊 Ocean &amp; Coast Swells">
                                     <option value="media-ocean-deep-waves" selected>🌊 Deep Ocean Waves</option>
@@ -1962,6 +1977,10 @@
                     💡 <strong>Clinical Volume Rule:</strong> Set volume at the "mixing point" where gentle tones blend softly with your tinnitus rather than drowning it out completely.
                 </div>
 
+                <div style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4; padding: 7px 12px; background: rgba(0, 240, 255, 0.04); border-left: 3px solid var(--primary-cyan, #00f0ff); border-radius: 4px;">
+                    💡 <strong>Clinical Volume Rule:</strong> Set volume at the "mixing point" where gentle tones blend softly with your tinnitus rather than drowning it out completely.
+                </div>
+
                 <!-- What is Acoustic CR Neuromodulation? (Collapsed at top of Advanced CR Therapy) -->
                 <details class="clinical-advanced-drawer cr-explainer-drawer" style="margin-top: 0; margin-bottom: 12px;">
                     <summary style="font-size: 13.5px; color: #ffffff; font-weight: 700;">
@@ -1986,12 +2005,8 @@
                     </div>
                 </details>
 
-                <div style="font-size: 11.5px; color: var(--text-muted); margin-bottom: 12px; line-height: 1.4; padding: 7px 12px; background: rgba(0, 240, 255, 0.04); border-left: 3px solid var(--primary-cyan, #00f0ff); border-radius: 4px;">
-                    💡 <strong>Clinical Volume Rule:</strong> Set volume at the "mixing point" where gentle tones blend softly with your tinnitus rather than drowning it out completely.
-                </div>
-
-                <!-- Advanced CR Parameters & Timing Drawer (Open by default for 1-click access) -->
-                <details class="clinical-advanced-drawer pro-only" id="crAdvancedDrawer" open>
+                <!-- Advanced CR Parameters & Timing Drawer (Default collapsed) -->
+                <details class="clinical-advanced-drawer pro-only" id="crAdvancedDrawer">
                     <summary>Advanced Acoustic CR Settings</summary>
                     <div class="advanced-drawer-body">
                         <!-- Compact Balanced 2-Column Dropdowns Grid -->
@@ -4605,7 +4620,7 @@
                         <span>Start Tinnitus Matching Wizard</span>
                     </button>
                     <div style="margin-top: 8px;">
-                        <button type="button" id="btnSettingsVolumeCal" class="settings-secondary-btn btn-open-calibration-modal" style="width: 100%; border-color: rgba(0, 240, 255, 0.25); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                        <button type="button" id="btnSettingsVolumeCal" class="settings-secondary-btn btn-open-calibration-modal" onclick="if(window.openCalibrationModal) window.openCalibrationModal(event);" style="width: 100%; border-color: rgba(0, 240, 255, 0.25); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px;">
                             <span>🎧</span>
                             <span>Earphone Volume Baseline Check (~60 dBA)</span>
                         </button>

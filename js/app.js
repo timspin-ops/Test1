@@ -2015,8 +2015,8 @@ function drawSpectrumAnalyzer() {
                 const freq = (i / bufferLength) * nyquistCalc;
                 let profile = 0;
 
-                if (activeType === 'media-kailash-path' || activeType === 'kailash-path') {
-                    // The Kailash Path: Himalayan ambient soundscape by Chris Rose (BinaryAudio)
+                if (activeType === 'media-kailash-path' || activeType === 'kailash-path' || activeType === 'media-neon-sunrise' || activeType === 'neon-sunrise') {
+                    // Signature ambient soundscapes by Chris Rose (The Kailash Path & Neon Sunrise)
                     // Deep singing bowl fundamental (216 Hz), harmonic drone (432 Hz), gentle mountain breeze & singing bells
                     const bowlDrone = Math.exp(-Math.pow((freq - 216) / 85, 2)) * (0.88 + 0.22 * Math.sin(timeSec * 0.38));
                     const bowlSecond = Math.exp(-Math.pow((freq - 432) / 130, 2)) * 0.62;
@@ -2551,6 +2551,7 @@ const NOISE_PALETTES = {
     'violet': { primary: [168, 85, 247],  secondary: [0, 220, 255],   core: [243, 232, 255], label: 'Ultraviolet Cortical Mesh' },
     'white':  { primary: [185, 230, 255], secondary: [255, 160, 110], core: [255, 255, 255], label: 'Frost & Golden Smoke' },
     'media-kailash-path':    { primary: [56, 189, 248], secondary: [251, 146, 60], core: [224, 242, 254], label: 'The Kailash Path' },
+    'media-neon-sunrise':    { primary: [251, 146, 60], secondary: [168, 85, 247], core: [255, 243, 210], label: 'Neon Sunrise' },
     'media-rain-thunder':    { primary: [251, 130, 60], secondary: [56, 189, 248], core: [255, 238, 220], label: 'Ember Glow & Storm Mist' },
     'media-ocean-deep-waves': { primary: [0, 205, 255],  secondary: [255, 125, 85],  core: [224, 248, 255], label: 'Deep Ocean Waves' },
     'media-beach-sloping-rocks': { primary: [14, 165, 233], secondary: [251, 146, 60], core: [224, 242, 254], label: 'Beach Waves on Rocks' },
@@ -6330,6 +6331,7 @@ function updateTopStatusChips() {
                 'violet': 'Violet Noise',
                 'custom-file': 'Custom Audio',
                 'media-kailash-path': 'Kailash Path',
+                'media-neon-sunrise': 'Neon Sunrise',
                 'media-rain-thunder': 'Rain & Thunder',
                 'media-ocean-deep-waves': 'Deep Waves',
                 'media-beach-sloping-rocks': 'Beach Waves',
@@ -7848,7 +7850,7 @@ function detectAtmosphereFromJourney(title, sub, noiseType, presetKey, tags) {
         return 'surf';
     }
     // 3. Forest / Nature / Wind keywords
-    if (text.includes('forest') || text.includes('cricket') || text.includes('nature') || text.includes('pine') || text.includes('tree') || text.includes('wood') || text.includes('wind') || text.includes('breeze') || text.includes('twilight') || text.includes('air')) {
+    if (text.includes('forest') || text.includes('neon') || text.includes('sunrise') || text.includes('dawn') || text.includes('cricket') || text.includes('nature') || text.includes('pine') || text.includes('tree') || text.includes('wood') || text.includes('wind') || text.includes('breeze') || text.includes('twilight') || text.includes('air')) {
         return 'forest';
     }
     // 4. Focus / Gamma / Neural Clarity keywords
@@ -7920,7 +7922,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     // Allow natural sanctuary soundscapes & default favorites to play immediately without gating
     const isRelaxationPreset = [
-        'kailash-path', 'babbling-brook', 'wind-whiteout', 'thunder-serenity', 'sleep',
+        'kailash-path', 'neon-sunrise', 'babbling-brook', 'wind-whiteout', 'thunder-serenity', 'sleep',
         'oceanic-breath', 'forest-twilight', 'night-relief', 'masking', 'total-reset'
     ].includes(presetKey);
 
@@ -8002,6 +8004,26 @@ function applyInstantTherapyPreset(presetKey) {
         if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
         if (binauralDurationEl) binauralDurationEl.value = '30';
         if (binauralVolEl) binauralVolEl.value = '0.15';
+
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = false;
+        if (crToggle) crToggle.checked = false;
+
+    } else if (presetKey === 'neon-sunrise') {
+        journeyName = 'Neon Sunrise';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-neon-sunrise';
+        if (noiseVolEl) noiseVolEl.value = '0.50';
+        if (reverbSlider) reverbSlider.value = '0.22';
+        if (swellCheck) swellCheck.checked = true; // Ambient Swell / Breath pacing!
+        if (duskCheck) duskCheck.checked = true; // Warm Ember dusk filter!
+        if (orbitCheck) orbitCheck.checked = true; // 8D Spatial drift / orbit!
+        if (notchCheck) notchCheck.checked = true; // STD Notch (1/6 octave)
+        if (notchWidthEl) notchWidthEl.value = '0.1667';
+
+        if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
+        if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
+        if (binauralDurationEl) binauralDurationEl.value = '30';
+        if (binauralVolEl) binauralVolEl.value = '0.12';
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = false;
@@ -9881,11 +9903,19 @@ function initCalibrationModal() {
 
     const openModal = (e) => {
         if (e && e.preventDefault) e.preventDefault();
+        const settingsModal = document.getElementById('consumerSettingsModal');
+        if (settingsModal && !settingsModal.hidden && settingsModal.style.display !== 'none') {
+            settingsModal.hidden = true;
+            settingsModal.style.display = 'none';
+            modal.setAttribute('data-return-settings', 'true');
+        }
         modal.hidden = false;
         modal.removeAttribute('hidden');
         modal.style.display = 'flex';
         modal.style.zIndex = '4000';
     };
+
+    window.openCalibrationModal = openModal;
 
     const closeModal = () => {
         audio.stopCalibrationTone();
@@ -9895,6 +9925,15 @@ function initCalibrationModal() {
         modal.hidden = true;
         modal.setAttribute('hidden', '');
         modal.style.display = 'none';
+        if (modal.getAttribute('data-return-settings') === 'true') {
+            modal.removeAttribute('data-return-settings');
+            const settingsModal = document.getElementById('consumerSettingsModal');
+            if (settingsModal) {
+                settingsModal.hidden = false;
+                settingsModal.removeAttribute('hidden');
+                settingsModal.style.display = 'flex';
+            }
+        }
     };
 
     document.querySelectorAll('#openCalibrationBtn, .btn-open-calibration-modal, #btnSettingsVolumeCal').forEach(btn => {
@@ -10429,6 +10468,7 @@ function initOctaveConfusionCheck() {
 // Quick Favorites (1-Tap Dashboard Launcher & Star Toggle on Cards)
 // =========================================================================
 const JOURNEY_METADATA_MAP = {
+    'neon-sunrise': { title: 'Neon Sunrise', sub: 'Atmospheric dawn tapestry by Chris Rose · STD Notch + Warm Hearth + 8D Spatial' },
     'kailash-path': { title: 'The Kailash Path', sub: 'Mountain ambient tapestry by Chris Rose (BinaryAudio) · STD Notch + Ocean Swell + 8D Spatial' },
     'babbling-brook': { title: 'Forest Stream', sub: 'Flowing woodland stream with gentle acoustic clarity' },
     'wind-whiteout': { title: 'Calm Breeze', sub: 'Soothing mountain wind ambience with notched air filter' },
@@ -11483,7 +11523,8 @@ function prepareStudioFromCurrentPlayback() {
         } else if (currentTrack.type === 'preset' && currentTrack.presetKey) {
             const pKey = currentTrack.presetKey;
             isNoiseOn = true;
-            if (pKey === 'kailash-path') noiseTypeToPreload = 'media-kailash-path';
+            if (pKey === 'neon-sunrise') noiseTypeToPreload = 'media-neon-sunrise';
+            else if (pKey === 'kailash-path') noiseTypeToPreload = 'media-kailash-path';
             else if (pKey === 'babbling-brook') noiseTypeToPreload = 'media-gentle-forest-stream';
             else if (pKey === 'oceanic-breath') { noiseTypeToPreload = 'media-ocean-deep-waves'; isBinOn = true; }
             else if (pKey === 'total-reset') { noiseTypeToPreload = 'media-ocean-deep-waves'; isBinOn = true; isCROn = true; }
@@ -13412,6 +13453,8 @@ var JOURNEY_DESCRIPTIONS = {
     'focus': 'Clarity alpha-theta waves designed for calm daytime concentration.',
 
     // Curated Journeys & Quick Favorites
+    'neon-sunrise': 'Atmospheric dawn tapestry by Chris Rose to gently dissolve tinnitus into warmth.',
+    'media-neon-sunrise': 'Atmospheric dawn tapestry by Chris Rose to gently dissolve tinnitus into warmth.',
     'kailash-path': 'High-altitude mountain sanctuary for deep meditative habituation.',
     'the-kailash-path': 'High-altitude mountain sanctuary for deep meditative habituation.',
     'media-kailash-path': 'High-altitude mountain sanctuary for deep meditative habituation.',
@@ -13461,6 +13504,9 @@ function getJourneyBriefDescription(key, title, sub) {
     var normTitle = String(title || '').toLowerCase().replace(/^[⭐⚡🌊🛠🌙🌿🌧️\s]+/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     if (JOURNEY_DESCRIPTIONS[normTitle]) return JOURNEY_DESCRIPTIONS[normTitle];
 
+    if (normTitle.includes('neon') || normKey.includes('neon') || normTitle.includes('sunrise') || normKey.includes('sunrise')) {
+        return JOURNEY_DESCRIPTIONS['neon-sunrise'];
+    }
     if (normTitle.includes('kailash') || normKey.includes('kailash')) {
         return JOURNEY_DESCRIPTIONS['kailash-path'];
     }
@@ -15712,6 +15758,27 @@ function initConsumerSettings() {
                 launchOnboardingReliefWizard();
             } else if (typeof switchAppView === 'function') {
                 switchAppView('viewFindMySound');
+            }
+        });
+    }
+
+    var btnVolCal = document.getElementById('btnSettingsVolumeCal');
+    if (btnVolCal) {
+        btnVolCal.addEventListener('click', function(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            if (modal) {
+                modal.setAttribute('hidden', '');
+                modal.style.display = 'none';
+            }
+            if (typeof window.openCalibrationModal === 'function') {
+                window.openCalibrationModal();
+            } else {
+                var calM = document.getElementById('calibrationModal');
+                if (calM) {
+                    calM.removeAttribute('hidden');
+                    calM.style.display = 'flex';
+                    calM.style.zIndex = '4000';
+                }
             }
         });
     }
