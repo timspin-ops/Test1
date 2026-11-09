@@ -1,25 +1,50 @@
 // Perceptual Loudness Normalization Factors:
 // Ensures all authentic recordings start with consistent perceived loudness across environments
 const SOUNDSCAPE_GAIN_FACTORS = {
-    "media-kailash-path": 1.15,        // The Kailash Path by Chris Rose (BinaryAudio)
-    "media-rain-thunder": 2.25,        // Rain bed boosted so gentle rain matches other tracks
-    "media-ocean-shoreline": 1.95,     // Real Gentle Coastline Wash boosted for clear presence
-    "media-windstorm": 1.70,           // Windstorm atmospheric bed boost
-    "media-howling-wind": 1.65,        // Howling windstorm boost
-    "media-forest-breeze": 1.25,       // Forest breeze balanced
-    "media-forest-wind": 1.25,         // Forest wind balanced
-    "media-wind-birds": 1.30,          // Open windfield & birds
-    "media-pretty-windy": 1.35,        // Windy field
-    "media-wind-field": 1.35,          // Wind field
-    "media-babbling-brook": 1.25,      // Babbling brook balanced
-    "media-waterfall": 1.0,            // Waterfall is naturally loud
-    "media-waterfall-brook": 1.05,     // Waterfall & brook
-    "media-forest-rain": 1.05,         // Forest rain canopy
-    "media-rain-roof": 1.05,           // Rain on roof
-    "media-relaxing-rain": 1.10,       // Relaxing rain
-    "media-forest-night": 1.20,        // Forest night crickets
-    "media-ocean-swell": 1.0,          // Baseline ocean swell reference
-    "media-ocean-waves": 1.15          // Crashing waves
+    // Preserved Originals
+    "media-kailash-path": 1.15,
+    "media-rain-thunder": 2.25,
+
+    // New Authentic Soundscapes
+    "media-ocean-deep-waves": 1.15,
+    "media-beach-sloping-rocks": 1.20,
+    "media-gentle-forest-stream": 1.20,
+    "media-forest-stream-medium": 1.15,
+    "media-waterfall-loud": 1.0,
+    "media-waterfall-medium": 1.05,
+    "media-quiet-forest-birds": 1.20,
+    "media-winter-forest-birds": 1.25,
+    "media-gentle-wind": 1.30,
+    "media-gentle-rain-1": 1.15,
+    "media-gentle-rain-2": 1.15,
+    "media-medium-rain": 1.15,
+    "media-mid-hard-rainfall": 1.10,
+    "media-very-gentle-rain": 1.25,
+    "media-rain-cabin-gentle": 1.15,
+    "media-rain-dripping-cabin": 1.20,
+    "media-raining-cabin-1": 1.15,
+    "media-rain-vegetation-island": 1.15,
+    "media-urban-rain-city": 1.20,
+    "media-coyotes-distance": 1.25,
+    "media-kids-playing": 1.20,
+
+    // Legacy Aliases for Seamless Backward Compatibility
+    "media-ocean-swell": 1.15,
+    "media-ocean-waves": 1.15,
+    "media-ocean-shoreline": 1.20,
+    "media-forest-rain": 1.15,
+    "media-rain-roof": 1.20,
+    "media-relaxing-rain": 1.15,
+    "media-forest-night": 1.25,
+    "media-forest-breeze": 1.20,
+    "media-forest-wind": 1.30,
+    "media-wind-birds": 1.20,
+    "media-howling-wind": 1.30,
+    "media-pretty-windy": 1.30,
+    "media-wind-field": 1.30,
+    "media-waterfall": 1.0,
+    "media-babbling-brook": 1.20,
+    "media-waterfall-brook": 1.05
 };
 
 class TinnitusAudioEngine {
@@ -1262,8 +1287,8 @@ class TinnitusAudioEngine {
 
             this.proceduralNatureNodes.push(src, windFilter, lfo, lfoGain, windGain);
 
-        } else if (type === "media-forest-night") {
-            // Forest night breeze + gentle cricket chirps
+        } else if (type === "media-forest-night" || type === "media-winter-forest-birds" || type === "media-quiet-forest-birds" || type === "media-coyotes-distance") {
+            // Forest evening breeze + gentle cricket / bird chirps
             const src = this.ctx.createBufferSource();
             src.buffer = noiseBuffer;
             src.loop = true;
@@ -1276,9 +1301,9 @@ class TinnitusAudioEngine {
             src.start();
             this.proceduralNatureNodes.push(src, breezeLpf);
 
-            // Night cricket chirp bursts
+            // Night cricket / gentle bird chirp bursts
             const triggerCricket = () => {
-                if (this.activeNoiseType !== "media-forest-night" || !this.noiseGain) return;
+                if (!this.activeNoiseType || !this.noiseGain) return;
                 const now = this.ctx.currentTime;
                 const cricketOsc = this.ctx.createOscillator();
                 cricketOsc.type = "sine";
@@ -1312,7 +1337,7 @@ class TinnitusAudioEngine {
 
             const cricketInterval = setInterval(triggerCricket, 1800);
             this.proceduralNatureIntervals.push(cricketInterval);
-        } else if (type === "media-ocean-swell" || type === "media-ocean-waves" || type === "media-ocean-shoreline" || type === "ocean" || type === "surf") {
+        } else if (type.includes("ocean") || type.includes("waves") || type.includes("beach") || type === "surf") {
             const src = this.ctx.createBufferSource();
             src.buffer = noiseBuffer;
             src.loop = true;
@@ -1340,7 +1365,7 @@ class TinnitusAudioEngine {
             lfo.start();
             this.proceduralNatureNodes.push(src, oceanFilter, lfo, lfoGain, oceanGain);
 
-        } else if (type === "media-forest-rain" || type === "media-rain-roof" || type === "rain") {
+        } else if (type.includes("rain") || type.includes("cabin") || type.includes("island") || type.includes("urban")) {
             const src = this.ctx.createBufferSource();
             src.buffer = noiseBuffer;
             src.loop = true;
@@ -1365,7 +1390,7 @@ class TinnitusAudioEngine {
             src.start();
             this.proceduralNatureNodes.push(src, hpf, lpf, rainGain);
 
-        } else if (type === "media-waterfall" || type === "media-waterfall-brook" || type === "waterfall") {
+        } else if (type.includes("waterfall")) {
             const src = this.ctx.createBufferSource();
             src.buffer = noiseBuffer;
             src.loop = true;
@@ -1385,7 +1410,7 @@ class TinnitusAudioEngine {
             src.start();
             this.proceduralNatureNodes.push(src, lpf, fallGain);
 
-        } else if (type === "media-babbling-brook" || type === "brook") {
+        } else if (type.includes("stream") || type.includes("brook")) {
             const src = this.ctx.createBufferSource();
             src.buffer = noiseBuffer;
             src.loop = true;
@@ -1577,11 +1602,12 @@ class TinnitusAudioEngine {
 
         // High-Fidelity Universal Real Soundscape Mapping:
         // Automatically route nature atmospheres to authentic field recordings
-        if (type === 'ocean' || type === 'surf') type = 'media-ocean-swell';
-        else if (type === 'rain') type = 'media-forest-rain';
-        else if (type === 'forest' || type === 'wind') type = 'media-forest-breeze';
-        else if (type === 'waterfall') type = 'media-waterfall';
-        else if (type === 'brook') type = 'media-babbling-brook';
+        if (type === 'ocean' || type === 'surf') type = 'media-ocean-deep-waves';
+        else if (type === 'rain') type = 'media-rain-cabin-gentle';
+        else if (type === 'forest') type = 'media-quiet-forest-birds';
+        else if (type === 'wind') type = 'media-gentle-wind';
+        else if (type === 'waterfall') type = 'media-waterfall-medium';
+        else if (type === 'brook') type = 'media-gentle-forest-stream';
         const rawList = (Array.isArray(notchFrequencies) && notchFrequencies.length > 0)
             ? notchFrequencies
             : (matchedFreq && Number(matchedFreq) >= 20 ? [Number(matchedFreq)] : []);
@@ -1606,25 +1632,50 @@ class TinnitusAudioEngine {
                 // When awaiting custom file upload, stay completely silent (no pink noise or rain)
             } else if (type.startsWith("media-")) {
                 const files = {
+                    // Preserved Originals
                     "media-kailash-path": "kailash-path.mp3",
                     "media-rain-thunder": "calystheranylen-rain-with-thunderstorm-370981.mp3",
-                    "media-relaxing-rain": "dragon-studio-relaxing-rain-444802.mp3",
-                    "media-windstorm": "dragon-studio-windstorm-ambience-372486.mp3",
-                    "media-forest-night": "enternalrainsounds-light-rain-ambience-with-cricket-sound-in-forest-night-420326.mp3",
-                    "media-ocean-swell": "ocean-swell.mp3",
-                    "media-ocean-waves": "ocean-waves.mp3",
-                    "media-ocean-shoreline": "ocean-shoreline.mp3",
-                    "media-forest-rain": "forest-rain.mp3",
-                    "media-rain-roof": "rain-roof.mp3",
-                    "media-forest-breeze": "forest-breeze.mp3",
-                    "media-forest-wind": "forest-wind.mp3",
-                    "media-wind-birds": "wind-birds.mp3",
-                    "media-howling-wind": "howling-wind.mp3",
-                    "media-pretty-windy": "pretty-windy.mp3",
-                    "media-wind-field": "wind-field.mp3",
-                    "media-waterfall": "waterfall.mp3",
-                    "media-babbling-brook": "babbling-brook.mp3",
-                    "media-waterfall-brook": "waterfall-brook.mp3"
+
+                    // New Normalized High-Fidelity Soundscapes
+                    "media-ocean-deep-waves": "ocean-deep-waves.mp3",
+                    "media-beach-sloping-rocks": "beach-sloping-rocks.mp3",
+                    "media-gentle-forest-stream": "gentle-forest-stream.mp3",
+                    "media-forest-stream-medium": "forest-stream-medium.mp3",
+                    "media-waterfall-loud": "waterfall-loud.mp3",
+                    "media-waterfall-medium": "waterfall-medium.mp3",
+                    "media-quiet-forest-birds": "quiet-forest-birds.mp3",
+                    "media-winter-forest-birds": "winter-forest-birds.mp3",
+                    "media-gentle-wind": "gentle-wind.mp3",
+                    "media-gentle-rain-1": "gentle-rain-1.mp3",
+                    "media-gentle-rain-2": "gentle-rain-2.mp3",
+                    "media-medium-rain": "medium-rain.mp3",
+                    "media-mid-hard-rainfall": "mid-hard-rainfall.mp3",
+                    "media-very-gentle-rain": "very-gentle-rain.mp3",
+                    "media-rain-cabin-gentle": "rain-cabin-gentle.mp3",
+                    "media-rain-dripping-cabin": "rain-dripping-cabin.mp3",
+                    "media-raining-cabin-1": "raining-cabin-1.mp3",
+                    "media-rain-vegetation-island": "rain-vegetation-island.mp3",
+                    "media-urban-rain-city": "urban-rain-city.mp3",
+                    "media-coyotes-distance": "coyotes-distance.mp3",
+                    "media-kids-playing": "kids-playing.mp3",
+
+                    // Fallback Aliases for Saved User Bookmarks & Legacy Presets
+                    "media-ocean-swell": "ocean-deep-waves.mp3",
+                    "media-ocean-waves": "ocean-deep-waves.mp3",
+                    "media-ocean-shoreline": "beach-sloping-rocks.mp3",
+                    "media-relaxing-rain": "gentle-rain-1.mp3",
+                    "media-forest-rain": "rain-cabin-gentle.mp3",
+                    "media-rain-roof": "rain-dripping-cabin.mp3",
+                    "media-waterfall": "waterfall-loud.mp3",
+                    "media-waterfall-brook": "waterfall-medium.mp3",
+                    "media-babbling-brook": "gentle-forest-stream.mp3",
+                    "media-forest-breeze": "quiet-forest-birds.mp3",
+                    "media-forest-wind": "gentle-wind.mp3",
+                    "media-wind-birds": "quiet-forest-birds.mp3",
+                    "media-howling-wind": "gentle-wind.mp3",
+                    "media-pretty-windy": "gentle-wind.mp3",
+                    "media-wind-field": "gentle-wind.mp3",
+                    "media-forest-night": "winter-forest-birds.mp3"
                 };
 
                 const fileName = files[type];

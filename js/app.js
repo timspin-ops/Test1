@@ -2024,7 +2024,7 @@ function drawSpectrumAnalyzer() {
                     const bellOvertones = Math.exp(-Math.pow((freq - 2100) / 1100, 2)) * 0.32;
                     const rollOff = 1 / (1 + Math.pow(freq / 3800, 3));
                     profile = (bowlDrone + bowlSecond + mountainAir + bellOvertones) * rollOff;
-                } else if (activeType === 'media-relaxing-rain' || activeType === 'media-forest-rain' || activeType === 'rain') {
+                } else if (activeType.includes('rain') || activeType.includes('cabin') || activeType.includes('island') || activeType.includes('urban')) {
                     // Continuous rainfall: low/mid rain blanket naturally rolling off above 3.2 kHz
                     const body = Math.exp(-Math.pow((freq - 900) / 1000, 2)) * 0.85;
                     const dropSizzle = Math.exp(-Math.pow((freq - 2600) / 1600, 2)) * 0.38;
@@ -2036,38 +2036,33 @@ function drawSpectrumAnalyzer() {
                                       Math.exp(-Math.pow((freq - 2600) / 1600, 2)) * 0.32) * (1 / (1 + Math.pow(freq / 3400, 3)));
                     const thunderBass = Math.exp(-Math.pow((freq - 75) / 55, 2)) * (0.65 + 0.30 * Math.sin(timeSec * 0.38) * Math.sin(timeSec * 0.12));
                     profile = rainBase + thunderBass;
-                } else if (activeType === 'media-rain-roof') {
-                    const roofResonance = Math.exp(-Math.pow((freq - 650) / 550, 2)) * 0.90;
-                    const patter = Math.exp(-Math.pow((freq - 2200) / 1400, 2)) * 0.35;
-                    const rollOff = 1 / (1 + Math.pow(freq / 3200, 3));
-                    profile = (roofResonance + patter) * rollOff;
-                } else if (activeType === 'media-ocean-swell' || activeType === 'media-ocean-waves' || activeType === 'media-ocean-shoreline' || activeType === 'ocean' || activeType === 'surf') {
+                } else if (activeType.includes('ocean') || activeType.includes('waves') || activeType.includes('beach') || activeType === 'surf') {
                     // Ocean surf: deep rolling low surge (60 - 250 Hz) + whitecap foam wash naturally rolling off above 2.8 kHz
                     const deepSurge = Math.exp(-Math.pow((freq - 140) / 110, 2)) * 0.95 * oceanSwell;
                     const foamWash = Math.exp(-Math.pow((freq - 1200) / 1100, 2)) * 0.55;
                     const rollOff = 1 / (1 + Math.pow(freq / 3000, 3));
                     profile = (deepSurge + foamWash) * (0.85 + 0.25 * oceanSwell) * rollOff;
-                } else if (activeType === 'media-waterfall' || activeType === 'media-waterfall-brook' || activeType === 'waterfall') {
+                } else if (activeType.includes('waterfall')) {
                     const lowRoar = Math.exp(-Math.pow((freq - 280) / 220, 2)) * 0.85;
                     const cascade = Math.exp(-Math.pow((freq - 1500) / 1400, 2)) * 0.60;
                     const rollOff = 1 / (1 + Math.pow(freq / 3200, 3));
                     profile = (lowRoar + cascade) * 0.85 * rollOff;
-                } else if (activeType === 'media-babbling-brook' || activeType === 'brook') {
+                } else if (activeType.includes('stream') || activeType.includes('brook')) {
                     const waterFlow = Math.exp(-Math.pow((freq - 750) / 600, 2)) * 0.75 * brookGurgle;
                     const ripple = Math.exp(-Math.pow((freq - 2200) / 1400, 2)) * 0.40;
                     const rollOff = 1 / (1 + Math.pow(freq / 3200, 3));
                     profile = (waterFlow + ripple) * rollOff;
-                } else if (activeType === 'media-windstorm' || activeType === 'media-howling-wind' || activeType === 'wind') {
+                } else if (activeType.includes('wind') || activeType.includes('howling') || activeType.includes('breeze')) {
                     const windBody = Math.exp(-Math.pow((freq - 280) / 240, 2)) * 1.1 * windGust;
                     const whistle = Math.exp(-Math.pow((freq - 1400) / 750, 2)) * 0.45 * (0.8 + 0.3 * windGust);
                     const rollOff = 1 / (1 + Math.pow(freq / 2800, 3));
                     profile = (windBody + whistle) * rollOff;
-                } else if (activeType === 'media-forest-breeze' || activeType === 'media-forest-wind' || activeType === 'media-pretty-windy' || activeType === 'media-wind-field' || activeType === 'forest') {
+                } else if (activeType.includes('forest') || activeType.includes('birds') || activeType.includes('coyotes') || activeType.includes('kids')) {
                     const breeze = Math.exp(-Math.pow((freq - 350) / 300, 2)) * 0.80 * windGust;
                     const rustle = Math.exp(-Math.pow((freq - 1800) / 1400, 2)) * 0.45;
                     const rollOff = 1 / (1 + Math.pow(freq / 2800, 3));
                     profile = (breeze + rustle) * rollOff;
-                } else if (activeType === 'media-wind-birds') {
+                } else {
                     const breeze = Math.exp(-Math.pow((freq - 400) / 350, 2)) * 0.75;
                     const birdChirp = (Math.sin(timeSec * 4.2) > 0.65 ? 1 : 0) * Math.exp(-Math.pow((freq - 3600) / 600, 2)) * 0.65;
                     const rollOff = 1 / (1 + Math.pow(freq / 4500, 4));
@@ -2545,8 +2540,31 @@ const NOISE_PALETTES = {
     'blue':   { primary: [56, 189, 248],  secondary: [251, 146, 60],  core: [230, 246, 255], label: 'Crystalline Ice & Fire' },
     'violet': { primary: [168, 85, 247],  secondary: [0, 220, 255],   core: [243, 232, 255], label: 'Ultraviolet Cortical Mesh' },
     'white':  { primary: [185, 230, 255], secondary: [255, 160, 110], core: [255, 255, 255], label: 'Frost & Golden Smoke' },
+    'media-kailash-path':    { primary: [56, 189, 248], secondary: [251, 146, 60], core: [224, 242, 254], label: 'The Kailash Path' },
+    'media-rain-thunder':    { primary: [251, 130, 60], secondary: [56, 189, 248], core: [255, 238, 220], label: 'Ember Glow & Storm Mist' },
+    'media-ocean-deep-waves': { primary: [0, 205, 255],  secondary: [255, 125, 85],  core: [224, 248, 255], label: 'Deep Ocean Waves' },
+    'media-beach-sloping-rocks': { primary: [14, 165, 233], secondary: [251, 146, 60], core: [224, 242, 254], label: 'Beach Waves on Rocks' },
+    'media-gentle-forest-stream': { primary: [20, 184, 166], secondary: [245, 158, 11], core: [204, 251, 241], label: 'Gentle Forest Stream' },
+    'media-forest-stream-medium': { primary: [16, 185, 129], secondary: [0, 215, 255],  core: [209, 250, 229], label: 'Flowing Forest Stream' },
+    'media-waterfall-medium': { primary: [6, 182, 212],  secondary: [255, 125, 85],  core: [207, 250, 254], label: 'Medium Flow Waterfall' },
+    'media-waterfall-loud':   { primary: [6, 182, 212],  secondary: [255, 125, 85],  core: [207, 250, 254], label: 'Loud Waterfall Cascade' },
+    'media-quiet-forest-birds': { primary: [34, 197, 94], secondary: [251, 146, 60], core: [220, 252, 231], label: 'Quiet Forest & Birds' },
+    'media-winter-forest-birds': { primary: [132, 204, 22], secondary: [251, 146, 60], core: [236, 252, 203], label: 'Winter Forest Birds' },
+    'media-gentle-wind':     { primary: [45, 212, 191], secondary: [251, 146, 60], core: [215, 252, 245], label: 'Gentle Wind Ambience' },
+    'media-gentle-rain-1':   { primary: [56, 189, 248], secondary: [251, 146, 60], core: [224, 242, 254], label: 'Gentle Rain (Bed 1)' },
+    'media-gentle-rain-2':   { primary: [56, 189, 248], secondary: [251, 146, 60], core: [224, 242, 254], label: 'Gentle Rain (Bed 2)' },
+    'media-medium-rain':     { primary: [56, 189, 248], secondary: [251, 146, 60], core: [224, 242, 254], label: 'Steady Medium Rain' },
+    'media-mid-hard-rainfall': { primary: [56, 189, 248], secondary: [245, 145, 45], core: [224, 242, 254], label: 'Mid-to-Hard Rainfall' },
+    'media-very-gentle-rain': { primary: [56, 189, 248], secondary: [251, 146, 60], core: [224, 242, 254], label: 'Soft Whispering Rain' },
+    'media-rain-cabin-gentle': { primary: [56, 189, 248], secondary: [245, 145, 45], core: [224, 242, 254], label: 'Gentle Cabin Rain' },
+    'media-rain-dripping-cabin': { primary: [56, 189, 248], secondary: [245, 145, 45], core: [224, 242, 254], label: 'Cabin Eaves Dripping' },
+    'media-raining-cabin-1': { primary: [56, 189, 248], secondary: [245, 145, 45], core: [224, 242, 254], label: 'Cabin Rainfall Bed' },
+    'media-rain-vegetation-island': { primary: [16, 185, 129], secondary: [56, 189, 248], core: [209, 250, 229], label: 'Rain & Island Vegetation' },
+    'media-urban-rain-city': { primary: [14, 165, 233], secondary: [251, 146, 60], core: [224, 242, 254], label: 'Urban Rain & City Ambience' },
+    'media-coyotes-distance': { primary: [245, 158, 11], secondary: [20, 184, 166], core: [254, 243, 199], label: 'Distant Coyotes' },
+    'media-kids-playing':    { primary: [251, 146, 60], secondary: [56, 189, 248], core: [255, 238, 220], label: 'Distant Children Playing' },
+    // Legacy aliases
     'media-relaxing-rain': { primary: [56, 189, 248], secondary: [251, 146, 60], core: [224, 242, 254], label: 'Rain Mist & Warm Hearth' },
-    'media-rain-thunder':  { primary: [251, 130, 60], secondary: [56, 189, 248], core: [255, 238, 220], label: 'Ember Glow & Storm Mist' },
     'media-windstorm':     { primary: [45, 212, 191], secondary: [251, 146, 60], core: [215, 252, 245], label: 'Aeolian Silk & Fire' },
     'media-forest-night':    { primary: [245, 158, 11], secondary: [20, 184, 166], core: [254, 243, 199], label: 'Firelight & Nocturnal Mist' },
     'media-ocean-swell':     { primary: [0, 205, 255],  secondary: [255, 125, 85],  core: [224, 248, 255], label: 'Ocean Swell & Warm Hearth' },
@@ -6302,8 +6320,30 @@ function updateTopStatusChips() {
                 'violet': 'Violet Noise',
                 'custom-file': 'Custom Audio',
                 'media-kailash-path': 'Kailash Path',
-                'media-relaxing-rain': 'Rainfall',
                 'media-rain-thunder': 'Rain & Thunder',
+                'media-ocean-deep-waves': 'Deep Waves',
+                'media-beach-sloping-rocks': 'Beach Waves',
+                'media-gentle-forest-stream': 'Forest Stream',
+                'media-forest-stream-medium': 'Stream Flow',
+                'media-waterfall-loud': 'Waterfall',
+                'media-waterfall-medium': 'Waterfall',
+                'media-quiet-forest-birds': 'Forest & Birds',
+                'media-winter-forest-birds': 'Winter Forest',
+                'media-gentle-wind': 'Gentle Wind',
+                'media-gentle-rain-1': 'Gentle Rain 1',
+                'media-gentle-rain-2': 'Gentle Rain 2',
+                'media-medium-rain': 'Medium Rain',
+                'media-mid-hard-rainfall': 'Rainfall',
+                'media-very-gentle-rain': 'Whisper Rain',
+                'media-rain-cabin-gentle': 'Cabin Rain',
+                'media-rain-dripping-cabin': 'Cabin Eaves',
+                'media-raining-cabin-1': 'Cabin Rain 1',
+                'media-rain-vegetation-island': 'Island Rain',
+                'media-urban-rain-city': 'Urban Rain',
+                'media-coyotes-distance': 'Coyotes',
+                'media-kids-playing': 'Kids Playing',
+                // Legacy aliases
+                'media-relaxing-rain': 'Rainfall',
                 'media-windstorm': 'Breeze',
                 'media-forest-night': 'Forest Night',
                 'media-ocean-swell': 'Ocean Swell',
@@ -6312,7 +6352,7 @@ function updateTopStatusChips() {
                 'media-forest-rain': 'Forest Rain',
                 'media-rain-roof': 'Rain on Roof',
                 'media-waterfall': 'Waterfall',
-                'media-babbling-brook': 'Mountain Brook',
+                'media-babbling-brook': 'Forest Stream',
                 'media-forest-breeze': 'Forest Breeze',
                 'media-forest-wind': 'Pine Wind',
                 'media-wind-birds': 'Wind & Birds',
@@ -7958,8 +7998,8 @@ function applyInstantTherapyPreset(presetKey) {
         if (crToggle) crToggle.checked = false;
 
     } else if (presetKey === 'babbling-brook') {
-        journeyName = 'Babbling Brook Stream';
-        if (noiseTypeEl) noiseTypeEl.value = 'media-babbling-brook';
+        journeyName = 'Forest Stream';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-gentle-forest-stream';
         if (noiseVolEl) noiseVolEl.value = '0.52';
         if (reverbSlider) reverbSlider.value = '0.22';
         if (swellCheck) swellCheck.checked = false;
@@ -7977,7 +8017,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     } else if (presetKey === 'oceanic-breath') {
         journeyName = 'Ocean Waves & Breath';
-        if (noiseTypeEl) noiseTypeEl.value = 'media-ocean-swell';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-ocean-deep-waves';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.25';
         if (swellCheck) swellCheck.checked = true;
@@ -7993,7 +8033,7 @@ function applyInstantTherapyPreset(presetKey) {
         if (crToggle) crToggle.checked = false;
     } else if (presetKey === 'total-reset') {
         journeyName = 'Full Spectrum Relief';
-        if (noiseTypeEl) noiseTypeEl.value = 'media-ocean-swell';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-ocean-deep-waves';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.20';
         if (swellCheck) swellCheck.checked = true;
@@ -8021,7 +8061,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     } else if (presetKey === 'sleep') {
         journeyName = 'Deep Sleep Waves';
-        if (noiseTypeEl) noiseTypeEl.value = 'media-ocean-waves';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-ocean-deep-waves';
         if (noiseVolEl) noiseVolEl.value = '0.50';
         if (reverbSlider) reverbSlider.value = '0.40';
         if (swellCheck) swellCheck.checked = true;
@@ -8040,7 +8080,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     } else if (presetKey === 'focus') {
         journeyName = 'Focus Flow';
-        if (noiseTypeEl) noiseTypeEl.value = 'media-wind-birds';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-quiet-forest-birds';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.15';
         if (swellCheck) swellCheck.checked = false;
@@ -8058,7 +8098,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     } else if (presetKey === 'stress') {
         journeyName = 'Stress Release';
-        if (noiseTypeEl) noiseTypeEl.value = 'media-forest-rain';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-rain-cabin-gentle';
         if (noiseVolEl) noiseVolEl.value = '0.50';
         if (reverbSlider) reverbSlider.value = '0.30';
         if (swellCheck) swellCheck.checked = true;
@@ -8106,7 +8146,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     } else if (presetKey === 'theta-sweep') {
         journeyName = 'Evening Theta Glide';
-        if (noiseTypeEl) noiseTypeEl.value = 'media-rain-roof';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-rain-dripping-cabin';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.30';
         if (swellCheck) swellCheck.checked = true;
@@ -8144,7 +8184,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     } else if (presetKey === 'sanctuary-8d') {
         journeyName = 'Spatial Ambient Drift';
-        if (noiseTypeEl) noiseTypeEl.value = 'media-forest-wind';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-quiet-forest-birds';
         if (noiseVolEl) noiseVolEl.value = '0.52';
         if (reverbSlider) reverbSlider.value = '0.75';
         if (swellCheck) swellCheck.checked = true;
@@ -8193,8 +8233,8 @@ function applyInstantTherapyPreset(presetKey) {
         if (crToggle) crToggle.checked = false;
 
     } else if (presetKey === 'forest-twilight') {
-        journeyName = 'Forest Crickets Twilight';
-        if (noiseTypeEl) noiseTypeEl.value = 'media-forest-night';
+        journeyName = 'Winter Forest Twilight';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-winter-forest-birds';
         if (noiseVolEl) noiseVolEl.value = '0.48';
         if (reverbSlider) reverbSlider.value = '0.38';
         if (swellCheck) swellCheck.checked = false;
@@ -8212,7 +8252,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     } else if (presetKey === 'wind-whiteout') {
         journeyName = 'Calm Breeze';
-        if (noiseTypeEl) noiseTypeEl.value = 'media-forest-breeze';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-gentle-wind';
         if (noiseVolEl) noiseVolEl.value = '0.38';
         if (reverbSlider) reverbSlider.value = '0.05';
         if (swellCheck) swellCheck.checked = true;
@@ -10380,22 +10420,22 @@ function initOctaveConfusionCheck() {
 // =========================================================================
 const JOURNEY_METADATA_MAP = {
     'kailash-path': { title: 'The Kailash Path', sub: 'Mountain ambient tapestry by Chris Rose (BinaryAudio) · STD Notch + Ocean Swell + 8D Spatial' },
-    'babbling-brook': { title: 'Mountain Brook', sub: 'Flowing water with gentle ambient clarity' },
-    'wind-whiteout': { title: 'Calm Breeze', sub: 'Soothing mountain wind with notched air filter' },
+    'babbling-brook': { title: 'Forest Stream', sub: 'Flowing woodland stream with gentle acoustic clarity' },
+    'wind-whiteout': { title: 'Calm Breeze', sub: 'Soothing mountain wind ambience with notched air filter' },
     'thunder-serenity': { title: 'Rain & Thunder', sub: 'Steady rain with distant warm thunder' },
     'total-reset': { title: 'Full Spectrum Relief', sub: 'Triple-layer protocol: Tailored Notch + Soft Pink Binaural + Acoustic CR' },
-    'oceanic-breath': { title: 'Ocean Waves & Breath', sub: 'Rhythmic surf paced for relaxed, steady breathing' },
-    'focus': { title: 'Focus Flow', sub: 'Soft green noise with gentle focus waves' },
+    'oceanic-breath': { title: 'Ocean Waves & Breath', sub: 'Rhythmic deep surf paced for relaxed, steady breathing' },
+    'focus': { title: 'Focus Flow', sub: 'Soft woodland birds & green noise with gentle focus waves' },
     'masking': { title: 'Instant Masking', sub: 'Calibrated soothing sound bed tuned to your pitch' },
-    'stress': { title: 'Stress Release', sub: 'Relaxing rain with calming low rhythm' },
+    'stress': { title: 'Stress Release', sub: 'Gentle cabin rainfall with calming rhythm' },
     'cr-neuromod': { title: 'Acoustic Reset Tones', sub: 'Clinical 1.5 Hz desynchronization (3:2 ON/OFF cycle)' },
     'gamma-sweep': { title: 'Gamma Wave Sweep', sub: 'Soothing progression from calm alpha to clear gamma' },
     'gamma40-sensory': { title: '40 Hz Gentle Pulse', sub: 'Soft amplitude-modulated rhythmic soundscape' },
-    'sleep': { title: 'Deep Sleep Waves', sub: 'Calming ocean surf with slow delta night waves' },
-    'theta-sweep': { title: 'Evening Theta Glide', sub: 'Warm brown noise gliding down into deep relaxation' },
-    'forest-twilight': { title: 'Night Forest', sub: 'Evening crickets with a gentle restful sound bed' },
+    'sleep': { title: 'Deep Sleep Waves', sub: 'Calming deep ocean waves with slow delta night waves' },
+    'theta-sweep': { title: 'Evening Theta Glide', sub: 'Warm cabin eaves rain dripping gliding into deep relaxation' },
+    'forest-twilight': { title: 'Winter Forest', sub: 'Quiet winter woodland birds with a gentle restful sound bed' },
     'night-relief': { title: 'Bedtime Sound Bed', sub: 'Whisper-quiet notched background noise for sleep' },
-    'sanctuary-8d': { title: 'Spatial Ambient Drift', sub: 'Gently orbiting acoustic motion across both ears' },
+    'sanctuary-8d': { title: 'Spatial Forest Drift', sub: 'Gently orbiting woodland acoustic motion across both ears' },
     'dual-desync': { title: 'Alternating Pitch Reset', sub: 'Gentle alternating tones for stubborn ringing spikes' }
 };
 
@@ -11216,7 +11256,7 @@ function pauseBackgroundForPitchMatch(sourceViewId) {
             isMediaPlaying: isMediaPlaying,
             mediaSrc: (window.audio && window.audio.standaloneMediaAudio) ? window.audio.standaloneMediaAudio.src : null,
             mediaVol: (window.audio && window.audio.standaloneMediaAudio) ? window.audio.standaloneMediaAudio.volume : 0.5,
-            activeNoiseType: (window.audio && window.audio.activeNoiseType) || document.getElementById('noiseType')?.value || 'media-ocean-swell',
+            activeNoiseType: (window.audio && window.audio.activeNoiseType) || document.getElementById('noiseType')?.value || 'media-ocean-deep-waves',
             isNoisePlaying: isNoisePlaying,
             isCRPlaying: isCRPlaying,
             isBinauralPlaying: isBinauralPlaying,
@@ -11414,9 +11454,9 @@ function prepareStudioFromCurrentPlayback() {
     // Inspect consumerState atmosphere
     if (!noiseTypeToPreload && consumer && consumer.activeAtmosphere) {
         const atmo = consumer.activeAtmosphere;
-        if (atmo === 'rain') noiseTypeToPreload = 'media-forest-rain';
-        else if (atmo === 'surf') noiseTypeToPreload = 'media-ocean-swell';
-        else if (atmo === 'forest') noiseTypeToPreload = 'media-forest-breeze';
+        if (atmo === 'rain') noiseTypeToPreload = 'media-rain-cabin-gentle';
+        else if (atmo === 'surf') noiseTypeToPreload = 'media-ocean-deep-waves';
+        else if (atmo === 'forest') noiseTypeToPreload = 'media-quiet-forest-birds';
         else if (atmo === 'focus') { noiseTypeToPreload = 'pink'; binProgramToPreload = 'alpha'; isBinOn = true; }
         if (consumer.isPlayingHearth) isNoiseOn = true;
     }
@@ -11425,22 +11465,26 @@ function prepareStudioFromCurrentPlayback() {
     if (currentTrack) {
         if (currentTrack.type === 'atmosphere' && currentTrack.atmosphere) {
             const atmo = currentTrack.atmosphere;
-            if (atmo === 'rain') noiseTypeToPreload = 'media-forest-rain';
-            else if (atmo === 'surf') noiseTypeToPreload = 'media-ocean-swell';
-            else if (atmo === 'forest') noiseTypeToPreload = 'media-forest-breeze';
+            if (atmo === 'rain') noiseTypeToPreload = 'media-rain-cabin-gentle';
+            else if (atmo === 'surf') noiseTypeToPreload = 'media-ocean-deep-waves';
+            else if (atmo === 'forest') noiseTypeToPreload = 'media-quiet-forest-birds';
             else if (atmo === 'focus') { noiseTypeToPreload = 'pink'; binProgramToPreload = 'alpha'; isBinOn = true; }
             isNoiseOn = true;
         } else if (currentTrack.type === 'preset' && currentTrack.presetKey) {
             const pKey = currentTrack.presetKey;
             isNoiseOn = true;
-            if (pKey === 'babbling-brook') noiseTypeToPreload = 'media-babbling-brook';
-            else if (pKey === 'oceanic-breath') { noiseTypeToPreload = 'media-ocean-waves'; isBinOn = true; }
-            else if (pKey === 'sleep') { noiseTypeToPreload = 'media-relaxing-rain'; isBinOn = true; }
-            else if (pKey === 'forest-twilight') { noiseTypeToPreload = 'media-forest-night'; isBinOn = true; }
+            if (pKey === 'kailash-path') noiseTypeToPreload = 'media-kailash-path';
+            else if (pKey === 'babbling-brook') noiseTypeToPreload = 'media-gentle-forest-stream';
+            else if (pKey === 'oceanic-breath') { noiseTypeToPreload = 'media-ocean-deep-waves'; isBinOn = true; }
+            else if (pKey === 'total-reset') { noiseTypeToPreload = 'media-ocean-deep-waves'; isBinOn = true; isCROn = true; }
+            else if (pKey === 'sleep') { noiseTypeToPreload = 'media-ocean-deep-waves'; isBinOn = true; }
+            else if (pKey === 'forest-twilight') { noiseTypeToPreload = 'media-winter-forest-birds'; isBinOn = true; }
             else if (pKey === 'thunder-serenity') noiseTypeToPreload = 'media-rain-thunder';
-            else if (pKey === 'wind-whiteout') noiseTypeToPreload = 'media-howling-wind';
-            else if (pKey === 'focus') { noiseTypeToPreload = 'pink'; isBinOn = true; }
-            else if (pKey === 'stress') { noiseTypeToPreload = 'brown'; isBinOn = true; }
+            else if (pKey === 'wind-whiteout') noiseTypeToPreload = 'media-gentle-wind';
+            else if (pKey === 'focus') { noiseTypeToPreload = 'media-quiet-forest-birds'; isBinOn = true; }
+            else if (pKey === 'stress') { noiseTypeToPreload = 'media-rain-cabin-gentle'; isBinOn = true; }
+            else if (pKey === 'theta-sweep') { noiseTypeToPreload = 'media-rain-dripping-cabin'; isBinOn = true; }
+            else if (pKey === 'sanctuary-8d') noiseTypeToPreload = 'media-quiet-forest-birds';
             else if (pKey === 'cr-neuromod') { noiseTypeToPreload = 'pink'; isCROn = true; }
             else if (pKey === 'gamma-sensory' || pKey === 'gamma40-sensory') noiseTypeToPreload = 'gamma-40';
         } else if (currentTrack.type === 'mix' && currentTrack.data) {
@@ -11456,7 +11500,7 @@ function prepareStudioFromCurrentPlayback() {
     }
 
     if (!noiseTypeToPreload) {
-        noiseTypeToPreload = 'media-forest-rain';
+        noiseTypeToPreload = 'media-rain-cabin-gentle';
     }
 
     // 2. Preload module parameters
@@ -13352,17 +13396,18 @@ if (typeof window !== 'undefined') {
 
 var JOURNEY_DESCRIPTIONS = {
     // Core Nature Atmospheres
-    'forest': 'Gentle pine breeze and soothing woodland blanket to ease auditory tension.',
-    'rain': 'Continuous calming rain blanket for deep nervous system quiet.',
-    'surf': 'Rhythmic ocean swells to naturally down-regulate tinnitus gain.',
+    'forest': 'Quiet woodland songbirds and gentle stream water to ease auditory tension.',
+    'rain': 'Soothing cabin rain blanket for deep nervous system quiet.',
+    'surf': 'Rhythmic deep ocean waves to naturally down-regulate tinnitus gain.',
     'focus': 'Clarity alpha-theta waves designed for calm daytime concentration.',
 
     // Curated Journeys & Quick Favorites
     'kailash-path': 'High-altitude mountain sanctuary for deep meditative habituation.',
     'the-kailash-path': 'High-altitude mountain sanctuary for deep meditative habituation.',
     'media-kailash-path': 'High-altitude mountain sanctuary for deep meditative habituation.',
-    'mountain-brook': 'Crisp babbling stream water to naturally blend high-pitch tones.',
-    'brook': 'Crisp babbling stream water to naturally blend high-pitch tones.',
+    'mountain-brook': 'Crisp woodland stream water to naturally blend high-pitch tones.',
+    'forest-stream': 'Crisp woodland stream water to naturally blend high-pitch tones.',
+    'brook': 'Crisp woodland stream water to naturally blend high-pitch tones.',
     'calm-breeze': 'Soft ambient airflow to cushion auditory sensory fatigue.',
     'wind': 'Soft ambient airflow to cushion auditory sensory fatigue.',
     'cr-neuromod': 'Coordinated reset tones designed to desynchronize hyperactive auditory neurons.',
@@ -13371,11 +13416,32 @@ var JOURNEY_DESCRIPTIONS = {
     'gamma-sweep': '40 Hz sensory stimulation to reinforce neural gamma oscillations and clarity.',
     'sleep': 'Slow-wave acoustic sleep staging to guide you gently into deep sleep.',
     'bedtime': 'Slow-wave acoustic sleep staging to guide you gently into deep sleep.',
-    'theta-sweep': 'Theta rhythm sweeps designed to soothe an overstimulated nervous system.',
+    'theta-sweep': 'Cabin eaves rain dripping designed to soothe an overstimulated nervous system.',
     'stress': 'Autonomic calming waves designed to lower acute tinnitus distress.',
     'dual-desync': 'Binaural desynchronization sweeps to calm central auditory hyperactivity.',
-    'oceanic-breath': 'Paced ocean swell rhythm mirroring deep relaxation breathing.',
-    'total-reset': 'Multi-pathway session combining tailored notch filtering, gentle pink-noise binaural waves, and coordinated reset tones.'
+    'oceanic-breath': 'Paced deep ocean swell rhythm mirroring deep relaxation breathing.',
+    'total-reset': 'Multi-pathway session combining tailored notch filtering, gentle pink-noise binaural waves, and coordinated reset tones.',
+    'media-ocean-deep-waves': 'Deep rhythmic ocean waves to cushion auditory fatigue.',
+    'media-beach-sloping-rocks': 'Gentle shoreline waves washing softly over beach rocks.',
+    'media-gentle-forest-stream': 'Flowing woodland stream to naturally blend high frequencies.',
+    'media-forest-stream-medium': 'Rushing forest stream water providing broad acoustic lateral inhibition.',
+    'media-waterfall-medium': 'Medium waterfall cascade for full-spectrum comfort masking.',
+    'media-waterfall-loud': 'Powerful waterfall cascade delivering lateral inhibition.',
+    'media-quiet-forest-birds': 'Calm woodland atmosphere with natural birdsong.',
+    'media-winter-forest-birds': 'Quiet winter woodland atmosphere with crisp bird calls.',
+    'media-gentle-wind': 'Soft ambient airflow to ease central auditory gain.',
+    'media-rain-cabin-gentle': 'Gentle cabin rainfall providing a soothing acoustic shelter.',
+    'media-rain-dripping-cabin': 'Rhythmic rain dripping from cabin eaves into deep quiet.',
+    'media-raining-cabin-1': 'Continuous cabin rainfall blanket for restful masking.',
+    'media-gentle-rain-1': 'Gentle rain shower for soothing acoustic habituation.',
+    'media-gentle-rain-2': 'Steady gentle rain to cushion background ringing.',
+    'media-medium-rain': 'Steady rain shower for balanced acoustic relief.',
+    'media-mid-hard-rainfall': 'Substantial rainfall blanket for persistent tinnitus spikes.',
+    'media-very-gentle-rain': 'Soft whispering rain to gently soothe auditory sensitivity.',
+    'media-rain-vegetation-island': 'Tropical island rainfall over lush forest vegetation.',
+    'media-urban-rain-city': 'Soothing urban rain with distant gentle street ambiance.',
+    'media-coyotes-distance': 'Open wilderness evening texture with distant calls.',
+    'media-kids-playing': 'Natural ambient everyday texture with distant playful sound.'
 };
 
 function getJourneyBriefDescription(key, title, sub) {
@@ -14341,9 +14407,9 @@ function updateHearthSublabel() {
         sub.textContent = track.sub.replace(/&bull;/g, '•');
     } else {
         var names = {
-            forest: 'Forest Air • Comfort Blanket',
-            rain: 'Warm Rain • Constant Calm',
-            surf: 'Distant Surf • Ocean Swells',
+            forest: 'Forest Air • Songbirds & Gentle Stream',
+            rain: 'Warm Rain • Gentle Cabin Shelter',
+            surf: 'Distant Surf • Deep Ocean Swells',
             focus: 'Focus Flow • Clarity Waves'
         };
         sub.textContent = names[consumerState.activeAtmosphere] || 'Acoustic Relief';
@@ -14354,9 +14420,9 @@ function selectAtmosphere(atmo, shouldAutoPlay) {
     if (!consumerState) return;
     consumerState.activeAtmosphere = atmo;
     var names = {
-        forest: { name: 'Forest Air', sub: 'Forest Air · Comfort Blanket', icon: '🌿', atmo: 'forest' },
-        rain: { name: 'Warm Rain', sub: 'Constant Calm · Rain Waves', icon: '🌧️', atmo: 'rain' },
-        surf: { name: 'Distant Surf', sub: 'Ocean Swells · Distant Surf', icon: '🌊', atmo: 'surf' },
+        forest: { name: 'Forest Air', sub: 'Songbirds & Gentle Stream', icon: '🌿', atmo: 'forest' },
+        rain: { name: 'Warm Rain', sub: 'Gentle Cabin Rain Shelter', icon: '🌧️', atmo: 'rain' },
+        surf: { name: 'Distant Surf', sub: 'Deep Ocean Swells', icon: '🌊', atmo: 'surf' },
         focus: { name: 'Focus Flow', sub: 'Clarity Waves · Focus Flow', icon: '⚡', atmo: 'focus' }
     };
     var info = names[atmo] || { name: 'Acoustic Relief', sub: 'Acoustic Relief', icon: '🌊', atmo: atmo };
@@ -14543,7 +14609,7 @@ function startActiveHearthTrack() {
         if (typeof updateConsumerGreetingDescription === 'function') {
             updateConsumerGreetingDescription(sleepDesc);
         }
-        playConsumerNoiseWithNotch('media-ocean-swell', 0.45);
+        playConsumerNoiseWithNotch('media-ocean-deep-waves', 0.45);
         var mins = (consumerState && consumerState.sleepTimerMinutes !== undefined) ? consumerState.sleepTimerMinutes : 45;
         if (mins > 0) {
             clearTimeout(window._sleepFadeTimer);
@@ -14759,15 +14825,15 @@ function playAtmosphere(atmosphere) {
 
     if (atmosphere === 'forest') {
         if (typeof window.audio.startNoise === 'function') {
-            window.audio.startNoise('media-forest-breeze', 0.48);
+            window.audio.startNoise('media-quiet-forest-birds', 0.48);
         }
     } else if (atmosphere === 'rain') {
         if (typeof window.audio.startNoise === 'function') {
-            window.audio.startNoise('media-forest-rain', 0.48);
+            window.audio.startNoise('media-rain-cabin-gentle', 0.48);
         }
     } else if (atmosphere === 'surf') {
         if (typeof window.audio.startNoise === 'function') {
-            window.audio.startNoise('media-ocean-swell', 0.48);
+            window.audio.startNoise('media-ocean-deep-waves', 0.48);
         }
     } else if (atmosphere === 'focus') {
         if (typeof window.audio.startNoise === 'function') {
@@ -15077,11 +15143,11 @@ function playAtmosphereWithNotch(atmosphere) {
     }
 
     if (atmosphere === 'forest') {
-        playConsumerNoiseWithNotch('media-forest-breeze', 0.48);
+        playConsumerNoiseWithNotch('media-quiet-forest-birds', 0.48);
     } else if (atmosphere === 'rain') {
-        playConsumerNoiseWithNotch('media-forest-rain', 0.48);
+        playConsumerNoiseWithNotch('media-rain-cabin-gentle', 0.48);
     } else if (atmosphere === 'surf') {
-        playConsumerNoiseWithNotch('media-ocean-swell', 0.48);
+        playConsumerNoiseWithNotch('media-ocean-deep-waves', 0.48);
     } else if (atmosphere === 'focus') {
         playConsumerNoiseWithNotch('pink', 0.35);
         if (window.audio && typeof window.audio.startBinaural === 'function') {
@@ -16529,9 +16595,9 @@ function initNowPlayingIslandController() {
                     }
                 } else if (track.type === 'atmosphere' && track.atmosphere) {
                     var noiseMap = {
-                        forest: 'media-forest-breeze',
-                        rain: 'media-forest-rain',
-                        surf: 'media-ocean-swell',
+                        forest: 'media-quiet-forest-birds',
+                        rain: 'media-rain-cabin-gentle',
+                        surf: 'media-ocean-deep-waves',
                         focus: 'pink'
                     };
                     var nSel = document.getElementById('noiseType');
