@@ -218,6 +218,57 @@ class TinnitusAudioEngine {
         return Promise.resolve();
     }
 
+    playGentleClick() {
+        const nowMs = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        if (this._lastGentleClickTime && (nowMs - this._lastGentleClickTime) < 120) {
+            return;
+        }
+        this._lastGentleClickTime = nowMs;
+
+        if (!this.ctx || this.ctx.state === 'closed') {
+            try { this.init(); } catch (_) {}
+        }
+        if (!this.ctx) return;
+        try {
+            if (this.ctx.state === 'suspended') {
+                this.ctx.resume().catch(() => {});
+            }
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            const filter = this.ctx.createBiquadFilter();
+
+            // Tactile acoustic organic tap: 1200 Hz down-chirp to 450 Hz in 22ms
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1200, now);
+            osc.frequency.exponentialRampToValueAtTime(450, now + 0.022);
+
+            // Soft bandpass around 900 Hz gives it a subtle, elegant mechanical click
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(900, now);
+            filter.Q.setValueAtTime(1.6, now);
+
+            // Gentle level, smooth attack (2ms), quick exponential drop (20ms)
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.08, now + 0.002);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.022);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.masterVolume || this.ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.025);
+
+            // Also fire subtle haptic impact if on mobile/iOS
+            if (typeof window !== 'undefined' && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics) {
+                try {
+                    window.Capacitor.Plugins.Haptics.impact({ style: 'LIGHT' });
+                } catch (_) {}
+            }
+        } catch (_) {}
+    }
+
     init() {
         if (this.isStarted) {
             this.ensureRunning();
@@ -777,9 +828,10 @@ class TinnitusAudioEngine {
 
             const voiceGain = ctx.createGain();
             if (isInitial) {
-                // Initial voice starts immediately with smooth 0.15s micro-ramp to eliminate any click
+                // Initial voice starts with a smooth 0.05s micro-ramp to eliminate any click;
+                // the master noiseGain handles the graceful 2.0s crossfade
                 voiceGain.gain.setValueAtTime(0.0001, startTime);
-                voiceGain.gain.linearRampToValueAtTime(1.0, startTime + 0.15);
+                voiceGain.gain.linearRampToValueAtTime(1.0, startTime + 0.05);
             } else {
                 // Crossfade voice uses mathematically pure equal-power sine curve
                 try {
@@ -850,7 +902,7 @@ class TinnitusAudioEngine {
         this.seamlessLoopState.timer = setInterval(checkSchedule, 500);
     }
 
-    stopSeamlessAudioLoop(fadeMs = 80) {
+    stopSeamlessAudioLoop(fadeMs = 2000) {
         if (this.seamlessLoopState) {
             const state = this.seamlessLoopState;
             this.seamlessLoopState = null;
@@ -876,7 +928,7 @@ class TinnitusAudioEngine {
                         try { if (v.gain) v.gain.disconnect(); } catch (_) {}
                     });
                     try { if (busNode) busNode.disconnect(); } catch (_) {}
-                }, fadeMs + 20);
+                }, fadeMs + 50);
             } else {
                 voices.forEach(v => {
                     try { if (v.src) v.src.stop(); } catch (_) {}
@@ -1735,8 +1787,10 @@ class TinnitusAudioEngine {
             ? [...new Set(rawList.map(Number))].filter(frequency => Number.isFinite(frequency) && frequency >= 20 && frequency < this.ctx.sampleRate * 0.475)
             : [];
         const sameSource = this.activeNoiseType === type && this.noiseGain;
-        if (!sameSource) {
-            this.stopNoise(350);
+        const isTransition = !sameSource;
+        const crossFadeSec = 2.0;
+        if (isTransition) {
+            this.stopNoise(crossFadeSec * 1000);
             this.activeNoiseType = type;
             this.noiseGain = this.ctx.createGain();
             this.noiseGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
@@ -1974,8 +2028,13 @@ class TinnitusAudioEngine {
         if (calibratedVol === 0) {
             this.noiseGain.gain.cancelScheduledValues(this.ctx.currentTime);
             this.noiseGain.gain.setValueAtTime(0, this.ctx.currentTime);
+        } else if (isTransition) {
+            const now = this.ctx.currentTime;
+            this.noiseGain.gain.cancelScheduledValues(now);
+            this.noiseGain.gain.setValueAtTime(0.0001, now);
+            this.noiseGain.gain.linearRampToValueAtTime(calibratedVol, now + crossFadeSec);
         } else {
-            this.noiseGain.gain.setTargetAtTime(calibratedVol, this.ctx.currentTime, 0.12);
+            this.noiseGain.gain.setTargetAtTime(calibratedVol, this.ctx.currentTime, 0.05);
         }
         if (this.standaloneMediaAudio) {
             this.standaloneMediaAudio.volume = Math.max(0, Math.min(1.0, calibratedVol));
@@ -2228,7 +2287,7 @@ class TinnitusAudioEngine {
         }
     }
 
-    stopNoise(fadeMs = 350) {
+    stopNoise(fadeMs = 2000) {
         this.stopInfillPresenceMonitor();
         this.noiseFallbackSettings = null;
         this.stopSeamlessAudioLoop(fadeMs);
@@ -2305,7 +2364,7 @@ class TinnitusAudioEngine {
                 oldFlankBands.forEach(b => { try { b.disconnect(); } catch(e){} });
                 try { if (oldFlankGain) oldFlankGain.disconnect(); } catch(e){}
                 try { oldGain.disconnect(); } catch(e) {}
-            }, fadeMs + 25);
+            }, fadeMs + 50);
         } else {
             try { if (oldNoiseBuf) oldNoiseBuf.stop(); } catch(e) {}
             try { if (oldNoiseBuf) oldNoiseBuf.disconnect(); } catch(e) {}
@@ -2484,7 +2543,7 @@ class TinnitusAudioEngine {
             this.binauralGain.gain.setTargetAtTime(safeVolume, now, 0.04);
             return;
         }
-        this.stopBinaural(60);
+        this.stopBinaural(2000);
         this.binauralConfig = configKey;
 
         const rightStart = baseCarrier + startBeat;
@@ -2519,8 +2578,9 @@ class TinnitusAudioEngine {
         }
 
         this.binauralGain = this.ctx.createGain();
-        this.binauralGain.gain.setValueAtTime(0, this.ctx.currentTime);
-        this.binauralGain.gain.setTargetAtTime(safeVolume, this.ctx.currentTime, 0.04);
+        const bNow = this.ctx.currentTime;
+        this.binauralGain.gain.setValueAtTime(0.0001, bNow);
+        this.binauralGain.gain.linearRampToValueAtTime(safeVolume, bNow + 2.0);
 
         const merger = this.ctx.createChannelMerger(2);
 
@@ -2796,7 +2856,7 @@ class TinnitusAudioEngine {
         );
     }
 
-    stopBinaural(fadeMs = 350) {
+    stopBinaural(fadeMs = 2000) {
         this.isBinauralRunning = false;
         const oldGain = this.binauralGain;
         const oldOscL = this.binauralOscL;
@@ -2831,7 +2891,7 @@ class TinnitusAudioEngine {
                 }
                 oldFilters.forEach(f => { try { f.disconnect(); } catch(e){} });
                 try { oldGain.disconnect(); } catch(e){}
-            }, fadeMs + 25);
+            }, fadeMs + 50);
         } else {
             try { if (oldOscL) oldOscL.stop(); } catch(e){}
             try { if (oldOscL) oldOscL.disconnect(); } catch(e){}

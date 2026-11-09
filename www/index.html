@@ -200,13 +200,43 @@
         </button>
     </div>
 
-    <!-- Quick Favorites -->
+    <!-- Quick Favorites & Saved Mixes: Collapsible Drawer (Starts Closed) -->
     <div class="consumer-quick-favs-section">
-        <div class="consumer-section-header" style="margin-top: 10px; margin-bottom: 8px;">
-            <span class="section-title">Quick Favorites</span>
-        </div>
-        <div class="quick-favs-row" id="consumerQuickFavsRow">
-        </div>
+        <details class="consumer-favs-drawer" id="consumerFavsDrawer">
+            <summary class="consumer-favs-summary">
+                <div class="favs-summary-left">
+                    <span class="favs-summary-icon">⭐</span>
+                    <span class="favs-summary-title">Quick Favorites &amp; Mixes</span>
+                    <span class="favs-count-badge" id="homeFavsCountBadge">0 saved</span>
+                </div>
+                <div class="favs-summary-right">
+                    <span class="favs-expand-chevron">▾</span>
+                </div>
+            </summary>
+            <div class="consumer-favs-drawer-body">
+                <!-- Action Bar: Create Mix + Link to Library -->
+                <div class="favs-drawer-actions-bar">
+                    <button type="button" class="btn-favs-create-mix" id="btnOpenQuickMix">
+                        <span>＋ Create New Mix</span>
+                    </button>
+                    <button type="button" class="btn-favs-library-link" id="btnHomeFavsToLibrary">
+                        <span>📚 Full Library →</span>
+                    </button>
+                </div>
+
+                <!-- Structured Dynamic List of Custom Mixes & Starred Journeys -->
+                <div class="favs-drawer-list-wrap" id="consumerFavsDrawerList">
+                </div>
+
+                <!-- Footer Library Bridge -->
+                <div class="favs-drawer-footer">
+                    <button type="button" class="btn-favs-view-all-library" id="btnHomeFavsFooterLibrary">
+                        <span>📚 View All Journeys &amp; Mixes in Library →</span>
+                    </button>
+                </div>
+            </div>
+        </details>
+        <div class="quick-favs-row" id="consumerQuickFavsRow" style="display: none;" aria-hidden="true"></div>
     </div>
 
     <!-- Atmosphere Selector: Sound Environments By Need -->

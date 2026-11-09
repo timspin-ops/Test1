@@ -8,9 +8,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        registerFounderEntitlementIfInitialLaunch()
         configureAudioSession()
         setupAudioInterruptionObserver()
         return true
+    }
+
+    private func registerFounderEntitlementIfInitialLaunch() {
+        let defaults = UserDefaults.standard
+        if defaults.string(forKey: "acutone_first_installed_version") == nil {
+            let currentVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+            defaults.set(currentVersion, forKey: "acutone_first_installed_version")
+            if currentVersion == "1.0" || currentVersion == "1.0.0" {
+                defaults.set(true, forKey: "acutone_founder_edition")
+            }
+        }
     }
 
     private func configureAudioSession() {
@@ -19,7 +31,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             try audioSession.setCategory(.playback, mode: .default, options: [.allowBluetooth, .allowBluetoothA2DP])
             try audioSession.setActive(true)
         } catch {
-            print("[Tinie] Failed to set AVAudioSession category to playback: \(error)")
+            print("[AcuTone] Failed to set AVAudioSession category to playback: \(error)")
         }
     }
 
@@ -52,7 +64,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                             self.notifyWebAudioResume()
                         }
                     } catch {
-                        print("[Tinie] Failed to reactivate AVAudioSession after interruption: \(error)")
+                        print("[AcuTone] Failed to reactivate AVAudioSession after interruption: \(error)")
                     }
                 }
             }
