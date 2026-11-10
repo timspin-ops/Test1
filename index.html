@@ -10,7 +10,7 @@
 
 <body class="mode-simple consumer-mode visualizer-hidden">
 <!-- Sticky Interactive Spectrum & Waterfall Analyzer -->
-<div id="stickyAnalyzer">
+<div id="stickyAnalyzer" style="display: none;" aria-hidden="true">
     <div class="analyzer-top-bar">
         <div class="analyzer-status-chips">
             <span id="analyzerTargetBadge" class="analyzer-badge" style="display: none;"></span>
@@ -200,7 +200,43 @@
         </button>
     </div>
 
-    <!-- Quick Favorites & Saved Mixes: Collapsible Drawer (Starts Closed) -->
+    <!-- Atmosphere Selector: Sound Environments By Need -->
+    <div class="consumer-section-header">
+        <span class="section-title">Sound Atmospheres</span>
+        <span class="section-badge">Tailored To You</span>
+    </div>
+    <div class="atmosphere-carousel">
+        <button type="button" class="atmosphere-card active" data-atmosphere="forest">
+            <span class="atmosphere-icon">🌿</span>
+            <div class="atmosphere-details">
+                <strong>Forest Air</strong>
+                <span>Quiet woodland &amp; songbirds</span>
+            </div>
+        </button>
+        <button type="button" class="atmosphere-card" data-atmosphere="rain">
+            <span class="atmosphere-icon">🌧️</span>
+            <div class="atmosphere-details">
+                <strong>Warm Rain</strong>
+                <span>Gentle shelter rain blanket</span>
+            </div>
+        </button>
+        <button type="button" class="atmosphere-card" data-atmosphere="surf">
+            <span class="atmosphere-icon">🌊</span>
+            <div class="atmosphere-details">
+                <strong>Distant Surf</strong>
+                <span>Deep rhythmic ocean waves</span>
+            </div>
+        </button>
+        <button type="button" class="atmosphere-card" data-atmosphere="focus">
+            <span class="atmosphere-icon">☕</span>
+            <div class="atmosphere-details">
+                <strong>Focus Flow</strong>
+                <span>Clarity waves for work &amp; study</span>
+            </div>
+        </button>
+    </div>
+
+    <!-- Quick Favorites & Saved Mixes: Collapsible Drawer (Placed underneath Sound Atmospheres) -->
     <div class="consumer-quick-favs-section">
         <details class="consumer-favs-drawer" id="consumerFavsDrawer">
             <summary class="consumer-favs-summary">
@@ -237,42 +273,6 @@
             </div>
         </details>
         <div class="quick-favs-row" id="consumerQuickFavsRow" style="display: none;" aria-hidden="true"></div>
-    </div>
-
-    <!-- Atmosphere Selector: Sound Environments By Need -->
-    <div class="consumer-section-header">
-        <span class="section-title">Sound Atmospheres</span>
-        <span class="section-badge">Tailored To You</span>
-    </div>
-    <div class="atmosphere-carousel">
-        <button type="button" class="atmosphere-card active" data-atmosphere="forest">
-            <span class="atmosphere-icon">🌿</span>
-            <div class="atmosphere-details">
-                <strong>Forest Air</strong>
-                <span>Quiet woodland &amp; songbirds</span>
-            </div>
-        </button>
-        <button type="button" class="atmosphere-card" data-atmosphere="rain">
-            <span class="atmosphere-icon">🌧️</span>
-            <div class="atmosphere-details">
-                <strong>Warm Rain</strong>
-                <span>Gentle shelter rain blanket</span>
-            </div>
-        </button>
-        <button type="button" class="atmosphere-card" data-atmosphere="surf">
-            <span class="atmosphere-icon">🌊</span>
-            <div class="atmosphere-details">
-                <strong>Distant Surf</strong>
-                <span>Deep rhythmic ocean waves</span>
-            </div>
-        </button>
-        <button type="button" class="atmosphere-card" data-atmosphere="focus">
-            <span class="atmosphere-icon">☕</span>
-            <div class="atmosphere-details">
-                <strong>Focus Flow</strong>
-                <span>Clarity waves for work &amp; study</span>
-            </div>
-        </button>
     </div>
 
     <!-- Calming Sound Profile Status Banner -->
@@ -395,19 +395,19 @@
      ========================================================================= -->
 <div class="app-view" id="viewLibrary" style="display: none;">
     <div class="library-header-bar">
-        <div class="library-header-left" style="display: flex; align-items: center; gap: 10px;">
+        <div class="library-header-top-row">
             <button type="button" class="btn-library-back-home" id="btnLibraryBackToHome" data-back-to="viewReliefNow" aria-label="Back to Home" title="Return to Home Screen">
                 <span>← Home</span>
             </button>
-            <div>
-                <h1 class="library-title">Library</h1>
-                <span class="library-subtitle">Curated Journeys &amp; Custom Mixes</span>
+            <div class="library-header-actions">
+                <button type="button" class="btn-library-new-mix" id="btnLibraryCreateNewMix" title="Open Studio to Create New Mix">
+                    <span>+ New Mix</span>
+                </button>
             </div>
         </div>
-        <div class="library-header-actions">
-            <button type="button" class="btn-library-new-mix" id="btnLibraryCreateNewMix" title="Open Studio to Create New Mix">
-                <span>+ New Mix</span>
-            </button>
+        <div class="library-header-title-block">
+            <h1 class="library-title">Library</h1>
+            <span class="library-subtitle">Curated Journeys &amp; Custom Mixes</span>
         </div>
     </div>
 
@@ -415,7 +415,6 @@
     <div class="library-fav-shelf-wrap" id="libraryFavShelfWrap">
         <div class="library-fav-shelf-header">
             <span class="lib-fav-heading">⭐ Quick Favorites</span>
-            <span class="lib-fav-subheading">Tap to play in Hearth</span>
         </div>
         <div class="quick-favs-row library-quick-favs-row" id="libraryQuickFavsRow">
             <!-- Populated dynamically with favorite pills -->
@@ -788,7 +787,7 @@
                 </div>
                 <div class="showcase-content">
                     <div class="showcase-title-row">
-                        <h3 class="showcase-title">Sound Therapy Suite</h3>
+                        <h3 class="showcase-title">Studio</h3>
                         <span class="pitch-req-pill" data-pitch-req-badge="true">🔒 Match Pitch First</span>
                     </div>
                     <p class="showcase-desc">Multi-modal tailored Masking Noise, Acoustic CR &amp; Binaural Beats with live output meters.</p>
@@ -1013,7 +1012,7 @@
                         <div class="sleep-card-icon"><img src="assets/icons/deep_sleep_sanctuary.png" alt="Deep Sleep"></div>
                         <div class="sleep-card-info">
                             <strong>Deep Sleep Sanctuary</strong>
-                            <span>Deep Ocean Waves Recording + Delta Sleep (2.5 Hz) + Warm Hearth</span>
+                            <span>Deep Ocean Waves Recording + Delta Sleep (2.5 Hz) + Dusk Warmth</span>
                         </div>
                         <span class="sleep-card-badge">&#9654; Start Sleep</span>
                     </div>
@@ -1118,17 +1117,6 @@
                 <span class="view-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
                 <h2 class="view-title-text">Pitch Matching Deck</h2>
             </div>
-
-        <!-- Switch to Guided A/B Matcher Bar -->
-        <div class="pitch-guided-switch-bar" style="margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: rgba(0, 240, 255, 0.06); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 8px;">
-            <div>
-                <span style="font-size: 11px; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase;">Prefer guided steps?</span>
-                <div style="font-size: 12px; color: var(--text-secondary);">Use our 4-stage A/B comparison wizard to auto-detect your pitch.</div>
-            </div>
-            <button type="button" id="btnSwitchToGuidedMatch" class="analyzer-action-btn" style="background: rgba(0, 240, 255, 0.15); color: var(--accent-cyan); border-color: rgba(0, 240, 255, 0.4); font-weight: 600; padding: 5px 12px;">✨ Launch Guided Match</button>
-        </div>
-
-        
             <span id="collapsedPitchText" class="status-pill">Not Matched Yet</span>
         </div>
         <div class="view-card-panel" id="pitchCard">
@@ -1197,10 +1185,10 @@
                         <input type="range" id="freqSlider" min="100" max="18000" value="6000" aria-label="Frequency in Hertz">
                         <div class="freq-slider-scale">
                             <span data-freq-marker="100">100 Hz<small>Low Hum</small></span>
-                            <span data-freq-marker="1000">1 kHz<small>Mid</small></span>
-                            <span data-freq-marker="4000">4 kHz<small>Whistle</small></span>
-                            <span data-freq-marker="8000">8 kHz<small>High Ring</small></span>
-                            <span data-freq-marker="14000">14k+<small>Ultra-High</small></span>
+                            <span data-freq-marker="4500">4.5 kHz<small>Mid Ring</small></span>
+                            <span data-freq-marker="9000">9 kHz<small>High Ring</small></span>
+                            <span data-freq-marker="13500">13.5 kHz<small>Very High</small></span>
+                            <span data-freq-marker="18000">18 kHz<small>Ultra-High</small></span>
                         </div>
                     </div>
 
@@ -1477,11 +1465,11 @@
             </details>
         </div>
 
-            <!-- Forward Link to Sound Therapy Suite -->
+            <!-- Forward Link to Studio -->
             <div class="view-switcher-banner" data-nav="viewTherapySuite" role="button" tabindex="0">
                 <div class="glass-icon-pod"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></div>
                 <div class="switcher-banner-text">
-                    <strong>Continue to Sound Therapy Suite</strong>
+                    <strong>Continue to Studio</strong>
                     <small>Configure multi-modal masking noise, Acoustic CR neuromodulation &amp; binaural beats &rarr;</small>
                 </div>
             </div>
@@ -1664,7 +1652,7 @@
         <div class="view-header-bar">
             <button type="button" class="back-to-dashboard-btn" data-back-to="viewTherapySuite">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>Back to Therapy Suite</span>
+                <span>Back to Studio</span>
             </button>
             <div class="view-title-wrap">
                 <span class="view-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12c2.5-4 5.5-4 8 0s5.5 4 8 0 4-2 4-2"/><path d="M2 17c2.5-4 5.5-4 8 0s5.5 4 8 0 4-2 4-2"/><path d="M2 7c2.5-4 5.5-4 8 0s5.5 4 8 0 4-2 4-2"/></svg></span>
@@ -1688,55 +1676,53 @@
                         <div class="source-material-sub" style="margin-bottom: 8px;">Primary soothing audio source for masking &amp; notch carving</div>
                         <div class="source-select-container">
                             <select id="noiseType" class="attribute-select source-material-select">
-                                <optgroup label="🏔️ Signature Sanctuaries — by Chris Rose">
-                                    <option value="media-kailash-path">The Kailash Path (Mountain Sanctuary) — by Chris Rose</option>
-                                    <option value="media-neon-sunrise">Neon Sunrise (Atmospheric Dawn) — by Chris Rose</option>
+                                <optgroup label="🏔️ Signature Sanctuaries">
+                                    <option value="media-kailash-path">🏔️ The Kailash Path (Chris Rose)</option>
+                                    <option value="media-neon-sunrise">🌅 Neon Sunrise (Chris Rose)</option>
                                 </optgroup>
-                                <optgroup label="🌊 Ocean &amp; Coast Swells">
+                                <optgroup label="🌊 Ocean &amp; Coast">
                                     <option value="media-ocean-deep-waves" selected>🌊 Deep Ocean Waves</option>
                                     <option value="media-beach-sloping-rocks">🌊 Beach Waves on Rocks</option>
                                 </optgroup>
-                                <optgroup label="🌧️ Rain &amp; Cabin Shelter">
+                                <optgroup label="🌧️ Rain &amp; Shelter">
                                     <option value="media-rain-cabin-gentle">🌧️ Gentle Cabin Rain</option>
                                     <option value="media-rain-dripping-cabin">🌧️ Cabin Eaves Dripping</option>
                                     <option value="media-raining-cabin-1">🌧️ Cabin Rainfall Bed</option>
                                     <option value="media-gentle-rain-1">🌧️ Gentle Rain (Bed 1)</option>
                                     <option value="media-gentle-rain-2">🌧️ Gentle Rain (Bed 2)</option>
                                     <option value="media-medium-rain">🌧️ Steady Medium Rain</option>
-                                    <option value="media-mid-hard-rainfall">🌧️ Mid-to-Hard Rainfall</option>
+                                    <option value="media-mid-hard-rainfall">🌧️ Heavy Rainfall</option>
                                     <option value="media-very-gentle-rain">🌧️ Soft Whispering Rain</option>
-                                    <option value="media-rain-vegetation-island">🌧️ Rain &amp; Island Vegetation</option>
-                                    <option value="media-rain-thunder">⛈️ Rain &amp; Thunderstorm [PRO]</option>
+                                    <option value="media-rain-vegetation-island">🌧️ Island Rain &amp; Leaves</option>
+                                    <option value="media-rain-thunder">⛈️ Rain &amp; Thunder</option>
                                 </optgroup>
                                 <optgroup label="💧 Streams &amp; Waterfalls">
                                     <option value="media-gentle-forest-stream">💧 Gentle Forest Stream</option>
                                     <option value="media-forest-stream-medium">💧 Flowing Forest Stream</option>
-                                    <option value="media-waterfall-medium">💧 Medium Flow Waterfall</option>
+                                    <option value="media-waterfall-medium">💧 Medium Waterfall</option>
                                     <option value="media-waterfall-loud">💧 Loud Waterfall Cascade</option>
                                 </optgroup>
-                                <optgroup label="🌲 Forest &amp; Wilderness">
-                                    <option value="media-quiet-forest-birds">🌲 Quiet Forest &amp; Songbirds</option>
+                                <optgroup label="🌲 Forest &amp; Wind">
+                                    <option value="media-quiet-forest-birds">🌲 Quiet Forest &amp; Birds</option>
                                     <option value="media-winter-forest-birds">🌲 Winter Forest Birds</option>
                                     <option value="media-gentle-wind">🍃 Gentle Wind Ambience</option>
-                                    <option value="media-coyotes-distance">🐺 Distant Wilderness Coyotes</option>
+                                    <option value="media-coyotes-distance">🐺 Distant Night Coyotes</option>
                                 </optgroup>
-                                <optgroup label="🏙️ Ambient Life &amp; Textures">
-                                    <option value="media-urban-rain-city">🏙️ Urban Rain &amp; City Ambience</option>
-                                    <option value="media-kids-playing">🎈 Distant Children Playing</option>
+                                <optgroup label="🏙️ Ambient Textures">
+                                    <option value="media-urban-rain-city">🏙️ Urban Rain &amp; City</option>
+                                    <option value="media-kids-playing">🎈 Distant Park Ambience</option>
                                 </optgroup>
-                                <optgroup label="Calibrated Colored Noises">
-                                    <option value="pink">🌸 Pink Noise (Calibrated 1/f)</option>
-                                    <option value="brown">🪵 Brown Noise (Deep Warm Rumble)</option>
-                                    <option value="green">🍃 Green Noise (Mid-Spectrum Calm)</option>
-                                    <option value="blue">🔷 Blue Noise (High-Pitch Mask)</option>
-                                    <option value="violet">💜 Violet Noise (Ultra-High Hiss)</option>
-                                    <option value="white">⚪ White Noise (Full Broadband)</option>
+                                <optgroup label="🎛️ Colored Noises">
+                                    <option value="pink">🌸 Pink Noise (Balanced)</option>
+                                    <option value="brown">🪵 Brown Noise (Deep Warm)</option>
+                                    <option value="green">🍃 Green Noise (Mid Calm)</option>
+                                    <option value="blue">🔷 Blue Noise (High Mask)</option>
+                                    <option value="violet">💜 Violet Noise (Ultra-High)</option>
+                                    <option value="white">⚪ White Noise (Broadband)</option>
                                 </optgroup>
-                                <optgroup label="Neuromodulated Acoustic Soundscapes">
-                                    <option value="gamma-40">⚡ 40 Hz Gamma (Neuromodulation)</option>
-                                </optgroup>
-                                <optgroup label="Custom Audio File">
-                                    <option value="custom-file">📁 Custom Audio File [PRO]</option>
+                                <optgroup label="⚡ Neuromodulation &amp; Custom">
+                                    <option value="gamma-40">⚡ 40 Hz Gamma Pulse</option>
+                                    <option value="custom-file">📁 Custom Audio File</option>
                                 </optgroup>
                             </select>
                             <div class="source-select-arrow" aria-hidden="true">
@@ -1990,7 +1976,7 @@
         <div class="view-header-bar">
             <button type="button" class="back-to-dashboard-btn" data-back-to="viewTherapySuite">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>Back to Therapy Suite</span>
+                <span>Back to Studio</span>
             </button>
             <div class="view-title-wrap">
                 <span class="view-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><line x1="9.8" y1="9.8" x2="7.5" y2="7.5"/><line x1="14.2" y1="9.8" x2="16.5" y2="7.5"/><line x1="9.8" y1="14.2" x2="7.5" y2="16.5"/><line x1="14.2" y1="14.2" x2="16.5" y2="16.5"/></svg></span>
@@ -2045,11 +2031,11 @@
                                     <button type="button" class="setting-info-btn" data-setting-info="therapyRange" title="What is this? Tap for details" aria-label="Info on CR Stimulation Range">ⓘ</button>
                                 </label>
                                 <select id="therapyRange" class="attribute-select cr-dropdown-select">
-                                    <option value="0.1667" selected>&plusmn;1/6 Octave (Standard)</option>
-                                    <option value="0.25">&plusmn;1/4 Octave</option>
-                                    <option value="0.125">&plusmn;1/8 Octave (Narrow Band)</option>
-                                    <option value="0.0625">&plusmn;1/16 Octave (Ultra Narrow)</option>
-                                    <option value="0.5">&plusmn;1/2 Octave (Wide Flanks)</option>
+                                    <option value="0.1667" selected>&plusmn;1/6 Oct (Standard)</option>
+                                    <option value="0.25">&plusmn;1/4 Oct (Medium)</option>
+                                    <option value="0.125">&plusmn;1/8 Oct (Narrow)</option>
+                                    <option value="0.0625">&plusmn;1/16 Oct (Pinpoint)</option>
+                                    <option value="0.5">&plusmn;1/2 Oct (Wide)</option>
                                 </select>
                             </div>
 
@@ -2061,9 +2047,9 @@
                                 </label>
                                 <select id="crSweepDirection" class="attribute-select cr-dropdown-select">
                                     <option value="straight" selected>Steady Tone (Standard)</option>
-                                    <option value="random">Random Points (Toward / Away / Steady)</option>
-                                    <option value="toward">Toward Pitch (Inward Sweep)</option>
-                                    <option value="away">Away from Pitch (Outward Sweep)</option>
+                                    <option value="random">Random Trajectory</option>
+                                    <option value="toward">Inward Sweep (Toward Pitch)</option>
+                                    <option value="away">Outward Sweep (Away)</option>
                                 </select>
                             </div>
 
@@ -2075,11 +2061,11 @@
                                 </label>
                                 <select id="crDurationPreset" class="attribute-select cr-dropdown-select">
                                     <option value="1.5hz" selected>1.5 Hz (Standard)</option>
-                                    <option value="2.0hz">2.0 Hz (Fast Desync)</option>
+                                    <option value="2.0hz">2.0 Hz (Fast)</option>
                                     <option value="1.0hz">1.0 Hz (Moderate)</option>
-                                    <option value="0.5hz">0.5 Hz (Relaxed / 2.0s)</option>
-                                    <option value="0.25hz">0.25 Hz (Slow / 4.0s)</option>
-                                    <option value="random">Random Desync (0.5s–2.5s)</option>
+                                    <option value="0.5hz">0.5 Hz (Relaxed)</option>
+                                    <option value="0.25hz">0.25 Hz (Slow)</option>
+                                    <option value="random">Random (0.5s–2.5s)</option>
                                     <option value="custom">Custom Timing…</option>
                                 </select>
                                 <button type="button" class="cr-ratio-toggle-btn active" id="btnToggleCRThreeTwo" title="Toggle 3:2 Coordinated Reset ratio (3 cycles ON, 2 cycles pause)">
@@ -2096,8 +2082,8 @@
                                 </label>
                                 <select id="crNotchPlacement" class="attribute-select cr-dropdown-select">
                                     <option value="outside" selected>Outside Notch (Standard)</option>
-                                    <option value="inside">Inside Notch (Notched Pitch Center)</option>
-                                    <option value="ignore">Ignore Notch (Full Octave Range)</option>
+                                    <option value="inside">Inside Notch Center</option>
+                                    <option value="ignore">Ignore Notch (Full Range)</option>
                                 </select>
                             </div>
 
@@ -2108,9 +2094,9 @@
                                     <button type="button" class="setting-info-btn" data-setting-info="crVoiceCount" title="What is this? Tap for details" aria-label="Info on Simultaneous Tones">ⓘ</button>
                                 </label>
                                 <select id="crVoiceCount" class="attribute-select cr-dropdown-select">
-                                    <option value="1" selected>1 tone at a time (Standard)</option>
-                                    <option value="2">Up to 2 simultaneous tones</option>
-                                    <option value="3">Up to 3 simultaneous tones</option>
+                                    <option value="1" selected>1 Tone (Standard)</option>
+                                    <option value="2">2 Simultaneous Tones</option>
+                                    <option value="3">3 Simultaneous Tones</option>
                                 </select>
                             </div>
                         </div>
@@ -2161,7 +2147,7 @@
         <div class="view-header-bar">
             <button type="button" class="back-to-dashboard-btn" data-back-to="viewTherapySuite">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>Back to Therapy Suite</span>
+                <span>Back to Studio</span>
             </button>
             <div class="view-title-wrap">
                 <span class="view-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></span>
@@ -2235,7 +2221,7 @@
                         <div style="margin-top: 10px;">
                             <label for="binauralPitchPreset" class="attribute-label" style="margin-bottom: 4px;">Carrier Resonance</label>
                             <select id="binauralPitchPreset" class="attribute-select">
-                                <option value="216" selected>216 Hz · Optimal MSO Phase-Lock (Deep Comfort)</option>
+                                <option value="216" selected>216 Hz · Deep Comfort (Standard)</option>
                                 <option value="432">432 Hz · Natural Harmony</option>
                                 <option value="528">528 Hz · Solfeggio Clarity</option>
                                 <option value="174">174 Hz · Deep Grounding</option>
@@ -2352,13 +2338,13 @@
                         <div class="deck-control-group" style="margin-bottom: 8px;">
                             <label for="binauralProgramSelect" class="attribute-label">Brainwave Journey Program</label>
                             <select id="binauralProgramSelect" class="attribute-select">
-                                <option value="slow-down" selected>Slow Me Down (Alpha 10 Hz → Delta 2.5 Hz · Relax &amp; Unwind)</option>
-                                <option value="deep-sleep">Deep Sleep Descent (Theta 6.0 Hz → Delta 1.5 Hz · Nighttime Sleep)</option>
-                                <option value="wake-up">Wake Me Up (Theta 6.0 Hz → Beta 18.0 Hz · Alertness &amp; Energy)</option>
-                                <option value="calm-focus">Calm Focus (Beta 14.0 Hz → Alpha 10.0 Hz · Work &amp; Concentration)</option>
-                                <option value="gamma-peak">Gamma Clarity (Alpha 10 Hz → Gamma 40 Hz · Peak Focus &amp; Binding)</option>
-                                <option value="steady">Steady Brainwave (Fixed frequency without sweeping)</option>
-                                <option value="custom">Custom Trajectory (Interactive Envelope Graph)</option>
+                                <option value="slow-down" selected>Slow Me Down (Alpha 10 → Delta 2.5 Hz)</option>
+                                <option value="deep-sleep">Deep Sleep (Theta 6 → Delta 1.5 Hz)</option>
+                                <option value="wake-up">Wake Me Up (Theta 6 → Beta 18 Hz)</option>
+                                <option value="calm-focus">Calm Focus (Beta 14 → Alpha 10 Hz)</option>
+                                <option value="gamma-peak">Gamma Clarity (Alpha 10 → Gamma 40 Hz)</option>
+                                <option value="steady">Steady Brainwave (Fixed Hz)</option>
+                                <option value="custom">Custom Trajectory (Graph)</option>
                             </select>
                         </div>
 
@@ -2368,7 +2354,7 @@
                                 <label for="binauralSessionDuration" class="attribute-label">Session Length</label>
                                 <select id="binauralSessionDuration" class="attribute-select">
                                     <option value="15">15 Minutes</option>
-                                    <option value="30" selected>30 Minutes (Recommended)</option>
+                                    <option value="30" selected>30 Minutes</option>
                                     <option value="45">45 Minutes</option>
                                     <option value="60">60 Minutes</option>
                                 </select>
@@ -2376,8 +2362,8 @@
                             <div class="deck-control-group" style="margin-bottom: 0;">
                                 <label for="binauralCurveType" class="attribute-label">Glide Style</label>
                                 <select id="binauralCurveType" class="attribute-select">
-                                    <option value="relaxed" selected>S-Shaped (Relaxed Drift)</option>
-                                    <option value="linear">Linear (Constant Slope)</option>
+                                    <option value="relaxed" selected>S-Shaped (Relaxed)</option>
+                                    <option value="linear">Linear Slope</option>
                                 </select>
                             </div>
                         </div>
@@ -3540,7 +3526,7 @@
             <div class="wizard-title-group">
                 <span class="pro-crown-badge">⭐ RELIEF JOURNEYS</span>
                 <h2 id="savePresetModalTitle" class="wizard-title">Save as Custom Journey</h2>
-                <p class="wizard-subtitle">Save a personal journey card from your current Sound Therapy Suite mix.</p>
+                <p class="wizard-subtitle">Save a personal journey card from your current Studio mix.</p>
             </div>
             <button type="button" class="wizard-close-btn" id="closeSavePresetModalBtn" aria-label="Close Save Modal">&times;</button>
         </div>
@@ -3632,12 +3618,12 @@
                     <span class="pm-journey-arrow">&rarr;</span>
                 </button>
 
-                <!-- Option 2: Sound Therapy Suite -->
+                <!-- Option 2: Studio -->
                 <button type="button" class="pm-journey-card" data-target-view="viewTherapySuite">
                     <div class="pm-journey-icon">🎚️</div>
                     <div class="pm-journey-info">
                         <div class="pm-journey-title-row">
-                            <strong>Sound Therapy Suite</strong>
+                            <strong>Studio</strong>
                         </div>
                         <p>Fine-tune and mix your tailored soundscape: Masking Noise with Notch, Acoustic CR neuromodulation &amp; Binaural Beats.</p>
                     </div>
@@ -4953,15 +4939,15 @@
                 </div>
             </div>
 
-            <!-- Master Therapy Suite Bridge Card -->
+            <!-- Master Studio Bridge Card -->
             <div class="mix-suite-bridge-card">
                 <div style="flex: 1;">
                     <span style="font-size: 10px; font-weight: 800; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.8px;">FULL AUDIOLOGY LAB</span>
-                    <div style="font-size: 13px; font-weight: 700; color: #fff; margin-top: 1px;">Live 3-Module Therapy Suite</div>
+                    <div style="font-size: 13px; font-weight: 700; color: #fff; margin-top: 1px;">Live 3-Module Studio</div>
                     <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Control real-time output meters, notch bandwidths &amp; beat trajectories simultaneously.</div>
                 </div>
                 <button type="button" class="btn-tune-module-link btn-tune-suite-primary" data-open-module="viewTherapySuite">
-                    <span>🎛 Open Full Suite &rarr;</span>
+                    <span>🎛 Open Studio &rarr;</span>
                 </button>
             </div>
 

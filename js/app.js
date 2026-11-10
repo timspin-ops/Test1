@@ -3748,10 +3748,10 @@ CortexWavePro = SonoraPro = TiniePro = window.cortexwavePro = window.CortexWaveP
         // Update soundscape dropdown options: clean name when paid, subtle [PRO] tag when free
         const soundscapeLabels = {
             'media-relaxing-rain': { locked: '🌲 Relaxing Rain [PRO]', unlocked: '🌲 Relaxing Rain' },
-            'media-rain-thunder': { locked: '⛈️ Rain with Thunderstorm [PRO]', unlocked: '⛈️ Rain with Thunderstorm' },
+            'media-rain-thunder': { locked: '⛈️ Rain & Thunder [PRO]', unlocked: '⛈️ Rain & Thunder' },
             'media-windstorm': { locked: '🌬️ Windstorm Ambience [PRO]', unlocked: '🌬️ Windstorm Ambience' },
-            'media-forest-night': { locked: '🦗 Light Rain & Forest Crickets [PRO]', unlocked: '🦗 Light Rain & Forest Crickets' },
-            'custom-file': { locked: '📁 Custom Audio File (Your Music)... [PRO]', unlocked: '📁 Custom Audio File (Your Music)...' }
+            'media-forest-night': { locked: '🦗 Rain & Crickets [PRO]', unlocked: '🦗 Rain & Crickets' },
+            'custom-file': { locked: '📁 Custom Audio File [PRO]', unlocked: '📁 Custom Audio File' }
         };
 
         const noiseTypeSelect = document.getElementById('noiseType');
@@ -7956,7 +7956,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     // Allow natural sanctuary soundscapes & default favorites to play immediately without gating
     const isRelaxationPreset = [
-        'kailash-path', 'neon-sunrise', 'babbling-brook', 'wind-whiteout', 'thunder-serenity', 'sleep',
+        'kailash-path', 'neon-sunrise', 'wake-up', 'babbling-brook', 'wind-whiteout', 'thunder-serenity', 'sleep',
         'oceanic-breath', 'forest-twilight', 'night-relief', 'masking', 'total-reset'
     ].includes(presetKey);
 
@@ -7973,7 +7973,7 @@ function applyInstantTherapyPreset(presetKey) {
     if (window.gamma40 && ((window.gamma40.session && window.gamma40.session.isRunning) || (window.gamma40.modulator && window.gamma40.modulator.active))) {
         window.gamma40.stopSession();
     }
-    const binauralPresetKeys = ['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'dual-desync', 'oceanic-breath', 'total-reset'];
+    const binauralPresetKeys = ['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset'];
     if (!binauralPresetKeys.includes(presetKey)) {
         if (window.audio && typeof window.audio.stopBinaural === 'function') {
             window.audio.stopBinaural(2000);
@@ -8008,6 +8008,13 @@ function applyInstantTherapyPreset(presetKey) {
     const swellCheck = document.getElementById('effectBreathSwell');
     const duskCheck = document.getElementById('effectDuskWarmth');
     const orbitCheck = document.getElementById('effectSpatialOrbit');
+    const sweepCheck = document.getElementById('effectBreathSweep');
+
+    // Soundscape Enhancers default to OFF unless enabled by a specific curated journey below
+    if (swellCheck) swellCheck.checked = false;
+    if (duskCheck) duskCheck.checked = false;
+    if (orbitCheck) orbitCheck.checked = false;
+    if (sweepCheck) sweepCheck.checked = false;
 
     const noiseToggle = document.getElementById('masterNoiseToggle');
     const binauralToggle = document.getElementById('masterBinauralToggle');
@@ -8028,10 +8035,8 @@ function applyInstantTherapyPreset(presetKey) {
         if (noiseTypeEl) noiseTypeEl.value = 'media-kailash-path';
         if (noiseVolEl) noiseVolEl.value = '0.50';
         if (reverbSlider) reverbSlider.value = '0.18';
-        if (swellCheck) swellCheck.checked = true; // Ocean Swell / Breath pacing!
-        if (duskCheck) duskCheck.checked = false;
-        if (orbitCheck) orbitCheck.checked = true; // 8D Spatial drift / orbit!
-        if (notchCheck) notchCheck.checked = true; // STD Notch (1/6 octave)
+        if (orbitCheck) orbitCheck.checked = true; // Gentle 8D Spatial drift for mountain sanctuary
+        if (notchCheck) notchCheck.checked = true;
         if (notchWidthEl) notchWidthEl.value = '0.1667';
 
         if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
@@ -8044,38 +8049,51 @@ function applyInstantTherapyPreset(presetKey) {
         if (crToggle) crToggle.checked = false;
 
     } else if (presetKey === 'neon-sunrise') {
-        journeyName = 'Neon Sunrise';
+        journeyName = 'Neon Sunrise (Wake Up)';
         if (noiseTypeEl) noiseTypeEl.value = 'media-neon-sunrise';
         if (noiseVolEl) noiseVolEl.value = '0.50';
-        if (reverbSlider) reverbSlider.value = '0.22';
-        if (swellCheck) swellCheck.checked = true; // Ambient Swell / Breath pacing!
-        if (duskCheck) duskCheck.checked = true; // Warm Ember dusk filter!
-        if (orbitCheck) orbitCheck.checked = true; // 8D Spatial drift / orbit!
-        if (notchCheck) notchCheck.checked = true; // STD Notch (1/6 octave)
+        if (reverbSlider) reverbSlider.value = '0.18';
+        if (notchCheck) notchCheck.checked = true;
         if (notchWidthEl) notchWidthEl.value = '0.1667';
 
+        // Stimulating Wake-Up Binaural Entrainment (Theta 6 Hz -> Beta 18 Hz)
         if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
-        if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
+        if (binauralProgramEl) binauralProgramEl.value = 'wake-up';
         if (binauralDurationEl) binauralDurationEl.value = '30';
-        if (binauralVolEl) binauralVolEl.value = '0.12';
+        if (binauralVolEl) binauralVolEl.value = '0.14';
 
         if (noiseToggle) noiseToggle.checked = true;
-        if (binauralToggle) binauralToggle.checked = false;
+        if (binauralToggle) binauralToggle.checked = true;
+        if (crToggle) crToggle.checked = false;
+
+    } else if (presetKey === 'wake-up') {
+        journeyName = 'Morning Wake Up';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-quiet-forest-birds';
+        if (noiseVolEl) noiseVolEl.value = '0.46';
+        if (reverbSlider) reverbSlider.value = '0.15';
+        if (notchCheck) notchCheck.checked = true;
+        if (notchWidthEl) notchWidthEl.value = '0.1667';
+
+        // Stimulating Wake-Up Binaural Entrainment (Theta 6 Hz -> Beta 18 Hz)
+        if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
+        if (binauralProgramEl) binauralProgramEl.value = 'wake-up';
+        if (binauralDurationEl) binauralDurationEl.value = '30';
+        if (binauralVolEl) binauralVolEl.value = '0.15';
+
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = true;
         if (crToggle) crToggle.checked = false;
 
     } else if (presetKey === 'babbling-brook') {
         journeyName = 'Forest Stream';
         if (noiseTypeEl) noiseTypeEl.value = 'media-gentle-forest-stream';
         if (noiseVolEl) noiseVolEl.value = '0.52';
-        if (reverbSlider) reverbSlider.value = '0.22';
-        if (swellCheck) swellCheck.checked = false;
-        if (duskCheck) duskCheck.checked = false;
-        if (orbitCheck) orbitCheck.checked = true;
+        if (reverbSlider) reverbSlider.value = '0.20';
 
         if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
         if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
         if (binauralDurationEl) binauralDurationEl.value = '30';
-        if (binauralVolEl) binauralVolEl.value = '0.28';
+        if (binauralVolEl) binauralVolEl.value = '0.20';
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = false;
@@ -8086,10 +8104,9 @@ function applyInstantTherapyPreset(presetKey) {
         if (noiseTypeEl) noiseTypeEl.value = 'media-ocean-deep-waves';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.25';
-        if (swellCheck) swellCheck.checked = true;
-        if (duskCheck) duskCheck.checked = true;
+        if (swellCheck) swellCheck.checked = true; // Dedicated Ocean Swell Pacer journey
         if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
-        if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
+        if (binauralProgramEl) binauralProgramEl.value = 'slow-down';
         if (binauralDurationEl) binauralDurationEl.value = '30';
         if (binauralVolEl) binauralVolEl.value = '0.12';
         const crRange = document.getElementById('therapyRange');
@@ -8102,11 +8119,8 @@ function applyInstantTherapyPreset(presetKey) {
         if (noiseTypeEl) noiseTypeEl.value = 'media-ocean-deep-waves';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.20';
-        if (swellCheck) swellCheck.checked = true;
-        if (duskCheck) duskCheck.checked = true;
-        if (orbitCheck) orbitCheck.checked = false;
 
-        // Binaural - default to STD gentle pink noise carrier (never harsh pure sine)
+        // Binaural - default to STD gentle pink noise carrier
         if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
         if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
         if (binauralDurationEl) binauralDurationEl.value = '30';
@@ -8116,7 +8130,7 @@ function applyInstantTherapyPreset(presetKey) {
         const crRange = document.getElementById('therapyRange');
         if (crRange) crRange.value = '0.1667';
         const crDur = document.getElementById('crDurationPreset');
-        if (crDur) crDur.value = 'fixed-2.0';
+        if (crDur) crDur.value = '1.5hz';
         const crVol = document.getElementById('therapyVolumeSlider');
         if (crVol) crVol.value = '0.22';
 
@@ -8129,16 +8143,31 @@ function applyInstantTherapyPreset(presetKey) {
         journeyName = 'Deep Sleep Waves';
         if (noiseTypeEl) noiseTypeEl.value = 'media-ocean-deep-waves';
         if (noiseVolEl) noiseVolEl.value = '0.50';
-        if (reverbSlider) reverbSlider.value = '0.40';
-        if (swellCheck) swellCheck.checked = true;
+        if (reverbSlider) reverbSlider.value = '0.35';
         if (duskCheck) duskCheck.checked = true;
-        if (orbitCheck) orbitCheck.checked = false;
 
-        // Soothing warm brown noise carrier instead of harsh pure sine tones
+        // Soothing warm brown noise carrier + Deep Sleep Delta binaural descent
         if (binauralCarrierEl) binauralCarrierEl.value = 'brown';
         if (binauralProgramEl) binauralProgramEl.value = 'deep-sleep';
         if (binauralDurationEl) binauralDurationEl.value = '45';
-        if (binauralVolEl) binauralVolEl.value = '0.10';
+        if (binauralVolEl) binauralVolEl.value = '0.12';
+
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = true;
+        if (crToggle) crToggle.checked = false;
+
+    } else if (presetKey === 'night-relief') {
+        journeyName = 'Bedtime Deep Sleep';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-rain-cabin-gentle';
+        if (noiseVolEl) noiseVolEl.value = '0.46';
+        if (reverbSlider) reverbSlider.value = '0.30';
+        if (duskCheck) duskCheck.checked = true;
+
+        // Bedtime Delta binaural sleep entrainment (Theta 6.0 Hz -> Delta 1.5 Hz)
+        if (binauralCarrierEl) binauralCarrierEl.value = 'brown';
+        if (binauralProgramEl) binauralProgramEl.value = 'deep-sleep';
+        if (binauralDurationEl) binauralDurationEl.value = '60';
+        if (binauralVolEl) binauralVolEl.value = '0.12';
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = true;
@@ -8149,9 +8178,6 @@ function applyInstantTherapyPreset(presetKey) {
         if (noiseTypeEl) noiseTypeEl.value = 'media-quiet-forest-birds';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.15';
-        if (swellCheck) swellCheck.checked = false;
-        if (duskCheck) duskCheck.checked = false;
-        if (orbitCheck) orbitCheck.checked = true;
 
         if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
         if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
@@ -8166,10 +8192,7 @@ function applyInstantTherapyPreset(presetKey) {
         journeyName = 'Stress Release';
         if (noiseTypeEl) noiseTypeEl.value = 'media-rain-cabin-gentle';
         if (noiseVolEl) noiseVolEl.value = '0.50';
-        if (reverbSlider) reverbSlider.value = '0.30';
-        if (swellCheck) swellCheck.checked = true;
-        if (duskCheck) duskCheck.checked = false;
-        if (orbitCheck) orbitCheck.checked = false;
+        if (reverbSlider) reverbSlider.value = '0.25';
 
         if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
         if (binauralProgramEl) binauralProgramEl.value = 'slow-down';
@@ -8185,10 +8208,7 @@ function applyInstantTherapyPreset(presetKey) {
         const freq = primaryToneState.frequency || 6000;
         if (noiseTypeEl) noiseTypeEl.value = freq >= 8500 ? 'blue' : 'pink';
         if (noiseVolEl) noiseVolEl.value = '0.58';
-        if (reverbSlider) reverbSlider.value = '0.25';
-        if (swellCheck) swellCheck.checked = false;
-        if (duskCheck) duskCheck.checked = false;
-        if (orbitCheck) orbitCheck.checked = false;
+        if (reverbSlider) reverbSlider.value = '0.20';
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = false;
@@ -8199,12 +8219,9 @@ function applyInstantTherapyPreset(presetKey) {
         if (noiseTypeEl) noiseTypeEl.value = 'pink';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.20';
-        if (swellCheck) swellCheck.checked = false;
-        if (duskCheck) duskCheck.checked = false;
-        if (orbitCheck) orbitCheck.checked = false;
 
         const crDurEl = document.getElementById('crDurationPreset');
-        if (crDurEl) crDurEl.value = 'clinical-tass';
+        if (crDurEl) crDurEl.value = '1.5hz';
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = false;
@@ -8215,9 +8232,6 @@ function applyInstantTherapyPreset(presetKey) {
         if (noiseTypeEl) noiseTypeEl.value = 'media-rain-dripping-cabin';
         if (noiseVolEl) noiseVolEl.value = '0.45';
         if (reverbSlider) reverbSlider.value = '0.30';
-        if (swellCheck) swellCheck.checked = true;
-        if (duskCheck) duskCheck.checked = true;
-        if (orbitCheck) orbitCheck.checked = false;
 
         if (binauralCarrierEl) binauralCarrierEl.value = 'brown';
         if (binauralProgramEl) binauralProgramEl.value = 'slow-down';
@@ -8233,9 +8247,6 @@ function applyInstantTherapyPreset(presetKey) {
         if (noiseTypeEl) noiseTypeEl.value = 'green';
         if (noiseVolEl) noiseVolEl.value = '0.38';
         if (reverbSlider) reverbSlider.value = '0.20';
-        if (swellCheck) swellCheck.checked = false;
-        if (duskCheck) duskCheck.checked = false;
-        if (orbitCheck) orbitCheck.checked = true;
 
         if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
         const presetPitch = document.getElementById('binauralPitchPreset');
@@ -8252,10 +8263,8 @@ function applyInstantTherapyPreset(presetKey) {
         journeyName = 'Spatial Ambient Drift';
         if (noiseTypeEl) noiseTypeEl.value = 'media-quiet-forest-birds';
         if (noiseVolEl) noiseVolEl.value = '0.52';
-        if (reverbSlider) reverbSlider.value = '0.75';
-        if (swellCheck) swellCheck.checked = true;
-        if (duskCheck) duskCheck.checked = false;
-        if (orbitCheck) orbitCheck.checked = true;
+        if (reverbSlider) reverbSlider.value = '0.65';
+        if (orbitCheck) orbitCheck.checked = true; // Dedicated 8D Spatial Orbit journey
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = false;
@@ -8266,9 +8275,6 @@ function applyInstantTherapyPreset(presetKey) {
         if (noiseTypeEl) noiseTypeEl.value = 'pink';
         if (noiseVolEl) noiseVolEl.value = '0.46';
         if (reverbSlider) reverbSlider.value = '0.25';
-        if (swellCheck) swellCheck.checked = false;
-        if (duskCheck) duskCheck.checked = false;
-        if (orbitCheck) orbitCheck.checked = false;
 
         if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
         if (binauralProgramEl) binauralProgramEl.value = 'steady';
@@ -8284,10 +8290,7 @@ function applyInstantTherapyPreset(presetKey) {
         journeyName = 'Rolling Thunder Serenity';
         if (noiseTypeEl) noiseTypeEl.value = 'media-rain-thunder';
         if (noiseVolEl) noiseVolEl.value = '0.52';
-        if (reverbSlider) reverbSlider.value = '0.35';
-        if (swellCheck) swellCheck.checked = true;
-        if (duskCheck) duskCheck.checked = false;
-        if (orbitCheck) orbitCheck.checked = false;
+        if (reverbSlider) reverbSlider.value = '0.30';
 
         if (binauralCarrierEl) binauralCarrierEl.value = 'brown';
         if (binauralProgramEl) binauralProgramEl.value = 'slow-down';
@@ -8299,21 +8302,19 @@ function applyInstantTherapyPreset(presetKey) {
         if (crToggle) crToggle.checked = false;
 
     } else if (presetKey === 'forest-twilight') {
-        journeyName = 'Winter Forest Twilight';
+        journeyName = 'Winter Forest Bedtime';
         if (noiseTypeEl) noiseTypeEl.value = 'media-winter-forest-birds';
         if (noiseVolEl) noiseVolEl.value = '0.48';
-        if (reverbSlider) reverbSlider.value = '0.38';
-        if (swellCheck) swellCheck.checked = false;
+        if (reverbSlider) reverbSlider.value = '0.35';
         if (duskCheck) duskCheck.checked = true;
-        if (orbitCheck) orbitCheck.checked = false;
 
         if (binauralCarrierEl) binauralCarrierEl.value = 'brown';
         if (binauralProgramEl) binauralProgramEl.value = 'deep-sleep';
         if (binauralDurationEl) binauralDurationEl.value = '60';
-        if (binauralVolEl) binauralVolEl.value = '0.10';
+        if (binauralVolEl) binauralVolEl.value = '0.12';
 
         if (noiseToggle) noiseToggle.checked = true;
-        if (binauralToggle) binauralToggle.checked = false;
+        if (binauralToggle) binauralToggle.checked = true;
         if (crToggle) crToggle.checked = false;
 
     } else if (presetKey === 'wind-whiteout') {
@@ -8321,10 +8322,7 @@ function applyInstantTherapyPreset(presetKey) {
         if (noiseTypeEl) noiseTypeEl.value = 'media-gentle-wind';
         if (noiseVolEl) noiseVolEl.value = '0.38';
         if (reverbSlider) reverbSlider.value = '0.05';
-        if (swellCheck) swellCheck.checked = true;
-        if (duskCheck) duskCheck.checked = true;
-        if (orbitCheck) orbitCheck.checked = true;
-        if (notchWidthEl) notchWidthEl.value = '0.1667'; // 1/6 octave standard notch
+        if (notchWidthEl) notchWidthEl.value = '0.1667';
 
         if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
         if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
@@ -8336,6 +8334,9 @@ function applyInstantTherapyPreset(presetKey) {
         if (crToggle) crToggle.checked = false;
     }
 
+    if (typeof syncEnhancerButtonUI === 'function') {
+        syncEnhancerButtonUI();
+    }
     if (typeof syncBinauralProgramInputs === 'function') {
         syncBinauralProgramInputs();
     }
@@ -10484,25 +10485,26 @@ function initOctaveConfusionCheck() {
 // Quick Favorites (1-Tap Dashboard Launcher & Star Toggle on Cards)
 // =========================================================================
 const JOURNEY_METADATA_MAP = {
-    'neon-sunrise': { title: 'Neon Sunrise', sub: 'Atmospheric dawn tapestry by Chris Rose · STD Notch + Warm Hearth + 8D Spatial' },
-    'kailash-path': { title: 'The Kailash Path', sub: 'Mountain ambient tapestry by Chris Rose (BinaryAudio) · STD Notch + Ocean Swell + 8D Spatial' },
+    'neon-sunrise': { title: 'Neon Sunrise (Wake Up)', sub: 'Atmospheric dawn by Chris Rose · Beta (6 → 18 Hz) Binaural Stimulation' },
+    'wake-up': { title: 'Morning Wake Up', sub: 'Crisp morning woodland · Theta-to-Beta (6 → 18 Hz) Binaural Stimulation' },
+    'kailash-path': { title: 'The Kailash Path', sub: 'Mountain ambient tapestry by Chris Rose · STD Notch + 8D Spatial' },
     'babbling-brook': { title: 'Forest Stream', sub: 'Flowing woodland stream with gentle acoustic clarity' },
     'wind-whiteout': { title: 'Calm Breeze', sub: 'Soothing mountain wind ambience with notched air filter' },
     'thunder-serenity': { title: 'Rain & Thunder', sub: 'Steady rain with distant warm thunder' },
     'total-reset': { title: 'Full Spectrum Relief', sub: 'Triple-layer protocol: Tailored Notch + Soft Pink Binaural + Acoustic CR' },
-    'oceanic-breath': { title: 'Ocean Waves & Breath', sub: 'Rhythmic deep surf paced for relaxed, steady breathing' },
-    'focus': { title: 'Focus Flow', sub: 'Soft woodland birds & green noise with gentle focus waves' },
+    'oceanic-breath': { title: 'Ocean Waves & Breath', sub: 'Rhythmic deep surf paced for relaxed breathing + Binaural Glide' },
+    'focus': { title: 'Focus Flow', sub: 'Soft woodland birds with Alpha (14 → 10 Hz) Binaural Focus Waves' },
     'masking': { title: 'Instant Masking', sub: 'Calibrated soothing sound bed tuned to your pitch' },
-    'stress': { title: 'Stress Release', sub: 'Gentle cabin rainfall with calming rhythm' },
+    'stress': { title: 'Stress Release', sub: 'Gentle cabin rainfall with Alpha-to-Delta Binaural Unwind' },
     'cr-neuromod': { title: 'Acoustic Reset Tones', sub: 'Clinical 1.5 Hz desynchronization (3:2 ON/OFF cycle)' },
-    'gamma-sweep': { title: 'Gamma Wave Sweep', sub: 'Soothing progression from calm alpha to clear gamma' },
+    'gamma-sweep': { title: 'Gamma Wave Sweep', sub: 'Stimulating Binaural progression from Alpha (10 Hz) to Gamma (40 Hz)' },
     'gamma40-sensory': { title: '40 Hz Gentle Pulse', sub: 'Soft amplitude-modulated rhythmic soundscape' },
-    'sleep': { title: 'Deep Sleep Waves', sub: 'Calming deep ocean waves with slow delta night waves' },
-    'theta-sweep': { title: 'Evening Theta Glide', sub: 'Warm cabin eaves rain dripping gliding into deep relaxation' },
-    'forest-twilight': { title: 'Winter Forest', sub: 'Quiet winter woodland birds with a gentle restful sound bed' },
-    'night-relief': { title: 'Bedtime Sound Bed', sub: 'Whisper-quiet notched background noise for sleep' },
+    'sleep': { title: 'Deep Sleep Waves', sub: 'Deep ocean waves + Delta (6 → 1.5 Hz) Binaural Sleep Entrainment' },
+    'theta-sweep': { title: 'Evening Theta Glide', sub: 'Warm cabin eaves rain dripping + Theta-to-Delta Binaural Glide' },
+    'forest-twilight': { title: 'Winter Forest Bedtime', sub: 'Quiet winter woodland + Delta (6 → 1.5 Hz) Binaural Sleep Waves' },
+    'night-relief': { title: 'Bedtime Deep Sleep', sub: 'Gentle cabin rain + Delta (6 → 1.5 Hz) Binaural Sleep Entrainment' },
     'sanctuary-8d': { title: 'Spatial Forest Drift', sub: 'Gently orbiting woodland acoustic motion across both ears' },
-    'dual-desync': { title: 'Alternating Pitch Reset', sub: 'Gentle alternating tones for stubborn ringing spikes' }
+    'dual-desync': { title: 'Alternating Pitch Reset', sub: 'Gentle alternating binaural tones for stubborn ringing spikes' }
 };
 
 
@@ -11547,13 +11549,15 @@ function prepareStudioFromCurrentPlayback() {
         } else if (currentTrack.type === 'preset' && currentTrack.presetKey) {
             const pKey = currentTrack.presetKey;
             isNoiseOn = true;
-            if (pKey === 'neon-sunrise') noiseTypeToPreload = 'media-neon-sunrise';
+            if (pKey === 'neon-sunrise') { noiseTypeToPreload = 'media-neon-sunrise'; binProgramToPreload = 'wake-up'; isBinOn = true; }
+            else if (pKey === 'wake-up') { noiseTypeToPreload = 'media-quiet-forest-birds'; binProgramToPreload = 'wake-up'; isBinOn = true; }
             else if (pKey === 'kailash-path') noiseTypeToPreload = 'media-kailash-path';
             else if (pKey === 'babbling-brook') noiseTypeToPreload = 'media-gentle-forest-stream';
             else if (pKey === 'oceanic-breath') { noiseTypeToPreload = 'media-ocean-deep-waves'; isBinOn = true; }
             else if (pKey === 'total-reset') { noiseTypeToPreload = 'media-ocean-deep-waves'; isBinOn = true; isCROn = true; }
-            else if (pKey === 'sleep') { noiseTypeToPreload = 'media-ocean-deep-waves'; isBinOn = true; }
-            else if (pKey === 'forest-twilight') { noiseTypeToPreload = 'media-winter-forest-birds'; isBinOn = true; }
+            else if (pKey === 'sleep') { noiseTypeToPreload = 'media-ocean-deep-waves'; binProgramToPreload = 'deep-sleep'; isBinOn = true; }
+            else if (pKey === 'night-relief') { noiseTypeToPreload = 'media-rain-cabin-gentle'; binProgramToPreload = 'deep-sleep'; isBinOn = true; }
+            else if (pKey === 'forest-twilight') { noiseTypeToPreload = 'media-winter-forest-birds'; binProgramToPreload = 'deep-sleep'; isBinOn = true; }
             else if (pKey === 'thunder-serenity') noiseTypeToPreload = 'media-rain-thunder';
             else if (pKey === 'wind-whiteout') noiseTypeToPreload = 'media-gentle-wind';
             else if (pKey === 'focus') { noiseTypeToPreload = 'media-quiet-forest-birds'; isBinOn = true; }
@@ -12774,16 +12778,8 @@ function updateVisualizerVisibility() {
     if (!analyzer) return;
     const activeView = document.querySelector('.app-view.active')?.id || 'viewReliefNow';
 
-    // Check user preference (Default: OFF across all views)
-    let isExplicitlyEnabled = false;
-    try {
-        isExplicitlyEnabled = (
-            localStorage.getItem('acutone_show_main_visualizer') === 'true' ||
-            localStorage.getItem('tinie_show_main_visualizer') === 'true'
-        );
-    } catch (_) {
-        isExplicitlyEnabled = false;
-    }
+    // Default: strictly OFF on startup and across all views unless explicitly toggled ON in this session
+    let isExplicitlyEnabled = Boolean(window._visualizerSessionEnabled);
 
     let shouldShow = false;
 
@@ -12791,8 +12787,6 @@ function updateVisualizerVisibility() {
         // Bedtime sanctuary view is strictly visualizer-free for sleep relaxation
         shouldShow = false;
     } else {
-        // Default is OFF across all views (Relief, Studio, Lab, Pitch Match, etc.)
-        // Only show if user has explicitly enabled it in Settings
         shouldShow = isExplicitlyEnabled;
     }
 
@@ -13222,11 +13216,9 @@ function initGuidedMatchingSystem() {
 
     var launchBtn = document.getElementById('btnLaunchGuidedMatch');
     var entryCard = document.getElementById('cardGuidedMatchEntry');
-    var switchBtn = document.getElementById('btnSwitchToGuidedMatch');
     var closeBtn = document.getElementById('closeGuidedMatchBtn');
 
     if (entryCard) entryCard.addEventListener('click', openGuidedMatchingModal);
-    if (switchBtn) switchBtn.addEventListener('click', openGuidedMatchingModal);
     if (closeBtn) closeBtn.addEventListener('click', closeGuidedMatchingModal);
 
     var textureCards = document.querySelectorAll('.guided-texture-card');
@@ -14634,7 +14626,7 @@ function loadAndPlayPresetInHearth(presetKey) {
         if (!allowed) return;
     }
 
-    if (!['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'dual-desync', 'oceanic-breath', 'total-reset'].includes(presetKey)) {
+    if (!['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset'].includes(presetKey)) {
         if (window.audio && typeof window.audio.stopBinaural === 'function') {
             window.audio.stopBinaural(2000);
         }
@@ -14688,7 +14680,9 @@ function startActiveHearthTrack() {
     var isNewTrackBinaural = false;
     if (track.type === 'atmosphere' && track.atmosphere === 'focus') {
         isNewTrackBinaural = true;
-    } else if (track.type === 'preset' && ['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'dual-desync', 'oceanic-breath', 'total-reset'].includes(track.presetKey)) {
+    } else if (track.type === ' sleep' || track.type === 'sleep') {
+        isNewTrackBinaural = true;
+    } else if (track.type === 'preset' && ['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset'].includes(track.presetKey)) {
         isNewTrackBinaural = true;
     } else if (track.type === 'mix' && track.data) {
         var ms = track.data.settings || track.data;
@@ -14722,7 +14716,21 @@ function startActiveHearthTrack() {
         if (typeof updateConsumerGreetingDescription === 'function') {
             updateConsumerGreetingDescription(sleepDesc);
         }
+        var bSettings = (typeof getBedtimeSettings === 'function') ? getBedtimeSettings() : { noise: true, delta: true, cr: false };
         playConsumerNoiseWithNotch('media-ocean-deep-waves', 0.45);
+        if (bSettings.delta !== false && window.audio && typeof window.audio.startBinaural === 'function') {
+            window.audio.startBinaural('brown', 'relaxing', false, 0, 0.10, {
+                fundamental: 136.1,
+                startBeat: 2.0,
+                endBeat: 1.5,
+                program: 'deep-sleep',
+                duration: 60,
+                curveType: 'sleep',
+                deliveryMode: 'binaural'
+            });
+            var bToggle = document.getElementById('masterBinauralToggle');
+            if (bToggle) bToggle.checked = true;
+        }
         var mins = (consumerState && consumerState.sleepTimerMinutes !== undefined) ? consumerState.sleepTimerMinutes : 45;
         if (mins > 0) {
             clearTimeout(window._sleepFadeTimer);
@@ -14731,7 +14739,7 @@ function startActiveHearthTrack() {
             }, mins * 60 * 1000);
         }
         var fadeSub = (mins === 0) ? 'All Night' : (mins + 'm Fade');
-        updateConsumerNowPlaying('Bedtime Sleep Staging', '🌙', ['🌧️ Night Rain', '⏱️ ' + fadeSub], true);
+        updateConsumerNowPlaying('Bedtime Sleep Staging', '🌙', ['🌧️ Night Rain', '💤 2.0 Hz Delta', '⏱️ ' + fadeSub], true);
         var sleepBtn = document.getElementById('btnStartSleepBetter');
         var sleepLabel = document.getElementById('sleepHearthLabel');
         if (sleepBtn) sleepBtn.classList.add('playing');
@@ -15273,6 +15281,15 @@ function playAtmosphereWithNotch(atmosphere) {
         document.body.setAttribute('data-atmo', atmosphere);
     }
 
+    // Standard Sound Atmospheres keep Soundscape Enhancers OFF by default
+    ['effectSpatialOrbit', 'effectBreathSwell', 'effectDuskWarmth', 'effectBreathSweep'].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) el.checked = false;
+    });
+    if (typeof syncEnhancerButtonUI === 'function') {
+        syncEnhancerButtonUI();
+    }
+
     if (atmosphere !== 'focus') {
         if (window.audio && typeof window.audio.stopBinaural === 'function') {
             window.audio.stopBinaural(2000);
@@ -15685,23 +15702,23 @@ function toggleSleepPlaybackWithNotch() {
     }
 }
 
-// Sound Wave Visualizer Preference in Settings
+// Sound Wave Visualizer Preference in Settings (Always starts OFF on app launch)
 function initMainVisualizerToggle() {
     var settingToggle = document.getElementById('toggleMainVisualizerSetting');
 
+    // Enforce Visualizer OFF on every app launch so it never opens unexpectedly on startup
+    window._visualizerSessionEnabled = false;
+    try {
+        localStorage.setItem('acutone_show_main_visualizer', 'false');
+        localStorage.setItem('tinie_show_main_visualizer', 'false');
+    } catch (_) {}
+
     if (settingToggle) {
-        try {
-            var savedPref = (
-                localStorage.getItem('acutone_show_main_visualizer') === 'true' ||
-                localStorage.getItem('tinie_show_main_visualizer') === 'true'
-            );
-            settingToggle.checked = savedPref;
-        } catch (_) {
-            settingToggle.checked = false;
-        }
+        settingToggle.checked = false;
 
         settingToggle.addEventListener('change', function() {
-            var isChecked = settingToggle.checked;
+            var isChecked = Boolean(settingToggle.checked);
+            window._visualizerSessionEnabled = isChecked;
             try {
                 localStorage.setItem('acutone_show_main_visualizer', isChecked ? 'true' : 'false');
                 localStorage.setItem('tinie_show_main_visualizer', isChecked ? 'true' : 'false');
@@ -15716,6 +15733,7 @@ function initMainVisualizerToggle() {
         btnCollapse.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
+            window._visualizerSessionEnabled = false;
             try {
                 localStorage.setItem('acutone_show_main_visualizer', 'false');
                 localStorage.setItem('tinie_show_main_visualizer', 'false');
@@ -15731,14 +15749,8 @@ function initMainVisualizerToggle() {
         btnHeaderToggle.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            var currentlyOn = false;
-            try {
-                currentlyOn = (
-                    localStorage.getItem('acutone_show_main_visualizer') === 'true' ||
-                    localStorage.getItem('tinie_show_main_visualizer') === 'true'
-                );
-            } catch (_) {}
-            var newState = !currentlyOn;
+            var newState = !Boolean(window._visualizerSessionEnabled);
+            window._visualizerSessionEnabled = newState;
             try {
                 localStorage.setItem('acutone_show_main_visualizer', newState ? 'true' : 'false');
                 localStorage.setItem('tinie_show_main_visualizer', newState ? 'true' : 'false');
@@ -16480,8 +16492,8 @@ function renderManageMixesModal() {
                     '<span class="manage-item-sub">' + escapeHTML(pmeta.sub || 'Curated Journey') + '</span>' +
                     '</div>' +
                     '<div class="manage-item-actions">' +
-                    '<button type="button" class="btn-manage-preview" title="Preview in Hearth">▶ Preview</button>' +
-                    '<button type="button" class="btn-manage-edit" title="Customize in Sound Suite">✏️ Edit</button>' +
+                    '<button type="button" class="btn-manage-preview" title="Preview Soundscape">▶ Preview</button>' +
+                    '<button type="button" class="btn-manage-edit" title="Customize in Studio">✏️ Edit</button>' +
                     '<button type="button" class="btn-manage-fav-toggle" title="Pin to Quick Bar">☆</button>' +
                     '</div>';
 
@@ -16556,7 +16568,7 @@ function renderConsumerFavorites() {
         savedList.innerHTML = '';
         if (savedCount) savedCount.textContent = customMixes.length + ' saved';
         if (customMixes.length === 0) {
-            savedList.innerHTML = '<div style="font-size: 11px; color: var(--text-muted); padding: 4px;">No saved mixes yet. Customize layers in Sound Therapy Suite and tap "Save Your Mix".</div>';
+            savedList.innerHTML = '<div style="font-size: 11px; color: var(--text-muted); padding: 4px;">No saved mixes yet. Customize layers in Studio and tap "Save Mix".</div>';
         } else {
             customMixes.forEach(function(m) {
                 var item = document.createElement('div');
@@ -18047,12 +18059,6 @@ function initSettingsDirectNavigation() {
         });
     }
 
-    // Guided match switch button in Audio Lab
-    var btnLabGuided = document.getElementById('btnSwitchToGuidedMatch');
-    if (btnLabGuided) {
-        btnLabGuided.addEventListener('click', openDetailedPsychoacousticWizard);
-    }
-
     // Direct Calibration & Listening Data Resets in Settings
     var btnResetCal = document.getElementById('btnSettingsResetCalibration');
     if (btnResetCal) {
@@ -18617,3 +18623,235 @@ document.addEventListener('click', function(e) {
         return;
     }
 }, true);
+
+// =========================================================================
+// TESTFLIGHT V1.0: UNIVERSAL SINGLE-ROW HIGH-CONTRAST DROPDOWN SHEET &
+// DEFAULT SOUNDSCAPE ENHANCERS OFF ON BOOT
+// =========================================================================
+(function initTestFlightDropdownsAndDefaults() {
+    if (typeof document === 'undefined') return;
+
+    function enforceStartupDefaults() {
+        // 1. Visualizer strictly OFF on startup
+        window._visualizerSessionEnabled = false;
+        if (document.body && document.body.classList) {
+            document.body.classList.add('visualizer-hidden');
+        }
+        var analyzer = document.getElementById('stickyAnalyzer');
+        if (analyzer) {
+            analyzer.style.setProperty('display', 'none', 'important');
+            analyzer.setAttribute('aria-hidden', 'true');
+        }
+
+        // 2. Soundscape Enhancers strictly OFF on startup
+        ['effectSpatialOrbit', 'effectBreathSwell', 'effectDuskWarmth', 'effectBreathSweep'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.checked = false;
+        });
+        if (typeof syncEnhancerButtonUI === 'function') {
+            syncEnhancerButtonUI();
+        }
+    }
+
+    var SELECT_TITLE_MAP = {
+        'noiseType': 'Source Sound & Atmosphere',
+        'pitchWaveform': 'Tone Sound Character',
+        'therapyRange': 'Stimulation Bandwidth',
+        'crSweepDirection': 'Pitch Movement & Trajectory',
+        'crDurationPreset': 'Duration & Timing',
+        'crNotchPlacement': 'Notch Relationship',
+        'crVoiceCount': 'Simultaneous Tones',
+        'crCustomModeSelect': 'Custom Timing Mode',
+        'binauralPitchPreset': 'Carrier Resonance',
+        'binauralProgramSelect': 'Brainwave Journey Program',
+        'binauralSessionDuration': 'Session Length',
+        'binauralCurveType': 'Glide Style',
+        'breathSweepStart': 'Breath Sweep Start Rate',
+        'breathSweepEnd': 'Breath Sweep Target Rate',
+        'breathSweepDuration': 'Breath Sweep Duration',
+        'gammaDepthSelect': '40 Hz Modulation Depth'
+    };
+
+    var activeBackdrop = null;
+
+    function closeCustomDropdown() {
+        if (activeBackdrop && activeBackdrop.parentNode) {
+            activeBackdrop.parentNode.removeChild(activeBackdrop);
+        }
+        activeBackdrop = null;
+    }
+
+    function openCustomDropdownForSelect(selectEl) {
+        if (!selectEl) return;
+        closeCustomDropdown();
+
+        if (window.audio && typeof window.audio.playGentleClick === 'function') {
+            window.audio.playGentleClick();
+        }
+
+        var titleText = SELECT_TITLE_MAP[selectEl.id] || '';
+        if (!titleText && selectEl.id) {
+            var lbl = document.querySelector('label[for="' + selectEl.id + '"]');
+            if (lbl) titleText = lbl.textContent.replace('ⓘ', '').trim();
+        }
+        if (!titleText) titleText = 'Select Option';
+
+        var backdrop = document.createElement('div');
+        backdrop.className = 'cw-dropdown-backdrop';
+        backdrop.setAttribute('role', 'dialog');
+        backdrop.setAttribute('aria-modal', 'true');
+
+        var sheet = document.createElement('div');
+        sheet.className = 'cw-dropdown-sheet';
+
+        var header = document.createElement('div');
+        header.className = 'cw-dropdown-header';
+
+        var titleEl = document.createElement('span');
+        titleEl.className = 'cw-dropdown-title';
+        titleEl.textContent = titleText;
+
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'cw-dropdown-close';
+        closeBtn.textContent = '✕ Close';
+        closeBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            closeCustomDropdown();
+        });
+
+        header.appendChild(titleEl);
+        header.appendChild(closeBtn);
+        sheet.appendChild(header);
+
+        var list = document.createElement('div');
+        list.className = 'cw-dropdown-list';
+
+        var currentVal = selectEl.value;
+        var selectedBtnEl = null;
+
+        function appendOptionButton(opt) {
+            if (!opt || opt.disabled || opt.hidden) return;
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            var isSel = (opt.value === currentVal);
+            btn.className = 'cw-dropdown-option' + (isSel ? ' is-selected' : '');
+
+            var textSpan = document.createElement('span');
+            textSpan.className = 'cw-dropdown-option-text';
+            textSpan.textContent = (opt.textContent || '').trim();
+            btn.appendChild(textSpan);
+
+            if (isSel) {
+                var checkSpan = document.createElement('span');
+                checkSpan.className = 'cw-dropdown-check';
+                checkSpan.textContent = '✓';
+                btn.appendChild(checkSpan);
+                selectedBtnEl = btn;
+            }
+
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                if (window.audio && typeof window.audio.playGentleClick === 'function') {
+                    window.audio.playGentleClick();
+                }
+                selectEl.value = opt.value;
+                selectEl.dispatchEvent(new Event('input', { bubbles: true }));
+                selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+                closeCustomDropdown();
+            });
+
+            list.appendChild(btn);
+        }
+
+        Array.from(selectEl.children).forEach(function(child) {
+            if (!child) return;
+            var tag = child.tagName ? child.tagName.toUpperCase() : '';
+            if (tag === 'OPTGROUP') {
+                var grpLabel = document.createElement('div');
+                grpLabel.className = 'cw-dropdown-group-label';
+                grpLabel.textContent = child.getAttribute('label') || '';
+                list.appendChild(grpLabel);
+                Array.from(child.children).forEach(function(opt) {
+                    if (opt.tagName && opt.tagName.toUpperCase() === 'OPTION') {
+                        appendOptionButton(opt);
+                    }
+                });
+            } else if (tag === 'OPTION') {
+                appendOptionButton(child);
+            }
+        });
+
+        sheet.appendChild(list);
+        backdrop.appendChild(sheet);
+
+        backdrop.addEventListener('click', function(e) {
+            if (e.target === backdrop) {
+                closeCustomDropdown();
+            }
+        });
+
+        document.body.appendChild(backdrop);
+        activeBackdrop = backdrop;
+
+        if (selectedBtnEl && typeof selectedBtnEl.scrollIntoView === 'function') {
+            setTimeout(function() {
+                try {
+                    selectedBtnEl.scrollIntoView({ block: 'center', behavior: 'instant' });
+                } catch (_) {
+                    selectedBtnEl.scrollIntoView();
+                }
+            }, 20);
+        }
+    }
+
+    function setupCustomSelectOverlays() {
+        var selects = document.querySelectorAll('select.attribute-select');
+        selects.forEach(function(sel) {
+            if (!sel || sel.dataset.cwCustomSelectInit === 'true') return;
+            // Skip hidden compatibility selects (e.g. notchWidth, binauralCarrier, binauralBeatFreq)
+            if (sel.getAttribute('aria-hidden') === 'true' || sel.style.display === 'none') return;
+
+            sel.dataset.cwCustomSelectInit = 'true';
+            sel.style.pointerEvents = 'none';
+            sel.setAttribute('tabindex', '-1');
+
+            var parent = sel.parentNode;
+            if (!parent) return;
+
+            var wrapper = parent;
+            if (!parent.classList.contains('source-select-container') && !parent.classList.contains('cw-select-wrapper')) {
+                wrapper = document.createElement('div');
+                wrapper.className = 'cw-select-wrapper';
+                parent.insertBefore(wrapper, sel);
+                wrapper.appendChild(sel);
+            } else {
+                wrapper.style.position = 'relative';
+            }
+
+            var hitBtn = document.createElement('button');
+            hitBtn.type = 'button';
+            hitBtn.className = 'cw-select-hit-overlay';
+            hitBtn.setAttribute('aria-label', SELECT_TITLE_MAP[sel.id] || 'Open dropdown menu');
+            hitBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                openCustomDropdownForSelect(sel);
+            });
+            wrapper.appendChild(hitBtn);
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() {
+            enforceStartupDefaults();
+            setupCustomSelectOverlays();
+        });
+    } else {
+        enforceStartupDefaults();
+        setupCustomSelectOverlays();
+    }
+})();
+
