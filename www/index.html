@@ -211,10 +211,10 @@
             <select id="homeTrackCategorySelect" class="home-track-category-select" aria-label="Filter Background Sound Categories">
                 <option value="all" selected>All Sounds</option>
                 <option value="ocean">Ocean &amp; Coast</option>
+                <option value="sanctuary">Ambient Mixes</option>
                 <option value="rain">Rain &amp; Shelter</option>
                 <option value="forest">Streams &amp; Forest</option>
                 <option value="noise">Colored Noise</option>
-                <option value="sanctuary">Signature Sanctuaries</option>
             </select>
         </div>
         <span class="section-badge" id="selectedTrackBadge" style="display: none;" hidden>Ocean Waves</span>
@@ -224,10 +224,10 @@
     <div class="track-category-filter-bar no-swipe" role="tablist" aria-label="Filter Background Tracks" style="display: none;" hidden>
         <button type="button" class="track-filter-pill active" data-track-filter="all">All Sounds</button>
         <button type="button" class="track-filter-pill" data-track-filter="ocean">Ocean &amp; Coast</button>
+        <button type="button" class="track-filter-pill" data-track-filter="sanctuary">Ambient Mixes</button>
         <button type="button" class="track-filter-pill" data-track-filter="rain">Rain &amp; Shelter</button>
         <button type="button" class="track-filter-pill" data-track-filter="forest">Streams &amp; Forest</button>
         <button type="button" class="track-filter-pill" data-track-filter="noise">Colored Noise</button>
-        <button type="button" class="track-filter-pill" data-track-filter="sanctuary">Signature Sanctuaries</button>
     </div>
 
     <!-- Horizontal Touch-Swipeable Track Carousel -->
@@ -974,9 +974,9 @@
          ========================================================================= -->
     <div class="app-view" id="viewInstantRelief">
         <div class="view-header-bar">
-            <button type="button" class="back-to-dashboard-btn" data-back-to="viewDashboard">
+            <button type="button" class="back-to-dashboard-btn" data-back-to="viewReliefNow">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>Back to Home</span>
+                <span>Back to Home &gt;</span>
             </button>
             <div class="view-title-wrap">
                 <span class="view-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
@@ -1010,36 +1010,7 @@
                     <span>Tap any journey to play • Tap <strong style="color: #fbbf24;">☆</strong> to save up to 3 favorites to your Home Screen</span>
                 </p>
                 <div class="sleep-journeys-grid unified-relief-grid" id="unifiedReliefGrid">
-                    <!-- The Kailash Path (Mountain Ambient Sanctuary Curated Favorite) -->
-                    <div class="sleep-journey-card instant-therapy-btn" data-preset="kailash-path" id="btnPresetKailashPath" role="button" tabindex="0">
-                        <span class="btn-card-fav" data-fav-id="kailash-path" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite The Kailash Path">☆</span>
-                        <div class="sleep-card-icon"><span style="font-size: 26px;">🏔️</span></div>
-                        <div class="sleep-card-info">
-                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
-                                <strong>The Kailash Path</strong>
-                                <span class="pitch-req-pill" data-pitch-req-badge="true">🔒 Match Pitch First</span>
-                            </div>
-                            <span>Mountain Ambient Tapestry by Chris Rose (BinaryAudio) · STD Notch + Ocean Swell + 8D Spatial</span>
-                        </div>
-                        <span class="sleep-card-badge">&#9654; Start Sanctuary</span>
-                    </div>
-
-                    <!-- Neon Sunrise (Atmospheric Dawn Sanctuary by Chris Rose) -->
-                    <div class="sleep-journey-card instant-therapy-btn" data-preset="neon-sunrise" id="btnPresetNeonSunrise" role="button" tabindex="0">
-                        <span class="btn-card-fav" data-fav-id="neon-sunrise" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Neon Sunrise">☆</span>
-                        <div class="sleep-card-icon"><span style="font-size: 26px;">🌅</span></div>
-                        <div class="sleep-card-info">
-                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
-                                <strong>Neon Sunrise</strong>
-                                <span class="pitch-req-pill" data-pitch-req-badge="true">🔒 Match Pitch First</span>
-                            </div>
-                            <span>Atmospheric Dawn Sanctuary by Chris Rose · STD Notch + Warm Ember + 8D Spatial</span>
-                        </div>
-                        <span class="sleep-card-badge">&#9654; Start Sanctuary</span>
-                    </div>
-
-                    <!-- 1. Total Multi-Modal Reset (Notch + CR + Binaural - Requires Pitch Match) -->
-                    <!-- Forest Stream Sanctuary (Natural Recording Default Favorite) -->
+                    <!-- 1. Forest Stream Sanctuary (Natural Recording Default Favorite) -->
                     <div class="sleep-journey-card instant-therapy-btn" data-preset="babbling-brook" id="btnPresetBabblingBrook" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="babbling-brook" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Forest Stream">☆</span>
                         <div class="sleep-card-icon"><span style="font-size: 26px;">💧</span></div>
@@ -1053,6 +1024,7 @@
                         <span class="sleep-card-badge">&#9654; Start Stream</span>
                     </div>
 
+                    <!-- 2. Total Multi-Modal Reset (Notch + CR + Binaural - Requires Pitch Match) -->
                     <div class="sleep-journey-card instant-therapy-btn" data-preset="total-reset" id="btnPresetTotalReset" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="total-reset" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Total Reset">☆</span>
                         <div class="sleep-card-icon"><img src="assets/icons/instant_relief.png" alt="Total Multi-Modal Reset"></div>
@@ -1063,6 +1035,36 @@
                             </div>
                             <span>Tailored Pitch Notch + Acoustic CR Desync + Theta Relax Beats (All 3 Modules)</span>
                         </div>
+                        <span class="sleep-card-badge">&#9654; Start Reset</span>
+                    </div>
+
+                    <!-- 3. The Kailash Path (Ambient Mix by Chris Rose) -->
+                    <div class="sleep-journey-card instant-therapy-btn" data-preset="kailash-path" id="btnPresetKailashPath" role="button" tabindex="0">
+                        <span class="btn-card-fav" data-fav-id="kailash-path" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite The Kailash Path">☆</span>
+                        <div class="sleep-card-icon"><span style="font-size: 26px;">🏔️</span></div>
+                        <div class="sleep-card-info">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                                <strong>The Kailash Path</strong>
+                                <span class="pitch-req-pill" data-pitch-req-badge="true">🔒 Match Pitch First</span>
+                            </div>
+                            <span>Mountain Ambient Tapestry by Chris Rose (BinaryAudio) · STD Notch + Ocean Swell + 8D Spatial</span>
+                        </div>
+                        <span class="sleep-card-badge">&#9654; Play Ambient Mix</span>
+                    </div>
+
+                    <!-- 4. Neon Sunrise (Atmospheric Dawn Ambient Mix by Chris Rose) -->
+                    <div class="sleep-journey-card instant-therapy-btn" data-preset="neon-sunrise" id="btnPresetNeonSunrise" role="button" tabindex="0">
+                        <span class="btn-card-fav" data-fav-id="neon-sunrise" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Neon Sunrise">☆</span>
+                        <div class="sleep-card-icon"><span style="font-size: 26px;">🌅</span></div>
+                        <div class="sleep-card-info">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                                <strong>Neon Sunrise</strong>
+                                <span class="pitch-req-pill" data-pitch-req-badge="true">🔒 Match Pitch First</span>
+                            </div>
+                            <span>Atmospheric Dawn Sanctuary by Chris Rose · STD Notch + Warm Ember + 8D Spatial</span>
+                        </div>
+                        <span class="sleep-card-badge">&#9654; Play Ambient Mix</span>
+                    </div>
                         <span class="sleep-card-badge">&#9654; Start Reset</span>
                     </div>
 
@@ -1239,9 +1241,9 @@
         </div>
 
         <div class="view-header-bar">
-            <button type="button" class="back-to-dashboard-btn" data-back-to="viewDashboard">
+            <button type="button" class="back-to-dashboard-btn" data-back-to="viewReliefNow">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>Back to Home</span>
+                <span>Back to Home &gt;</span>
             </button>
             <div class="view-title-wrap">
                 <span class="view-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
@@ -1596,12 +1598,12 @@
             </details>
         </div>
 
-            <!-- Forward Link to Studio -->
-            <div class="view-switcher-banner" data-nav="viewTherapySuite" role="button" tabindex="0">
-                <div class="glass-icon-pod"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg></div>
+            <!-- Return to Home -->
+            <div class="view-switcher-banner" data-nav="viewReliefNow" role="button" tabindex="0">
+                <div class="glass-icon-pod"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
                 <div class="switcher-banner-text">
-                    <strong>Continue to Studio</strong>
-                    <small>Configure sound &amp; notch control, Acoustic CR neuromodulation &amp; binaural beats &rarr;</small>
+                    <strong>Back to Home &gt;</strong>
+                    <small>Return to your sound relief soundscapes and therapy controls</small>
                 </div>
             </div>
         </div>
@@ -1647,13 +1649,13 @@
                         <div class="source-material-sub" style="margin-bottom: 8px;">Primary soothing audio source for masking &amp; notch carving</div>
                         <div class="source-select-container">
                             <select id="noiseType" class="attribute-select source-material-select">
-                                <optgroup label="🏔️ Signature Sanctuaries">
-                                    <option value="media-kailash-path">🏔️ The Kailash Path (Chris Rose)</option>
-                                    <option value="media-neon-sunrise">🌅 Neon Sunrise (Chris Rose)</option>
-                                </optgroup>
                                 <optgroup label="🌊 Ocean &amp; Coast">
                                     <option value="media-ocean-deep-waves" selected>🌊 Deep Ocean Waves</option>
                                     <option value="media-beach-sloping-rocks">🌊 Beach Waves on Rocks</option>
+                                </optgroup>
+                                <optgroup label="✨ Ambient Mixes">
+                                    <option value="media-kailash-path">🏔️ The Kailash Path</option>
+                                    <option value="media-neon-sunrise">🌅 Neon Sunrise</option>
                                 </optgroup>
                                 <optgroup label="🌧️ Rain &amp; Shelter">
                                     <option value="media-rain-cabin-gentle">🌧️ Gentle Cabin Rain</option>
@@ -1715,7 +1717,7 @@
                             <span class="drawer-summary-left">
                                 <span class="drawer-header-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
                                 <span>Tailored Notch Filter</span>
-                                <span id="notchDrawerStatusBadge" class="notch-state-badge is-active">Active</span>
+                                <span id="notchDrawerStatusBadge" class="notch-state-badge is-inactive">Not Active</span>
                             </span>
                             <button type="button" class="setting-info-btn" data-setting-info="notchWidth" title="What is notch size? Tap for details" aria-label="Info on Notch Size">ⓘ</button>
                         </div>
@@ -1728,10 +1730,10 @@
                         <div class="notch-toggle-switch-row" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; margin-bottom: 12px;">
                             <div>
                                 <strong style="display: block; font-size: 13px; color: #fff;">Tailored Notch Filter</strong>
-                                <span id="notchToggleStateText" style="font-size: 11px; color: var(--accent-cyan, #34d399); font-weight: 600;">Active</span>
+                                <span id="notchToggleStateText" style="font-size: 11px; color: var(--text-muted, #94a3b8); font-weight: 600;">Not Active</span>
                             </div>
-                            <label class="switch-control is-on" for="notchEnabled" style="margin: 0;">
-                                <input type="checkbox" id="notchEnabled" class="sr-only" checked aria-label="Enable Tailored Notch Filter">
+                            <label class="switch-control" for="notchEnabled" style="margin: 0;">
+                                <input type="checkbox" id="notchEnabled" class="sr-only" aria-label="Enable Tailored Notch Filter">
                                 <span class="switch-slider" aria-hidden="true"></span>
                             </label>
                         </div>
@@ -1770,14 +1772,14 @@
                                     </div>
                                     <span style="font-size: 11px; color: var(--text-muted, #94a3b8); display: block; line-height: 1.4;">Energizes notch flanks so lateral inhibition actively calms ringing during soft nature sounds.</span>
                                 </div>
-                                <label class="switch-control is-on" for="toggleIntelligentInfillSetting" style="margin: 0;">
-                                    <input type="checkbox" id="toggleIntelligentInfillSetting" class="sr-only" checked aria-label="Toggle Intelligent Notch Infill">
+                                <label class="switch-control" for="toggleIntelligentInfillSetting" style="margin: 0;">
+                                    <input type="checkbox" id="toggleIntelligentInfillSetting" class="sr-only" aria-label="Toggle Intelligent Notch Infill">
                                     <span class="switch-slider" aria-hidden="true"></span>
                                 </label>
                             </div>
 
                             <!-- Infill Volume / Intensity Control -->
-                            <div id="infillIntensityRow" class="settings-sub-control-row" style="display: block; margin-top: 10px; padding: 10px 14px; background: rgba(52, 211, 153, 0.04); border: 1px solid rgba(52, 211, 153, 0.16); border-radius: 8px;">
+                            <div id="infillIntensityRow" class="settings-sub-control-row" style="display: none; margin-top: 10px; padding: 10px 14px; background: rgba(52, 211, 153, 0.04); border: 1px solid rgba(52, 211, 153, 0.16); border-radius: 8px;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                                     <span style="font-size: 11.5px; font-weight: 600; color: var(--text-primary, #f1f5f9);">Infill Volume / Intensity</span>
                                     <span id="infillIntensityLabel" class="vol-num-pill" style="font-size: 10.5px; padding: 2px 8px; color: var(--accent-cyan, #34d399); background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.25); border-radius: 999px;">50% (STD)</span>
@@ -1793,7 +1795,7 @@
                             </div>
 
                             <!-- Infill Spread Bandwidth Sub-Option -->
-                            <div id="infillSpreadRow" class="settings-sub-control-row" style="display: block; margin-top: 10px; padding: 10px 14px; background: rgba(52, 211, 153, 0.04); border: 1px solid rgba(52, 211, 153, 0.16); border-radius: 8px;">
+                            <div id="infillSpreadRow" class="settings-sub-control-row" style="display: none; margin-top: 10px; padding: 10px 14px; background: rgba(52, 211, 153, 0.04); border: 1px solid rgba(52, 211, 153, 0.16); border-radius: 8px;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                                     <span style="font-size: 11.5px; font-weight: 600; color: var(--text-primary, #f1f5f9);">Infill Spread Bandwidth</span>
                                     <span id="infillSpreadLabel" class="vol-num-pill" style="font-size: 10.5px; padding: 2px 8px; color: var(--accent-cyan, #34d399); background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.25); border-radius: 999px;">&plusmn;&frac14; Octave (STD)</span>
@@ -2352,8 +2354,8 @@
                     </summary>
                     <div class="advanced-drawer-body">
                         <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; font-size: 13px;">
-                            <input type="checkbox" id="binauralNotchEnabled" checked>
-                            <span>Tailored Tinnitus Notch (Default Active)</span>
+                            <input type="checkbox" id="binauralNotchEnabled">
+                            <span>Tailored Tinnitus Notch</span>
                         </label>
                         <div id="binauralNotchStatus" style="font-size: 11.5px; color: var(--accent-emerald, #34d399); margin-top: 6px; line-height: 1.4;">
                             Notching matched tinnitus frequency (1/6 Octave)
@@ -2474,9 +2476,9 @@
          ========================================================================= -->
     <div class="app-view" id="viewAssessment">
         <div class="view-header-bar">
-            <button type="button" class="back-to-dashboard-btn" data-back-to="viewDashboard">
+            <button type="button" class="back-to-dashboard-btn" data-back-to="viewReliefNow">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>Back to Home</span>
+                <span>Back to Home &gt;</span>
             </button>
             <div class="view-title-wrap">
                 <span class="view-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></span>
@@ -2556,9 +2558,9 @@
          ========================================================================= -->
     <div class="app-view" id="viewAbout">
         <div class="view-header-bar">
-            <button type="button" class="back-to-dashboard-btn" data-back-to="viewDashboard">
+            <button type="button" class="back-to-dashboard-btn" data-back-to="viewReliefNow">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>Back to Home</span>
+                <span>Back to Home &gt;</span>
             </button>
             <div class="view-title-wrap">
                 <span class="view-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>

@@ -19397,8 +19397,8 @@ select.attribute-select optgroup,
 
 .hearth-btn-wrap {
     position: relative !important;
-    width: 156px !important;
-    height: 156px !important;
+    width: 172px !important;
+    height: 172px !important;
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
@@ -19406,8 +19406,8 @@ select.attribute-select optgroup,
 }
 
 .compact-hearth-container .hearth-circle-btn {
-    width: 156px !important;
-    height: 156px !important;
+    width: 172px !important;
+    height: 172px !important;
     position: relative !important;
     border-radius: 50% !important;
     z-index: 2 !important;
@@ -19481,12 +19481,12 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
 
 @media (max-width: 480px) {
     .hearth-btn-wrap {
-        width: 144px !important;
-        height: 144px !important;
+        width: 158px !important;
+        height: 158px !important;
     }
     .compact-hearth-container .hearth-circle-btn {
-        width: 144px !important;
-        height: 144px !important;
+        width: 158px !important;
+        height: 158px !important;
     }
 }
 

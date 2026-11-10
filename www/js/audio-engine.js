@@ -1019,8 +1019,8 @@ class TinnitusAudioEngine {
         const primaryTarget = this.lastMatchedFreq || this.lastNotchTargets[0] || 6000;
         const powerDb = this.measureBandPowerDensity(primaryTarget, 0.33);
 
-        const intensityScale = Math.max(0.1, Math.min(2.0, (this.intelligentInfillIntensity !== undefined ? Number(this.intelligentInfillIntensity) : 0.5) * 2.0));
-        const maxInfillGain = Math.max(0.015, Math.min(0.08, calVol * 0.15)) * intensityScale;
+        const intensityScale = Math.max(0.1, Math.min(2.5, (this.intelligentInfillIntensity !== undefined ? Number(this.intelligentInfillIntensity) : 0.5) * 2.0));
+        const maxInfillGain = Math.max(0.02, Math.min(0.20, calVol * 0.25)) * intensityScale;
         let targetGain = maxInfillGain;
 
         // Clinical Thresholds:
@@ -1103,6 +1103,13 @@ class TinnitusAudioEngine {
             localStorage.setItem('tinie_intelligent_infill_intensity', this.intelligentInfillIntensity);
         } catch (_) {}
         if (this.intelligentInfillEnabled && this.notchFlankGain && this.ctx) {
+            const calVol = (this.noiseGain && this.noiseGain.gain) ? this.noiseGain.gain.value : 0.5;
+            const intensityScale = Math.max(0.1, Math.min(2.5, this.intelligentInfillIntensity * 2.0));
+            const infillGain = calVol <= 0.001 ? 0 : Math.max(0.02, Math.min(0.20, calVol * 0.25)) * intensityScale;
+            try {
+                this.notchFlankGain.gain.cancelScheduledValues(this.ctx.currentTime);
+                this.notchFlankGain.gain.setTargetAtTime(infillGain, this.ctx.currentTime, 0.04);
+            } catch (_) {}
             this.updateAdaptiveInfillLevel();
         }
     }
@@ -2122,8 +2129,8 @@ class TinnitusAudioEngine {
                 flankSrc.loop = true;
 
                 this.notchFlankGain = this.ctx.createGain();
-                const intensityScale = Math.max(0.1, Math.min(2.0, (this.intelligentInfillIntensity !== undefined ? Number(this.intelligentInfillIntensity) : 0.5) * 2.0));
-                const infillGain = calibratedVol <= 0.001 ? 0 : Math.max(0.015, Math.min(0.08, calibratedVol * 0.15)) * intensityScale;
+                const intensityScale = Math.max(0.1, Math.min(2.5, (this.intelligentInfillIntensity !== undefined ? Number(this.intelligentInfillIntensity) : 0.5) * 2.0));
+                const infillGain = calibratedVol <= 0.001 ? 0 : Math.max(0.02, Math.min(0.20, calibratedVol * 0.25)) * intensityScale;
                 this.notchFlankGain.gain.setValueAtTime(infillGain, this.ctx.currentTime);
 
                 this.notchFlankBands = [];
