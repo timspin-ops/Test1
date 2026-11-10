@@ -1333,10 +1333,6 @@ function requirePitchMatchGate(featureName, onProceed) {
 
     pendingPitchAction = onProceed;
     const modal = document.getElementById('pitchMatchPromptModal');
-    const featEl = document.getElementById('pitchPromptFeatureContext');
-    if (featEl && featureName) {
-        featEl.textContent = `This option requires a match to your tinnitus pitch to shape effective acoustic relief.`;
-    }
     if (modal) {
         modal.hidden = false;
         modal.removeAttribute('hidden');
@@ -3750,8 +3746,7 @@ CortexWavePro = SonoraPro = TiniePro = window.cortexwavePro = window.CortexWaveP
             'media-relaxing-rain': { locked: '🌲 Relaxing Rain [PRO]', unlocked: '🌲 Relaxing Rain' },
             'media-rain-thunder': { locked: '⛈️ Rain & Thunder [PRO]', unlocked: '⛈️ Rain & Thunder' },
             'media-windstorm': { locked: '🌬️ Windstorm Ambience [PRO]', unlocked: '🌬️ Windstorm Ambience' },
-            'media-forest-night': { locked: '🦗 Rain & Crickets [PRO]', unlocked: '🦗 Rain & Crickets' },
-            'custom-file': { locked: '📁 Custom Audio File [PRO]', unlocked: '📁 Custom Audio File' }
+            'media-forest-night': { locked: '🦗 Rain & Crickets [PRO]', unlocked: '🦗 Rain & Crickets' }
         };
 
         const noiseTypeSelect = document.getElementById('noiseType');
@@ -4412,7 +4407,9 @@ function drawBinauralCurveGraph() {
     const dpr = Math.max(window.devicePixelRatio || 1, 1);
     const rect = canvas.getBoundingClientRect();
     const cssWidth = (rect && rect.width > 50) ? Math.round(rect.width) : (canvas.clientWidth || 560);
-    const cssHeight = 135;
+    const cssHeight = (window.matchMedia && window.matchMedia('(orientation: landscape)').matches && window.innerHeight < 600)
+        ? Math.min(260, Math.max(160, Math.round(window.innerHeight * 0.45)))
+        : (rect && rect.height > 60 ? Math.round(rect.height) : 135);
 
     const physicalWidth = Math.round(cssWidth * dpr);
     const physicalHeight = Math.round(cssHeight * dpr);
@@ -4759,7 +4756,7 @@ function setupBinauralCanvasInteractions(canvas) {
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
         const clientY = e.touches ? e.touches[0].clientY : e.clientY;
         const curW = (rect && rect.width > 50) ? rect.width : (canvas.clientWidth || 560);
-        const curH = (rect && rect.height > 50) ? rect.height : 135;
+        const curH = (rect && rect.height > 50) ? rect.height : ((window.matchMedia && window.matchMedia('(orientation: landscape)').matches && window.innerHeight < 600) ? Math.min(260, Math.max(160, Math.round(window.innerHeight * 0.45))) : 135);
         return {
             x: Math.max(0, Math.min(curW, clientX - rect.left)),
             y: Math.max(0, Math.min(curH, clientY - rect.top))
@@ -4769,7 +4766,7 @@ function setupBinauralCanvasInteractions(canvas) {
     const findWaypointAt = (pos, hitRadius = 15) => {
         const rect = canvas.getBoundingClientRect();
         const curW = (rect && rect.width > 50) ? rect.width : (canvas.clientWidth || 560);
-        const curH = (rect && rect.height > 50) ? rect.height : 135;
+        const curH = (rect && rect.height > 50) ? rect.height : ((window.matchMedia && window.matchMedia('(orientation: landscape)').matches && window.innerHeight < 600) ? Math.min(260, Math.max(160, Math.round(window.innerHeight * 0.45))) : 135);
         const plotW = Math.max(10, curW - pLeft - pRight);
         const plotH = Math.max(10, curH - pTop - pBottom);
         for (let i = 0; i < binauralWaypoints.length; i++) {
@@ -4785,7 +4782,7 @@ function setupBinauralCanvasInteractions(canvas) {
     const handlePointerMove = (pos) => {
         const rect = canvas.getBoundingClientRect();
         const curW = (rect && rect.width > 50) ? rect.width : (canvas.clientWidth || 560);
-        const curH = (rect && rect.height > 50) ? rect.height : 135;
+        const curH = (rect && rect.height > 50) ? rect.height : ((window.matchMedia && window.matchMedia('(orientation: landscape)').matches && window.innerHeight < 600) ? Math.min(260, Math.max(160, Math.round(window.innerHeight * 0.45))) : 135);
         const plotW = Math.max(10, curW - pLeft - pRight);
         const plotH = Math.max(10, curH - pTop - pBottom);
         const curveType = document.getElementById('binauralCurveType')?.value || 'relaxed';
@@ -4854,7 +4851,7 @@ function setupBinauralCanvasInteractions(canvas) {
 
         const rect = canvas.getBoundingClientRect();
         const curW = (rect && rect.width > 50) ? rect.width : (canvas.clientWidth || 560);
-        const curH = (rect && rect.height > 50) ? rect.height : 135;
+        const curH = (rect && rect.height > 50) ? rect.height : ((window.matchMedia && window.matchMedia('(orientation: landscape)').matches && window.innerHeight < 600) ? Math.min(260, Math.max(160, Math.round(window.innerHeight * 0.45))) : 135);
         const plotW = Math.max(10, curW - pLeft - pRight);
         const plotH = Math.max(10, curH - pTop - pBottom);
 
@@ -7094,9 +7091,6 @@ const noiseTypeSelect = document.getElementById('noiseType');
 
 function syncCustomAudioVisibility() {
     if (!noiseTypeSelect) return;
-    if (customAudioContainer) {
-        customAudioContainer.hidden = noiseTypeSelect.value !== 'custom-file';
-    }
     const gammaBlock = document.getElementById('gammaOptionsBlock');
     if (gammaBlock) {
         gammaBlock.style.display = noiseTypeSelect.value === 'gamma-40' ? 'block' : 'none';
@@ -7111,12 +7105,12 @@ let lastValidFreeNoise = 'pink';
 if (noiseTypeSelect) {
     noiseTypeSelect.addEventListener('change', () => {
         const val = noiseTypeSelect.value;
-        const isPro = val.startsWith('media-') || val === 'custom-file';
+        const isPro = val.startsWith('media-');
         if (isPro && typeof TiniePro !== 'undefined' && !TiniePro.isUnlocked()) {
             noiseTypeSelect.value = lastValidFreeNoise;
             syncCustomAudioVisibility();
             const optionEl = noiseTypeSelect.querySelector(`option[value="${val}"]`);
-            const label = optionEl ? optionEl.textContent.replace(/🔒|\[PRO\]/g, '').trim() : 'Natural MP3 Soundscapes';
+            const label = optionEl ? optionEl.textContent.replace(/🔒|\[PRO\]/g, '').trim() : 'Natural Soundscapes';
             TiniePro.showPaywall(`Calibrated Soundscapes (${label})`);
             return;
         }
@@ -7125,35 +7119,6 @@ if (noiseTypeSelect) {
         }
         syncCustomAudioVisibility();
         updateTherapyMix();
-    });
-}
-
-if (customAudioContainer && customAudioInput) {
-    customAudioContainer.addEventListener('click', () => {
-        if (typeof TiniePro !== 'undefined' && !TiniePro.isUnlocked()) {
-            TiniePro.showPaywall('Custom Audio File Loading');
-            return;
-        }
-        customAudioInput.click();
-    });
-    customAudioInput.addEventListener('change', event => {
-        const file = event.target.files?.[0];
-        if (file) {
-            if (customAudioName) customAudioName.textContent = `⏳ Loading ${file.name}...`;
-            audio.setCustomAudioFile(file, (success) => {
-                if (success) {
-                    if (customAudioName) customAudioName.textContent = `🎵 ${file.name}`;
-                    addLogEntry('📂 Custom Track Loaded', `File: ${file.name} routed through Notch Filter`, 'therapy');
-                    const noiseToggle = document.getElementById('masterNoiseToggle');
-                    if (noiseToggle && !noiseToggle.checked) {
-                        noiseToggle.checked = true;
-                    }
-                    updateTherapyMix();
-                } else {
-                    if (customAudioName) customAudioName.textContent = `⚠️ Could not decode ${file.name}`;
-                }
-            });
-        }
     });
 }
 

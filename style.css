@@ -18355,7 +18355,8 @@ body.visualizer-hidden.in-pitch-match .container {
     justify-content: center;
     gap: 6px;
     width: 100%;
-    margin-top: 6px;
+    margin-top: 4px;
+    margin-bottom: 6px;
     padding: 6px 10px;
     font-size: 11px;
     font-weight: 600;
@@ -19060,10 +19061,175 @@ select.attribute-select optgroup,
     box-shadow: 0 0 12px rgba(0, 240, 255, 0.18);
 }
 
-.cw-dropdown-check {
-    color: #00f0ff;
-    font-size: 14px;
-    font-weight: 800;
-    flex-shrink: 0;
+/* ==========================================================================
+   LANDSCAPE & FOLDABLE / DUO DUAL-SCREEN RESPONSIVE LAYOUT SYSTEM
+   ========================================================================== */
+
+/* 1. Global Safe Area & Layout Containers in Landscape */
+@media screen and (orientation: landscape) {
+    body {
+        padding-left: env(safe-area-inset-left, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+    }
+
+    .container {
+        max-width: 960px;
+        margin: 0 auto;
+        padding-left: calc(max(env(safe-area-inset-left, 0px), 16px) + 8px) !important;
+        padding-right: calc(max(env(safe-area-inset-right, 0px), 16px) + 8px) !important;
+        padding-top: calc(max(env(safe-area-inset-top, 0px), 20px) + 10px) !important;
+    }
+
+    body.visualizer-hidden .container {
+        padding-top: calc(max(env(safe-area-inset-top, 0px), 20px) + 12px) !important;
+    }
+
+    /* Keep header bars compact and prevent excessive vertical space consumption */
+    .consumer-header-bar,
+    .view-header-bar,
+    .suite-compact-header-strip {
+        padding-top: calc(max(env(safe-area-inset-top, 0px), 12px) + 4px) !important;
+        padding-bottom: 8px !important;
+        margin-bottom: 10px !important;
+    }
+
+    .consumer-logo {
+        font-size: 20px !important;
+    }
+
+    /* Atmospheres carousel: neat 4-column balanced grid in landscape instead of vertical stack */
+    .atmosphere-carousel {
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 8px !important;
+    }
+
+    .atmosphere-card {
+        padding: 8px 10px !important;
+        min-height: 52px !important;
+    }
+
+    .atmosphere-card .atmosphere-details span {
+        display: none; /* Hide secondary tagline in landscape to keep tiles neat and compact */
+    }
+
+    /* Quick Favorites & Mixes drawer */
+    .consumer-quick-favs-section {
+        max-width: 820px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* 2. Visualizer in Landscape: Compact, Full-Width Spectrogram */
+    #stickyAnalyzer {
+        padding-left: calc(max(env(safe-area-inset-left, 0px), 16px) + 10px) !important;
+        padding-right: calc(max(env(safe-area-inset-right, 0px), 16px) + 10px) !important;
+        padding-top: calc(max(env(safe-area-inset-top, 0px), 10px) + 4px) !important;
+        min-height: 80px !important;
+    }
+
+    #analyzer {
+        height: 70px !important;
+        min-height: 35px !important;
+    }
+
+    #spectrumLine {
+        height: 55px !important;
+        min-height: 30px !important;
+    }
+
+    .analyzer-top-bar {
+        min-height: 28px !important;
+        margin-bottom: 2px !important;
+    }
+
+    /* When Visualizer is ON in landscape, adjust container padding */
+    body:not(.visualizer-hidden) .container {
+        padding-top: 175px !important;
+    }
+
+    /* 3. Binaural Interactive Curve Editor: Expansive Landscape Touch Workspace */
+    .binaural-graph-card {
+        padding: 12px 16px !important;
+        margin: 10px auto !important;
+        max-width: 900px !important;
+        border: 1.5px solid rgba(0, 240, 255, 0.45) !important;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5), inset 0 0 16px rgba(0, 240, 255, 0.08) !important;
+    }
+
+    #binauralCurveCanvas {
+        height: clamp(160px, 42vh, 250px) !important;
+        cursor: crosshair;
+    }
+
+    /* 4. Dropdowns in Landscape: Centered Modal Dialog Sheet, Not Stretched to Edges */
+    .cw-dropdown-backdrop {
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 16px calc(max(env(safe-area-inset-right, 0px), 24px) + 12px) 16px calc(max(env(safe-area-inset-left, 0px), 24px) + 12px) !important;
+    }
+
+    .cw-dropdown-sheet {
+        max-width: 480px !important;
+        max-height: 82vh !important;
+        border-radius: 16px !important;
+        margin: auto !important;
+    }
+
+    .cw-dropdown-list {
+        max-height: 60vh !important;
+    }
+
+    /* 5. Studio 3-Module Grid in Landscape */
+    .suite-modules-interactive-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 12px !important;
+        max-width: 900px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    /* Audio Lab Stepper Deck in Landscape */
+    #freqStepperRow {
+        max-width: 640px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    .freq-slider-control-block {
+        max-width: 640px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
 }
+
+/* 6. Dual-Screen / Foldable Support (e.g., iPhone Duo / Surface Duo / Fold devices) */
+@media (horizontal-viewport-segments: 2) or (screen-spanning: single-fold-vertical) {
+    .container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        max-width: none;
+        padding-left: calc(env(viewport-segment-left 0 0, 0px) + 16px);
+        padding-right: calc(env(viewport-segment-right 1 0, 0px) + 16px);
+    }
+
+    .consumer-brand-group {
+        grid-column: 1 / -1;
+    }
+
+    .atmosphere-carousel {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+
+    .binaural-graph-card {
+        grid-column: 1 / -1;
+    }
+
+    .suite-modules-interactive-grid {
+        grid-column: 1 / -1;
+    }
+}
+
 
