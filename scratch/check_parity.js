@@ -11,7 +11,8 @@ const files = [
     'index.html',
     'style.css',
     'js/app.js',
-    'js/audio-engine.js'
+    'js/audio-engine.js',
+    'js/hearth-button.js'
 ];
 
 let allMatch = true;

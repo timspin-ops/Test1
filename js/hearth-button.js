@@ -440,7 +440,7 @@
             if (a.includes('rain') || a.includes('thunder') || a.includes('storm') || a.includes('drizzle')) return 'rain';
             if (a.includes('surf') || a.includes('ocean') || a.includes('sleep') || a.includes('sea') || a.includes('swell') || a.includes('tide') || a.includes('water')) return 'surf';
             if (a.includes('forest') || a.includes('wind') || a.includes('tree') || a.includes('nature') || a.includes('air') || a.includes('breeze') || a.includes('cricket')) return 'forest';
-            if (a.includes('focus') || a.includes('aurora') || a.includes('gamma') || a.includes('flow') || a.includes('clarity')) return 'aurora';
+            if (a.includes('focus') || a.includes('aurora') || a.includes('gamma') || a.includes('flow') || a.includes('clarity') || a.includes('sanctuary') || a.includes('noise')) return 'aurora';
             return 'forest';
         }
 
@@ -485,8 +485,8 @@
         }
 
         triggerResonance() {
-            const container = this.btn.closest('.hearth-container') || this.btn.parentElement;
-            if (!container) return;
+            const wrap = this.btn.closest('.hearth-btn-wrap') || this.btn.closest('.hearth-container') || this.btn.parentElement;
+            if (!wrap) return;
 
             // Tactile elastic button bounce
             this.btn.classList.remove('hb-pulsing');
@@ -496,15 +496,15 @@
             // Emit resonant wave 1 (primary)
             const w1 = document.createElement('div');
             w1.className = 'hearth-resonance-ring';
-            container.appendChild(w1);
+            wrap.appendChild(w1);
             w1.addEventListener('animationend', () => w1.remove(), { once: true });
 
             // Emit harmonic echo wave 2 (lagged)
             setTimeout(() => {
-                if (!container.isConnected) return;
+                if (!wrap.isConnected) return;
                 const w2 = document.createElement('div');
                 w2.className = 'hearth-resonance-ring hearth-resonance-ring--echo';
-                container.appendChild(w2);
+                wrap.appendChild(w2);
                 w2.addEventListener('animationend', () => w2.remove(), { once: true });
             }, 120);
         }

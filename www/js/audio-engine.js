@@ -73,9 +73,12 @@ class TinnitusAudioEngine {
         try {
             this.intelligentInfillEnabled = (localStorage.getItem('tinie_intelligent_infill') !== 'false');
             this.intelligentInfillSpread = parseFloat(localStorage.getItem('tinie_intelligent_infill_spread') || localStorage.getItem('acutone_intelligent_infill_spread')) || 0.25;
+            const savedIntensity = parseFloat(localStorage.getItem('tinie_intelligent_infill_intensity') || localStorage.getItem('acutone_intelligent_infill_intensity'));
+            this.intelligentInfillIntensity = Number.isFinite(savedIntensity) ? Math.max(0.1, Math.min(1.0, savedIntensity)) : 0.5;
         } catch (_) {
             this.intelligentInfillEnabled = true;
             this.intelligentInfillSpread = 0.25;
+            this.intelligentInfillIntensity = 0.5;
         }
         this.noiseBufferSource = null;
         this.customAudioBuffer = null;
@@ -129,10 +132,12 @@ class TinnitusAudioEngine {
         this.crVolume = 0.5;
         this.crVoiceCount = 1;
         this.crSweepDirection = "straight";
-        this.crCycleSeconds = 2;
+        this.crCycleSeconds = 0.667;
+        this.crHzRate = "1.5hz";
+        this.crThreeTwoEnabled = true;
         this.crDurationMode = "fixed";
-        this.crDurationMin = 2;
-        this.crDurationMax = 2;
+        this.crDurationMin = 0.667;
+        this.crDurationMax = 0.667;
         this.crNextStartTime = null;
         this.crVoiceTimers = [null, null, null];
         this.crSlotTargetSteps = [0, 1, 2];
@@ -1014,7 +1019,8 @@ class TinnitusAudioEngine {
         const primaryTarget = this.lastMatchedFreq || this.lastNotchTargets[0] || 6000;
         const powerDb = this.measureBandPowerDensity(primaryTarget, 0.33);
 
-        const maxInfillGain = Math.max(0.015, Math.min(0.08, calVol * 0.15));
+        const intensityScale = Math.max(0.1, Math.min(2.0, (this.intelligentInfillIntensity !== undefined ? Number(this.intelligentInfillIntensity) : 0.5) * 2.0));
+        const maxInfillGain = Math.max(0.015, Math.min(0.08, calVol * 0.15)) * intensityScale;
         let targetGain = maxInfillGain;
 
         // Clinical Thresholds:
@@ -1087,6 +1093,17 @@ class TinnitusAudioEngine {
         } catch (_) {}
         if (this.intelligentInfillEnabled && this.notchFlankBands && this.lastNotchTargets && this.notchFlankBands.length === this.lastNotchTargets.length * 4) {
             this.updateNotchFrequencies(this.lastNotchTargets, this.notchOctaves);
+        }
+    }
+
+    setIntelligentInfillIntensity(intensity) {
+        this.intelligentInfillIntensity = Math.max(0.1, Math.min(1.0, Number(intensity) || 0.5));
+        try {
+            localStorage.setItem('acutone_intelligent_infill_intensity', this.intelligentInfillIntensity);
+            localStorage.setItem('tinie_intelligent_infill_intensity', this.intelligentInfillIntensity);
+        } catch (_) {}
+        if (this.intelligentInfillEnabled && this.notchFlankGain && this.ctx) {
+            this.updateAdaptiveInfillLevel();
         }
     }
 
@@ -2105,7 +2122,8 @@ class TinnitusAudioEngine {
                 flankSrc.loop = true;
 
                 this.notchFlankGain = this.ctx.createGain();
-                const infillGain = calibratedVol <= 0.001 ? 0 : Math.max(0.015, Math.min(0.08, calibratedVol * 0.15));
+                const intensityScale = Math.max(0.1, Math.min(2.0, (this.intelligentInfillIntensity !== undefined ? Number(this.intelligentInfillIntensity) : 0.5) * 2.0));
+                const infillGain = calibratedVol <= 0.001 ? 0 : Math.max(0.015, Math.min(0.08, calibratedVol * 0.15)) * intensityScale;
                 this.notchFlankGain.gain.setValueAtTime(infillGain, this.ctx.currentTime);
 
                 this.notchFlankBands = [];
