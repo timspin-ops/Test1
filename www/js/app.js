@@ -860,8 +860,12 @@ function getSelectedToneTargets() {
 
 function getTinnitusNotchFrequencies() {
     const freqs = [];
+    const isNotchOn = Boolean(document.getElementById('notchEnabled')?.checked);
     if (!toneSlots[0].matched) {
-        // Zero tones matched: return empty list so audio engine does not notch any ghost/unmatched tone
+        if (isNotchOn) {
+            const fallbackFreq = Math.round(toneSlots[0]?.frequency || primaryToneState?.frequency || 6000);
+            return [Number.isFinite(fallbackFreq) && fallbackFreq >= 20 ? fallbackFreq : 6000];
+        }
         return [];
     }
 
@@ -5950,6 +5954,7 @@ function syncModuleVisibility() {
 
     // Real-Time Live Audio Output Meter Update
     updateModuleOutputMeters();
+    if (typeof syncNotchSwitchUI === 'function') syncNotchSwitchUI();
 
     // Update Accordion Summary Badges / Chips
     const noiseTypeSelect = document.getElementById('noiseType');
@@ -7935,6 +7940,8 @@ function applyInstantTherapyPreset(presetKey) {
 
     // Mark active 1-click preset so audio engine can render its curated acoustic soundscape
     window.activeOneClickPreset = presetKey;
+    window.activeCustomMixId = null;
+    if (typeof resetMixModifiedState === 'function') resetMixModifiedState();
     if (window.gamma40 && ((window.gamma40.session && window.gamma40.session.isRunning) || (window.gamma40.modulator && window.gamma40.modulator.active))) {
         window.gamma40.stopSession();
     }
@@ -8529,6 +8536,8 @@ function saveCurrentMixAsUserPreset() {
     const modal = document.getElementById('modalSaveCustomPreset');
     if (modal) modal.hidden = true;
     if (nameInput) nameInput.value = '';
+    window.activeCustomMixId = newPreset.id;
+    if (typeof resetMixModifiedState === 'function') resetMixModifiedState();
 
     renderUserCustomPresets();
     if (typeof renderConsumerFavorites === 'function') renderConsumerFavorites();
@@ -8687,6 +8696,8 @@ function applyUserCustomPreset(presetId) {
     if (!preset || !preset.settings) return;
 
     window.activeOneClickPreset = `custom-${presetId}`;
+    window.activeCustomMixId = presetId;
+    if (typeof resetMixModifiedState === 'function') resetMixModifiedState();
     const s = preset.settings;
     audio.init();
 
@@ -9126,13 +9137,16 @@ window.addEventListener('DOMContentLoaded', () => {
             if (state.therapy) {
                 const therapy = state.therapy;
                 const noiseType = document.getElementById('noiseType');
-                if (noiseType) noiseType.value = therapy.noiseType || 'pink';
+                if (noiseType) noiseType.value = therapy.noiseType || 'media-ocean-deep-waves';
 
                 const noiseVolSlider = document.getElementById('noiseVolumeSlider');
                 if (noiseVolSlider) noiseVolSlider.value = therapy.noiseVolume ?? '0.5';
 
                 const notchEnabled = document.getElementById('notchEnabled');
-                if (notchEnabled) notchEnabled.checked = therapy.notchEnabled !== undefined ? Boolean(therapy.notchEnabled) : true;
+                if (notchEnabled) {
+                    notchEnabled.checked = therapy.notchEnabled !== undefined ? Boolean(therapy.notchEnabled) : true;
+                    if (typeof syncNotchSwitchUI === 'function') syncNotchSwitchUI();
+                }
 
                 const notchWidth = document.getElementById('notchWidth');
                 if (notchWidth) {
@@ -9222,6 +9236,10 @@ window.addEventListener('DOMContentLoaded', () => {
     renderActivityLog();
     updateDashboardMetrics();
     updateProfileSummary();
+    if (typeof syncHomeTrackCarousel === 'function') {
+        syncHomeTrackCarousel(document.getElementById('noiseType')?.value || 'media-ocean-deep-waves');
+    }
+    if (typeof syncNotchSwitchUI === 'function') syncNotchSwitchUI();
 });
 
 window.addEventListener('pagehide', () => {
@@ -11618,6 +11636,9 @@ window.syncStudioWithCurrentPlayback = prepareStudioFromCurrentPlayback;
 
 function switchAppView(viewId, isBack = false) {
     if (!viewId) return;
+    if (viewId === 'viewTherapySuite' || viewId === 'viewDashboard') {
+        viewId = 'viewReliefNow';
+    }
     if (viewId === 'viewDashboard' && document.body && document.body.classList.contains('consumer-mode')) {
         viewId = 'viewReliefNow';
     }
@@ -12635,6 +12656,7 @@ function updateSuiteButtonsUI() {
         }
         if (card) {
             card.classList.toggle('active', isOn);
+            card.classList.toggle('module-active', isOn);
         }
         if (light) {
             light.classList.toggle('on', isOn);
@@ -12677,6 +12699,14 @@ function toggleTherapyModuleDirect(toggleId, moduleName) {
         updateMasterDockStatus();
         updateVisualizerVisibility();
         updateTopStatusChips();
+        const anyOn = Boolean(
+            document.getElementById('masterNoiseToggle')?.checked ||
+            document.getElementById('masterTherapyToggle')?.checked ||
+            document.getElementById('masterBinauralToggle')?.checked
+        );
+        if (typeof consumerState !== 'undefined') consumerState.isPlayingHearth = anyOn;
+        if (window.consumerState) window.consumerState.isPlayingHearth = anyOn;
+        if (typeof updateHearthButtonUI === 'function') updateHearthButtonUI(anyOn);
     }
 }
 
@@ -12711,6 +12741,14 @@ function applyModuleTurnOn(toggle) {
     updateMasterDockStatus();
     updateVisualizerVisibility();
     updateTopStatusChips();
+    const anyOn = Boolean(
+        document.getElementById('masterNoiseToggle')?.checked ||
+        document.getElementById('masterTherapyToggle')?.checked ||
+        document.getElementById('masterBinauralToggle')?.checked
+    );
+    if (typeof consumerState !== 'undefined') consumerState.isPlayingHearth = anyOn;
+    if (window.consumerState) window.consumerState.isPlayingHearth = anyOn;
+    if (typeof updateHearthButtonUI === 'function') updateHearthButtonUI(anyOn);
 }
 
 function initSuiteModuleButtons() {
@@ -13594,36 +13632,399 @@ var consumerState = {
     isPlayingTuning: false
 };
 
+// =========================================================================
+// UNIFIED HOME + STUDIO CONTROLLER (BACKGROUND TRACKS & CONTEXTUAL SAVE)
+// =========================================================================
+
+let _isMixModified = false;
+window.activeCustomMixId = null;
+
+function markMixAsModified() {
+    _isMixModified = true;
+    const saveBar = document.getElementById('homeContextualSaveBar');
+    const saveText = document.getElementById('btnHomeSaveMixText');
+    const saveNewBtn = document.getElementById('btnHomeSaveNewMix');
+
+    if (saveBar) {
+        saveBar.style.display = 'inline-flex';
+    }
+    if (window.activeCustomMixId) {
+        if (saveText) saveText.textContent = 'Update Mix';
+        if (saveNewBtn) saveNewBtn.style.display = 'inline-flex';
+    } else {
+        if (saveText) saveText.textContent = 'Save as Mix';
+        if (saveNewBtn) saveNewBtn.style.display = 'none';
+    }
+}
+window.markMixAsModified = markMixAsModified;
+
+function resetMixModifiedState() {
+    _isMixModified = false;
+    const saveBar = document.getElementById('homeContextualSaveBar');
+    if (saveBar) {
+        saveBar.style.display = 'none';
+    }
+}
+window.resetMixModifiedState = resetMixModifiedState;
+
+function populateHomeNoiseTrackCarousel() {
+    const carousel = document.getElementById('homeNoiseTrackCarousel');
+    const noiseSelect = document.getElementById('noiseType');
+    if (!carousel || !noiseSelect) return;
+
+    carousel.innerHTML = '';
+    const currentVal = noiseSelect.value || 'media-ocean-deep-waves';
+
+    const optgroups = noiseSelect.querySelectorAll('optgroup');
+    optgroups.forEach(group => {
+        const groupLabel = group.getAttribute('label') || '';
+        let category = 'all';
+        if (/ocean|coast/i.test(groupLabel)) category = 'ocean';
+        else if (/rain|shelter/i.test(groupLabel)) category = 'rain';
+        else if (/stream|waterfall|forest|wind/i.test(groupLabel)) category = 'forest';
+        else if (/noise|neuromodulation|pulse/i.test(groupLabel)) category = 'noise';
+        else if (/sanctuary|ambient/i.test(groupLabel)) category = 'sanctuary';
+
+        const cleanGroup = groupLabel.replace(/^[^\w\s]+/, '').trim();
+
+        group.querySelectorAll('option').forEach(opt => {
+            const val = opt.value;
+            const fullText = opt.textContent.trim();
+            const emojiMatch = fullText.match(/^([^\w\s\(\)]+)/);
+            const emoji = emojiMatch ? emojiMatch[1].trim() : '🎵';
+            const cleanTitle = fullText.replace(/^[^\w\s\(\)]+/, '').trim();
+
+            const card = document.createElement('div');
+            card.className = `home-track-card no-swipe ${val === currentVal ? 'active' : ''}`;
+            card.setAttribute('data-track-value', val);
+            card.setAttribute('data-category', category);
+            card.innerHTML = `
+                <div class="track-card-icon">${emoji}</div>
+                <div class="track-card-text">
+                    <strong class="track-card-name" title="${cleanTitle}">${cleanTitle}</strong>
+                    <span class="track-card-cat">${cleanGroup}</span>
+                </div>
+            `;
+
+            card.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                selectHomeTrack(val, true);
+            });
+
+            carousel.appendChild(card);
+        });
+    });
+
+    updateSelectedTrackBadge(currentVal);
+    setTimeout(() => {
+        const activeCard = carousel.querySelector(`.home-track-card[data-track-value="${currentVal}"]`);
+        if (activeCard) {
+            activeCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+    }, 80);
+}
+window.populateHomeNoiseTrackCarousel = populateHomeNoiseTrackCarousel;
+
+function updateSelectedTrackBadge(trackVal) {
+    const noiseSelect = document.getElementById('noiseType');
+    const badge = document.getElementById('selectedTrackBadge');
+    const hearthSub = document.getElementById('hearthSublabel');
+    if (!noiseSelect) return;
+
+    const opt = noiseSelect.querySelector(`option[value="${trackVal}"]`);
+    if (opt) {
+        const cleanName = opt.textContent.replace(/^[^\w\s\(\)]+/, '').trim();
+        if (badge) badge.textContent = cleanName;
+        if (hearthSub && (!hearthSub.textContent || hearthSub.textContent.includes('•'))) {
+            hearthSub.textContent = cleanName + ' • Active';
+        }
+    }
+}
+
+function syncHomeTrackCarousel(trackVal) {
+    const carousel = document.getElementById('homeNoiseTrackCarousel');
+    if (!carousel) return;
+
+    carousel.querySelectorAll('.home-track-card').forEach(card => {
+        const isMatch = card.getAttribute('data-track-value') === trackVal;
+        card.classList.toggle('active', isMatch);
+        if (isMatch) {
+            card.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+    });
+    updateSelectedTrackBadge(trackVal);
+}
+window.syncHomeTrackCarousel = syncHomeTrackCarousel;
+
+function selectHomeTrack(trackVal, shouldPlay = true) {
+    const noiseSelect = document.getElementById('noiseType');
+    if (!noiseSelect) return;
+
+    noiseSelect.value = trackVal;
+    syncHomeTrackCarousel(trackVal);
+
+    // Ensure Masking Noise toggle is ON
+    const noiseToggle = document.getElementById('masterNoiseToggle');
+    if (noiseToggle && !noiseToggle.checked) {
+        noiseToggle.checked = true;
+    }
+
+    // Ensure Tailored Notch is ON
+    const notchCheck = document.getElementById('notchEnabled');
+    if (notchCheck && !notchCheck.checked) {
+        notchCheck.checked = true;
+    }
+    syncNotchSwitchUI();
+
+    const opt = noiseSelect.querySelector(`option[value="${trackVal}"]`);
+    const cleanName = opt ? opt.textContent.replace(/^[^\w\s\(\)]+/, '').trim() : 'Background Track';
+
+    if (window.consumerState) {
+        window.consumerState.currentTrack = {
+            type: 'track',
+            trackVal: trackVal,
+            name: cleanName,
+            sub: cleanName + ' • Notch Active',
+            icon: '🌊',
+            atmoAttr: 'surf'
+        };
+        window.consumerState.isPlayingHearth = true;
+    }
+    if (typeof consumerState !== 'undefined') {
+        consumerState.currentTrack = window.consumerState ? window.consumerState.currentTrack : null;
+        consumerState.isPlayingHearth = true;
+    }
+
+    // If audio is playing or shouldPlay is true, ensure audio engine is running and therapy mix is updated
+    if (window.audio) {
+        if (typeof window.audio.init === 'function') window.audio.init();
+        if (typeof window.audio.ensureRunning === 'function') window.audio.ensureRunning();
+    }
+
+    if (typeof updateTherapyMix === 'function') updateTherapyMix();
+    if (typeof updateSuiteButtonsUI === 'function') updateSuiteButtonsUI();
+    if (typeof syncModuleVisibility === 'function') syncModuleVisibility();
+    if (typeof updateModuleOutputMeters === 'function') updateModuleOutputMeters();
+    if (typeof updateHearthButtonUI === 'function') updateHearthButtonUI(true);
+
+    markMixAsModified();
+}
+window.selectHomeTrack = selectHomeTrack;
+
+function updateExistingCustomMix(mixId) {
+    if (!mixId) return;
+    try {
+        const rawPresets = localStorage.getItem('tinie_user_presets');
+        if (rawPresets) {
+            const presets = JSON.parse(rawPresets);
+            const cleanId = mixId.replace('custom-', '');
+            const idx = presets.findIndex(p => p.id === mixId || p.id === cleanId);
+            if (idx !== -1) {
+                const isNoise = Boolean(document.getElementById('masterNoiseToggle')?.checked);
+                const isBin = Boolean(document.getElementById('masterBinauralToggle')?.checked);
+                const isCR = Boolean(document.getElementById('masterTherapyToggle')?.checked);
+                const isGamma = Boolean(document.getElementById('toggleSuiteGamma')?.checked);
+                const nType = document.getElementById('noiseType')?.value || 'pink';
+
+                presets[idx].noiseOn = isNoise;
+                presets[idx].binOn = isBin;
+                presets[idx].crOn = isCR;
+                presets[idx].gammaOn = isGamma;
+                presets[idx].noiseType = nType;
+                if (!presets[idx].settings) presets[idx].settings = {};
+                presets[idx].settings.masterNoise = isNoise;
+                presets[idx].settings.noiseOn = isNoise;
+                presets[idx].settings.noiseType = nType;
+                presets[idx].settings.noiseVolume = document.getElementById('noiseVolumeSlider')?.value || '0.5';
+                presets[idx].settings.reverb = document.getElementById('noiseReverbSlider')?.value || '0';
+                presets[idx].settings.notchEnabled = Boolean(document.getElementById('notchEnabled')?.checked);
+                presets[idx].settings.notchWidth = document.getElementById('notchWidth')?.value || '0.1667';
+                presets[idx].settings.masterBinaural = isBin;
+                presets[idx].settings.binOn = isBin;
+                presets[idx].settings.binauralVolume = document.getElementById('binauralVolumeSlider')?.value || '0.3';
+                presets[idx].settings.masterCR = isCR;
+                presets[idx].settings.crOn = isCR;
+                presets[idx].settings.crVolume = document.getElementById('therapyVolumeSlider')?.value || '0.5';
+
+                localStorage.setItem('tinie_user_presets', JSON.stringify(presets));
+                if (typeof showQuickFavToast === 'function') {
+                    showQuickFavToast('Mix Updated', presets[idx].name || 'Custom Mix');
+                }
+                if (typeof renderLibraryView === 'function') renderLibraryView();
+                if (typeof renderConsumerFavorites === 'function') renderConsumerFavorites();
+            }
+        }
+    } catch (e) {
+        console.error('Failed to update mix', e);
+    }
+}
+window.updateExistingCustomMix = updateExistingCustomMix;
+
+function syncNotchSwitchUI() {
+    const notchCheck = document.getElementById('notchEnabled');
+    const badge = document.getElementById('notchDrawerStatusBadge');
+    const text = document.getElementById('notchToggleStateText');
+    const controlGroup = document.getElementById('notchSizeControlGroup');
+
+    const isActive = Boolean(notchCheck && notchCheck.checked);
+
+    if (notchCheck) {
+        const switchLabel = notchCheck.closest('.switch-control') || notchCheck.closest('label');
+        if (switchLabel) {
+            switchLabel.classList.toggle('is-on', isActive);
+        }
+    }
+
+    if (badge) {
+        badge.textContent = isActive ? 'Active' : 'Not Active';
+        badge.className = `notch-state-badge ${isActive ? 'is-active' : 'is-inactive'}`;
+    }
+    if (text) {
+        text.textContent = isActive ? 'Active' : 'Not Active';
+        text.style.color = isActive ? 'var(--primary-cyan, #34d399)' : 'var(--text-muted, #94a3b8)';
+    }
+    if (controlGroup) {
+        controlGroup.style.opacity = isActive ? '1' : '0.45';
+        controlGroup.style.pointerEvents = isActive ? 'auto' : 'none';
+        controlGroup.style.transition = 'opacity 0.2s ease';
+    }
+
+    const noiseChip = document.getElementById('noiseAccordionChip');
+    if (noiseChip) {
+        const noiseSelect = document.getElementById('noiseType');
+        const selectedOpt = noiseSelect ? noiseSelect.options[noiseSelect.selectedIndex] : null;
+        const noiseName = selectedOpt ? selectedOpt.textContent.replace(/^[^\w\s\(\)]+/, '').trim() : 'Background Sound';
+        noiseChip.textContent = `${noiseName} • ${isActive ? 'Notch Active' : 'Notch Off'}`;
+    }
+}
+window.syncNotchSwitchUI = syncNotchSwitchUI;
+
+function initUnifiedHomeTrackCarousel() {
+    populateHomeNoiseTrackCarousel();
+
+    // Sync Tailored Notch switch and state
+    const notchCheck = document.getElementById('notchEnabled');
+    if (notchCheck) {
+        notchCheck.addEventListener('change', () => {
+            syncNotchSwitchUI();
+        });
+        syncNotchSwitchUI();
+    }
+
+    // Category filter pills
+    const filterPills = document.querySelectorAll('.track-filter-pill');
+    filterPills.forEach(pill => {
+        pill.addEventListener('click', (e) => {
+            e.preventDefault();
+            filterPills.forEach(p => p.classList.remove('active'));
+            pill.classList.add('active');
+
+            const filter = pill.getAttribute('data-track-filter') || 'all';
+            const cards = document.querySelectorAll('.home-track-card');
+            cards.forEach(card => {
+                const cat = card.getAttribute('data-category');
+                const match = (filter === 'all' || cat === filter);
+                card.style.display = match ? 'flex' : 'none';
+            });
+
+            const activeCard = document.querySelector('.home-track-card.active');
+            if (activeCard && activeCard.style.display !== 'none') {
+                activeCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            } else {
+                const firstVisible = Array.from(cards).find(c => c.style.display !== 'none');
+                if (firstVisible) firstVisible.scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+            }
+        });
+    });
+
+    // Sync carousel when noiseType is changed programmatically
+    const noiseSelect = document.getElementById('noiseType');
+    if (noiseSelect) {
+        noiseSelect.addEventListener('change', () => {
+            syncHomeTrackCarousel(noiseSelect.value);
+        });
+    }
+
+    // Contextual Save Bar Buttons
+    const btnSaveMix = document.getElementById('btnHomeSaveMix');
+    const btnSaveNewMix = document.getElementById('btnHomeSaveNewMix');
+
+    if (btnSaveMix) {
+        btnSaveMix.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (window.activeCustomMixId && typeof updateExistingCustomMix === 'function') {
+                updateExistingCustomMix(window.activeCustomMixId);
+                resetMixModifiedState();
+            } else {
+                if (typeof openSaveCustomPresetModal === 'function') {
+                    openSaveCustomPresetModal();
+                }
+            }
+        });
+    }
+
+    if (btnSaveNewMix) {
+        btnSaveNewMix.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (typeof openSaveCustomPresetModal === 'function') {
+                openSaveCustomPresetModal();
+            }
+        });
+    }
+
+    // Listen to module switches and sliders to mark mix as modified
+    const modElements = [
+        'masterNoiseToggle', 'masterTherapyToggle', 'masterBinauralToggle', 'toggleBimodalHaptics',
+        'noiseVolumeSlider', 'therapyVolumeSlider', 'binauralVolumeSlider', 'suiteGammaVolumeSlider',
+        'noiseToneSlider', 'noiseReverbSlider', 'notchEnabled', 'notchWidth',
+        'effectSpatialOrbit', 'effectBreathSwell', 'effectDuskWarmth', 'effectBreathSweep',
+        'binauralCarrier', 'binauralPitchPreset', 'binauralProgramSelect', 'binauralSessionDuration', 'binauralCurveType',
+        'crDurationPreset', 'fixedDuration', 'randomDurationMin', 'randomDurationMax', 'crSweepDirection', 'crVoiceCount', 'crNotchPlacement'
+    ];
+
+    modElements.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+            el.addEventListener('input', () => markMixAsModified());
+            el.addEventListener('change', () => markMixAsModified());
+        }
+    });
+
+    document.querySelectorAll('.btn-notch-chip, .cr-ratio-toggle-btn').forEach(btn => {
+        btn.addEventListener('click', () => markMixAsModified());
+    });
+}
+window.initUnifiedHomeTrackCarousel = initUnifiedHomeTrackCarousel;
+
 function initConsumerWellnessSystem() {
     if (typeof document === 'undefined') return;
 
+    const initNoiseVal = document.getElementById('noiseType')?.value || 'media-ocean-deep-waves';
+    const initNoiseOpt = document.getElementById('noiseType')?.querySelector(`option[value="${initNoiseVal}"]`);
+    const initCleanName = initNoiseOpt ? initNoiseOpt.textContent.replace(/^[^\w\s\(\)]+/, '').trim() : 'Deep Ocean Waves';
+    const defaultTrackData = {
+        type: 'track',
+        trackVal: initNoiseVal,
+        name: initCleanName,
+        sub: initCleanName + ' • Active',
+        icon: '🌊',
+        atmoAttr: 'surf'
+    };
+
     if (!window.consumerState) {
         window.consumerState = {
-            activeAtmosphere: 'forest',
+            activeAtmosphere: 'surf',
             isPlayingHearth: false,
             sleepTimerMinutes: 45,
             sleepDimmer: 'indigo',
             tuningChar: 'ringing',
             tuningFreq: 7500,
             isPlayingTuning: false,
-            currentTrack: {
-                type: 'atmosphere',
-                atmosphere: 'forest',
-                name: 'Forest Air',
-                sub: 'Forest Air · Comfort Blanket',
-                icon: '🌿',
-                atmoAttr: 'forest'
-            }
+            currentTrack: defaultTrackData
         };
     } else if (!window.consumerState.currentTrack) {
-        window.consumerState.currentTrack = {
-            type: 'atmosphere',
-            atmosphere: window.consumerState.activeAtmosphere || 'forest',
-            name: 'Forest Air',
-            sub: 'Forest Air · Comfort Blanket',
-            icon: '🌿',
-            atmoAttr: 'forest'
-        };
+        window.consumerState.currentTrack = defaultTrackData;
     }
     consumerState = window.consumerState;
 
@@ -13643,16 +14044,8 @@ function initConsumerWellnessSystem() {
         btnHearth.addEventListener('click', toggleHearthPlayback);
     }
 
-    // 3. Atmosphere Carousel
-    var atmoCards = document.querySelectorAll('.atmosphere-card');
-    atmoCards.forEach(function(card) {
-        card.addEventListener('click', function() {
-            atmoCards.forEach(function(c) { c.classList.remove('active'); });
-            card.classList.add('active');
-            var atmo = card.getAttribute('data-atmosphere') || 'forest';
-            selectAtmosphere(atmo, false);
-        });
-    });
+    // 3. Unified Background Track Carousel & Contextual Save Bar
+    initUnifiedHomeTrackCarousel();
 
     // 4. Sleep Better Controls
     var btnSleepHearth = document.getElementById('btnStartSleepBetter');
@@ -14546,6 +14939,8 @@ function loadAndPlayMixInHearth(f) {
     var sub = layers.length > 0 ? layers.join(' · ') : 'Custom Sound Mix';
 
     var atmoTheme = detectAtmosphereFromJourney(cleanName, sub, s.noiseType || f.noiseType, f.id, layers);
+    window.activeCustomMixId = f.id || null;
+    if (typeof resetMixModifiedState === 'function') resetMixModifiedState();
 
     if (!consumerState) consumerState = window.consumerState || {};
     consumerState.currentTrack = {
@@ -14716,6 +15111,30 @@ function startActiveHearthTrack() {
     } else if (track.type === 'mix') {
         var layers = playRawMixLayers(track.data);
         updateConsumerNowPlaying(track.name, '🎵', layers, true);
+    } else if (track.type === 'track' || (!track.type && track.trackVal)) {
+        var tVal = track.trackVal || document.getElementById('noiseType')?.value || 'media-ocean-deep-waves';
+        var noiseSelect = document.getElementById('noiseType');
+        if (noiseSelect && noiseSelect.value !== tVal) {
+            noiseSelect.value = tVal;
+            noiseSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        var noiseToggle = document.getElementById('masterNoiseToggle');
+        if (noiseToggle && !noiseToggle.checked) {
+            noiseToggle.checked = true;
+            noiseToggle.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        var notchCheck = document.getElementById('notchEnabled');
+        if (notchCheck && !notchCheck.checked) {
+            notchCheck.checked = true;
+            notchCheck.dispatchEvent(new Event('change', { bubbles: true }));
+            if (typeof syncNotchSwitchUI === 'function') syncNotchSwitchUI();
+        }
+        if (typeof updateTherapyMix === 'function') updateTherapyMix();
+        if (typeof updateSuiteButtonsUI === 'function') updateSuiteButtonsUI();
+        if (typeof syncHomeTrackCarousel === 'function') syncHomeTrackCarousel(tVal);
+        if (typeof updateConsumerNowPlaying === 'function') {
+            updateConsumerNowPlaying(track.name || 'Deep Ocean Waves', track.icon || '🌊', ['🌊 ' + (track.name || 'Deep Ocean Waves'), '⚡ Tailored Notch'], true);
+        }
     }
 
     updateHearthButtonUI(true);
@@ -14907,6 +15326,7 @@ function toggleHearthPlayback() {
             if (crToggle) crToggle.checked = !!lastActiveTherapyModules.cr;
             if (binToggle) binToggle.checked = !!lastActiveTherapyModules.binaural;
             updateTherapyMix();
+            if (typeof updateSuiteButtonsUI === 'function') updateSuiteButtonsUI();
             if (noiseToggle) noiseToggle.dispatchEvent(new Event('change', { bubbles: true }));
             updateHearthButtonUI(true);
         } else {
@@ -15364,9 +15784,9 @@ function startAtmosphereCRReset() {
 // --- Intelligent Spectral Notch Infill Settings Controller ---
 function isIntelligentInfillEnabled() {
     try {
-        return localStorage.getItem('tinie_intelligent_infill') === 'true';
+        return localStorage.getItem('tinie_intelligent_infill') !== 'false';
     } catch (_) {
-        return false;
+        return true;
     }
 }
 

@@ -71,10 +71,10 @@ class TinnitusAudioEngine {
         this.mediaAudioBuffers = {};
         this.mediaBufferSource = null;
         try {
-            this.intelligentInfillEnabled = (localStorage.getItem('acutone_intelligent_infill') === 'true' || localStorage.getItem('tinie_intelligent_infill') === 'true');
-            this.intelligentInfillSpread = parseFloat(localStorage.getItem('acutone_intelligent_infill_spread') || localStorage.getItem('tinie_intelligent_infill_spread')) || 0.25;
+            this.intelligentInfillEnabled = (localStorage.getItem('tinie_intelligent_infill') !== 'false');
+            this.intelligentInfillSpread = parseFloat(localStorage.getItem('tinie_intelligent_infill_spread') || localStorage.getItem('acutone_intelligent_infill_spread')) || 0.25;
         } catch (_) {
-            this.intelligentInfillEnabled = false;
+            this.intelligentInfillEnabled = true;
             this.intelligentInfillSpread = 0.25;
         }
         this.noiseBufferSource = null;
@@ -1014,7 +1014,7 @@ class TinnitusAudioEngine {
         const primaryTarget = this.lastMatchedFreq || this.lastNotchTargets[0] || 6000;
         const powerDb = this.measureBandPowerDensity(primaryTarget, 0.33);
 
-        const maxInfillGain = Math.max(0.04, Math.min(0.24, calVol * 0.40));
+        const maxInfillGain = Math.max(0.015, Math.min(0.08, calVol * 0.15));
         let targetGain = maxInfillGain;
 
         // Clinical Thresholds:
@@ -1184,8 +1184,12 @@ class TinnitusAudioEngine {
     }
 
     playStandaloneMediaAudio(fileUrl, vol) {
+        if (this._standaloneFadeInterval) {
+            clearInterval(this._standaloneFadeInterval);
+            this._standaloneFadeInterval = null;
+        }
         this.stopProceduralNature();
-        this.stopStandaloneMediaAudio();
+        this.stopStandaloneMediaAudio(0);
 
         const rawVol = (typeof vol === 'number' && Number.isFinite(vol)) ? vol : parseFloat(vol) || 0.5;
         const calibratedVol = Math.max(0, Math.min(1.0, rawVol));
@@ -1283,6 +1287,10 @@ class TinnitusAudioEngine {
     }
 
     stopStandaloneMediaAudio(fadeMs = 80) {
+        if (this._standaloneFadeInterval) {
+            clearInterval(this._standaloneFadeInterval);
+            this._standaloneFadeInterval = null;
+        }
         this.standaloneLoopActive = false;
         const deckA = this.standaloneDeckA;
         const deckB = this.standaloneDeckB;
@@ -1299,14 +1307,17 @@ class TinnitusAudioEngine {
         if (activeAudios.length > 0 && fadeMs > 0) {
             const startTime = performance.now();
             const initialVols = activeAudios.map(a => a.volume);
-            const fadeInterval = setInterval(() => {
+            this._standaloneFadeInterval = setInterval(() => {
                 const elapsed = performance.now() - startTime;
                 const progress = Math.min(1.0, elapsed / fadeMs);
                 activeAudios.forEach((a, i) => {
                     try { a.volume = Math.max(0, initialVols[i] * (1.0 - progress)); } catch (_) {}
                 });
                 if (progress >= 1.0) {
-                    clearInterval(fadeInterval);
+                    if (this._standaloneFadeInterval) {
+                        clearInterval(this._standaloneFadeInterval);
+                        this._standaloneFadeInterval = null;
+                    }
                     activeAudios.forEach(a => {
                         try { a.pause(); a.currentTime = 0; } catch (_) {}
                     });
@@ -1788,9 +1799,9 @@ class TinnitusAudioEngine {
             : [];
         const sameSource = this.activeNoiseType === type && this.noiseGain;
         const isTransition = !sameSource;
-        const crossFadeSec = 2.0;
+        const crossFadeSec = 0.35;
         if (isTransition) {
-            this.stopNoise(crossFadeSec * 1000);
+            this.stopNoise(300);
             this.activeNoiseType = type;
             this.noiseGain = this.ctx.createGain();
             this.noiseGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
@@ -1920,7 +1931,9 @@ class TinnitusAudioEngine {
                         })
                         .catch(err => {
                             console.warn("Buffer decoding notice for", type, err);
-                            this.playStandaloneMediaAudio(relativeUrl, vol);
+                            if (this.activeNoiseType === type) {
+                                this.playStandaloneMediaAudio(relativeUrl, vol);
+                            }
                         });
                 }
             } else {
@@ -2023,7 +2036,9 @@ class TinnitusAudioEngine {
 
         this.noiseFallbackSettings = null;
         const soundscapeGainFactor = (typeof SOUNDSCAPE_GAIN_FACTORS !== 'undefined' && SOUNDSCAPE_GAIN_FACTORS[type]) ? SOUNDSCAPE_GAIN_FACTORS[type] : 1.0;
-        const rawVol = (typeof vol === 'number' && Number.isFinite(vol)) ? Math.max(0, Math.min(1.0, vol)) : Math.max(0, Math.min(1.0, parseFloat(vol) || 0));
+        const defaultSliderVol = (typeof document !== 'undefined' && document.getElementById('noiseVolumeSlider')) ? parseFloat(document.getElementById('noiseVolumeSlider').value) : 0.5;
+        const fallbackVol = Number.isFinite(defaultSliderVol) ? defaultSliderVol : 0.5;
+        const rawVol = (typeof vol === 'number' && Number.isFinite(vol)) ? Math.max(0, Math.min(1.0, vol)) : (vol !== undefined && vol !== null && vol !== '' ? Math.max(0, Math.min(1.0, parseFloat(vol) || fallbackVol)) : fallbackVol);
         const calibratedVol = rawVol <= 0.001 ? 0 : Math.max(0, Math.min(1.0, rawVol * soundscapeGainFactor));
         if (calibratedVol === 0) {
             this.noiseGain.gain.cancelScheduledValues(this.ctx.currentTime);
@@ -2090,7 +2105,7 @@ class TinnitusAudioEngine {
                 flankSrc.loop = true;
 
                 this.notchFlankGain = this.ctx.createGain();
-                const infillGain = calibratedVol <= 0.001 ? 0 : Math.max(0.04, Math.min(0.24, calibratedVol * 0.40));
+                const infillGain = calibratedVol <= 0.001 ? 0 : Math.max(0.015, Math.min(0.08, calibratedVol * 0.15));
                 this.notchFlankGain.gain.setValueAtTime(infillGain, this.ctx.currentTime);
 
                 this.notchFlankBands = [];
