@@ -163,16 +163,13 @@
      NEW CONSUMER DESTINATION 1: RELIEF NOW (PRIMARY HOME)
      ========================================================================= -->
 <div class="app-view active" id="viewReliefNow">
-    <!-- Calm Header -->
+    <!-- Calm Header (Reduced & uncluttered: logo on left, Sleep + Settings on right) -->
     <div class="consumer-header-bar">
         <div class="consumer-brand-group">
             <h1 class="consumer-logo">CortexWave</h1>
-            <span class="consumer-tagline">Acoustic Comfort</span>
+            <span class="consumer-tagline">ACOUSTIC COMFORT</span>
         </div>
         <div class="consumer-header-actions">
-            <button type="button" class="consumer-header-pill-btn" id="btnHeaderToggleVisualizer" aria-label="Toggle Sound Visualizer" title="Toggle Sound Wave Visualizer">
-                <span>👁️ Visualizer</span>
-            </button>
             <div class="consumer-header-dropdown-wrap" id="headerSleepDropdownWrap">
                 <button type="button" class="consumer-header-pill-btn" id="btnHeaderSleepTimer" aria-label="Sleep Timer" aria-expanded="false" title="Set Sleep Timer">
                     <span id="headerSleepBtnText">🌙 Sleep</span>
@@ -198,7 +195,7 @@
                     </button>
                 </div>
             </div>
-            <button type="button" class="consumer-icon-btn" id="btnConsumerSettings" aria-label="Settings">
+            <button type="button" class="consumer-icon-btn" id="btnConsumerSettings" aria-label="Settings" title="Settings">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="3"/>
                     <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -207,37 +204,81 @@
         </div>
     </div>
 
-    <!-- The Breathing Hearth: One-Tap Primary Relief Button -->
+    <!-- The Hero Lens & Now Playing Hearth -->
     <div class="hearth-container compact-hearth-container">
+        <!-- Fullscreen visualizer expand button moved outside and away from the central play button -->
+        <button type="button" class="lens-expand-btn" id="btnExpandVisualizer" aria-label="Expand Visualizer" title="Full-screen Visualizer">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9"/>
+                <polyline points="9 21 3 21 3 15"/>
+                <line x1="21" y1="3" x2="14" y2="10"/>
+                <line x1="3" y1="21" x2="10" y2="14"/>
+            </svg>
+        </button>
+
         <div class="hearth-btn-wrap" id="hearthBtnWrap">
             <div class="hearth-ring-pulse"></div>
             <button type="button" class="hearth-circle-btn" id="btnHearthRelief" aria-label="Play Relief" data-atmo="surf">
-                <span class="hearth-action-icon" id="hearthActionIcon" aria-hidden="true">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>
-                </span>
-                <span class="hearth-label" id="hearthLabel">Play</span>
+                <div class="hearth-play-pill" id="hearthPlayPill">
+                    <span class="hearth-action-icon" id="hearthActionIcon" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>
+                    </span>
+                    <span class="hearth-label" id="hearthLabel">Play</span>
+                </div>
             </button>
         </div>
-        <span class="hearth-sublabel" id="hearthSublabel">Deep Ocean Waves • Ready</span>
+
+        <!-- Single clean status line: "Say things once" & "Move notch status up" -->
+        <div class="home-hero-status-wrap">
+            <div class="home-hero-status-title">
+                <span class="home-status-dot" id="homeStatusDot"></span>
+                <strong id="homeActiveTrackTitle">Deep Ocean Waves</strong>
+            </div>
+            <div class="home-hero-status-sub" id="homeActiveTrackSubtitle">
+                Ready • 6,000 Hz notch active
+            </div>
+            
+        </div>
+
+        <!-- Master volume and sleep timer control bar right under the lens -->
+        <div class="home-quick-controls-bar">
+            <div class="home-master-volume-group">
+                <span class="home-vol-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                    </svg>
+                </span>
+                <input type="range" id="homeMasterVolSlider" min="0" max="1" step="0.01" value="0.7" aria-label="Master Volume" class="home-master-range">
+            </div>
+            <button type="button" id="homeSleepTimerPill" class="home-sleep-timer-pill" aria-label="Sleep Timer" title="Sleep Timer">
+                <span class="home-timer-icon" aria-hidden="true">⏱</span>
+                <span id="homeSleepTimerLabel">Off</span>
+            </button>
+        </div>
     </div>
 
-    <!-- 1. Select Background Track -->
+    <!-- 1. Background Sound Carousel -->
     <div class="consumer-section-header background-sound-header-row">
         <span class="section-title">Background Sound</span>
-        <div class="track-filter-dropdown-wrap">
-            <span class="track-filter-icon" aria-hidden="true">
+        <div class="track-filter-actions-right">
+            <button type="button" class="btn-home-all-sounds" id="btnHomeAllSounds" title="Browse All Sounds">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
                 </svg>
-            </span>
-            <select id="homeTrackCategorySelect" class="home-track-category-select" aria-label="Filter Background Sound Categories">
-                <option value="all" selected>All Sounds</option>
-                <option value="ocean">Ocean &amp; Coast</option>
-                <option value="sanctuary">Ambient Mixes</option>
-                <option value="rain">Rain &amp; Shelter</option>
-                <option value="forest">Streams &amp; Forest</option>
-                <option value="noise">Colored Noise</option>
-            </select>
+                <span>All sounds</span>
+            </button>
+            <div class="track-filter-dropdown-wrap" style="display: none;">
+                <select id="homeTrackCategorySelect" class="home-track-category-select" aria-label="Filter Background Sound Categories">
+                    <option value="all" selected>All Sounds</option>
+                    <option value="ocean">Ocean &amp; Coast</option>
+                    <option value="sanctuary">Ambient Mixes</option>
+                    <option value="rain">Rain &amp; Shelter</option>
+                    <option value="forest">Streams &amp; Forest</option>
+                    <option value="noise">Colored Noise</option>
+                </select>
+            </div>
         </div>
         <span class="section-badge" id="selectedTrackBadge" style="display: none;" hidden>Ocean Waves</span>
     </div>
@@ -252,17 +293,16 @@
         <button type="button" class="track-filter-pill" data-track-filter="noise">Colored Noise</button>
     </div>
 
-    <!-- Horizontal Touch-Swipeable Track Carousel -->
-    <div class="home-track-carousel no-swipe" id="homeNoiseTrackCarousel" role="region" aria-label="Background Sound Tracks">
-        <!-- Dynamically populated from select#noiseType -->
+    <!-- Horizontal Touch-Swipeable Track Carousel with right edge peek & fade -->
+    <div class="home-track-carousel-wrapper">
+        <div class="home-track-carousel no-swipe" id="homeNoiseTrackCarousel" role="region" aria-label="Background Sound Tracks">
+            <!-- Dynamically populated from select#noiseType -->
+        </div>
     </div>
 
-    <!-- 2. Layer Therapy Modules -->
+    <!-- 2. Simplified Therapy Modules: One toggle & one labelled volume slider inside each tile -->
     <div class="consumer-section-header suite-section-header-wrap">
-        <div>
-            <span class="section-title">Therapy Modules</span>
-            <div class="section-subtitle">Tap any module to toggle ON/OFF &bull; Use Settings below each to fine-tune</div>
-        </div>
+        <span class="section-title">Therapy Modules</span>
         <!-- Contextual Save Mix Bar (Hidden by default until user modifies sound/modules) -->
         <div id="homeContextualSaveBar" class="home-contextual-save-bar" style="display: none;">
             <button type="button" id="btnHomeSaveMix" class="btn-contextual-save-mix" title="Save current settings as a mix">
@@ -275,130 +315,120 @@
         </div>
     </div>
 
-    <!-- Studio 3-Module Card Panel -->
-    <div class="view-card-panel" id="therapyCard">
-        <div class="suite-modules-interactive-grid">
-            <!-- Column 1 (Left): Sound & Notch Control -->
-            <div class="suite-module-column" id="moduleCardNoise">
-                <button type="button" class="suite-module-card-btn" id="btnToggleNoise" role="switch" aria-checked="false" title="Click to turn Sound &amp; Notch Control ON or OFF">
-                    <span class="suite-indicator-led" id="lightNoise" style="display: none;" hidden></span>
-                    <div class="suite-card-icon-frame" style="display: none;" hidden>
-                        <img src="assets/icons/masking_noise.png" alt="Sound &amp; Notch Control" class="suite-card-icon-img">
-                    </div>
-                    <div class="suite-card-title">Sound &amp; Notch Control</div>
-                    <div class="suite-card-status-wrap">
-                        <span class="suite-status-pill" id="badgeNoise">OFF</span>
-                    </div>
-                    <div class="suite-card-desc">Notch filter, tone &amp; effects</div>
-                    <div class="suite-card-hint" style="display: none;" hidden>Tap to Turn <span class="hint-action" id="hintNoise">ON</span></div>
-                    <input type="checkbox" id="masterNoiseToggle" class="sr-only" aria-label="Toggle Sound &amp; Notch Control">
-                </button>
-                <!-- Aligned Controls Underneath Button -->
-                <div class="suite-module-controls">
-                    <button type="button" class="suite-tune-btn" data-nav="viewNoise" title="Open Sound &amp; Notch Settings">
-                        <span>Settings &rarr;</span>
+    <!-- Unified Vertical Module Tiles -->
+    <div class="home-therapy-modules-list" id="therapyCard">
+        <!-- Module 1: Sound & Notch (Entire card is clickable to toggle ON/OFF) -->
+        <div class="home-module-tile" id="moduleCardNoise" role="button" tabindex="0" title="Click card to toggle Sound &amp; Notch">
+            <div class="home-module-top-row">
+                <div class="home-module-info">
+                    <span class="home-module-led" id="ledNoise" aria-hidden="true"></span>
+                    <strong class="home-module-title">Sound &amp; Notch</strong>
+                    <span class="home-module-desc">— Notch filter, tone &amp; effects</span>
+                </div>
+                <div class="home-module-actions">
+                    <button type="button" class="home-module-settings-btn" data-nav="viewNoise" aria-label="Sound &amp; Notch Settings" title="Sound &amp; Notch Settings">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+                            <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+                            <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+                            <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+                        </svg>
                     </button>
-                    <div class="suite-volume-row">
-                        <input type="range" id="noiseVolumeSlider" min="0" max="1" step="0.01" value="0.5" aria-label="Noise Volume">
-                        <span id="noiseVolLabel" class="vol-num-pill">50%</span>
-                    </div>
-                    <div class="module-output-meter-row">
-                        <span class="output-meter-label">OUT</span>
-                        <div class="output-meter-track">
-                            <div class="output-meter-fill" id="meterFillNoise" style="width: 0%;"></div>
-                        </div>
-                        <span class="output-meter-val" id="meterValNoise">OFF</span>
-                    </div>
                 </div>
             </div>
-
-            <!-- Column 2 (Middle): Acoustic CR Neuromodulation -->
-            <div class="suite-module-column" id="moduleCardCR">
-                <button type="button" class="suite-module-card-btn" id="btnToggleCR" role="switch" aria-checked="false" title="Click to turn Acoustic CR ON or OFF">
-                    <span class="suite-indicator-led" id="lightCR" style="display: none;" hidden></span>
-                    <div class="suite-card-icon-frame" style="display: none;" hidden>
-                        <img src="assets/icons/acoustic_cr.png" alt="Acoustic CR" class="suite-card-icon-img">
-                    </div>
-                    <div class="suite-card-title">Acoustic CR Therapy</div>
-                    <div class="suite-card-status-wrap">
-                        <span class="suite-status-pill" id="badgeCR">OFF</span>
-                    </div>
-                    <div class="suite-card-desc">Targeted neural reset tones</div>
-                    <div class="suite-card-hint" style="display: none;" hidden>Tap to Turn <span class="hint-action" id="hintCR">ON</span></div>
-                    <input type="checkbox" id="masterTherapyToggle" class="sr-only" aria-label="Toggle Acoustic CR">
-                </button>
-                <!-- Aligned Controls Underneath Button -->
-                <div class="suite-module-controls">
-                    <button type="button" class="suite-tune-btn" data-nav="viewCR" title="Open parameters for Acoustic CR tones and timings">
-                        <span>Settings &rarr;</span>
-                    </button>
-                    <div class="suite-volume-row">
-                        <input type="range" id="therapyVolumeSlider" min="0" max="1" step="0.01" value="0.5" aria-label="CR Volume">
-                        <span id="therapyVolLabel" class="vol-num-pill">50%</span>
-                        <button type="button" class="setting-info-btn setting-info-btn-mini" data-setting-info="crVolume" title="Why is volume set to this? Tap for details" aria-label="Info on CR Therapy Volume">ⓘ</button>
-                    </div>
-                    <div class="module-output-meter-row">
-                        <span class="output-meter-label">OUT</span>
-                        <div class="output-meter-track">
-                            <div class="output-meter-fill" id="meterFillCR" style="width: 0%;"></div>
-                        </div>
-                        <span class="output-meter-val" id="meterValCR">OFF</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Column 3 (Right): Binaural Beats Engine -->
-            <div class="suite-module-column" id="moduleCardBinaural">
-                <button type="button" class="suite-module-card-btn" id="btnToggleBinaural" role="switch" aria-checked="false" title="Click to turn Binaural Beats ON or OFF">
-                    <span class="suite-indicator-led" id="lightBinaural" style="display: none;" hidden></span>
-                    <div class="suite-card-icon-frame" style="display: none;" hidden>
-                        <img src="assets/icons/binaural_beats.png" alt="Binaural Beats" class="suite-card-icon-img">
-                    </div>
-                    <div class="suite-card-title">Binaural Beats</div>
-                    <div class="suite-card-status-wrap">
-                        <span class="suite-status-pill" id="badgeBinaural">OFF</span>
-                    </div>
-                    <div class="suite-card-desc">Calming wave entrainment</div>
-                    <div class="suite-card-hint" style="display: none;" hidden>Tap to Turn <span class="hint-action" id="hintBinaural">ON</span></div>
-                    <input type="checkbox" id="masterBinauralToggle" class="sr-only" aria-label="Toggle Binaural Beats">
-                </button>
-                <!-- Aligned Controls Underneath Button -->
-                <div class="suite-module-controls">
-                    <button type="button" class="suite-tune-btn" data-nav="viewBinaural" title="Open parameters for brainwave programs and carrier frequencies">
-                        <span>Settings &rarr;</span>
-                    </button>
-                    <div class="suite-volume-row">
-                        <input type="range" id="binauralVolumeSlider" min="0" max="1" step="0.01" value="0.3" aria-label="Binaural Volume">
-                        <span id="binauralVolLabel" class="vol-num-pill">30%</span>
-                    </div>
-                    <div class="module-output-meter-row">
-                        <span class="output-meter-label">OUT</span>
-                        <div class="output-meter-track">
-                            <div class="output-meter-fill" id="meterFillBinaural" style="width: 0%;"></div>
-                        </div>
-                        <span class="output-meter-val" id="meterValBinaural">OFF</span>
-                    </div>
-                </div>
+            <div class="home-module-slider-row">
+                <span class="home-module-slider-label">Volume</span>
+                <input type="range" id="noiseVolumeSlider" min="0" max="1" step="0.01" value="0.5" aria-label="Noise Volume" class="home-module-range">
+                <span id="noiseVolLabel" class="home-module-vol-pill">50%</span>
             </div>
         </div>
 
-        <!-- Acoustic CR Volume Guidance Tip (Hidden on Home to keep layout clean and balanced) -->
-        <div class="suite-volume-guidance-hint" id="suiteCrGuidanceTip" style="display: none;" hidden>
-            💡 <strong>Acoustic CR Tip:</strong> Set volume so tones blend gently with your tinnitus rather than drowning it out.
+        <!-- Module 2: Acoustic CR Therapy (Entire card is clickable to toggle ON/OFF) -->
+        <div class="home-module-tile" id="moduleCardCR" role="button" tabindex="0" title="Click card to toggle Acoustic CR">
+            <div class="home-module-top-row">
+                <div class="home-module-info">
+                    <span class="home-module-led" id="ledCR" aria-hidden="true"></span>
+                    <strong class="home-module-title">Acoustic CR Therapy</strong>
+                    <span class="home-module-desc">— Targeted neural reset tones</span>
+                </div>
+                <div class="home-module-actions">
+                    <button type="button" class="home-module-settings-btn" data-nav="viewCR" aria-label="Acoustic CR Settings" title="Acoustic CR Settings">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+                            <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+                            <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+                            <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="home-module-slider-row">
+                <span class="home-module-slider-label">Volume</span>
+                <input type="range" id="therapyVolumeSlider" min="0" max="1" step="0.01" value="0.5" aria-label="CR Volume" class="home-module-range">
+                <span id="therapyVolLabel" class="home-module-vol-pill">50%</span>
+            </div>
+        </div>
+
+        <!-- Module 3: Binaural Beats (Entire card is clickable to toggle ON/OFF) -->
+        <div class="home-module-tile" id="moduleCardBinaural" role="button" tabindex="0" title="Click card to toggle Binaural Beats">
+            <div class="home-module-top-row">
+                <div class="home-module-info">
+                    <span class="home-module-led" id="ledBinaural" aria-hidden="true"></span>
+                    <strong class="home-module-title">Binaural Beats</strong>
+                    <span class="home-module-desc">— Calming wave entrainment</span>
+                </div>
+                <div class="home-module-actions">
+                    <button type="button" class="home-module-settings-btn" data-nav="viewBinaural" aria-label="Binaural Beats Settings" title="Binaural Beats Settings">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/>
+                            <line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/>
+                            <line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/>
+                            <line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="home-module-slider-row">
+                <span class="home-module-slider-label">Volume</span>
+                <input type="range" id="binauralVolumeSlider" min="0" max="1" step="0.01" value="0.3" aria-label="Binaural Volume" class="home-module-range">
+                <span id="binauralVolLabel" class="home-module-vol-pill">30%</span>
+            </div>
         </div>
     </div>
 
-    <!-- Quick Favorites & Saved Mixes: Collapsible Drawer (Placed underneath Sound Atmospheres) -->
+    <!-- Hidden compatibility elements strictly outside the visual hierarchy -->
+    <div style="display:none !important;" hidden aria-hidden="true">
+        <span id="hearthSublabel"></span>
+        <input type="checkbox" id="masterNoiseToggle" class="home-switch-input" aria-label="Toggle Sound & Notch">
+        <span id="btnToggleNoise"></span>
+        <input type="checkbox" id="masterTherapyToggle" class="home-switch-input" aria-label="Toggle Acoustic CR">
+        <span id="btnToggleCR"></span>
+        <input type="checkbox" id="masterBinauralToggle" class="home-switch-input" aria-label="Toggle Binaural Beats">
+        <span id="btnToggleBinaural"></span>
+        <span id="badgeNoise"></span>
+        <span id="lightNoise"></span>
+        <div id="meterFillNoise"></div>
+        <span id="meterValNoise"></span>
+        <span id="badgeCR"></span>
+        <span id="lightCR"></span>
+        <div id="meterFillCR"></div>
+        <span id="meterValCR"></span>
+        <span id="badgeBinaural"></span>
+        <span id="lightBinaural"></span>
+        <div id="meterFillBinaural"></div>
+        <span id="meterValBinaural"></span>
+    </div>
+
+    <!-- Quick Favorites & Saved Mixes: Styled matching the mockup pill -->
     <div class="consumer-quick-favs-section">
-        <details class="consumer-favs-drawer" id="consumerFavsDrawer">
-            <summary class="consumer-favs-summary">
+        <details class="consumer-favs-drawer home-favs-pill-drawer" id="consumerFavsDrawer">
+            <summary class="consumer-favs-summary home-favs-pill-summary">
                 <div class="favs-summary-left">
-                    <span class="favs-summary-icon">⭐</span>
-                    <span class="favs-summary-title">Quick Favorites &amp; Mixes</span>
-                    <span class="favs-count-badge" id="homeFavsCountBadge">0 saved</span>
+                    <span class="favs-summary-icon">★</span>
+                    <span class="favs-summary-title">Favorites &amp; mixes</span>
                 </div>
                 <div class="favs-summary-right">
-                    <span class="favs-expand-chevron">▾</span>
+                    <span class="favs-count-badge" id="homeFavsCountBadge">0 saved ▾</span>
                 </div>
             </summary>
             <div class="consumer-favs-drawer-body">
@@ -411,42 +441,14 @@
                         <span>📚 Full Library →</span>
                     </button>
                 </div>
-
-                <!-- Structured Dynamic List of Custom Mixes & Starred Journeys -->
-                <div class="favs-drawer-list-wrap" id="consumerFavsDrawerList">
-                </div>
-
-                <!-- Footer Library Bridge -->
-                <div class="favs-drawer-footer">
-                    <button type="button" class="btn-favs-view-all-library" id="btnHomeFavsFooterLibrary">
-                        <span>📚 View All Journeys &amp; Mixes in Library →</span>
-                    </button>
-                </div>
+                <div class="favs-drawer-list-wrap" id="consumerFavsDrawerList"></div>
             </div>
         </details>
         <div class="quick-favs-row" id="consumerQuickFavsRow" style="display: none;" aria-hidden="true"></div>
     </div>
 
-    <!-- Calming Sound Profile Status Banner -->
-    <div class="sound-profile-status-card" id="cardProfileStatusBanner">
-        <div class="status-card-main-content" id="profileStatusMainContent" style="display: flex; align-items: center; gap: 14px; width: 100%;">
-            <div class="status-icon-bubble" id="profileStatusIcon">🎯</div>
-            <div class="status-text-group">
-                <span class="status-kicker" id="consumerProfileKicker">NO MATCHED PITCH YET</span>
-                <strong class="status-headline" id="consumerProfileHeadline">Match Your Tinnitus Pitch</strong>
-                <span class="status-subline" id="consumerProfileSubline">Match your ringing pitch once so notch filters and soundscapes are precision-carved to your ears. You'll only need to do this once.</span>
-            </div>
-            <span class="status-action-arrow" id="profileStatusArrow" style="display: none;">&rarr;</span>
-        </div>
-        <div class="profile-match-options-grid" id="profileMatchOptionsGrid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; width: 100%;">
-            <button type="button" class="btn-quick-match-option" id="btnHomeLaunchQuick" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border-radius: 10px; background: rgba(0, 240, 255, 0.12); border: 1px solid rgba(0, 240, 255, 0.4); color: var(--primary-cyan); font-weight: 700; font-size: 12px; cursor: pointer;">
-                <span>⚡ Quick Match (Slide &amp; Lock-in)</span>
-            </button>
-            <button type="button" class="btn-detailed-match-option" id="btnHomeLaunchDetailed" style="display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 12px; border-radius: 10px; background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(0, 119, 255, 0.35)); border: 1px solid rgba(0, 240, 255, 0.6); color: #fff; font-weight: 700; font-size: 12px; cursor: pointer;">
-                <span>🔬 Detailed Match (Tone A / B Comparison)</span>
-            </button>
-        </div>
-    </div>
+    <!-- Hidden fallback for legacy profile banner -->
+    <div class="sound-profile-status-card" id="cardProfileStatusBanner" style="display: none;" hidden></div>
 </div>
 
 <!-- =========================================================================
@@ -1742,20 +1744,22 @@
                         <div class="simple-notch-status simple-only" style="display: none;" hidden>
                             <span id="simpleNotchStatusText"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:inline; vertical-align:middle; margin-right:4px;"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> <strong>Tailored Tinnitus Notch:</strong> Active (Notch filtering enabled)</span>
                         </div>
-                        <!-- Full-width toggle switch row -->
-                        <div class="notch-toggle-switch-row" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; margin-bottom: 12px;">
-                            <div>
-                                <strong style="display: block; font-size: 13px; color: #fff;">Tailored Notch Filter</strong>
-                                <span id="notchToggleStateText" style="font-size: 11px; color: var(--text-muted, #94a3b8); font-weight: 600;">Not Active</span>
+                        <!-- Card 1: Tailored Notch Filter (Compact Interactive Card - Click to toggle ON/OFF) -->
+                        <div class="notch-feature-card active" id="cardTailoredNotch" role="button" tabindex="0" title="Click card to toggle Tailored Notch Filter">
+                            <div class="notch-card-top-row">
+                                <div class="notch-card-title-group">
+                                    <span class="notch-card-led" id="ledNotchCard" aria-hidden="true"></span>
+                                    <strong class="notch-card-title">Tailored Notch Filter</strong>
+                                    <button type="button" class="setting-info-btn notch-card-info-btn" data-setting-info="notchWidth" title="What is tailored notch filter? Tap for details" aria-label="Info on Tailored Notch Filter">ⓘ</button>
+                                </div>
+                                <span id="notchToggleStateText" class="notch-state-pill active">Active</span>
                             </div>
-                            <label class="switch-control" for="notchEnabled" style="margin: 0;">
-                                <input type="checkbox" id="notchEnabled" class="sr-only" aria-label="Enable Tailored Notch Filter">
-                                <span class="switch-slider" aria-hidden="true"></span>
-                            </label>
+                            <span class="notch-card-desc">Carves matched frequencies out of audio to suppress tinnitus hyperactivity.</span>
+                            <input type="checkbox" id="notchEnabled" style="display:none;" hidden checked aria-label="Enable Tailored Notch Filter">
                         </div>
 
                         <!-- Prominent Notch Bandwidth Selector: 1/16, 1/8, 1/6, 1/4, 1/2 Octave -->
-                        <div class="notch-size-control-group" id="notchSizeControlGroup" style="padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+                        <div class="notch-size-control-group" id="notchSizeControlGroup" style="padding-top: 6px; padding-bottom: 6px; border-top: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 8px;">
                             <div class="attribute-label-row" style="margin-bottom: 6px;">
                                 <label class="attribute-label" for="notchWidth">Notch Bandwidth (Octaves)</label>
                                 <span class="vol-readout-pill" id="notchSizeReadout">1/6 Oct · Standard</span>
@@ -1777,21 +1781,19 @@
                             </select>
                         </div>
 
-                        <!-- Intelligent Spectral Notch Infill Option (Default ON) -->
-                        <div class="infill-toggle-control-group" style="padding-top: 10px; margin-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
-                            <div class="notch-toggle-switch-row" style="display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px;">
-                                <div style="flex: 1; padding-right: 12px;">
-                                    <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 2px;">
-                                        <strong style="font-size: 13px; color: #fff;">Intelligent Auto Infill</strong>
-                                        <span class="settings-group-badge" style="color: var(--accent-cyan, #34d399); background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.25); font-size: 8.5px; padding: 2px 6px;">CLINICAL</span>
-                                        <button type="button" class="setting-info-btn" data-setting-info="intelligentInfill" title="What is intelligent infill? Tap for details" aria-label="Info on Intelligent Notch Infill" style="margin-left: 2px;">ⓘ</button>
+                        <!-- Card 2: Intelligent Spectral Notch Infill (Compact Interactive Card - Click to toggle ON/OFF) -->
+                        <div class="infill-toggle-control-group" style="padding-top: 4px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+                            <div class="notch-feature-card active" id="cardAutoInfill" role="button" tabindex="0" title="Click card to toggle Intelligent Auto Infill">
+                                <div class="notch-card-top-row">
+                                    <div class="notch-card-title-group">
+                                        <span class="notch-card-led" id="ledInfillCard" aria-hidden="true"></span>
+                                        <strong class="notch-card-title">Intelligent Auto Infill</strong>
+                                        <button type="button" class="setting-info-btn notch-card-info-btn" data-setting-info="intelligentInfill" title="What is intelligent infill? Tap for details" aria-label="Info on Intelligent Notch Infill">ⓘ</button>
                                     </div>
-                                    <span style="font-size: 11px; color: var(--text-muted, #94a3b8); display: block; line-height: 1.4;">Energizes notch flanks so lateral inhibition actively calms ringing during soft nature sounds.</span>
+                                    <span id="infillToggleStateText" class="notch-state-pill active">Active</span>
                                 </div>
-                                <label class="switch-control" for="toggleIntelligentInfillSetting" style="margin: 0;">
-                                    <input type="checkbox" id="toggleIntelligentInfillSetting" class="sr-only" aria-label="Toggle Intelligent Notch Infill">
-                                    <span class="switch-slider" aria-hidden="true"></span>
-                                </label>
+                                <span class="notch-card-desc">Energizes notch flanks so lateral inhibition actively calms ringing during soft nature sounds.</span>
+                                <input type="checkbox" id="toggleIntelligentInfillSetting" style="display:none;" hidden checked aria-label="Toggle Intelligent Notch Infill">
                             </div>
 
                             <!-- Infill Volume / Intensity Control -->
@@ -2259,64 +2261,19 @@
                     </div>
                 </details>
 
-                <!-- Box 2: Carrier Waveform & Resonance (Default collapsed) -->
-                <details class="clinical-advanced-drawer" style="margin-bottom: 10px;">
-                    <summary>
-                        <div class="drawer-summary-wrap">
-                            <span class="drawer-summary-left">
-                                <span class="drawer-header-icon">〰️</span>
-                                <span>Carrier Waveform &amp; Resonance</span>
-                            </span>
-                            <button type="button" class="setting-info-btn" data-setting-info="binauralCarrier" title="What is this? Tap for details" aria-label="Info on Binaural Carrier">ⓘ</button>
-                        </div>
-                    </summary>
-                    <div class="advanced-drawer-body">
-                        <label for="binauralCarrier" class="attribute-label" style="margin-bottom: 6px;">Carrier Waveform</label>
-                        <div class="ios-segmented-control" data-sync-select="binauralCarrier" role="radiogroup" aria-label="Carrier Waveform">
-                            <button type="button" class="ios-segment-btn active" data-val="sine">Pure Sine</button>
-                            <button type="button" class="ios-segment-btn" data-val="pink">Pink Noise</button>
-                            <button type="button" class="ios-segment-btn" data-val="brown">Brown Noise</button>
-                            <button type="button" class="ios-segment-btn" data-val="white">White Noise</button>
-                        </div>
-                        <select id="binauralCarrier" class="attribute-select" style="display: none;" aria-hidden="true">
-                            <option value="sine" selected>Pure Sine Wave</option>
-                            <option value="pink">Pink Noise Bandpass</option>
-                            <option value="brown">Brown Noise Bandpass</option>
-                            <option value="white">White Noise Bandpass</option>
-                        </select>
-
-                        <div style="margin-top: 10px;">
-                            <label for="binauralPitchPreset" class="attribute-label" style="margin-bottom: 4px;">Carrier Resonance</label>
-                            <select id="binauralPitchPreset" class="attribute-select">
-                                <option value="216" selected>216 Hz · Deep Comfort (Standard)</option>
-                                <option value="432">432 Hz · Natural Harmony</option>
-                                <option value="528">528 Hz · Solfeggio Clarity</option>
-                                <option value="174">174 Hz · Deep Grounding</option>
-                                <option value="400">400 Hz · Clinical Standard</option>
-                                <option value="custom">Custom Fundamental</option>
-                            </select>
-                        </div>
-
-                        <div class="drawer-bottom-actions">
-                            <button type="button" class="drawer-close-btn" onclick="this.closest('details').open = false;">
-                                <span>▲ Done / Close</span>
-                            </button>
-                        </div>
-                    </div>
-                </details>
-
-                <!-- Box 3: Target Brainwave State (Default collapsed) -->
+                <!-- Box 2: Target Brainwave State & Carrier Resonance (Combined) -->
                 <details class="clinical-advanced-drawer" style="margin-bottom: 10px;">
                     <summary>
                         <div class="drawer-summary-wrap">
                             <span class="drawer-summary-left">
                                 <span class="drawer-header-icon">🧠</span>
-                                <span>Target Brainwave State</span>
+                                <span>Target Brainwave State &amp; Carrier Resonance</span>
                             </span>
-                            <button type="button" class="setting-info-btn" data-setting-info="binauralBeatFreq" title="What is this? Tap for details" aria-label="Info on Target Brainwave State">ⓘ</button>
+                            <button type="button" class="setting-info-btn" data-setting-info="binauralBeatFreq" title="What is target brainwave state? Tap for details" aria-label="Info on Target Brainwave State">ⓘ</button>
                         </div>
                     </summary>
                     <div class="advanced-drawer-body">
+                        <!-- Frequency Target -->
                         <div class="attribute-label-row" style="margin-bottom: 6px;">
                             <label for="binauralBeatFreq" class="attribute-label">Frequency Target</label>
                             <span class="vol-readout-pill" id="binauralBeatReadout">δ Delta · 2.5 Hz</span>
@@ -2337,7 +2294,7 @@
                         </select>
 
                         <!-- Synchronized Visual Entrainment Pulse Orb -->
-                        <div class="entrainment-orb-card" id="entrainmentOrbCard" title="Synchronized Visual Entrainment: Pulses at your exact brainwave beat frequency" style="margin-top: 10px;">
+                        <div class="entrainment-orb-card" id="entrainmentOrbCard" title="Synchronized Visual Entrainment: Pulses at your exact brainwave beat frequency" style="margin-top: 10px; margin-bottom: 12px;">
                             <div class="entrainment-orb-halo" id="entrainmentOrbHalo">
                                 <div class="entrainment-orb-core">
                                     <span id="entrainmentHzReadout">2.5 Hz</span>
@@ -2349,6 +2306,38 @@
                             </div>
                         </div>
 
+                        <!-- Embedded Carrier Waveform & Resonance Controls -->
+                        <div style="padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+                            <div class="attribute-label-row" style="margin-bottom: 6px;">
+                                <label for="binauralCarrier" class="attribute-label">Carrier Waveform</label>
+                                <button type="button" class="setting-info-btn" data-setting-info="binauralCarrier" title="What is carrier waveform? Tap for details" aria-label="Info on Binaural Carrier" style="margin-left: 4px;">ⓘ</button>
+                            </div>
+                            <div class="ios-segmented-control" data-sync-select="binauralCarrier" role="radiogroup" aria-label="Carrier Waveform">
+                                <button type="button" class="ios-segment-btn active" data-val="sine">Pure Sine</button>
+                                <button type="button" class="ios-segment-btn" data-val="pink">Pink Noise</button>
+                                <button type="button" class="ios-segment-btn" data-val="brown">Brown Noise</button>
+                                <button type="button" class="ios-segment-btn" data-val="white">White Noise</button>
+                            </div>
+                            <select id="binauralCarrier" class="attribute-select" style="display: none;" aria-hidden="true">
+                                <option value="sine" selected>Pure Sine Wave</option>
+                                <option value="pink">Pink Noise Bandpass</option>
+                                <option value="brown">Brown Noise Bandpass</option>
+                                <option value="white">White Noise Bandpass</option>
+                            </select>
+
+                            <div style="margin-top: 10px;">
+                                <label for="binauralPitchPreset" class="attribute-label" style="margin-bottom: 4px;">Carrier Resonance</label>
+                                <select id="binauralPitchPreset" class="attribute-select">
+                                    <option value="216" selected>216 Hz · Deep Comfort (Standard)</option>
+                                    <option value="432">432 Hz · Natural Harmony</option>
+                                    <option value="528">528 Hz · Solfeggio Clarity</option>
+                                    <option value="174">174 Hz · Deep Grounding</option>
+                                    <option value="400">400 Hz · Clinical Standard</option>
+                                    <option value="custom">Custom Fundamental</option>
+                                </select>
+                            </div>
+                        </div>
+
                         <div class="drawer-bottom-actions">
                             <button type="button" class="drawer-close-btn" onclick="this.closest('details').open = false;">
                                 <span>▲ Done / Close</span>
@@ -2357,24 +2346,31 @@
                     </div>
                 </details>
 
-                <!-- Box 4: Tailored Tinnitus Notch (Default collapsed) -->
-                <details class="clinical-advanced-drawer" style="margin-bottom: 10px;">
+                <!-- Box 3: Tailored Tinnitus Notch (Default Active) -->
+                <details class="clinical-advanced-drawer" id="binauralNotchBox" style="margin-bottom: 10px;">
                     <summary>
                         <div class="drawer-summary-wrap">
                             <span class="drawer-summary-left">
                                 <span class="drawer-header-icon">🎯</span>
                                 <span>Tailored Tinnitus Notch</span>
+                                <span id="binauralNotchDrawerBadge" class="notch-state-badge is-active">Active</span>
                             </span>
-                            <button type="button" class="setting-info-btn" data-setting-info="binauralNotch" title="What is this? Tap for details" aria-label="Info on Binaural Notch">ⓘ</button>
+                            <button type="button" class="setting-info-btn" data-setting-info="binauralNotch" title="What is tailored tinnitus notch? Tap for details" aria-label="Info on Binaural Notch">ⓘ</button>
                         </div>
                     </summary>
                     <div class="advanced-drawer-body">
-                        <label style="display: flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; font-size: 13px;">
-                            <input type="checkbox" id="binauralNotchEnabled">
-                            <span>Tailored Tinnitus Notch</span>
-                        </label>
-                        <div id="binauralNotchStatus" style="font-size: 11.5px; color: var(--accent-emerald, #34d399); margin-top: 6px; line-height: 1.4;">
-                            Notching matched tinnitus frequency (1/6 Octave)
+                        <!-- Compact Interactive Feature Card (Click to toggle ON/OFF) -->
+                        <div class="notch-feature-card active" id="cardBinauralNotch" role="button" tabindex="0" title="Click card to toggle Binaural Notch Filter">
+                            <div class="notch-card-top-row">
+                                <div class="notch-card-title-group">
+                                    <span class="notch-card-led" id="ledBinauralNotchCard" aria-hidden="true"></span>
+                                    <strong class="notch-card-title">Tailored Tinnitus Notch</strong>
+                                    <button type="button" class="setting-info-btn notch-card-info-btn" data-setting-info="binauralNotch" title="What is tailored tinnitus notch? Tap for details" aria-label="Info on Binaural Notch">ⓘ</button>
+                                </div>
+                                <span id="binauralNotchToggleStateText" class="notch-state-pill active">Active</span>
+                            </div>
+                            <span class="notch-card-desc" id="binauralNotchStatus">Notching matched tinnitus frequency (1/6 Octave lateral inhibition).</span>
+                            <input type="checkbox" id="binauralNotchEnabled" style="display:none;" hidden checked aria-label="Enable Tailored Tinnitus Notch">
                         </div>
 
                         <div class="drawer-bottom-actions">
