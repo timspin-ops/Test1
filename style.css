@@ -18919,6 +18919,70 @@ body.visualizer-hidden.in-pitch-match .container {
     white-space: nowrap !important;
 }
 
+.consumer-header-dropdown-wrap {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+.consumer-header-dropdown-menu {
+    position: absolute !important;
+    top: calc(100% + 6px) !important;
+    right: 0 !important;
+    min-width: 154px !important;
+    background: #08121f !important;
+    border: 1px solid rgba(52, 211, 153, 0.35) !important;
+    border-radius: 12px !important;
+    padding: 6px !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), 0 0 16px rgba(52, 211, 153, 0.15) !important;
+    z-index: 1000 !important;
+    display: none !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+}
+
+.consumer-header-dropdown-menu.is-open {
+    display: flex !important;
+}
+
+.header-sleep-option {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    width: 100% !important;
+    padding: 8px 12px !important;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 8px !important;
+    color: #e2e8f0 !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    text-align: left !important;
+    transition: background 0.15s ease, color 0.15s ease !important;
+}
+
+.header-sleep-option:hover,
+.header-sleep-option:active {
+    background: rgba(52, 211, 153, 0.15) !important;
+    color: #34d399 !important;
+}
+
+.header-sleep-option.active {
+    background: rgba(52, 211, 153, 0.22) !important;
+    color: #34d399 !important;
+    font-weight: 700 !important;
+}
+
+.consumer-header-pill-btn.sleep-active {
+    background: rgba(52, 211, 153, 0.24) !important;
+    border-color: #34d399 !important;
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.3) !important;
+    color: #34d399 !important;
+}
+
 /* 3. iPhone Status Bar / Clock Safe-Area Clearance Across All Views (Audio Lab, Studio, Module Settings) */
 body.visualizer-hidden .suite-compact-header-strip {
     padding-top: calc(max(env(safe-area-inset-top, 0px), 52px) + 4px) !important;

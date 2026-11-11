@@ -7202,16 +7202,30 @@ document.getElementById('sleepTimerSelect')?.addEventListener('change', (e) => {
         return;
     }
 
-    // Ensure audio engine is ready if user has already matched a pitch
+    // Ensure audio engine is playing whenever a sleep timer is set
     const noiseToggle = document.getElementById('masterNoiseToggle');
     const binToggle = document.getElementById('masterBinauralToggle');
     const crToggle = document.getElementById('masterTherapyToggle');
     const gammaOn = Boolean(window.gamma40 && ((window.gamma40.session && window.gamma40.session.isRunning) || (window.gamma40.modulator && window.gamma40.modulator.active)));
-    const isPlaying = !!((noiseToggle && noiseToggle.checked) || (binToggle && binToggle.checked) || (crToggle && crToggle.checked) || gammaOn);
-    if (!isPlaying && hasMatchedAtLeastOneTone()) {
-        audio.init();
-        if (noiseToggle) noiseToggle.checked = true;
-        updateTherapyMix();
+    const state = (typeof window !== 'undefined' && window.consumerState) ? window.consumerState : (typeof consumerState !== 'undefined' ? consumerState : {});
+    const hearthBtn = document.getElementById('btnHearthRelief');
+    const hearthLabel = document.getElementById('hearthLabel');
+    const isHearthPlaying = Boolean(
+        (state && state.isPlayingHearth) ||
+        (hearthBtn && hearthBtn.classList.contains('playing')) ||
+        (hearthLabel && hearthLabel.textContent.trim().toLowerCase() === 'pause')
+    );
+    const isPlaying = !!((noiseToggle && noiseToggle.checked) || (binToggle && binToggle.checked) || (crToggle && crToggle.checked) || gammaOn || isHearthPlaying);
+    if (!isPlaying) {
+        if (typeof toggleHearthPlayback === 'function') {
+            toggleHearthPlayback();
+        } else if (typeof startActiveHearthTrack === 'function') {
+            startActiveHearthTrack();
+        } else {
+            audio.init();
+            if (noiseToggle) noiseToggle.checked = true;
+            updateTherapyMix();
+        }
     }
 
     if (countdown) {
@@ -11467,6 +11481,7 @@ function initApp() {
     try { initGuidedMatchingSystem(); } catch(e) { console.error("initGuidedMatchingSystem:", e); }
     try { initOnboardingReliefSystem(); } catch(e) { console.error("initOnboardingReliefSystem:", e); }
     try { initConsumerWellnessSystem(); } catch(e) { console.error("initConsumerWellnessSystem:", e); }
+    try { initHomeSleepTimer(); } catch(e) { console.error("initHomeSleepTimer:", e); }
 }
 
 if (document.readyState === 'loading') {
@@ -13290,10 +13305,23 @@ function initIOSTabBar() {
         });
     });
 
-    // Header Progress Pill on Relief screen
+    // Header Progress Pill on Relief screen or Settings
     var btnHeaderProgress = document.getElementById('btnHeaderProgress');
     if (btnHeaderProgress) {
         btnHeaderProgress.addEventListener('click', function() {
+            if (typeof switchAppView === 'function') {
+                switchAppView('viewMyProgress');
+            }
+        });
+    }
+    var btnSettingsOpenProgress = document.getElementById('btnSettingsOpenProgress');
+    if (btnSettingsOpenProgress) {
+        btnSettingsOpenProgress.addEventListener('click', function() {
+            var modal = document.getElementById('consumerSettingsModal');
+            if (modal) {
+                modal.setAttribute('hidden', '');
+                modal.style.display = 'none';
+            }
             if (typeof switchAppView === 'function') {
                 switchAppView('viewMyProgress');
             }
@@ -16967,6 +16995,15 @@ function initConsumerSettings() {
         });
     }
 
+    var btnOpenProgress = document.getElementById('btnSettingsOpenProgress');
+    if (btnOpenProgress && modal) {
+        btnOpenProgress.addEventListener('click', function() {
+            modal.setAttribute('hidden', '');
+            modal.style.display = 'none';
+            if (typeof switchAppView === 'function') switchAppView('viewMyProgress');
+        });
+    }
+
     var btnReset = document.getElementById('btnSettingsReset');
     if (btnReset) {
         btnReset.addEventListener('click', function() {
@@ -17060,6 +17097,168 @@ function initConsumerSettings() {
         });
     });
 }
+
+// Home Header Sleep Timer Controller
+function initHomeSleepTimer() {
+    var wrap = document.getElementById('headerSleepDropdownWrap');
+    var btn = document.getElementById('btnHeaderSleepTimer');
+    var menu = document.getElementById('headerSleepDropdownMenu');
+    var btnText = document.getElementById('headerSleepBtnText');
+    if (!wrap || !btn || !menu) return;
+
+    function toggleMenu(show) {
+        var isOpen = menu.classList.contains('is-open') && !menu.hasAttribute('hidden');
+        var shouldShow = (typeof show === 'boolean') ? show : !isOpen;
+        if (shouldShow) {
+            menu.classList.add('is-open');
+            menu.removeAttribute('hidden');
+        } else {
+            menu.classList.remove('is-open');
+            menu.setAttribute('hidden', '');
+        }
+        btn.setAttribute('aria-expanded', shouldShow ? 'true' : 'false');
+    }
+
+    btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleMenu();
+    });
+
+    document.addEventListener('click', function(e) {
+        if (!wrap.contains(e.target)) {
+            toggleMenu(false);
+        }
+    });
+
+    function updateButtonUI(val) {
+        var options = menu.querySelectorAll('.header-sleep-option');
+        options.forEach(function(opt) {
+            opt.classList.toggle('active', opt.getAttribute('data-sleep-val') === String(val));
+        });
+
+        if (btnText) {
+            if (val === 'off' || val === 0 || !val || String(val) === '0') {
+                btnText.textContent = '🌙 Sleep';
+                btn.classList.remove('sleep-active');
+            } else if (String(val) === '60') {
+                btnText.textContent = '🌙 1h';
+                btn.classList.add('sleep-active');
+            } else {
+                btnText.textContent = '🌙 ' + val + 'm';
+                btn.classList.add('sleep-active');
+            }
+        }
+    }
+
+    function setSleepOption(val, skipEngineUpdate) {
+        updateButtonUI(val);
+
+        if (skipEngineUpdate) return;
+
+        // 1. Update consumerState
+        if (typeof consumerState !== 'undefined' && consumerState) {
+            consumerState.sleepTimerMinutes = (val === 'off' ? 0 : parseInt(val));
+        }
+
+        // 2. Synchronize master sleepTimerSelect
+        var select = document.getElementById('sleepTimerSelect');
+        if (select) {
+            select.value = String(val);
+            select.dispatchEvent(new Event('change'));
+        }
+
+        // 3. Synchronize binauralSessionDuration
+        var binDur = document.getElementById('binauralSessionDuration');
+        if (binDur && val !== 'off') {
+            binDur.value = String(val);
+            if (typeof updateTherapyMix === 'function') {
+                updateTherapyMix();
+            }
+        }
+
+        // 4. Hit Play if sound is not playing (ensures Hearth button displays Pause)
+        if (val !== 'off' && val !== 0 && String(val) !== '0') {
+            var state = (typeof window !== 'undefined' && window.consumerState) ? window.consumerState : (typeof consumerState !== 'undefined' ? consumerState : {});
+            var hearthBtn = document.getElementById('btnHearthRelief');
+            var hearthLabel = document.getElementById('hearthLabel');
+            var isSoundPlaying = Boolean(
+                (state && state.isPlayingHearth) ||
+                (hearthBtn && hearthBtn.classList.contains('playing')) ||
+                (hearthLabel && hearthLabel.textContent.trim().toLowerCase() === 'pause') ||
+                (typeof currentNowPlayingState !== 'undefined' && currentNowPlayingState && currentNowPlayingState.isPlaying) ||
+                (window.audio && (window.audio.isPlaying || window.audio.isTonePlaying || (window.audio.noiseGain && window.audio.noiseGain.gain.value > 0.001)))
+            );
+
+            if (!isSoundPlaying) {
+                if (typeof toggleHearthPlayback === 'function') {
+                    toggleHearthPlayback();
+                } else if (typeof startActiveHearthTrack === 'function') {
+                    startActiveHearthTrack();
+                } else if (hearthBtn) {
+                    hearthBtn.click();
+                }
+            }
+        }
+    }
+
+    menu.querySelectorAll('.header-sleep-option').forEach(function(opt) {
+        opt.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            var val = opt.getAttribute('data-sleep-val');
+            setSleepOption(val, false);
+            toggleMenu(false);
+            if (typeof showQuickFavToast === 'function') {
+                if (val === 'off') {
+                    showQuickFavToast('🌙 Sleep Timer Off', 'Continuous playback active');
+                } else {
+                    var label = (val === '60') ? '1 Hour' : (val + ' Minutes');
+                    showQuickFavToast('🌙 Sleep Timer: ' + label, 'Audio will gently fade out when timer ends');
+                }
+            }
+        });
+    });
+
+    // Bidirectional sync: when binauralSessionDuration changes, update Home sleep timer button if active
+    var binDur = document.getElementById('binauralSessionDuration');
+    if (binDur) {
+        binDur.addEventListener('change', function() {
+            var val = binDur.value;
+            var select = document.getElementById('sleepTimerSelect');
+            var isOff = (!select || select.value === 'off');
+            if (!isOff) {
+                setSleepOption(val, true);
+            }
+        });
+    }
+
+    // Bidirectional sync: when master sleepTimerSelect changes anywhere in the app
+    var masterSelect = document.getElementById('sleepTimerSelect');
+    if (masterSelect) {
+        masterSelect.addEventListener('change', function() {
+            updateButtonUI(masterSelect.value);
+        });
+    }
+
+    // Expose helper on window for external sync
+    window.syncHomeSleepTimerUI = function(val) {
+        updateButtonUI(val);
+    };
+
+    // Initial state check
+    var currentSelect = document.getElementById('sleepTimerSelect');
+    if (currentSelect && currentSelect.value && currentSelect.value !== 'off') {
+        updateButtonUI(currentSelect.value);
+    } else {
+        // If binauralSessionDuration is set and active, align with it
+        var currentBin = document.getElementById('binauralSessionDuration');
+        if (currentSelect && currentSelect.value !== 'off' && currentBin && currentBin.value) {
+            updateButtonUI(currentBin.value);
+        }
+    }
+}
+window.initHomeSleepTimer = initHomeSleepTimer;
 
 // Suite Settings Capture and Application for Mix Customization
 function captureCurrentSuiteSettings() {
