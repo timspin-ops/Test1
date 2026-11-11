@@ -166,16 +166,79 @@ function saveToneSlotsToStorage() {
             localStorage.removeItem('tinie_matched_tones');
             localStorage.removeItem('tinie_pitch_matched_complete');
             localStorage.setItem('tinie_tone_slots', JSON.stringify(toneSlots));
+
+            var raw = localStorage.getItem('tinnitusSessionSave');
+            if (raw) {
+                try {
+                    var parsed = JSON.parse(raw);
+                    parsed.primaryToneMatched = false;
+                    if (Array.isArray(parsed.tones)) {
+                        parsed.tones.forEach(function(t) { t.matched = false; t.active = false; });
+                    }
+                    parsed.additionalTones = [];
+                    localStorage.setItem('tinnitusSessionSave', JSON.stringify(parsed));
+                } catch (_) {}
+            }
             return;
         }
+
         localStorage.setItem('tinie_tone_slots', JSON.stringify(toneSlots));
-        const matchedFreqs = toneSlots.filter(function(t) { return t.matched; }).map(function(t) { return Math.round(t.frequency); });
+        const matchedFreqs = toneSlots
+            .filter(function(t) { return t.matched === true && Number(t.frequency) > 0; })
+            .map(function(t) { return Math.round(t.frequency); });
         localStorage.setItem('tinie_matched_tones', JSON.stringify(matchedFreqs));
+
         if (toneSlots[0] && toneSlots[0].matched) {
             localStorage.setItem('tinie_primary_freq', String(Math.round(toneSlots[0].frequency)));
             localStorage.setItem('tinie_profile_matched', 'true');
             localStorage.setItem('tinie_pitch_matched_complete', 'true');
+        } else if (matchedFreqs.length > 0) {
+            localStorage.setItem('tinie_primary_freq', String(matchedFreqs[0]));
+            localStorage.setItem('tinie_profile_matched', 'true');
+            localStorage.setItem('tinie_pitch_matched_complete', 'true');
         }
+
+        // Keep tinnitusSessionSave completely in sync so any refresh or session reload has all 3 matched tones
+        var savedSession = localStorage.getItem('tinnitusSessionSave');
+        var sessionObj = {};
+        try {
+            if (savedSession) sessionObj = JSON.parse(savedSession);
+        } catch (_) {}
+        if (!sessionObj || typeof sessionObj !== 'object') sessionObj = {};
+
+        sessionObj.tones = toneSlots.map(function(t) {
+            return {
+                id: t.id,
+                slotIndex: t.slotIndex,
+                label: t.label,
+                frequency: t.frequency,
+                waveform: t.waveform,
+                volume: t.volume,
+                pan: t.pan,
+                matched: Boolean(t.matched),
+                active: Boolean(t.active || t.matched),
+                adv: t.adv ? { ...t.adv } : { ...DEFAULT_SOUND_ADV }
+            };
+        });
+        sessionObj.additionalTones = toneSlots.slice(1).filter(function(t) { return t.active || t.matched; }).map(function(t) {
+            return {
+                frequency: t.frequency,
+                waveform: t.waveform,
+                volume: t.volume,
+                pan: t.pan,
+                matched: Boolean(t.matched),
+                active: Boolean(t.active || t.matched),
+                adv: t.adv ? { ...t.adv } : { ...DEFAULT_SOUND_ADV }
+            };
+        });
+        if (toneSlots[0]) {
+            sessionObj.freq = toneSlots[0].frequency;
+            sessionObj.primaryToneMatched = Boolean(toneSlots[0].matched);
+            sessionObj.waveform = toneSlots[0].waveform;
+            sessionObj.volume = toneSlots[0].volume;
+            sessionObj.pan = toneSlots[0].pan;
+        }
+        localStorage.setItem('tinnitusSessionSave', JSON.stringify(sessionObj));
     } catch (_) {}
 }
 window.saveToneSlotsToStorage = saveToneSlotsToStorage;
@@ -315,6 +378,21 @@ function hydrateToneSlotsState() {
             isProfileMatched = true;
         }
 
+        // Authoritative fallback check for matched frequencies list
+        var matchedTonesFromList = [];
+        try {
+            var rawMatchedList = localStorage.getItem('tinie_matched_tones');
+            if (rawMatchedList) {
+                var parsedList = JSON.parse(rawMatchedList);
+                if (Array.isArray(parsedList) && parsedList.length > 0) {
+                    matchedTonesFromList = parsedList.filter(function(f) { return Number(f) > 0; });
+                    if (matchedTonesFromList.length > 0) {
+                        isProfileMatched = true;
+                    }
+                }
+            }
+        } catch (_) {}
+
         if (!isProfileMatched) {
             // Pristine unmatched state: ensure ALL slots are strictly unmatched
             toneSlots.forEach(function(slot) {
@@ -335,13 +413,25 @@ function hydrateToneSlotsState() {
                     if (toneSlots[i] && slot) {
                         toneSlots[i].frequency = Number(slot.frequency) || toneSlots[i].frequency;
                         toneSlots[i].matched = Boolean(slot.matched);
-                        toneSlots[i].active = Boolean(slot.active);
+                        toneSlots[i].active = Boolean(slot.active || slot.matched);
                         if (slot.waveform) toneSlots[i].waveform = slot.waveform;
                         if (typeof slot.volume === 'number') toneSlots[i].volume = slot.volume;
                         if (typeof slot.pan === 'number') toneSlots[i].pan = slot.pan;
+                        if (slot.adv) toneSlots[i].adv = { ...DEFAULT_SOUND_ADV, ...slot.adv };
                     }
                 });
             }
+        }
+
+        // Apply any matched tones from tinie_matched_tones
+        if (matchedTonesFromList.length > 0) {
+            matchedTonesFromList.forEach(function(freq, idx) {
+                if (idx < toneSlots.length && Number.isFinite(Number(freq)) && Number(freq) >= 20) {
+                    toneSlots[idx].frequency = Math.round(Number(freq));
+                    toneSlots[idx].matched = true;
+                    toneSlots[idx].active = true;
+                }
+            });
         }
 
         if (pFreq > 0 && toneSlots[0]) {
@@ -614,7 +704,7 @@ function updateActiveToneFromEditor() {
     // Sync backward-compatible state
     primaryToneState = toneSlots[0];
     primaryToneMatched = toneSlots[0].matched;
-    additionalToneState = toneSlots.slice(1).filter(t => t.active);
+    additionalToneState = toneSlots.slice(1).filter(t => t.active || t.matched);
 
     syncAnalyzerTargetBadge();
 
@@ -765,7 +855,11 @@ function removeMatchedTone(slotIndex) {
 
     primaryToneMatched = toneSlots[0].matched;
     primaryToneState = toneSlots[0];
-    additionalToneState = toneSlots.slice(1).filter(t => t.active);
+    additionalToneState = toneSlots.slice(1).filter(t => t.active || t.matched);
+
+    if (typeof saveToneSlotsToStorage === 'function') {
+        saveToneSlotsToStorage();
+    }
 
     // Hide any pending multi-tone inquiry wrap and show match button
     showMatchButton();
@@ -1221,7 +1315,7 @@ document.getElementById('matchToneBtn')?.addEventListener('click', () => {
     tone.active = true;
     primaryToneMatched = toneSlots[0].matched;
     primaryToneState = toneSlots[0];
-    additionalToneState = toneSlots.slice(1).filter(t => t.active);
+    additionalToneState = toneSlots.slice(1).filter(t => t.active || t.matched);
 
     audio.init();
     const panStr = tone.pan === -1 ? 'Left' : tone.pan === 1 ? 'Right' : 'Center';
@@ -1364,6 +1458,13 @@ function hasMatchedAtLeastOneTone() {
             }
             return true;
         }
+        const rawMatched = localStorage.getItem('tinie_matched_tones');
+        if (rawMatched) {
+            const arr = JSON.parse(rawMatched);
+            if (Array.isArray(arr) && arr.length > 0 && arr.some(f => Number(f) > 0)) {
+                return true;
+            }
+        }
     } catch (_) {}
     return false;
 }
@@ -1499,7 +1600,7 @@ function syncPitchMatchedSummaryUI() {
             if (kicker) kicker.textContent = 'ACTIVE SOUND PROFILE';
             if (headline) {
                 headline.textContent = matchedSlots.length > 1
-                    ? `Matched: ${matchedSlots.map(f => Math.round(f).toLocaleString() + ' Hz').join(' + ')} • Notch Active`
+                    ? `Matched: ${matchedSlots.map(t => Math.round(t.frequency).toLocaleString() + ' Hz').join(' + ')} • Notch Active`
                     : `Matched: ${Math.round(primaryFreq).toLocaleString()} Hz • Notch Active`;
             }
             if (subline) subline.textContent = 'All soundscapes and notch filters are active around your pitch. Tap anytime to re-tune.';
@@ -9163,7 +9264,7 @@ document.getElementById('saveFreq')?.addEventListener('click', () => {
         soundAdv: toneSlots[0].adv,
         pan: toneSlots[0].pan,
         volume: toneSlots[0].volume,
-        primaryToneMatched: toneSlots[0].matched,
+        primaryToneMatched: Boolean(toneSlots.some(t => t.matched)),
         activeToneIndex,
         componentMode: getToneComponentMode(),
         tones: toneSlots.map(t => ({
@@ -9174,11 +9275,11 @@ document.getElementById('saveFreq')?.addEventListener('click', () => {
             waveform: t.waveform,
             volume: t.volume,
             pan: t.pan,
-            matched: t.matched,
-            active: t.active,
+            matched: Boolean(t.matched),
+            active: Boolean(t.active || t.matched),
             adv: t.adv
         })),
-        additionalTones: toneSlots.slice(1).filter(t => t.active).map(({ frequency, waveform, volume, pan, adv }) => ({ frequency, waveform, volume, pan, adv })),
+        additionalTones: toneSlots.slice(1).filter(t => t.active || t.matched).map(({ frequency, waveform, volume, pan, adv, matched, active }) => ({ frequency, waveform, volume, pan, adv, matched: Boolean(matched), active: Boolean(active || matched) })),
         therapy: {
             noiseType: document.getElementById('noiseType')?.value,
             noiseVolume: document.getElementById('noiseVolumeSlider')?.value,
@@ -9222,6 +9323,9 @@ document.getElementById('saveFreq')?.addEventListener('click', () => {
     }
 
     localStorage.setItem('tinnitusSessionSave', JSON.stringify(sessionState));
+    if (typeof saveToneSlotsToStorage === 'function') {
+        saveToneSlotsToStorage();
+    }
     addLogEntry('💾 Session Saved', 'All matching, harmonic and therapy settings stored locally', 'system');
     alert(`All matched parameters and therapy settings successfully saved!`);
 });
@@ -9309,7 +9413,8 @@ window.addEventListener('DOMContentLoaded', () => {
         isProfileMatched = (
             localStorage.getItem('tinie_profile_matched') === 'true' ||
             localStorage.getItem('tinie_pitch_matched_complete') === 'true' ||
-            Boolean(parseFloat(localStorage.getItem('tinie_primary_freq')))
+            Boolean(parseFloat(localStorage.getItem('tinie_primary_freq'))) ||
+            Boolean(toneSlots && toneSlots.some(t => t.matched))
         );
     } catch (_) {}
     if (rawData) {
@@ -9333,12 +9438,14 @@ window.addEventListener('DOMContentLoaded', () => {
                 state.tones.forEach((saved, idx) => {
                     if (idx < 3) {
                         if (isProfileMatched) {
-                            toneSlots[idx].frequency = Number(saved.frequency) || toneSlots[idx].frequency;
+                            if (saved.frequency && Number(saved.frequency) > 0) {
+                                toneSlots[idx].frequency = Number(saved.frequency);
+                            }
                             toneSlots[idx].waveform = normalizeSoundId(saved.waveform);
                             toneSlots[idx].volume = Number.isFinite(Number(saved.volume)) ? Number(saved.volume) : toneSlots[idx].volume;
                             toneSlots[idx].pan = [-1, 0, 1].includes(Number(saved.pan)) ? Number(saved.pan) : 0;
-                            toneSlots[idx].matched = Boolean(saved.matched);
-                            toneSlots[idx].active = Boolean(saved.active || saved.matched);
+                            toneSlots[idx].matched = Boolean(toneSlots[idx].matched || saved.matched);
+                            toneSlots[idx].active = Boolean(toneSlots[idx].active || saved.active || saved.matched || toneSlots[idx].matched);
                             if (saved.adv) toneSlots[idx].adv = { ...DEFAULT_SOUND_ADV, ...saved.adv };
                         } else {
                             toneSlots[idx].matched = false;
@@ -9348,17 +9455,31 @@ window.addEventListener('DOMContentLoaded', () => {
                 });
             } else if (state.freq) {
                 if (isProfileMatched) {
-                    toneSlots[0].frequency = Number(state.freq) || 6000;
+                    toneSlots[0].frequency = Number(state.freq) || toneSlots[0].frequency || 6000;
                     toneSlots[0].waveform = normalizeSoundId(state.waveform);
                     toneSlots[0].volume = Number.isFinite(Number(state.volume)) ? Number(state.volume) : 0.4;
                     toneSlots[0].pan = [-1, 0, 1].includes(Number(state.pan)) ? Number(state.pan) : 0;
-                    toneSlots[0].matched = Boolean(state.primaryToneMatched);
-                    toneSlots[0].active = Boolean(state.primaryToneMatched);
+                    toneSlots[0].matched = Boolean(state.primaryToneMatched || toneSlots[0].matched);
+                    toneSlots[0].active = Boolean(state.primaryToneMatched || toneSlots[0].active || toneSlots[0].matched);
                     if (state.soundAdv) toneSlots[0].adv = { ...DEFAULT_SOUND_ADV, ...state.soundAdv };
                 } else {
                     toneSlots[0].matched = false;
                     toneSlots[0].active = false;
                 }
+            }
+
+            if (Array.isArray(state.additionalTones) && state.additionalTones.length > 0 && isProfileMatched) {
+                state.additionalTones.forEach((addTone, aIdx) => {
+                    const slotIdx = aIdx + 1;
+                    if (slotIdx < 3 && toneSlots[slotIdx]) {
+                        if (addTone.frequency && Number(addTone.frequency) > 0) toneSlots[slotIdx].frequency = Number(addTone.frequency);
+                        if (addTone.waveform) toneSlots[slotIdx].waveform = normalizeSoundId(addTone.waveform);
+                        if (Number.isFinite(Number(addTone.volume))) toneSlots[slotIdx].volume = Number(addTone.volume);
+                        if ([-1, 0, 1].includes(Number(addTone.pan))) toneSlots[slotIdx].pan = Number(addTone.pan);
+                        toneSlots[slotIdx].matched = true;
+                        toneSlots[slotIdx].active = true;
+                    }
+                });
             }
 
             if (!isProfileMatched) {
@@ -9367,8 +9488,8 @@ window.addEventListener('DOMContentLoaded', () => {
 
             activeToneIndex = 0;
             primaryToneState = toneSlots[0];
-            primaryToneMatched = isProfileMatched && Boolean(toneSlots[0].matched);
-            additionalToneState = isProfileMatched ? toneSlots.slice(1).filter(t => t.active) : [];
+            primaryToneMatched = isProfileMatched && Boolean(toneSlots.some(t => t.matched));
+            additionalToneState = isProfileMatched ? toneSlots.slice(1).filter(t => t.active || t.matched) : [];
 
             if (['off', 'overtones', 'manual'].includes(state.componentMode)) {
                 const modeRadio = document.querySelector(`input[name="toneComponentMode"][value="${state.componentMode}"]`);
@@ -9536,6 +9657,8 @@ window.addEventListener('DOMContentLoaded', () => {
         syncHomeTrackCarousel(document.getElementById('noiseType')?.value || 'media-ocean-deep-waves');
     }
     if (typeof syncNotchSwitchUI === 'function') syncNotchSwitchUI();
+    if (typeof syncPitchMatchedSummaryUI === 'function') syncPitchMatchedSummaryUI();
+    if (typeof syncNotchFrequenciesAcrossApp === 'function') syncNotchFrequenciesAcrossApp();
 });
 
 window.addEventListener('pagehide', () => {
@@ -17008,8 +17131,13 @@ function initConsumerSettings() {
     if (btnReset) {
         btnReset.addEventListener('click', function() {
             if (confirm('Reset your tuned sound profile?')) {
-                if (typeof toneSlots !== 'undefined' && toneSlots[0]) {
-                    toneSlots[0].matched = false;
+                if (typeof toneSlots !== 'undefined' && Array.isArray(toneSlots)) {
+                    toneSlots.forEach(function(s) { s.matched = false; s.active = false; });
+                }
+                primaryToneMatched = false;
+                additionalToneState = [];
+                if (typeof saveToneSlotsToStorage === 'function') {
+                    saveToneSlotsToStorage();
                 }
                 if (typeof setPitchMatchingComplete === 'function') {
                     setPitchMatchingComplete(false);
@@ -17017,6 +17145,9 @@ function initConsumerSettings() {
                 if (window.audio && typeof window.audio.updateNotchFrequencies === 'function') {
                     window.audio.updateNotchFrequencies([]);
                 }
+                if (typeof renderToneDeckTabs === 'function') renderToneDeckTabs();
+                if (typeof renderMatchedTonesBox === 'function') renderMatchedTonesBox();
+                if (typeof syncPitchMatchedSummaryUI === 'function') syncPitchMatchedSummaryUI();
                 updateMainNotchBadge();
                 alert('Sound profile reset.');
             }
