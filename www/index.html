@@ -1257,11 +1257,6 @@
          ========================================================================= -->
     <div class="app-view" id="viewPitchMatch">
 
-        <!-- Lab Return Strip -->
-        <div class="suite-compact-header-strip" style="margin-bottom: 8px; justify-content: flex-end;">
-            <button type="button" class="btn-return-sanctuary compact-return-btn" aria-label="Return to Home">← Home</button>
-        </div>
-
         <div class="view-header-bar">
             <button type="button" class="back-to-dashboard-btn" data-back-to="viewReliefNow">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
@@ -1272,7 +1267,6 @@
                 <h2 class="view-title-text">Pitch Matching Deck</h2>
                 <button type="button" class="setting-info-btn" data-setting-info="pitchMatchingDeck" title="What is this? Tap for details" aria-label="Info on Pitch Matching Deck" style="margin-left: 6px;">ⓘ</button>
             </div>
-            <span id="collapsedPitchText" class="status-pill">Not Matched Yet</span>
         </div>
         <div class="view-card-panel" id="pitchCard">
 
@@ -1299,27 +1293,27 @@
 
                         <!-- Compact Matched Tone Tabs (Ultra-narrow T1, T2, T3 badges) -->
                         <div class="pitch-tone-selector-tabs compact-horizontal-strip" id="pitchToneSelectorTabs" role="tablist" aria-label="Tinnitus Tone Slots">
-                            <button type="button" id="tabTone0" class="pitch-tone-tab active" role="tab" aria-selected="true" title="Tone 1 (Primary Tinnitus Pitch)" style="display:none;">
+                            <div id="tabTone0" class="pitch-tone-tab is-hidden" role="tab" aria-selected="false" tabindex="0" title="Tone 1 (Primary Tinnitus Pitch)" hidden style="display:none !important;">
                                 <span class="tab-tone-badge" id="tabToneBadge0">T1</span>
                                 <span class="tab-tone-title" id="tabToneTitle0" style="display:none;">Tone 1</span>
-                                <span id="tabToneSub0" class="tab-tone-freq">6,000 Hz</span>
+                                <span id="tabToneSub0" class="tab-tone-freq"></span>
                                 <span id="tabToneStatus0" class="tab-tone-status" style="display:none;"></span>
-                                <span class="tab-tone-remove-x" data-remove-slot="0" title="Remove Tone 1" aria-label="Remove Tone 1" style="display:none;">✕</span>
-                            </button>
-                            <button type="button" id="tabTone1" class="pitch-tone-tab" role="tab" aria-selected="false" title="Tone 2" style="display:none;">
+                                <span class="tab-tone-remove-x" data-remove-slot="0" role="button" tabindex="0" title="Remove Tone 1" aria-label="Remove Tone 1" style="display:none;">✕</span>
+                            </div>
+                            <div id="tabTone1" class="pitch-tone-tab is-hidden" role="tab" aria-selected="false" tabindex="0" title="Tone 2" hidden style="display:none !important;">
                                 <span class="tab-tone-badge" id="tabToneBadge1">T2</span>
                                 <span class="tab-tone-title" id="tabToneTitle1" style="display:none;">Tone 2</span>
                                 <span id="tabToneSub1" class="tab-tone-freq"></span>
                                 <span id="tabToneStatus1" class="tab-tone-status" style="display:none;"></span>
-                                <span class="tab-tone-remove-x" data-remove-slot="1" title="Remove Tone 2" aria-label="Remove Tone 2" style="display:none;">✕</span>
-                            </button>
-                            <button type="button" id="tabTone2" class="pitch-tone-tab" role="tab" aria-selected="false" title="Tone 3" style="display:none;">
+                                <span class="tab-tone-remove-x" data-remove-slot="1" role="button" tabindex="0" title="Remove Tone 2" aria-label="Remove Tone 2" style="display:none;">✕</span>
+                            </div>
+                            <div id="tabTone2" class="pitch-tone-tab is-hidden" role="tab" aria-selected="false" tabindex="0" title="Tone 3" hidden style="display:none !important;">
                                 <span class="tab-tone-badge" id="tabToneBadge2">T3</span>
                                 <span class="tab-tone-title" id="tabToneTitle2" style="display:none;">Tone 3</span>
                                 <span id="tabToneSub2" class="tab-tone-freq"></span>
                                 <span id="tabToneStatus2" class="tab-tone-status" style="display:none;"></span>
-                                <span class="tab-tone-remove-x" data-remove-slot="2" title="Remove Tone 3" aria-label="Remove Tone 3" style="display:none;">✕</span>
-                            </button>
+                                <span class="tab-tone-remove-x" data-remove-slot="2" role="button" tabindex="0" title="Remove Tone 3" aria-label="Remove Tone 3" style="display:none;">✕</span>
+                            </div>
                         </div>
                     </div>
 
