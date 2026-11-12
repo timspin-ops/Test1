@@ -1,10 +1,10 @@
-// js/app.js - CortexWave Clinical Acoustic Suite Controller
-var CortexWavePro = null;
+// js/app.js - Auralite Clinical Acoustic Suite Controller
+var AuralitePro = null;
 var SonoraPro = null;
 var TiniePro = null;
 
 // Transparent Backward Compatibility & Key Migration for existing users
-(function migrateLegacyCortexWaveKeys() {
+(function migrateLegacyAuraliteKeys() {
     try {
         if (typeof localStorage === 'undefined') return;
         for (var i = 0; i < localStorage.length; i++) {
@@ -3899,14 +3899,14 @@ function renderNeuralTendrilsVisualizer(rawTimestamp, state) {
 // Tinie Clinical Pro™ Entitlement & Monetization Engine
 // Cross-Platform Ready: Apple StoreKit (iOS), Google Play Billing (Android), Capacitor & Web
 // ==========================================================================
-CortexWavePro = SonoraPro = TiniePro = window.cortexwavePro = window.CortexWavePro = window.sonoraPro = window.SonoraPro = window.tiniePro = window.TiniePro = {
-    _storageKey: 'cortexwave_pro_unlocked',
+AuralitePro = SonoraPro = TiniePro = window.auralitePro = window.AuralitePro = window.sonoraPro = window.SonoraPro = window.tiniePro = window.TiniePro = {
+    _storageKey: 'auralite_pro_unlocked',
     _acutoneStorageKey: 'acutone_pro_unlocked',
     _sonoraStorageKey: 'sonora_pro_unlocked',
     _legacyStorageKey: 'tinie_pro_unlocked',
-    _founderKey: 'cortexwave_founder_edition',
+    _founderKey: 'auralite_founder_edition',
     _acutoneFounderKey: 'acutone_founder_edition',
-    _firstVersionKey: 'cortexwave_first_installed_version',
+    _firstVersionKey: 'auralite_first_installed_version',
     _v1LaunchUnlocked: true, // v1.0 App Store Launch: All Pro features unlocked & permanently grandfathered for v1.0 early adopters
     _unlocked: null,
 
@@ -3950,10 +3950,10 @@ CortexWavePro = SonoraPro = TiniePro = window.cortexwavePro = window.CortexWaveP
             localStorage.setItem(this._storageKey, 'true'); try { localStorage.setItem(this._sonoraStorageKey, 'true'); localStorage.setItem(this._legacyStorageKey, 'true'); } catch(_) {}
         } catch (e) {}
         this.updateUI();
-        window.dispatchEvent(new CustomEvent('cortexwave:pro-unlocked', { detail: { source } }));
+        window.dispatchEvent(new CustomEvent('auralite:pro-unlocked', { detail: { source } }));
         window.dispatchEvent(new CustomEvent('sonora:pro-unlocked', { detail: { source } }));
         window.dispatchEvent(new CustomEvent('tinie:pro-unlocked', { detail: { source } }));
-        addLogEntry('⭐ CortexWave Pro™ Unlocked', `Full clinical suite activated (${source})`, 'system');
+        addLogEntry('⭐ Auralite Pro™ Unlocked', `Full clinical suite activated (${source})`, 'system');
         setAppMode('pro', true);
         this.hidePaywall();
     },
@@ -3964,7 +3964,7 @@ CortexWavePro = SonoraPro = TiniePro = window.cortexwavePro = window.CortexWaveP
             localStorage.removeItem(this._storageKey); try { localStorage.removeItem(this._sonoraStorageKey); localStorage.removeItem(this._legacyStorageKey); } catch(_) {}
         } catch (e) {}
         this.updateUI();
-        window.dispatchEvent(new CustomEvent('cortexwave:pro-locked', { detail: { source } }));
+        window.dispatchEvent(new CustomEvent('auralite:pro-locked', { detail: { source } }));
         window.dispatchEvent(new CustomEvent('sonora:pro-locked', { detail: { source } }));
         window.dispatchEvent(new CustomEvent('tinie:pro-locked', { detail: { source } }));
         addLogEntry('🔒 Mode Reset', 'Reverted to Free Simple Tier', 'system');
@@ -3987,7 +3987,7 @@ CortexWavePro = SonoraPro = TiniePro = window.cortexwavePro = window.CortexWaveP
         const modal = document.getElementById('tinieProModal');
         const contextEl = document.getElementById('proModalFeatureContext');
         if (contextEl && featureName) {
-            contextEl.textContent = `Unlock ${featureName} and all advanced acoustic tools with CortexWave Pro™.`;
+            contextEl.textContent = `Unlock ${featureName} and all advanced acoustic tools with Auralite Pro™.`;
         }
         if (modal) {
             modal.hidden = false;
@@ -4044,16 +4044,16 @@ CortexWavePro = SonoraPro = TiniePro = window.cortexwavePro = window.CortexWaveP
             }
 
             // 4. Web Browser / PC Simulation Dialog
-            const planLabel = productId === 'tinie_pro_lifetime' ? 'CortexWave Pro Lifetime ($39.99 one-time)' : 'CortexWave Pro Annual Membership ($19.99/yr · 7-Day Free Trial)';
+            const planLabel = productId === 'tinie_pro_lifetime' ? 'Auralite Pro Lifetime ($39.99 one-time)' : 'Auralite Pro Annual Membership ($19.99/yr · 7-Day Free Trial)';
             const confirmed = window.confirm(
-                "⚡ CortexWave Pro™ In-App Purchase\n\n" +
+                "⚡ Auralite Pro™ In-App Purchase\n\n" +
                 `Selected Plan: ${planLabel}\n` +
                 "Native Bridge: iOS StoreKit 2 & Google Play Billing Ready\n\n" +
                 "Simulate successful purchase now to unlock all Pro acoustic wellness tools?"
             );
             if (confirmed) {
                 this.unlock('simulated_purchase');
-                alert("🎉 Purchase Successful! All CortexWave Pro features, calibrated MP3 soundscapes, Acoustic CR neuromodulation, and waypoints are now fully unlocked.");
+                alert("🎉 Purchase Successful! All Auralite Pro features, calibrated MP3 soundscapes, Acoustic CR neuromodulation, and waypoints are now fully unlocked.");
             }
         } catch (err) {
             console.error('Purchase failed:', err);
@@ -4100,14 +4100,14 @@ CortexWavePro = SonoraPro = TiniePro = window.cortexwavePro = window.CortexWaveP
             }
 
             if (this.isUnlocked()) {
-                alert("✓ CortexWave Pro Lifetime is already active on this device.");
+                alert("✓ Auralite Pro Lifetime is already active on this device.");
                 this.hidePaywall();
             } else {
                 const code = prompt("No previous App Store / Google Play receipt was found on this device.\n\nIf you have a Clinical Pass or Testing Promo Code, enter it below:");
                 if (code) {
                     if (this.validatePromoCode(code)) {
                         this.unlock('promo_code');
-                        alert("🎉 Code validated! CortexWave Pro Lifetime unlocked.");
+                        alert("🎉 Code validated! Auralite Pro Lifetime unlocked.");
                     } else {
                         alert("Invalid code. Please check and try again.");
                     }
@@ -4139,7 +4139,7 @@ CortexWavePro = SonoraPro = TiniePro = window.cortexwavePro = window.CortexWaveP
         const testToggleBtn = document.getElementById('btnProfileTestToggle');
 
         if (titleEl) {
-            titleEl.textContent = unlocked ? '⭐ CortexWave Pro™ (Lifetime)' : 'Free Simple Tier';
+            titleEl.textContent = unlocked ? '⭐ Auralite Pro™ (Lifetime)' : 'Free Simple Tier';
             titleEl.style.color = unlocked ? '#ffb703' : '#fff';
         }
         if (descEl) {
@@ -4258,7 +4258,7 @@ CortexWavePro = SonoraPro = TiniePro = window.cortexwavePro = window.CortexWaveP
             this.showPaywall('Membership & Tier Settings');
         });
         document.getElementById('btnProfileUpgrade')?.addEventListener('click', () => {
-            this.showPaywall('CortexWave Pro Lifetime');
+            this.showPaywall('Auralite Pro Lifetime');
         });
         document.getElementById('btnProfileRestore')?.addEventListener('click', () => {
             this.restorePurchases();
@@ -10509,7 +10509,7 @@ function initCalibrationModal() {
 }
 
 // MediaSession Lock-Screen Playback Callbacks (iOS / Android Background Audio)
-window.cortexwaveResumeTherapy = window.sonoraResumeTherapy = window.tinieResumeTherapy = function() {
+window.auraliteResumeTherapy = window.sonoraResumeTherapy = window.tinieResumeTherapy = function() {
     if (window.audio && typeof window.audio.ensureRunning === 'function') {
         window.audio.ensureRunning();
     }
@@ -10538,7 +10538,7 @@ window.cortexwaveResumeTherapy = window.sonoraResumeTherapy = window.tinieResume
     }
 };
 
-window.cortexwavePauseTherapy = window.sonoraPauseTherapy = window.tiniePauseTherapy = function() {
+window.auralitePauseTherapy = window.sonoraPauseTherapy = window.tiniePauseTherapy = function() {
     if (typeof stopAllComfortAudio === 'function') {
         stopAllComfortAudio();
     } else if (window.audio && typeof window.audio.stopAll === 'function') {
@@ -11675,7 +11675,48 @@ let currentAppViewId = 'viewDashboard';
 let visualizerDismissedOnBack = true; // Starts slid out on Home when nothing is playing
 
 // Initial render of unified pitch matcher components
+
+// Interactive Tab Switcher for Science Guide: Controls (Noise, CR Therapy, Binaurals)
+function initScienceControlsTabs() {
+    const tabs = document.querySelectorAll('.controls-guide-tab');
+    if (!tabs || tabs.length === 0) return;
+
+    tabs.forEach(tab => {
+        if (tab.dataset.boundTab) return;
+        tab.dataset.boundTab = 'true';
+        tab.addEventListener('click', () => {
+            const target = tab.dataset.controlTarget; // 'noise' | 'cr' | 'binaural'
+            tabs.forEach(t => {
+                const isActive = t === tab;
+                t.classList.toggle('active', isActive);
+                t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+
+            const panels = {
+                noise: document.getElementById('panelCtrlNoise'),
+                cr: document.getElementById('panelCtrlCR'),
+                binaural: document.getElementById('panelCtrlBinaural')
+            };
+
+            Object.keys(panels).forEach(key => {
+                const p = panels[key];
+                if (p) {
+                    if (key === target) {
+                        p.classList.add('active');
+                        p.style.display = 'block';
+                    } else {
+                        p.classList.remove('active');
+                        p.style.display = 'none';
+                    }
+                }
+            });
+        });
+    });
+}
+window.initScienceControlsTabs = initScienceControlsTabs;
+
 function initApp() {
+    try { initScienceControlsTabs(); } catch(e) { console.error("initScienceControlsTabs:", e); }
     try {
         const notchCheck = document.getElementById('notchEnabled');
         if (notchCheck && notchCheck.checked === false) {
@@ -15592,12 +15633,12 @@ function initConsumerWellnessSystem() {
             '<div class="doctor-report-section">' +
                 '<h4>Sound Technology &amp; Habituation Methodology</h4>' +
                 '<p style="margin:0; font-size:11px; line-height:1.45; color:#94a3b8;">' +
-                    'CortexWave Sound Relief provides calibrated Acoustic Coordinated Reset (CR) neuromodulation soundscapes, notched broadband noise, ' +
+                    'Auralite Sound Relief provides calibrated Acoustic Coordinated Reset (CR) neuromodulation soundscapes, notched broadband noise, ' +
                     'and gentle acoustic ambient layers designed to support auditory cortex habituation and autonomic relaxation.' +
                 '</p>' +
             '</div>' +
             '<div style="margin-top:14px; padding:10px 12px; background:rgba(255,255,255,0.03); border-radius:8px; font-size:10.5px; line-height:1.4; color:#64748b; border:1px solid rgba(255,255,255,0.06);">' +
-                '<strong>Health Notice:</strong> CortexWave Sound Relief is an acoustic wellness and sound habituation companion. ' +
+                '<strong>Health Notice:</strong> Auralite Sound Relief is an acoustic wellness and sound habituation companion. ' +
                 'This summary reflects self-reported listening time and acoustic preference data for informational sharing with your hearing specialist or care provider. It does not provide medical diagnosis or treatment.' +
             '</div>';
 
@@ -19037,7 +19078,7 @@ function initNowPlayingIslandController() {
     var tierTitle = document.getElementById('settingsMembershipTierTitle');
     var tierDesc = document.getElementById('settingsMembershipTierDesc');
     if (tierBadge) tierBadge.textContent = isPro ? '⭐ Pro Active' : 'Free Tier';
-    if (tierTitle) tierTitle.textContent = isPro ? 'CortexWave Pro™ Full Access' : 'Free Acoustic Suite';
+    if (tierTitle) tierTitle.textContent = isPro ? 'Auralite Pro™ Full Access' : 'Free Acoustic Suite';
     if (tierDesc) tierDesc.textContent = isPro ? 'Personalized sound carving, rhythmic cycles, focus waves & infinite soundscapes.' : 'Standard soothing ambient soundscapes and basic habituation check-ins.';
 }
 

@@ -18957,7 +18957,7 @@ body.visualizer-hidden.in-pitch-match .container {
     border-color: #f87171 !important;
 }
 
-/* 2. Home Header Spacing: Prevent CortexWave Title from Bumping into Visualizer Button */
+/* 2. Home Header Spacing: Prevent Auralite Title from Bumping into Visualizer Button */
 .consumer-header-bar {
     gap: 12px !important;
     padding: calc(max(env(safe-area-inset-top, 0px), 54px) + 6px) 2px 14px 2px !important;
@@ -21252,4 +21252,146 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     color: var(--text-muted, #94a3b8) !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     box-shadow: none !important;
+}
+
+
+/* =========================================================================
+   CONTROLS GUIDE (NOISE, CR THERAPY, BINAURALS) IN SCIENCE & HOW IT WORKS
+   ========================================================================= */
+
+.controls-guide-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.controls-guide-tab {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+}
+
+.controls-guide-tab:hover {
+    color: #f1f5f9;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.controls-guide-tab.active {
+    background: rgba(52, 211, 153, 0.18);
+    color: #34d399;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.controls-guide-tab[data-control-target="cr"].active {
+    background: rgba(56, 189, 248, 0.18);
+    color: #38bdf8;
+}
+
+.controls-guide-tab[data-control-target="binaural"].active {
+    background: rgba(167, 139, 250, 0.18);
+    color: #a78bfa;
+}
+
+.controls-guide-panel {
+    display: none;
+    animation: fadeInControls 0.25s ease forwards;
+}
+
+.controls-guide-panel.active {
+    display: block;
+}
+
+@keyframes fadeInControls {
+    from { opacity: 0; transform: translateY(3px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.controls-mechanism-box {
+    padding: 11px 14px;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 12px;
+}
+
+.controls-mech-title {
+    display: block;
+    font-size: 13.5px;
+    margin-bottom: 6px;
+}
+
+.controls-mech-desc {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #cbd5e1;
+    margin: 0;
+}
+
+.controls-settings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.controls-setting-item {
+    padding: 10px 13px;
+    background: rgba(0, 0, 0, 0.28);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.controls-setting-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+    flex-wrap: wrap;
+}
+
+.controls-setting-name {
+    font-size: 13px;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.controls-std-pill {
+    font-size: 11px;
+    font-weight: 700;
+    color: #34d399;
+    background: rgba(52, 211, 153, 0.14);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.2px;
+}
+
+.controls-setting-desc {
+    font-size: 12px;
+    line-height: 1.55;
+    color: #cbd5e1;
+    margin: 0;
+}
+
+.controls-setting-desc strong {
+    color: #f1f5f9;
+}
+
+.controls-setting-desc em {
+    color: #38bdf8;
+    font-style: normal;
+    font-weight: 600;
 }

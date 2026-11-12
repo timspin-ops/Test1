@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>CortexWave: Acoustic Soundscape & Wellness Companion</title>
+    <title>Auralite: Acoustic Soundscape & Wellness Companion</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -166,35 +166,10 @@
     <!-- Calm Header (Reduced & uncluttered: logo on left, Sleep + Settings on right) -->
     <div class="consumer-header-bar">
         <div class="consumer-brand-group">
-            <h1 class="consumer-logo">CortexWave</h1>
+            <h1 class="consumer-logo">Auralite</h1>
             <span class="consumer-tagline">ACOUSTIC COMFORT</span>
         </div>
         <div class="consumer-header-actions">
-            <div class="consumer-header-dropdown-wrap" id="headerSleepDropdownWrap">
-                <button type="button" class="consumer-header-pill-btn" id="btnHeaderSleepTimer" aria-label="Sleep Timer" aria-expanded="false" title="Set Sleep Timer">
-                    <span id="headerSleepBtnText">🌙 Sleep</span>
-                    <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 5px; opacity: 0.7;">
-                        <path d="M1 1l4 4 4-4"/>
-                    </svg>
-                </button>
-                <div class="consumer-header-dropdown-menu" id="headerSleepDropdownMenu" hidden>
-                    <button type="button" class="header-sleep-option active" data-sleep-val="off">
-                        <span>Off (Continuous)</span>
-                    </button>
-                    <button type="button" class="header-sleep-option" data-sleep-val="15">
-                        <span>15 min</span>
-                    </button>
-                    <button type="button" class="header-sleep-option" data-sleep-val="30">
-                        <span>30 min</span>
-                    </button>
-                    <button type="button" class="header-sleep-option" data-sleep-val="45">
-                        <span>45 min</span>
-                    </button>
-                    <button type="button" class="header-sleep-option" data-sleep-val="60">
-                        <span>1 hr</span>
-                    </button>
-                </div>
-            </div>
             <button type="button" class="consumer-icon-btn" id="btnConsumerSettings" aria-label="Settings" title="Settings">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="3"/>
@@ -536,7 +511,7 @@
     <!-- Invisible Sleep Staging Note -->
     <div class="sleep-staging-card">
         <span class="sleep-staging-icon">🎧</span>
-        <p class="sleep-staging-text"><strong>Intelligent Sleep Staging:</strong> CortexWave starts with comforting sound masking, then smoothly transitions to quiet ambient night air as you drift off.</p>
+        <p class="sleep-staging-text"><strong>Intelligent Sleep Staging:</strong> Auralite starts with comforting sound masking, then smoothly transitions to quiet ambient night air as you drift off.</p>
     </div>
 </div>
 
@@ -680,7 +655,7 @@
         <div class="peace-hours-number" id="consumerPeaceHours">0</div>
         <div class="peace-hours-unit" id="consumerPeaceUnit">min of sound comfort</div>
         <div class="peace-hours-comparison is-neutral" id="consumerPeaceComparison">Press play to start your week</div>
-        <p class="peace-explainer">Peace time is the total time CortexWave sound was playing for you this week. It starts fresh every Monday.</p>
+        <p class="peace-explainer">Peace time is the total time Auralite sound was playing for you this week. It starts fresh every Monday.</p>
     </div>
 
     <!-- Daily 10-Second Attention Check-In -->
@@ -2606,7 +2581,7 @@
                             <strong style="color: #38bdf8;">3. Your brain fills in the blanks:</strong> Your brain turns up its internal sensitivity (central auditory gain) searching for missing pitches. That phantom signal is the ringing, hissing, or buzzing you hear.
                         </div>
                         <div style="padding: 8px 12px; background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.3); border-radius: 6px; color: #34d399;">
-                            <strong>✓ How CortexWave Helps:</strong> By accurately matching your missing frequencies and gently carving them out of soothing nature soundscapes (or flanking them with desynchronizing acoustic rhythms), CortexWave triggers natural lateral inhibition so hyperactive neurons calm down and stop straining.
+                            <strong>✓ How Auralite Helps:</strong> By accurately matching your missing frequencies and gently carving them out of soothing nature soundscapes (or flanking them with desynchronizing acoustic rhythms), Auralite triggers natural lateral inhibition so hyperactive neurons calm down and stop straining.
                         </div>
                     </div>
                 </div>
@@ -2628,11 +2603,247 @@
                         </div>
                         <div style="padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;">
                             <strong style="color: #38bdf8;">Step 2: Choose Your Atmosphere</strong>
-                            <p style="margin: 4px 0 0; color: #94a3b8;">Pick an organic soundscape like <em>Forest Air</em>, <em>Warm Rain</em>, or <em>Distant Surf</em>. CortexWave automatically notches out your tinnitus frequency so the damaged neurons get restful quiet.</p>
+                            <p style="margin: 4px 0 0; color: #94a3b8;">Pick an organic soundscape like <em>Forest Air</em>, <em>Warm Rain</em>, or <em>Distant Surf</em>. Auralite automatically notches out your tinnitus frequency so the damaged neurons get restful quiet.</p>
                         </div>
                         <div style="padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;">
                             <strong style="color: #38bdf8;">Step 3: Listen at the "Mixing Point"</strong>
                             <p style="margin: 4px 0 0; color: #94a3b8;">Keep device volume gentle (~60 dBA)—just loud enough so the sound softly blends with your tinnitus, rather than blasting over it. This allows your brain to habituate naturally.</p>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            
+            <!-- Box 3: Controls Guide • Noise, CR Therapy & Binaurals (Interactive Explainer) -->
+            <details class="clinical-advanced-drawer" id="drawerScienceControls" open style="margin-bottom: 12px; border-left: 3px solid #34d399;">
+                <summary>
+                    <span style="display: flex; align-items: center; gap: 8px;">
+                        <span>🎛️</span>
+                        <span>Controls • Noise, CR Therapy &amp; Binaural Beats</span>
+                    </span>
+                </summary>
+                <div class="advanced-drawer-body">
+                    <p style="font-size: 13px; line-height: 1.5; color: #cbd5e1; margin-bottom: 12px;">
+                        Select a therapy module below to see how it relieves tinnitus, what each setting controls, and what the <strong>clinical standard (STD)</strong> is:
+                    </p>
+
+                    <!-- Interactive Selector: 3 Options -->
+                    <div class="controls-guide-tabs" role="tablist" aria-label="Therapy Controls Guide">
+                        <button type="button" class="controls-guide-tab active" data-control-target="noise" role="tab" aria-selected="true" id="tabCtrlNoise">
+                            <span>🌊 Noise (Sound &amp; Notch)</span>
+                        </button>
+                        <button type="button" class="controls-guide-tab" data-control-target="cr" role="tab" aria-selected="false" id="tabCtrlCR">
+                            <span>⚡ Acoustic CR Therapy</span>
+                        </button>
+                        <button type="button" class="controls-guide-tab" data-control-target="binaural" role="tab" aria-selected="false" id="tabCtrlBinaural">
+                            <span>🎧 Binaural Beats</span>
+                        </button>
+                    </div>
+
+                    <!-- Option 1: Noise (Sound & Notch) -->
+                    <div class="controls-guide-panel active" id="panelCtrlNoise" role="tabpanel" aria-labelledby="tabCtrlNoise">
+                        <!-- How It Helps -->
+                        <div class="controls-mechanism-box">
+                            <strong class="controls-mech-title" style="color: #34d399;">✓ How It Helps (Lateral Inhibition):</strong>
+                            <p class="controls-mech-desc">
+                                Subjective tinnitus is driven by hyperactive auditory neurons firing relentlessly in the frequency zone where your hearing has missing inputs. Tailored Notch Therapy carves your exact tinnitus pitch out of natural broadband soundscapes. When you listen, healthy frequencies directly flanking your pitch stimulate adjacent auditory neurons. These neighboring neurons activate natural inhibitory interneurons (lateral inhibition), forcing the hyperactive tinnitus neurons to quiet down and stop straining.
+                            </p>
+                        </div>
+
+                        <!-- Settings & STD List -->
+                        <div class="controls-settings-list">
+                            <div class="controls-setting-item">
+                                <div class="controls-setting-header">
+                                    <strong class="controls-setting-name">Tailored Notch Filter</strong>
+                                    <span class="controls-std-pill">STD: Active (ON)</span>
+                                </div>
+                                <p class="controls-setting-desc">
+                                    <strong>What it does:</strong> Carves out a precision frequency notch centered exactly at your matched tinnitus pitch from the soundscape audio.<br>
+                                    <strong>Standard (STD):</strong> <em>Active (ON).</em> Turning the notch on is the prerequisite for lateral inhibition. Bypassing it turns the audio into general sound masking.
+                                </p>
+                            </div>
+
+                            <div class="controls-setting-item">
+                                <div class="controls-setting-header">
+                                    <strong class="controls-setting-name">Notch Bandwidth (Octaves)</strong>
+                                    <span class="controls-std-pill">STD: 1/6 Octave · Clinical Standard</span>
+                                </div>
+                                <p class="controls-setting-desc">
+                                    <strong>What it does:</strong> Adjusts the frequency width of the notch (1/16, 1/8, 1/6, 1/4, or 1/2 octave).<br>
+                                    <strong>Standard (STD):</strong> <em>1/6 Octave.</em> Validated in major clinical trials (Okamoto et al., Pantev et al.). 1/6 octave provides the optimal ratio of flanking acoustic energy to induce deep lateral inhibition without hollowing out the pleasant body of nature sounds. (Pinpoint tones may use 1/12 or 1/16; broad or fluctuating ringing benefits from 1/4 or 1/2 octave).
+                                </p>
+                            </div>
+
+                            <div class="controls-setting-item">
+                                <div class="controls-setting-header">
+                                    <strong class="controls-setting-name">Intelligent Auto Infill</strong>
+                                    <span class="controls-std-pill">STD: Active (ON)</span>
+                                </div>
+                                <p class="controls-setting-desc">
+                                    <strong>What it does:</strong> Nature recordings naturally fluctuate between quiet and louder passages. When natural sound dips, lateral inhibition can weaken. Auto Infill dynamically monitors acoustic energy and gently energizes the notch flanks with soft comfort noise.<br>
+                                    <strong>Standard (STD):</strong> <em>Active (ON).</em> Keeps inhibitory neuro-acoustic pressure steady without altering the character of your chosen sound.
+                                </p>
+                            </div>
+
+                            <div class="controls-setting-item">
+                                <div class="controls-setting-header">
+                                    <strong class="controls-setting-name">Notch Depth</strong>
+                                    <span class="controls-std-pill">STD: 100% (Complete Notch / Full Cut)</span>
+                                </div>
+                                <p class="controls-setting-desc">
+                                    <strong>What it does:</strong> Sets how deeply the matched tinnitus frequency is attenuated from the sound (up to -48 dB).<br>
+                                    <strong>Standard (STD):</strong> <em>100% / Maximum Cut.</em> Maximizes acoustic silence at your exact phantom pitch so fatigued neurons receive deep, restorative quiet.
+                                </p>
+                            </div>
+
+                            <div class="controls-setting-item">
+                                <div class="controls-setting-header">
+                                    <strong class="controls-setting-name">Soundscape Volume</strong>
+                                    <span class="controls-std-pill">STD: Mixing Point (~50–65%)</span>
+                                </div>
+                                <p class="controls-setting-desc">
+                                    <strong>What it does:</strong> Controls the playback loudness of the ambient soundscape.<br>
+                                    <strong>Standard (STD):</strong> <em>Mixing Point (Partial Masking).</em> Set volume just loud enough so the ambient sound gently mingles with your tinnitus, rather than obliterating it. This allows your auditory cortex to habituate and gradually de-link emotional distress from the ringing.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Option 2: Acoustic CR Therapy -->
+                    <div class="controls-guide-panel" id="panelCtrlCR" role="tabpanel" aria-labelledby="tabCtrlCR" style="display: none;">
+                        <!-- How It Helps -->
+                        <div class="controls-mechanism-box">
+                            <strong class="controls-mech-title" style="color: #38bdf8;">✓ How It Helps (Neural Desynchronization):</strong>
+                            <p class="controls-mech-desc">
+                                Developed by neuroscientist Prof. Dr. Peter Tass, Acoustic Coordinated Reset (CR) Neuromodulation targets the root cause of chronic tinnitus: pathological neural hypersynchrony. Tinnitus occurs when thousands of neurons lock into synchronized, rhythmic firing. CR Therapy delivers soft, timed tone pulses targeted just above and below your tinnitus frequency in a pseudo-random sequence. This disrupts the neural feedback loop, breaks up synchronized clusters, and retrains auditory networks to fire independently, creating lasting relief that persists even after audio stops.
+                            </p>
+                        </div>
+
+                        <!-- Settings & STD List -->
+                        <div class="controls-settings-list">
+                            <div class="controls-setting-item">
+                                <div class="controls-setting-header">
+                                    <strong class="controls-setting-name">Tone Level / Volume</strong>
+                                    <span class="controls-std-pill">STD: Just-Audible (~35–45%)</span>
+                                </div>
+                                <p class="controls-setting-desc">
+                                    <strong>What it does:</strong> Controls the loudness of the gentle therapeutic tone pulses.<br>
+                                    <strong>Standard (STD):</strong> <em>Just-audible threshold.</em> Pulses should be soft and gentle, heard comfortably alongside background sound. Loud tones provoke acoustic fatigue and work against desynchronization.
+                                </p>
+                            </div>
+
+                            <div class="controls-setting-item">
+                                <div class="controls-setting-header">
+                                    <strong class="controls-setting-name">Voice Count (Tone Count)</strong>
+                                    <span class="controls-std-pill">STD: 4 Tones · Clinical Protocol</span>
+                                </div>
+                                <p class="controls-setting-desc">
+                                    <strong>What it does:</strong> Configures how many individual frequency channels are generated around your matched pitch.<br>
+                                    <strong>Standard (STD):</strong> <em>4 Tones.</em> The clinical Tass protocol specifies 4 tones: two mathematically spaced below your tinnitus pitch (f1, f2) and two spaced above (f3, f4) to bracket the synchronized neuronal population from both sides.
+                                </p>
+                            </div>
+
+                            <div class="controls-setting-item">
+                                <div class="controls-setting-header">
+                                    <strong class="controls-setting-name">Therapy Range / Flank Spacing</strong>
+                                    <span class="controls-std-pill">STD: 1/6 Octave · Standard</span>
+                                </div>
+                                <p class="controls-setting-desc">
+                                    <strong>What it does:</strong> Sets the frequency interval between the therapy tones and your tinnitus pitch.<br>
+                                    <strong>Standard (STD):</strong> <em>1/6 Octave (~±10% to ±15%).</em> Matches the tonotopic bandwidth of cortical receptive fields so tones land accurately on the adjacent neuronal columns without stimulating the central tinnitus core.
+                                </p>
+                            </div>
+
+                            <div class="controls-setting-item">
+                                <div class="controls-setting-header">
+                                    <strong class="controls-setting-name">Notch Placement (Flanks vs Inside)</strong>
+                                    <span class="controls-std-pill">STD: Outside Notch (Flanks)</span>
+                                </div>
+                                <p class="controls-setting-desc">
+                                    <strong>What it does:</strong> Selects whether CR tones play on the outside flanks of the notched sound or directly inside the notch band.<br>
+                                    <strong>Standard (STD):</strong> <em>Outside Notch (Flanks).</em> Ensures that the acoustic tones stimulate healthy peripheral neurons to reinforce lateral inhibition, while preserving total acoustic silence at your exact pitch.
+                                </p>
+                            </div>
+
+                            <div class="controls-setting-item">
+                                <div class="controls-setting-header">
+                                    <strong class="controls-setting-name">Periodic Rest Cycle (3:2 Pattern)</strong>
+                                    <span class="controls-std-pill">STD: 3 Cycles ON / 2 Cycles OFF</span>
+                                </div>
+                                <p class="controls-setting-desc">
+                                    <strong>What it does:</strong> Alternates between 3 stimulation cycles and 2 silent rest cycles.<br>
+                                    <strong>Standard (STD):</strong> <em>3:2 Cycle.</em> Critical clinical rule: continuous uninterrupted tones cause the auditory cortex to habituate and ignore the signal. The 2-cycle pause allows the brain to process desynchronization without sensory adaptation.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Option 3: Binaural Beats -->
+                    <div class="controls-guide-panel" id="panelCtrlBinaural" role="tabpanel" aria-labelledby="tabCtrlBinaural" style="display: none;">
+                        <!-- How It Helps -->
+                        <div class="controls-mechanism-box">
+                            <strong class="controls-mech-title" style="color: #a78bfa;">✓ How It Helps (Autonomic Down-Regulation & Entrainment):</strong>
+                            <p class="controls-mech-desc">
+                                Tinnitus distress is deeply linked to hyper-arousal of the autonomic nervous system and the limbic fear network. When two subtly offset frequencies are played into each ear through stereo headphones (e.g. 216 Hz left, 218.5 Hz right), the brainstem's superior olivary complex calculates the difference, perceiving an internal soothing beat (2.5 Hz). Through the Frequency Following Response (FFR), brainwaves synchronize with this pulse, down-regulating stress, lowering heart rate, and shifting the brain from high-alert panic into restorative relaxation and sleep.
+                            </p>
+                        </div>
+
+                        <!-- Settings & STD List -->
+                        <div class="controls-settings-list">
+                            <div class="controls-setting-item">
+                                <div class="controls-setting-header">
+                                    <strong class="controls-setting-name">Target Brainwave State</strong>
+                                    <span class="controls-std-pill">STD: Delta (2.5 Hz) for Sleep · Alpha (10 Hz) for Calm</span>
+                                </div>
+                                <p class="controls-setting-desc">
+                                    <strong>What it does:</strong> Selects the brainwave entrainment target: δ Delta (2.5Hz), θ Theta (6Hz), α Alpha (10Hz), β Beta (20Hz), or γ Gamma (40Hz).<br>
+                                    <strong>Standard (STD):</strong> <em>δ Delta (2.5 Hz)</em> for evening, bedtime, and insomnia relief; <em>α Alpha (10.0 Hz)</em> for daytime calm, mindfulness, and reduction of tinnitus anxiety.
+                                </p>
+                            </div>
+
+                            <div class="controls-setting-item">
+                                <div class="controls-setting-header">
+                                    <strong class="controls-setting-name">Carrier Waveform</strong>
+                                    <span class="controls-std-pill">STD: Pure Sine (Tone) or Pink Noise</span>
+                                </div>
+                                <p class="controls-setting-desc">
+                                    <strong>What it does:</strong> The base acoustic signal carrying the binaural offset (Pure Sine, Pink Noise, Brown Noise, White Noise).<br>
+                                    <strong>Standard (STD):</strong> <em>Pure Sine Wave</em> provides the cleanest phase-locking for central entrainment. <em>Pink Noise</em> is standard when simultaneous sound masking and notch filtering are desired.
+                                </p>
+                            </div>
+
+                            <div class="controls-setting-item">
+                                <div class="controls-setting-header">
+                                    <strong class="controls-setting-name">Carrier Resonance</strong>
+                                    <span class="controls-std-pill">STD: 216 Hz · Deep Comfort (Standard)</span>
+                                </div>
+                                <p class="controls-setting-desc">
+                                    <strong>What it does:</strong> Sets the fundamental pitch of the carrier wave (216 Hz, 432 Hz, 528 Hz, 174 Hz, 400 Hz).<br>
+                                    <strong>Standard (STD):</strong> <em>216 Hz.</em> Human binaural perception operates best below 1000 Hz, with maximum phase sensitivity between 200–400 Hz. 216 Hz is an exact harmonic sub-octave of 432 Hz, engineered for gentle comfort and deep auditory relaxation.
+                                </p>
+                            </div>
+
+                            <div class="controls-setting-item">
+                                <div class="controls-setting-header">
+                                    <strong class="controls-setting-name">Tailored Tinnitus Notch</strong>
+                                    <span class="controls-std-pill">STD: Active (ON)</span>
+                                </div>
+                                <p class="controls-setting-desc">
+                                    <strong>What it does:</strong> Carves your matched tinnitus frequency out of noise-based binaural carriers (Pink, Brown, White noise).<br>
+                                    <strong>Standard (STD):</strong> <em>Active (ON).</em> Prevents noise carriers from aggravating tinnitus frequencies while you enjoy brainwave entrainment.
+                                </p>
+                            </div>
+
+                            <div class="controls-setting-item">
+                                <div class="controls-setting-header">
+                                    <strong class="controls-setting-name">Delivery Mode</strong>
+                                    <span class="controls-std-pill">STD: Binaural (Stereo Headphones)</span>
+                                </div>
+                                <p class="controls-setting-desc">
+                                    <strong>What it does:</strong> Selects between Binaural Beats (stereo frequency offset) and Isochronic Pulses (rhythmic gain pulses).<br>
+                                    <strong>Standard (STD):</strong> <em>Binaural (Headphones).</em> Central brainstem entrainment requires independent stereo ear feeds. (Use Isochronic when listening over room speakers or for single-sided hearing).
+                                </p>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2692,7 +2903,7 @@
                         </div>
                         <div style="padding: 10px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 8px;">
                             <strong style="color: #c084fc;">🎼 Acoustic Harmonics:</strong>
-                            Just like a vibrating guitar string produces natural overtones (octaves and fifths), your ear membranes naturally ripple at harmonic multiples of your core pitch. CortexWave lets you match multiple independent tones or add harmonic overtone layers.
+                            Just like a vibrating guitar string produces natural overtones (octaves and fifths), your ear membranes naturally ripple at harmonic multiples of your core pitch. Auralite lets you match multiple independent tones or add harmonic overtone layers.
                         </div>
                     </div>
                 </div>
@@ -2724,17 +2935,17 @@
                 </div>
             </details>
 
-            <!-- Box 6: Why CortexWave Was Built (Founder's Story) -->
+            <!-- Box 6: Why Auralite Was Built (Founder's Story) -->
             <details class="clinical-advanced-drawer" style="margin-bottom: 12px; border-left: 3px solid #ffb703;">
                 <summary>
                     <span style="display: flex; align-items: center; gap: 8px;">
                         <span>💬</span>
-                        <span>Why CortexWave Was Built: A Personal Journey</span>
+                        <span>Why Auralite Was Built: A Personal Journey</span>
                     </span>
                 </summary>
                 <div class="advanced-drawer-body">
                     <p style="font-size: 13px; line-height: 1.6; color: #e2e8f0; margin-bottom: 10px;">
-                        "I built CortexWave out of personal necessity. I have lived with severe, very loud tinnitus in both ears for over 20 years. Over two decades, I searched for effective tools, but nothing available combined all the scientifically grounded techniques—exact multi-tone pitch matching, Acoustic CR neuromodulation, dynamic notched nature soundscapes, and brainwave pacing—into a single, easy-to-use application without exploitative subscriptions or gimmicks. Nothing existed that would do what I needed, so I built it myself. My hope is that it brings you the same quiet, relief, and peace of mind that it gives me every single day."
+                        "I built Auralite out of personal necessity. I have lived with severe, very loud tinnitus in both ears for over 20 years. Over two decades, I searched for effective tools, but nothing available combined all the scientifically grounded techniques—exact multi-tone pitch matching, Acoustic CR neuromodulation, dynamic notched nature soundscapes, and brainwave pacing—into a single, easy-to-use application without exploitative subscriptions or gimmicks. Nothing existed that would do what I needed, so I built it myself. My hope is that it brings you the same quiet, relief, and peace of mind that it gives me every single day."
                     </p>
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 11px; color: var(--text-muted); border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 8px;">
                         <span>— Creator &amp; Fellow Tinnitus Sufferer</span>
@@ -2753,7 +2964,7 @@
                 </summary>
                 <div class="advanced-drawer-body">
                     <p style="font-size: 13px; line-height: 1.6; color: #e2e8f0; margin-bottom: 8px;">
-                        We believe hearing perception and wellness symptom logs are strictly personal. CortexWave is engineered to be <strong>100% offline, local, and private</strong>:
+                        We believe hearing perception and wellness symptom logs are strictly personal. Auralite is engineered to be <strong>100% offline, local, and private</strong>:
                     </p>
                     <ul style="font-size: 12px; line-height: 1.6; color: #cbd5e1; margin: 0 0 8px 18px; padding: 0;">
                         <li><strong>Zero Data Collection:</strong> We do not collect, track, store, or sell any user data.</li>
@@ -2774,7 +2985,7 @@
                 </summary>
                 <div class="advanced-drawer-body">
                     <p style="font-size: 12.5px; color: #cbd5e1; margin-bottom: 10px;">
-                        Subjective tinnitus is commonly associated with hyperactive, pathologically synchronized firing in tonotopically mapped auditory cortex neurons following peripheral deafferentation. CortexWave incorporates five established clinical acoustic mechanisms:
+                        Subjective tinnitus is commonly associated with hyperactive, pathologically synchronized firing in tonotopically mapped auditory cortex neurons following peripheral deafferentation. Auralite incorporates five established clinical acoustic mechanisms:
                     </p>
                     <div style="display: flex; flex-direction: column; gap: 12px; font-size: 12px; line-height: 1.55; color: #cbd5e1;">
                         <div>
@@ -2820,7 +3031,7 @@
                     <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12px; line-height: 1.55; color: #cbd5e1;">
                         <div style="background: rgba(0, 0, 0, 0.25); padding: 8px 12px; border-radius: 6px;">
                             <strong style="color: #fca5a5; display: block; margin-bottom: 2px;">1. Non-Medical Wellness Aid:</strong>
-                            CortexWave is an acoustic comfort, sound relaxation, and habituation aid designed solely for personal wellness. It is <strong>not</strong> an FDA-cleared, CE-marked medical device or diagnostic instrument, and does not diagnose, treat, mitigate, or cure tinnitus or any underlying medical condition.
+                            Auralite is an acoustic comfort, sound relaxation, and habituation aid designed solely for personal wellness. It is <strong>not</strong> an FDA-cleared, CE-marked medical device or diagnostic instrument, and does not diagnose, treat, mitigate, or cure tinnitus or any underlying medical condition.
                         </div>
                         <div style="background: rgba(0, 0, 0, 0.25); padding: 8px 12px; border-radius: 6px;">
                             <strong style="color: #fca5a5; display: block; margin-bottom: 2px;">2. Medical &amp; Audiological Consultation:</strong>
@@ -2938,7 +3149,7 @@
             </p>
             <div style="display: flex; align-items: center; gap: 8px; background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.2); border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; font-size: 11px; color: var(--text-secondary); text-align: left;">
                 <span>🛡️</span>
-                <span><strong>Wellness Safety Notice:</strong> CortexWave is a non-medical acoustic comfort and habituation aid. Setting a conversational baseline ensures comfortable listening and prevents excessive sound volume.</span>
+                <span><strong>Wellness Safety Notice:</strong> Auralite is a non-medical acoustic comfort and habituation aid. Setting a conversational baseline ensures comfortable listening and prevents excessive sound volume.</span>
             </div>
 
             <div class="wizard-cal-box">
@@ -3434,20 +3645,20 @@
 <!-- =========================================================================
      SONORA CLINICAL PRO™ IN-APP PURCHASE & UPGRADE PAYWALL MODAL
      ========================================================================= -->
-<div id="tinieProModal" data-brand="cortexwave" class="wizard-modal-overlay" hidden>
+<div id="tinieProModal" data-brand="auralite" class="wizard-modal-overlay" hidden>
     <div class="wizard-modal-card pro-paywall-card" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
         <!-- Pro Header with Cyber Shimmer -->
         <div class="wizard-header pro-paywall-header">
             <div class="wizard-title-group">
                 <span class="pro-crown-badge">⭐ ADVANCED ACOUSTIC SUITE</span>
-                <h2 id="proModalTitle" class="wizard-title">Unlock CortexWave Pro™</h2>
+                <h2 id="proModalTitle" class="wizard-title">Unlock Auralite Pro™</h2>
                 <p class="wizard-subtitle" id="proModalFeatureContext">Access advanced sound habituation tools, personalized frequency-carved soundscapes &amp; high-definition nature audio.</p>
             </div>
             <button type="button" class="wizard-close-btn" id="closeProModalBtn" aria-label="Close Pro Upgrade Modal">&times;</button>
         </div>
 
         <div class="pro-paywall-body">
-            <!-- CortexWave Membership & License Status Card (Moved here from Hearing Check) -->
+            <!-- Auralite Membership & License Status Card (Moved here from Hearing Check) -->
             <div class="clinical-tier-box" id="profileTierBox" style="margin-bottom: 14px; padding: 14px 16px; background: linear-gradient(145deg, rgba(255, 183, 3, 0.08) 0%, rgba(6, 12, 22, 0.95) 100%); border: 1px solid rgba(255, 183, 3, 0.35); border-radius: var(--radius-md);">
                 <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                     <div>
@@ -3651,7 +3862,7 @@
                 </div>
                 <div class="timbre-matching-note" style="margin-top: 10px;">
                     <span class="note-icon">💡</span>
-                    <span><strong>Matching note:</strong> These frequencies (Hz) are what CortexWave uses in your therapy sections. Sound types and timbres were used solely to help your ear identify your exact pitch.</span>
+                    <span><strong>Matching note:</strong> These frequencies (Hz) are what Auralite uses in your therapy sections. Sound types and timbres were used solely to help your ear identify your exact pitch.</span>
                 </div>
             </div>
 
@@ -3709,7 +3920,7 @@
         <div class="headphone-cal-explainer">
             <strong>🎧 Testing the boundary of your headphones in your ears:</strong><br>
             Consumer earbuds and headphones boost bass while rolling off higher frequencies (4–12 kHz). 
-            <em>This is not a diagnostic hearing test.</em> It simply measures how your specific headphones sound in your ears, so CortexWave can automatically restore balance and ensure your sound therapy reaches your auditory cortex without needing to turn the overall volume up loud.
+            <em>This is not a diagnostic hearing test.</em> It simply measures how your specific headphones sound in your ears, so Auralite can automatically restore balance and ensure your sound therapy reaches your auditory cortex without needing to turn the overall volume up loud.
         </div>
 
         <div id="headphoneCalTestSection">
@@ -3754,7 +3965,7 @@
         <div id="headphoneCalResultSection" hidden>
             <h3 style="font-size: 15px; color: #34d399; margin: 12px 0 6px 0; text-align: center;">✓ Calibration Complete</h3>
             <p style="font-size: 12px; color: var(--text-muted); text-align: center; margin-bottom: 14px;">
-                CortexWave has generated a personalized compensation EQ curve for your current headphones:
+                Auralite has generated a personalized compensation EQ curve for your current headphones:
             </p>
 
             <div class="headphone-cal-results-grid">
@@ -4584,7 +4795,7 @@
         <div class="wizard-header">
             <div class="wizard-title-group">
                 <span class="wizard-badge">Acoustic Comfort &amp; Wellness</span>
-                <h2 id="onboardingTitle" class="wizard-title">Welcome to CortexWave</h2>
+                <h2 id="onboardingTitle" class="wizard-title">Welcome to Auralite</h2>
                 <p class="wizard-subtitle">A calm, supportive space designed for acoustic comfort and peaceful living.</p>
             </div>
             <button type="button" class="wizard-close-btn" id="closeOnboardingBtn" aria-label="Dismiss Onboarding">&times;</button>
@@ -4599,7 +4810,7 @@
             <div class="onboarding-step active" id="onboardingStep1">
                 <div class="onboarding-icon-wrap">🎧</div>
                 <h3 class="onboarding-step-heading">Welcome &amp; Listening Safety</h3>
-                <p class="onboarding-step-text">CortexWave is a personalized acoustic comfort and habituation aid designed to help ringing fade into the background. Before we begin, please review our listening and wellness guidelines:</p>
+                <p class="onboarding-step-text">Auralite is a personalized acoustic comfort and habituation aid designed to help ringing fade into the background. Before we begin, please review our listening and wellness guidelines:</p>
                 
                 <div class="onboarding-disclaimer-card" style="background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(0, 240, 255, 0.25); border-radius: 12px; padding: 13px 15px; text-align: left; font-size: 11.5px; line-height: 1.5; color: #cbd5e1; margin-bottom: 16px;">
                     <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
@@ -4607,7 +4818,7 @@
                         <strong style="color: var(--primary-cyan, #00f0ff); font-size: 12.5px;">Acoustic Wellness &amp; Safety Notice</strong>
                     </div>
                     <ul style="margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 6px;">
-                        <li><strong>Non-Medical Tool:</strong> CortexWave is an acoustic relaxation, sound-habituation, and sleep aid. It is not an FDA-cleared or CE-marked medical device and does not treat, cure, or diagnose medical conditions.</li>
+                        <li><strong>Non-Medical Tool:</strong> Auralite is an acoustic relaxation, sound-habituation, and sleep aid. It is not an FDA-cleared or CE-marked medical device and does not treat, cure, or diagnose medical conditions.</li>
                         <li><strong>When to See a Doctor:</strong> If you experience sudden ringing, one-sided (unilateral) tinnitus, rhythmic heartbeat (pulsatile) sounds, dizziness, ear pain, or sudden hearing changes, please consult an ENT specialist or audiologist promptly.</li>
                         <li><strong>Safe Listening Volume:</strong> Always start at a low volume and calibrate to a comfortable conversational level (~60 dBA). Never listen at loud or uncomfortable levels, and take breaks if your ears feel fatigued.</li>
                     </ul>
@@ -4686,7 +4897,7 @@
         <div class="wizard-header">
             <div class="wizard-title-group">
                 <span class="wizard-badge">Preferences • Acoustic Comfort</span>
-                <h2 id="settingsModalTitle" class="wizard-title">CortexWave Settings</h2>
+                <h2 id="settingsModalTitle" class="wizard-title">Auralite Settings</h2>
             </div>
             <button type="button" class="wizard-close-btn" id="btnCloseConsumerSettings" aria-label="Close Settings">&times;</button>
         </div>
@@ -4810,7 +5021,7 @@
                     </span>
                 </summary>
                 <div class="advanced-drawer-body">
-                    <p class="settings-item-sub" style="margin-bottom: 10px;">CortexWave uses acoustic habituation, tailored notch filtering to give auditory neurons a rest, and rhythmic cycles to reduce ringing awareness.</p>
+                    <p class="settings-item-sub" style="margin-bottom: 10px;">Auralite uses acoustic habituation, tailored notch filtering to give auditory neurons a rest, and rhythmic cycles to reduce ringing awareness.</p>
                     <div class="settings-actions-row">
                         <button type="button" id="btnSettingsOpenAbout" class="settings-secondary-btn">📖 Open Science Guide</button>
                         <button type="button" id="btnSettingsDisclaimers" class="settings-secondary-btn">🛡️ Safety &amp; Disclaimers</button>
@@ -4831,7 +5042,7 @@
                         <span class="pro-crown-badge">⭐ MEMBERSHIP STATUS</span>
                         <span class="settings-tier-badge" id="settingsTierStatusBadge">Pro Active</span>
                     </div>
-                    <strong class="settings-item-title" id="settingsMembershipTierTitle">CortexWave Pro™ Full Access</strong>
+                    <strong class="settings-item-title" id="settingsMembershipTierTitle">Auralite Pro™ Full Access</strong>
                     <p class="settings-item-sub" id="settingsMembershipTierDesc">Personalized sound carving, rhythmic cycles, focus waves &amp; infinite soundscapes.</p>
                     <div class="settings-actions-row" style="margin-top: 10px;">
                         <button type="button" id="btnSettingsUpgrade" class="settings-primary-btn">⭐ Manage Membership / Upgrade</button>
