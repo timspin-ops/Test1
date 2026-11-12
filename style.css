@@ -19735,8 +19735,54 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     font-size: 13px;
 }
 
-/* Category Filter Bar (Hidden in favor of Single-Row Dropdown) */
+/* Category Filter Bar (Revealed when Filter button is tapped) */
 .track-category-filter-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 4px 2px 10px 2px;
+    margin-bottom: 4px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.track-category-filter-bar[hidden] {
+    display: none !important;
+}
+
+.track-category-filter-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.track-filter-pill {
+    flex: 0 0 auto;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cbd5e1;
+    font-size: 11.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+}
+
+.track-filter-pill:hover {
+    background: rgba(30, 41, 59, 0.95);
+    border-color: rgba(52, 211, 153, 0.45);
+    color: #f8fafc;
+}
+
+.track-filter-pill.active {
+    background: rgba(52, 211, 153, 0.18);
+    border-color: #34d399;
+    color: #6ee7b7;
+    box-shadow: 0 0 10px rgba(52, 211, 153, 0.2);
+}
+
+.home-track-card[hidden] {
     display: none !important;
 }
 
@@ -21620,7 +21666,7 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding: 24px;
+    padding: 64px 24px 24px 24px;
     max-width: 380px;
     width: 100%;
     animation: splashContentEntrance 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -21685,8 +21731,8 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
         height: 34px;
     }
     100% {
-        width: 108vmax;
-        height: 108vmax;
+        width: 104vmin;
+        height: 104vmin;
     }
 }
 
@@ -21938,6 +21984,32 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
    calming water-like ripples emanating outward to the screen edges.
    ========================================================================= */
 @media screen and (orientation: landscape) and (max-height: 600px) {
+    /* Reset safe-area/container offsets & view transforms so button is dead-center on iPhone */
+    body.consumer-mode {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        overflow: hidden !important;
+    }
+
+    body.consumer-mode .container {
+        max-width: none !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body.consumer-mode #viewReliefNow.active {
+        animation: none !important;
+        transform: none !important;
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
     /* Hide surrounding chrome/controls when on Home Sanctuary in landscape */
     body.consumer-mode #viewReliefNow.active > *:not(.hearth-container),
     body.consumer-mode #viewReliefNow.active .hearth-container > *:not(#hearthBtnWrap),

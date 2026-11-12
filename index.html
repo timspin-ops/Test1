@@ -397,7 +397,7 @@
     <div class="consumer-section-header background-sound-header-row">
         <span class="section-title">Background Sound</span>
         <div class="track-filter-actions-right">
-            <button type="button" class="btn-home-all-sounds" id="btnHomeAllSounds" title="Browse All Sounds">
+            <button type="button" class="btn-home-all-sounds" id="btnHomeAllSounds" title="Filter Sound Types">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/>
                 </svg>
@@ -1489,6 +1489,15 @@
                             <span data-freq-marker="13500">13.5 kHz<small>Very High</small></span>
                             <span data-freq-marker="18000">18 kHz<small>Ultra-High</small></span>
                         </div>
+
+                        <!-- Per-Pitch Volume Slider directly underneath Frequency Slider (tight layout) -->
+                        <div class="pitch-vol-under-freq-row" style="margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, 0.08);">
+                            <div class="freq-slider-label-bar" style="margin-bottom: 3px;">
+                                <span class="freq-slider-title" id="pitchVolSliderTitle" style="font-size: 11.5px;">Match Volume (Tone 1 Loudness)</span>
+                                <span id="toneVolLabel" class="vol-readout-pill" style="font-size: 12px; font-weight: 800; color: var(--accent-cyan, #00f0ff); font-family: monospace;">40%</span>
+                            </div>
+                            <input type="range" id="pitchVolumeSlider" min="0.05" max="1" step="0.01" value="0.4" aria-label="Audition volume" style="margin: 0;">
+                        </div>
                     </div>
 
                     <!-- Stepper Deck: Compact Tactile Step Pills with Play Button Centered in the Row -->
@@ -1564,14 +1573,6 @@
                                 <option value="roaring">Roaring</option>
                                 <option value="pulsing">Pulsing</option>
                             </select>
-                        </div>
-
-                        <div class="deck-control-group triplet-cell">
-                            <div class="attribute-label-row">
-                                <label for="pitchVolumeSlider">Vol</label>
-                                <span id="toneVolLabel" class="vol-readout-pill">40%</span>
-                            </div>
-                            <input type="range" id="pitchVolumeSlider" min="0" max="1" step="0.01" value="0.4" aria-label="Audition volume">
                         </div>
 
                         <div class="deck-control-group triplet-cell">

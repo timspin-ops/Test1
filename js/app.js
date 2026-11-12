@@ -526,7 +526,7 @@ function renderToneDeckTabs() {
                 title.textContent = '';
                 title.style.display = 'none';
             }
-            if (sub) sub.textContent = `${Math.round(slot.frequency).toLocaleString()} Hz`;
+            if (sub) sub.textContent = `${Math.round(slot.frequency).toLocaleString()} Hz · ${Math.round((slot.volume ?? 0.4) * 100)}%`;
             if (status) {
                 status.textContent = '';
                 status.style.display = 'none';
@@ -695,8 +695,10 @@ function loadToneIntoEditor(target = activeToneIndex) {
 
     const volSlider = document.getElementById('pitchVolumeSlider');
     const volLabel = document.getElementById('toneVolLabel');
+    const volTitle = document.getElementById('pitchVolSliderTitle');
     if (volSlider) volSlider.value = tone.volume;
     if (volLabel) volLabel.textContent = `${Math.round(tone.volume * 100)}%`;
+    if (volTitle) volTitle.textContent = `Match Volume (${tone.label} Loudness)`;
 
     const panInput = document.getElementById('primaryPan');
     if (panInput) panInput.value = tone.pan;
@@ -809,7 +811,7 @@ function updateActiveToneFromEditor() {
     if (tone.matched) {
         const activeSub = document.getElementById(`tabToneSub${activeToneIndex}`);
         if (activeSub) {
-            activeSub.textContent = `${Math.round(tone.frequency).toLocaleString()} Hz`;
+            activeSub.textContent = `${Math.round(tone.frequency).toLocaleString()} Hz · ${Math.round((tone.volume ?? 0.4) * 100)}%`;
         }
         if (typeof saveToneSlotsToStorage === 'function') {
             saveToneSlotsToStorage();
@@ -7284,6 +7286,34 @@ if (freqSliderEl) {
             updateTherapyMix();
         }
     });
+
+    const pitchVolSliderEl = document.getElementById('pitchVolumeSlider');
+    if (pitchVolSliderEl) {
+        pitchVolSliderEl.addEventListener('pointerdown', handleSliderStart);
+        pitchVolSliderEl.addEventListener('touchstart', handleSliderStart, { passive: true });
+        pitchVolSliderEl.addEventListener('mousedown', handleSliderStart);
+        pitchVolSliderEl.addEventListener('pointerup', handleSliderEnd);
+        pitchVolSliderEl.addEventListener('pointercancel', handleSliderEnd);
+        pitchVolSliderEl.addEventListener('touchend', handleSliderEnd, { passive: true });
+        pitchVolSliderEl.addEventListener('touchcancel', handleSliderEnd, { passive: true });
+        pitchVolSliderEl.addEventListener('mouseup', handleSliderEnd);
+        pitchVolSliderEl.addEventListener('change', handleSliderEnd);
+
+        pitchVolSliderEl.addEventListener('input', () => {
+            isSliderSliding = true;
+            updateActiveToneFromEditor();
+            if (!isAuditionPlaying && !isContinuousPlaying) {
+                startToneAudition();
+            } else {
+                updateAuditionFrequencyLive();
+            }
+            if (getToneComponentMode() !== 'off' ||
+                document.getElementById('masterNoiseToggle')?.checked ||
+                document.getElementById('masterTherapyToggle')?.checked) {
+                updateTherapyMix();
+            }
+        });
+    }
 }
 
 // --------------------------------------------------------------------------
@@ -14965,6 +14995,7 @@ function initUnifiedHomeTrackCarousel() {
                 const cat = card.getAttribute('data-category');
                 const match = (filter === 'all' || cat === filter);
                 card.style.display = match ? 'flex' : 'none';
+                card.hidden = !match;
             });
 
             const activeCard = document.querySelector('.home-track-card.active');
@@ -14987,11 +15018,16 @@ function initUnifiedHomeTrackCarousel() {
 
             const filter = pill.getAttribute('data-track-filter') || 'all';
             if (catSelect) catSelect.value = filter;
+            const filterBtnSpan = document.querySelector('#btnHomeAllSounds span');
+            if (filterBtnSpan) {
+                filterBtnSpan.textContent = (filter === 'all') ? 'All sounds' : pill.textContent.trim();
+            }
             const cards = document.querySelectorAll('.home-track-card');
             cards.forEach(card => {
                 const cat = card.getAttribute('data-category');
                 const match = (filter === 'all' || cat === filter);
                 card.style.display = match ? 'flex' : 'none';
+                card.hidden = !match;
             });
 
             const activeCard = document.querySelector('.home-track-card.active');
@@ -17979,14 +18015,24 @@ function initHomeRedesignControls() {
         });
     }
 
-    // 4. Background Sound: "All sounds" Button
+    // 4. Background Sound: Filter Sound Types Button
     var btnAllSounds = document.getElementById('btnHomeAllSounds');
     if (btnAllSounds) {
         btnAllSounds.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            if (typeof switchAppView === 'function') {
-                switchAppView('viewFindMySound');
+            var filterBar = document.querySelector('.track-category-filter-bar');
+            if (filterBar) {
+                var isHidden = filterBar.hasAttribute('hidden') || filterBar.style.display === 'none';
+                if (isHidden) {
+                    filterBar.removeAttribute('hidden');
+                    filterBar.style.display = 'flex';
+                    btnAllSounds.classList.add('active');
+                } else {
+                    filterBar.setAttribute('hidden', '');
+                    filterBar.style.display = 'none';
+                    btnAllSounds.classList.remove('active');
+                }
             }
         });
     }
