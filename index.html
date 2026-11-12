@@ -20,61 +20,15 @@
     </div>
 
     <div class="splash-center-content">
-        <div class="splash-logo-stage">
-            <div class="splash-ripple-ring splash-ripple-1"></div>
-            <div class="splash-ripple-ring splash-ripple-2"></div>
-            <div class="splash-ripple-ring splash-ripple-3"></div>
-            <div class="splash-emblem-box">
-                <svg class="splash-logo-svg" viewBox="0 0 120 120" width="96" height="96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="splashAuraBg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#0f2842"/>
-                            <stop offset="55%" stop-color="#071322"/>
-                            <stop offset="100%" stop-color="#030811"/>
-                        </linearGradient>
-                        <linearGradient id="splashAuraBorder" x1="8" y1="8" x2="112" y2="112" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#34d399" stop-opacity="0.95"/>
-                            <stop offset="50%" stop-color="#2dd4bf" stop-opacity="0.55"/>
-                            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.9"/>
-                        </linearGradient>
-                        <linearGradient id="splashAuraWave" x1="16" y1="60" x2="104" y2="60" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#38bdf8"/>
-                            <stop offset="32%" stop-color="#2dd4bf"/>
-                            <stop offset="50%" stop-color="#d1fae5"/>
-                            <stop offset="68%" stop-color="#34d399"/>
-                            <stop offset="100%" stop-color="#38bdf8"/>
-                        </linearGradient>
-                        <radialGradient id="splashCoreGlow" cx="60" cy="56" r="46" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#34d399" stop-opacity="0.34"/>
-                            <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.1"/>
-                            <stop offset="100%" stop-color="#071220" stop-opacity="0"/>
-                        </radialGradient>
-                        <filter id="splashSoftGlow" x="-25%" y="-25%" width="150%" height="150%">
-                            <feGaussianBlur stdDeviation="3.5" result="blur"/>
-                            <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-                        </filter>
-                    </defs>
-                    <rect x="6" y="6" width="108" height="108" rx="28" fill="url(#splashAuraBg)" stroke="url(#splashAuraBorder)" stroke-width="2.5"/>
-                    <circle cx="60" cy="56" r="44" fill="url(#splashCoreGlow)"/>
-                    <circle cx="60" cy="60" r="37" stroke="url(#splashAuraBorder)" stroke-width="1.2" stroke-opacity="0.35" stroke-dasharray="4 4" class="splash-svg-orbit"/>
-                    <circle cx="60" cy="60" r="27" stroke="#38bdf8" stroke-width="1" stroke-opacity="0.22"/>
-                    <path d="M32 46 C42 29, 78 29, 88 46" stroke="url(#splashAuraWave)" stroke-width="2.2" stroke-linecap="round" stroke-opacity="0.7"/>
-                    <path class="splash-svg-wave" d="M21 63 C27 63, 31 63, 35 52 C39 41, 43 37, 47 54 C50 67, 54 71, 60 71 C66 71, 70 67, 73 54 C77 37, 81 41, 85 52 C89 63, 93 63, 99 63" stroke="url(#splashAuraWave)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#splashSoftGlow)"/>
-                    <path d="M30 76 C40 76, 45 84, 60 84 C75 84, 80 76, 90 76" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-opacity="0.45"/>
-                    <circle cx="60" cy="54" r="4.8" fill="#a7f3d0" filter="url(#splashSoftGlow)" class="splash-svg-pearl"/>
-                    <circle cx="60" cy="54" r="2.3" fill="#ffffff"/>
-                </svg>
-            </div>
+        <div class="splash-logo-wrapper">
+            <img src="assets/icons/auralite_logo_lockup_clean.png" alt="Auralite" class="splash-brand-image">
         </div>
 
-        <div class="splash-brand-lockup">
-            <h1 class="splash-brand-title">Auralite</h1>
-            <div class="splash-brand-badge">
-                <span class="splash-badge-dot"></span>
-                <span>ACOUSTIC COMFORT</span>
-            </div>
-            <p class="splash-brand-subtitle">Precision-Notched Soundscapes &amp; Neural Calm</p>
+        <div class="splash-brand-badge">
+            <span class="splash-badge-dot"></span>
+            <span>ACOUSTIC COMFORT</span>
         </div>
+        <p class="splash-brand-subtitle">Precision-Notched Soundscapes &amp; Neural Calm</p>
 
         <div class="splash-loader-wrap">
             <div class="splash-loader-track">
@@ -83,6 +37,7 @@
         </div>
     </div>
 </div>
+
 <!-- Sticky Interactive Spectrum & Waterfall Analyzer -->
 <div id="stickyAnalyzer" style="display: none;" aria-hidden="true">
     <div class="analyzer-top-bar">
@@ -240,35 +195,8 @@
     <!-- Calm Header (Reduced & uncluttered: logo on left, Sleep + Settings on right) -->
     <div class="consumer-header-bar">
         <div class="consumer-brand-group" id="homeBrandHeaderGroup" title="Auralite · Acoustic Comfort">
-            <div class="auralite-header-logo-wrap" id="btnHeaderLogoSplash" role="button" tabindex="0" aria-label="Auralite Logo">
-                <svg class="auralite-header-logo-svg" viewBox="0 0 120 120" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <defs>
-                        <linearGradient id="hdrAuraBg" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#0f2842"/>
-                            <stop offset="55%" stop-color="#071322"/>
-                            <stop offset="100%" stop-color="#030811"/>
-                        </linearGradient>
-                        <linearGradient id="hdrAuraBorder" x1="8" y1="8" x2="112" y2="112" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#34d399" stop-opacity="0.95"/>
-                            <stop offset="50%" stop-color="#2dd4bf" stop-opacity="0.55"/>
-                            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.9"/>
-                        </linearGradient>
-                        <linearGradient id="hdrAuraWave" x1="16" y1="60" x2="104" y2="60" gradientUnits="userSpaceOnUse">
-                            <stop offset="0%" stop-color="#38bdf8"/>
-                            <stop offset="35%" stop-color="#2dd4bf"/>
-                            <stop offset="50%" stop-color="#d1fae5"/>
-                            <stop offset="65%" stop-color="#34d399"/>
-                            <stop offset="100%" stop-color="#38bdf8"/>
-                        </linearGradient>
-                    </defs>
-                    <rect x="6" y="6" width="108" height="108" rx="28" fill="url(#hdrAuraBg)" stroke="url(#hdrAuraBorder)" stroke-width="3.2"/>
-                    <circle cx="60" cy="60" r="36" stroke="url(#hdrAuraBorder)" stroke-width="1.4" stroke-opacity="0.32" stroke-dasharray="4 4"/>
-                    <path d="M32 46 C42 29, 78 29, 88 46" stroke="url(#hdrAuraWave)" stroke-width="2.6" stroke-linecap="round" stroke-opacity="0.65"/>
-                    <path d="M21 63 C27 63, 31 63, 35 52 C39 41, 43 37, 47 54 C50 67, 54 71, 60 71 C66 71, 70 67, 73 54 C77 37, 81 41, 85 52 C89 63, 93 63, 99 63" stroke="url(#hdrAuraWave)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M30 76 C40 76, 45 84, 60 84 C75 84, 80 76, 90 76" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-opacity="0.45"/>
-                    <circle cx="60" cy="54" r="5" fill="#a7f3d0"/>
-                    <circle cx="60" cy="54" r="2.4" fill="#ffffff"/>
-                </svg>
+            <div class="auralite-header-logo-wrap" id="btnHeaderLogoSplash" role="button" tabindex="0" aria-label="Auralite Logo" title="Auralite">
+                <img src="assets/icons/auralite_icon_1024.png" alt="Auralite" class="auralite-header-logo-img">
             </div>
             <div class="consumer-brand-text">
                 <h1 class="consumer-logo">Auralite</h1>
