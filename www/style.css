@@ -12400,15 +12400,17 @@ body:not(.visualizer-hidden).in-acoustic-studio #stickyAnalyzer {
 }
 
 .consumer-logo {
-    font-size: 26px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
-    margin: 0;
-    color: #fff;
-    line-height: 1.1;
-    background: linear-gradient(135deg, #ffffff 0%, #94a3b8 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    font-size: 23px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.4px !important;
+    margin: 0 !important;
+    line-height: 1.1 !important;
+    background: linear-gradient(125deg, #ffffff 12%, #6ee7b7 40%, #38bdf8 72%, #c084fc 100%) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+    filter: drop-shadow(0 2px 10px rgba(52, 211, 153, 0.24));
+    white-space: nowrap !important;
 }
 
 .consumer-tagline {
@@ -20026,12 +20028,17 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
 }
 
 .consumer-logo {
-    font-size: 21px;
-    font-weight: 800;
-    color: #f8fafc;
-    margin: 0;
-    letter-spacing: -0.4px;
-    line-height: 1.1;
+    font-size: 23px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.4px !important;
+    margin: 0 !important;
+    line-height: 1.1 !important;
+    background: linear-gradient(125deg, #ffffff 12%, #6ee7b7 40%, #38bdf8 72%, #c084fc 100%) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+    filter: drop-shadow(0 2px 10px rgba(52, 211, 153, 0.24));
+    white-space: nowrap !important;
 }
 
 .consumer-tagline {
@@ -20113,45 +20120,79 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     box-shadow: 0 0 45px rgba(52, 211, 153, 0.2), inset 0 0 20px rgba(52, 211, 153, 0.1) !important;
 }
 
-/* Play/Pause overlay pill inside the lens */
+/* Minimal Borderless Play/Pause Overlay: Centered in middle of lens, no box, no border */
 .hearth-play-pill {
-    position: absolute;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
+    position: absolute !important;
+    top: 50% !important;
+    bottom: auto !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
     z-index: 10;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 16px;
-    border-radius: 999px;
-    background: rgba(7, 15, 26, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    width: auto !important;
+    height: auto !important;
+    display: inline-flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
     pointer-events: none;
-    transition: all 0.25s ease;
+    transition: opacity 0.3s ease, transform 0.3s ease !important;
+    opacity: 0.92 !important;
+}
+
+.hearth-circle-btn:hover .hearth-play-pill {
+    opacity: 1 !important;
+    transform: translate(-50%, -50%) scale(1.06) !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
 }
 
 .hearth-circle-btn.playing .hearth-play-pill {
-    background: rgba(7, 15, 26, 0.88);
-    border-color: rgba(52, 211, 153, 0.35);
+    opacity: 0.45 !important;
+    transform: translate(-50%, -50%) !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.hearth-circle-btn.playing:hover .hearth-play-pill {
+    opacity: 0.95 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
 }
 
 .hearth-play-pill .hearth-action-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: #34d399;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #34d399 !important;
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.85));
+    flex-shrink: 0;
+    margin: 0 !important;
 }
 
-.hearth-play-pill .hearth-label {
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: #f8fafc;
+.hearth-play-pill .hearth-label,
+.compact-hearth-container .hearth-label {
+    display: inline-block !important;
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1.6px !important;
+    color: rgba(248, 250, 252, 0.92) !important;
+    text-transform: uppercase !important;
+    white-space: nowrap !important;
+    line-height: 1 !important;
+    margin: 0 !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9), 0 0 12px rgba(0, 0, 0, 0.7) !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif !important;
 }
 
 /* 3. Single Clean Status Line Under Lens */
@@ -21405,39 +21446,49 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
-    gap: 11px !important;
+    gap: 9px !important;
 }
 
 .auralite-header-logo-wrap {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
+    width: 35px;
+    height: 33px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     cursor: pointer;
     position: relative;
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45), 0 0 14px rgba(52, 211, 153, 0.16);
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s ease;
+    filter: drop-shadow(0 0 8px rgba(38, 214, 255, 0.28));
 }
 
 .auralite-header-logo-wrap:hover {
-    transform: scale(1.06);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55), 0 0 20px rgba(52, 211, 153, 0.32);
+    transform: scale(1.07);
+    filter: drop-shadow(0 0 12px rgba(38, 214, 255, 0.5));
 }
 
 .auralite-header-logo-wrap:active {
-    transform: scale(0.96);
+    transform: scale(0.95);
 }
 
-.auralite-header-logo-img {
-    width: 38px;
-    height: 38px;
-    border-radius: 9px;
+.auralite-header-logo-svg {
+    width: 100%;
+    height: 100%;
     display: block;
-    object-fit: cover;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5), 0 0 10px rgba(52, 211, 153, 0.2);
+    overflow: visible;
+}
+
+.hdr-orb-halo {
+    transform-origin: 120px 144px;
+    animation: splashOrbHaloPulse 2.8s ease-in-out infinite alternate;
+}
+
+.hdr-orb-core {
+    transform-origin: 120px 144px;
+    filter: drop-shadow(0 0 6px rgba(38, 226, 255, 0.7));
 }
 
 .consumer-brand-text {
@@ -21452,7 +21503,7 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     position: fixed;
     inset: 0;
     z-index: 99999;
-    background: radial-gradient(circle at 50% 45%, #0a2136 0%, #061626 50%, #030a13 100%);
+    background: radial-gradient(circle at 50% 42%, #0c1d33 0%, #071322 52%, #040b14 100%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -21489,16 +21540,16 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
 .splash-aura-orb-1 {
     width: 320px;
     height: 320px;
-    background: radial-gradient(circle, rgba(52, 211, 153, 0.25) 0%, transparent 70%);
-    top: calc(50% - 200px);
+    background: radial-gradient(circle, rgba(38, 214, 255, 0.24) 0%, transparent 70%);
+    top: calc(50% - 210px);
     left: calc(50% - 160px);
 }
 
 .splash-aura-orb-2 {
     width: 340px;
     height: 340px;
-    background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, transparent 70%);
-    top: calc(50% - 110px);
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.2) 0%, transparent 70%);
+    top: calc(50% - 120px);
     left: calc(50% - 170px);
     animation-delay: -3s;
 }
@@ -21528,63 +21579,74 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
 
 .splash-logo-wrapper {
     position: relative;
-    width: 100%;
-    max-width: 320px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 22px;
+    margin-bottom: 10px;
 }
 
-.splash-brand-image {
-    width: 100%;
-    max-width: 295px;
-    height: auto;
+.splash-auralite-mark {
+    width: 146px;
+    height: 128px;
     display: block;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    outline: none !important;
-    filter: drop-shadow(0 0 35px rgba(52, 211, 153, 0.38)) drop-shadow(0 0 15px rgba(56, 189, 248, 0.28));
-    animation: splashEmblemBreathe 3s ease-in-out infinite alternate;
+    overflow: visible;
+    filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45));
 }
 
-@keyframes splashEmblemBreathe {
-    0% { transform: scale(0.985); }
-    100% { transform: scale(1.015); }
+.splash-orb-halo {
+    transform-origin: 120px 144px;
+    animation: splashOrbHaloPulse 1.9s ease-in-out infinite alternate;
 }
 
-.splash-brand-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 14px;
-    border-radius: 999px;
-    background: rgba(52, 211, 153, 0.1);
-    border: 1px solid rgba(52, 211, 153, 0.3);
-    font-size: 11px;
+.splash-orb-core {
+    transform-origin: 120px 144px;
+    filter: drop-shadow(0 0 14px rgba(38, 226, 255, 0.85)) drop-shadow(0 0 28px rgba(168, 85, 247, 0.55));
+    animation: splashOrbCoreGlow 1.9s ease-in-out infinite alternate;
+}
+
+@keyframes splashOrbHaloPulse {
+    0% {
+        transform: scale(0.88);
+        opacity: 0.65;
+    }
+    100% {
+        transform: scale(1.28);
+        opacity: 1;
+    }
+}
+
+@keyframes splashOrbCoreGlow {
+    0% {
+        transform: scale(0.96);
+        filter: drop-shadow(0 0 10px rgba(38, 226, 255, 0.65)) drop-shadow(0 0 20px rgba(168, 85, 247, 0.4));
+    }
+    100% {
+        transform: scale(1.06);
+        filter: drop-shadow(0 0 22px rgba(103, 247, 255, 1)) drop-shadow(0 0 40px rgba(168, 85, 247, 0.8));
+    }
+}
+
+.splash-brand-title {
+    font-size: 42px;
     font-weight: 800;
-    letter-spacing: 2px;
-    color: #34d399;
+    letter-spacing: -0.8px;
+    margin: 0 0 8px 0;
+    line-height: 1.08;
+    background: linear-gradient(125deg, #ffffff 25%, #bae6fd 65%, #e9d5ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 2px 14px rgba(38, 214, 255, 0.22));
+}
+
+.splash-brand-motto {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 3.6px;
+    color: #7dd3fc;
+    opacity: 0.78;
     text-transform: uppercase;
-    margin-bottom: 8px;
-}
-
-.splash-badge-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: #34d399;
-    box-shadow: 0 0 8px #34d399;
-}
-
-.splash-brand-subtitle {
-    font-size: 13.5px;
-    font-weight: 500;
-    color: #94a3b8;
-    margin: 0 0 26px 0;
-    letter-spacing: 0.2px;
-    line-height: 1.4;
+    margin: 0 0 28px 0;
 }
 
 .splash-loader-wrap {
@@ -21607,8 +21669,8 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     width: 0%;
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(90deg, #34d399 0%, #2dd4bf 50%, #38bdf8 100%);
-    box-shadow: 0 0 10px rgba(52, 211, 153, 0.7);
+    background: linear-gradient(90deg, #18bce0 0%, #38bdf8 50%, #a855f7 100%);
+    box-shadow: 0 0 12px rgba(38, 214, 255, 0.75);
     transition: width 1.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -21616,4 +21678,10 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     width: 100%;
 }
 
-
+.consumer-brand-text .consumer-logo {
+    background: linear-gradient(125deg, #ffffff 10%, #38bdf8 52%, #c084fc 100%) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    background-clip: text !important;
+    filter: drop-shadow(0 2px 10px rgba(56, 189, 248, 0.26)) !important;
+}

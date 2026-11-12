@@ -21,14 +21,58 @@
 
     <div class="splash-center-content">
         <div class="splash-logo-wrapper">
-            <img src="assets/icons/auralite_logo_lockup_clean.png" alt="Auralite" class="splash-brand-image">
+            <svg class="splash-auralite-mark" viewBox="0 0 240 210" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                    <linearGradient id="splashChevronGrad" x1="36" y1="178" x2="204" y2="178" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#18bce0"/>
+                        <stop offset="36%" stop-color="#26d6ff"/>
+                        <stop offset="68%" stop-color="#4f86f7"/>
+                        <stop offset="100%" stop-color="#a855f7"/>
+                    </linearGradient>
+                    <linearGradient id="splashFacetGrad" x1="56" y1="138" x2="124" y2="28" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#67f7ff" stop-opacity="0.72"/>
+                        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.1"/>
+                    </linearGradient>
+                    <clipPath id="splashChevronClip">
+                        <path d="M 52 174 L 120 36 L 188 174" stroke="#ffffff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    </clipPath>
+                    <radialGradient id="splashOrbGrad" cx="35%" cy="30%" r="68%" fx="32%" fy="28%">
+                        <stop offset="0%" stop-color="#e8ffff"/>
+                        <stop offset="28%" stop-color="#26e2ff"/>
+                        <stop offset="66%" stop-color="#5b8def"/>
+                        <stop offset="100%" stop-color="#b266ff"/>
+                    </radialGradient>
+                    <radialGradient id="splashOrbHaloGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#26e2ff" stop-opacity="0.85"/>
+                        <stop offset="48%" stop-color="#60a5fa" stop-opacity="0.42"/>
+                        <stop offset="78%" stop-color="#a855f7" stop-opacity="0.16"/>
+                        <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+
+                <!-- Rounded A Chevron -->
+                <path d="M 52 174 L 120 36 L 188 174"
+                      stroke="url(#splashChevronGrad)"
+                      stroke-width="28"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      fill="none"/>
+
+                <!-- Diagonal Left-Leg Light Refraction Facet -->
+                <g clip-path="url(#splashChevronClip)">
+                    <polygon points="35,146 108,16 136,16 88,118" fill="url(#splashFacetGrad)"/>
+                </g>
+
+                <!-- Animated Pulsing Glow Halo Behind Center Orb -->
+                <circle class="splash-orb-halo" cx="120" cy="144" r="46" fill="url(#splashOrbHaloGrad)"/>
+
+                <!-- Animated Glowing Center Orb -->
+                <circle class="splash-orb-core" cx="120" cy="144" r="22.5" fill="url(#splashOrbGrad)"/>
+            </svg>
         </div>
 
-        <div class="splash-brand-badge">
-            <span class="splash-badge-dot"></span>
-            <span>ACOUSTIC COMFORT</span>
-        </div>
-        <p class="splash-brand-subtitle">Precision-Notched Soundscapes &amp; Neural Calm</p>
+        <h1 class="splash-brand-title">Auralite</h1>
+        <p class="splash-brand-motto">SOUND A BRIGHTER YOU</p>
 
         <div class="splash-loader-wrap">
             <div class="splash-loader-track">
@@ -194,9 +238,42 @@
 <div class="app-view active" id="viewReliefNow">
     <!-- Calm Header (Reduced & uncluttered: logo on left, Sleep + Settings on right) -->
     <div class="consumer-header-bar">
-        <div class="consumer-brand-group" id="homeBrandHeaderGroup" title="Auralite · Acoustic Comfort">
+        <div class="consumer-brand-group" id="homeBrandHeaderGroup" title="Auralite · Sound a Brighter You">
             <div class="auralite-header-logo-wrap" id="btnHeaderLogoSplash" role="button" tabindex="0" aria-label="Auralite Logo" title="Auralite">
-                <img src="assets/icons/auralite_icon_1024.png" alt="Auralite" class="auralite-header-logo-img">
+                <svg class="auralite-header-logo-svg" viewBox="22 14 196 184" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="hdrChevronGrad" x1="36" y1="178" x2="204" y2="178" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#18bce0"/>
+                            <stop offset="36%" stop-color="#26d6ff"/>
+                            <stop offset="68%" stop-color="#4f86f7"/>
+                            <stop offset="100%" stop-color="#a855f7"/>
+                        </linearGradient>
+                        <linearGradient id="hdrFacetGrad" x1="56" y1="138" x2="124" y2="28" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#67f7ff" stop-opacity="0.72"/>
+                            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.1"/>
+                        </linearGradient>
+                        <clipPath id="hdrChevronClip">
+                            <path d="M 52 174 L 120 36 L 188 174" stroke="#ffffff" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </clipPath>
+                        <radialGradient id="hdrOrbGrad" cx="35%" cy="30%" r="68%" fx="32%" fy="28%">
+                            <stop offset="0%" stop-color="#e8ffff"/>
+                            <stop offset="28%" stop-color="#26e2ff"/>
+                            <stop offset="66%" stop-color="#5b8def"/>
+                            <stop offset="100%" stop-color="#b266ff"/>
+                        </radialGradient>
+                        <radialGradient id="hdrOrbHaloGrad" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#26e2ff" stop-opacity="0.78"/>
+                            <stop offset="50%" stop-color="#60a5fa" stop-opacity="0.35"/>
+                            <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+                        </radialGradient>
+                    </defs>
+                    <path d="M 52 174 L 120 36 L 188 174" stroke="url(#hdrChevronGrad)" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    <g clip-path="url(#hdrChevronClip)">
+                        <polygon points="35,146 108,16 136,16 88,118" fill="url(#hdrFacetGrad)"/>
+                    </g>
+                    <circle class="hdr-orb-halo" cx="120" cy="144" r="42" fill="url(#hdrOrbHaloGrad)"/>
+                    <circle class="hdr-orb-core" cx="120" cy="144" r="22.5" fill="url(#hdrOrbGrad)"/>
+                </svg>
             </div>
             <div class="consumer-brand-text">
                 <h1 class="consumer-logo">Auralite</h1>
@@ -230,9 +307,9 @@
             <button type="button" class="hearth-circle-btn" id="btnHearthRelief" aria-label="Play Relief" data-atmo="surf">
                 <div class="hearth-play-pill" id="hearthPlayPill">
                     <span class="hearth-action-icon" id="hearthActionIcon" aria-hidden="true">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg>
                     </span>
-                    <span class="hearth-label" id="hearthLabel">Play</span>
+                    <span class="hearth-label" id="hearthLabel">PLAY</span>
                 </div>
             </button>
         </div>
@@ -1098,6 +1175,20 @@
                         </div>
                         <span class="sleep-card-badge">&#9654; Play Ambient Mix</span>
                     </div>
+
+                    <!-- 5. Sunlight Through Leaves (Woodland Canopy Ambient Mix by Chris Rose) -->
+                    <div class="sleep-journey-card instant-therapy-btn" data-preset="sunlight-leaves" id="btnPresetSunlightLeaves" role="button" tabindex="0">
+                        <span class="btn-card-fav" data-fav-id="sunlight-leaves" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Sunlight Through Leaves">☆</span>
+                        <div class="sleep-card-icon"><span style="font-size: 26px;">🍃</span></div>
+                        <div class="sleep-card-info">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                                <strong>Sunlight Through Leaves</strong>
+                                <span class="pitch-req-pill" data-pitch-req-badge="true">🔒 Match Pitch First</span>
+                            </div>
+                            <span>Woodland Canopy Sanctuary by Chris Rose · STD Notch + Dappled Light + 8D Spatial</span>
+                        </div>
+                        <span class="sleep-card-badge">&#9654; Play Ambient Mix</span>
+                    </div>
                         <span class="sleep-card-badge">&#9654; Start Reset</span>
                     </div>
 
@@ -1683,6 +1774,7 @@
                                 <optgroup label="✨ Ambient Mixes">
                                     <option value="media-kailash-path">🏔️ The Kailash Path</option>
                                     <option value="media-neon-sunrise">🌅 Neon Sunrise</option>
+                                    <option value="media-sunlight-leaves">🍃 Sunlight Through Leaves</option>
                                 </optgroup>
                                 <optgroup label="🌧️ Rain &amp; Shelter">
                                     <option value="media-rain-cabin-gentle">🌧️ Gentle Cabin Rain</option>

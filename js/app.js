@@ -2415,7 +2415,7 @@ function drawSpectrumAnalyzer() {
                 const freq = (i / bufferLength) * nyquistCalc;
                 let profile = 0;
 
-                if (activeType === 'media-kailash-path' || activeType === 'kailash-path' || activeType === 'media-neon-sunrise' || activeType === 'neon-sunrise') {
+                if (activeType === 'media-kailash-path' || activeType === 'kailash-path' || activeType === 'media-neon-sunrise' || activeType === 'neon-sunrise' || activeType === 'media-sunlight-leaves' || activeType === 'sunlight-leaves') {
                     // Signature ambient soundscapes by Chris Rose (The Kailash Path & Neon Sunrise)
                     // Deep singing bowl fundamental (216 Hz), harmonic drone (432 Hz), gentle mountain breeze & singing bells
                     const bowlDrone = Math.exp(-Math.pow((freq - 216) / 85, 2)) * (0.88 + 0.22 * Math.sin(timeSec * 0.38));
@@ -2974,6 +2974,7 @@ const NOISE_PALETTES = {
     'white':  { primary: [185, 230, 255], secondary: [255, 160, 110], core: [255, 255, 255], label: 'Frost & Golden Smoke' },
     'media-kailash-path':    { primary: [56, 189, 248], secondary: [251, 146, 60], core: [224, 242, 254], label: 'The Kailash Path' },
     'media-neon-sunrise':    { primary: [251, 146, 60], secondary: [168, 85, 247], core: [255, 243, 210], label: 'Neon Sunrise' },
+    'media-sunlight-leaves': { primary: [52, 211, 153], secondary: [250, 204, 21], core: [220, 252, 231], label: 'Sunlight Through Leaves' },
     'media-rain-thunder':    { primary: [251, 130, 60], secondary: [56, 189, 248], core: [255, 238, 220], label: 'Ember Glow & Storm Mist' },
     'media-ocean-deep-waves': { primary: [0, 205, 255],  secondary: [255, 125, 85],  core: [224, 248, 255], label: 'Deep Ocean Waves' },
     'media-beach-sloping-rocks': { primary: [14, 165, 233], secondary: [251, 146, 60], core: [224, 242, 254], label: 'Beach Waves on Rocks' },
@@ -6789,6 +6790,7 @@ function updateTopStatusChips() {
                 'custom-file': 'Custom Audio',
                 'media-kailash-path': 'Kailash Path',
                 'media-neon-sunrise': 'Neon Sunrise',
+            'media-sunlight-leaves': 'Sunlight Through Leaves',
                 'media-rain-thunder': 'Rain & Thunder',
                 'media-ocean-deep-waves': 'Deep Waves',
                 'media-beach-sloping-rocks': 'Beach Waves',
@@ -8366,7 +8368,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     // Allow natural sanctuary soundscapes & default favorites to play immediately without gating
     const isRelaxationPreset = [
-        'kailash-path', 'neon-sunrise', 'wake-up', 'babbling-brook', 'wind-whiteout', 'thunder-serenity', 'sleep',
+        'kailash-path', 'neon-sunrise', 'sunlight-leaves', 'wake-up', 'babbling-brook', 'wind-whiteout', 'thunder-serenity', 'sleep',
         'oceanic-breath', 'forest-twilight', 'night-relief', 'masking', 'total-reset'
     ].includes(presetKey);
 
@@ -8476,6 +8478,24 @@ function applyInstantTherapyPreset(presetKey) {
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = true;
+        if (crToggle) crToggle.checked = false;
+
+    } else if (presetKey === 'sunlight-leaves') {
+        journeyName = 'Sunlight Through Leaves';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-sunlight-leaves';
+        if (noiseVolEl) noiseVolEl.value = '0.50';
+        if (reverbSlider) reverbSlider.value = '0.18';
+        if (orbitCheck) orbitCheck.checked = true;
+        if (notchCheck) notchCheck.checked = true;
+        if (notchWidthEl) notchWidthEl.value = '0.1667';
+
+        if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
+        if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
+        if (binauralDurationEl) binauralDurationEl.value = '30';
+        if (binauralVolEl) binauralVolEl.value = '0.14';
+
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = false;
         if (crToggle) crToggle.checked = false;
 
     } else if (presetKey === 'wake-up') {
@@ -10992,6 +11012,7 @@ function initOctaveConfusionCheck() {
 // =========================================================================
 const JOURNEY_METADATA_MAP = {
     'neon-sunrise': { title: 'Neon Sunrise (Wake Up)', sub: 'Atmospheric dawn by Chris Rose · Beta (6 → 18 Hz) Binaural Stimulation' },
+    'sunlight-leaves': { title: 'Sunlight Through Leaves', sub: 'Woodland canopy sanctuary by Chris Rose · STD Notch + 8D Spatial' },
     'wake-up': { title: 'Morning Wake Up', sub: 'Crisp morning woodland · Theta-to-Beta (6 → 18 Hz) Binaural Stimulation' },
     'kailash-path': { title: 'The Kailash Path', sub: 'Mountain ambient tapestry by Chris Rose · STD Notch + 8D Spatial' },
     'babbling-brook': { title: 'Forest Stream', sub: 'Flowing woodland stream with gentle acoustic clarity' },
@@ -12185,6 +12206,7 @@ function prepareStudioFromCurrentPlayback() {
             if (pKey === 'neon-sunrise') { noiseTypeToPreload = 'media-neon-sunrise'; binProgramToPreload = 'wake-up'; isBinOn = true; }
             else if (pKey === 'wake-up') { noiseTypeToPreload = 'media-quiet-forest-birds'; binProgramToPreload = 'wake-up'; isBinOn = true; }
             else if (pKey === 'kailash-path') noiseTypeToPreload = 'media-kailash-path';
+            else if (pKey === 'sunlight-leaves') noiseTypeToPreload = 'media-sunlight-leaves';
             else if (pKey === 'babbling-brook') noiseTypeToPreload = 'media-gentle-forest-stream';
             else if (pKey === 'oceanic-breath') { noiseTypeToPreload = 'media-ocean-deep-waves'; isBinOn = true; }
             else if (pKey === 'total-reset') { noiseTypeToPreload = 'media-ocean-deep-waves'; isBinOn = true; isCROn = true; }
@@ -14352,6 +14374,8 @@ var JOURNEY_DESCRIPTIONS = {
     // Curated Journeys & Quick Favorites
     'neon-sunrise': 'Atmospheric dawn tapestry by Chris Rose to gently dissolve tinnitus into warmth.',
     'media-neon-sunrise': 'Atmospheric dawn tapestry by Chris Rose to gently dissolve tinnitus into warmth.',
+    'sunlight-leaves': 'Warm woodland canopy tapestry by Chris Rose for serene acoustic comfort and habituation.',
+    'media-sunlight-leaves': 'Warm woodland canopy tapestry by Chris Rose for serene acoustic comfort and habituation.',
     'kailash-path': 'High-altitude mountain sanctuary for deep meditative habituation.',
     'the-kailash-path': 'High-altitude mountain sanctuary for deep meditative habituation.',
     'media-kailash-path': 'High-altitude mountain sanctuary for deep meditative habituation.',
@@ -14406,6 +14430,9 @@ function getJourneyBriefDescription(key, title, sub) {
     }
     if (normTitle.includes('kailash') || normKey.includes('kailash')) {
         return JOURNEY_DESCRIPTIONS['kailash-path'];
+    }
+    if (normTitle.includes('sunlight') || normKey.includes('sunlight') || normTitle.includes('leaves')) {
+        return JOURNEY_DESCRIPTIONS['sunlight-leaves'];
     }
     if (normTitle.includes('brook') || normKey.includes('brook')) {
         return JOURNEY_DESCRIPTIONS['mountain-brook'];
@@ -14561,7 +14588,7 @@ function getTrackCardSvgIcon(category, trackVal) {
     }
 
     // 5. Signature Sanctuaries (Kailash Path, Neon Sunrise)
-    if (cat === 'sanctuary' || val.includes('sanctuary') || val.includes('kailash') || val.includes('sunrise') || val.includes('neon')) {
+    if (cat === 'sanctuary' || val.includes('sanctuary') || val.includes('kailash') || val.includes('sunrise') || val.includes('neon') || val.includes('sunlight')) {
         return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/><path d="M4.14 15.08c2.62-1.57 5.24-1.43 7.86.42 2.74 1.94 5.49 2 8.23.19"/></svg>`;
     }
 
@@ -15915,8 +15942,8 @@ function updateHearthButtonUI(isPlaying) {
         atmoAttr: defaultAtmo
     };
 
-    var playSvg = '<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><polygon points="7,4 20,12 7,20"/></svg>';
-    var pauseSvg = '<svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4.5" height="16" rx="2"/><rect x="13.5" y="4" width="4.5" height="16" rx="2"/></svg>';
+    var playSvg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg>';
+    var pauseSvg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="4.5" height="16" rx="1.2"/><rect x="14.5" y="4" width="4.5" height="16" rx="1.2"/></svg>';
 
     var currentAtmo = (track && track.atmoAttr) || (consumerState && consumerState.activeAtmosphere) || defaultAtmo;
     if (btn) {
@@ -15937,7 +15964,7 @@ function updateHearthButtonUI(isPlaying) {
         }
         if (btnWrap) btnWrap.classList.add('playing');
         if (actionIcon) actionIcon.innerHTML = pauseSvg;
-        if (label) label.textContent = 'Pause';
+        if (label) label.textContent = 'PAUSE';
         if (sublabel) sublabel.textContent = (track.name ? (track.name + ' • Active') : 'Sound Therapy Active');
     } else {
         if (btn) {
@@ -15946,7 +15973,7 @@ function updateHearthButtonUI(isPlaying) {
         }
         if (btnWrap) btnWrap.classList.remove('playing');
         if (actionIcon) actionIcon.innerHTML = playSvg;
-        if (label) label.textContent = 'Play';
+        if (label) label.textContent = 'PLAY';
         if (sublabel) sublabel.textContent = (track.name ? (track.name + ' • Ready') : (track.sub || 'Deep Ocean Waves • Ready'));
     }
     if (typeof updateHomeHeroStatus === 'function') {
@@ -17820,9 +17847,18 @@ function updateHomeHeroStatus(isPlayingExplicit) {
     // 6. Dot status
     if (dotEl) dotEl.classList.toggle('active', isPlaying);
 
-    // 7. Play/Pause Pill on Lens
+    // 7. Play/Pause Minimal Overlay on Lens (preserve icon & label spans)
     if (pillEl) {
-        pillEl.textContent = isPlaying ? '⏸ PAUSE' : '▶ PLAY';
+        var iconSpan = document.getElementById('hearthActionIcon');
+        var labelSpan = document.getElementById('hearthLabel');
+        var playIconSvg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg>';
+        var pauseIconSvg = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="4.5" height="16" rx="1.2"/><rect x="14.5" y="4" width="4.5" height="16" rx="1.2"/></svg>';
+        if (iconSpan && labelSpan) {
+            iconSpan.innerHTML = isPlaying ? pauseIconSvg : playIconSvg;
+            labelSpan.textContent = isPlaying ? 'PAUSE' : 'PLAY';
+        } else {
+            pillEl.innerHTML = '<span class="hearth-action-icon" id="hearthActionIcon" aria-hidden="true">' + (isPlaying ? pauseIconSvg : playIconSvg) + '</span><span class="hearth-label" id="hearthLabel">' + (isPlaying ? 'PAUSE' : 'PLAY') + '</span>';
+        }
     }
 
     // 8. Sleep Shortcut Pill - default is Off
