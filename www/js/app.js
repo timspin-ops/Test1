@@ -11715,7 +11715,75 @@ function initScienceControlsTabs() {
 }
 window.initScienceControlsTabs = initScienceControlsTabs;
 
+
+// Auralite Splash Screen & Header Logo Controller
+function showAuraliteSplashScreen(durationMs) {
+    var splash = document.getElementById('auraliteSplashScreen');
+    var fill = document.getElementById('splashLoaderFill');
+    if (!splash) return;
+
+    var dur = typeof durationMs === 'number' ? durationMs : 1650;
+    splash.classList.remove('splash-hidden', 'splash-loading');
+    if (fill) {
+        fill.style.transition = 'none';
+        fill.style.width = '0%';
+    }
+
+    // Trigger fill animation on next frame
+    requestAnimationFrame(function() {
+        requestAnimationFrame(function() {
+            if (fill) {
+                fill.style.transition = 'width ' + Math.round(dur * 0.85) + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
+                fill.style.width = '100%';
+            }
+            splash.classList.add('splash-loading');
+        });
+    });
+
+    if (splash._hideTimer) clearTimeout(splash._hideTimer);
+    splash._hideTimer = setTimeout(function() {
+        dismissAuraliteSplashScreen();
+    }, dur);
+}
+
+function dismissAuraliteSplashScreen() {
+    var splash = document.getElementById('auraliteSplashScreen');
+    if (!splash || splash.classList.contains('splash-hidden')) return;
+    if (splash._hideTimer) {
+        clearTimeout(splash._hideTimer);
+        splash._hideTimer = null;
+    }
+    splash.classList.add('splash-hidden');
+}
+
+function initAuraliteSplashScreen() {
+    var splash = document.getElementById('auraliteSplashScreen');
+    if (splash && !splash.dataset.boundSplash) {
+        splash.dataset.boundSplash = 'true';
+        // Allow user to tap anywhere on splash screen to dismiss early
+        splash.addEventListener('click', function() {
+            dismissAuraliteSplashScreen();
+        });
+        showAuraliteSplashScreen(1700);
+    }
+
+    // Tapping the Auralite logo mark in the Home screen header replays the splash screen
+    var hdrLogo = document.getElementById('btnHeaderLogoSplash');
+    if (hdrLogo && !hdrLogo.dataset.boundSplashTrigger) {
+        hdrLogo.dataset.boundSplashTrigger = 'true';
+        hdrLogo.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            showAuraliteSplashScreen(1800);
+        });
+    }
+}
+window.showAuraliteSplashScreen = showAuraliteSplashScreen;
+window.dismissAuraliteSplashScreen = dismissAuraliteSplashScreen;
+window.initAuraliteSplashScreen = initAuraliteSplashScreen;
+
 function initApp() {
+    try { initAuraliteSplashScreen(); } catch(e) { console.error("initAuraliteSplashScreen:", e); }
     try { initScienceControlsTabs(); } catch(e) { console.error("initScienceControlsTabs:", e); }
     try {
         const notchCheck = document.getElementById('notchEnabled');
