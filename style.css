@@ -15879,15 +15879,51 @@ label.ios-switch,
    ========================================================================= */
 .detailed-wizard-card {
     max-width: 520px;
+    max-height: 92vh;
     background: #0b1120;
     border: 1px solid rgba(0, 240, 255, 0.35);
     border-radius: 22px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85), 0 0 35px rgba(0, 240, 255, 0.15);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 .detailed-progress-wrap {
     padding: 0 20px;
     margin-bottom: 12px;
+    flex-shrink: 0;
+}
+
+.detailed-progress-bar {
+    width: 100%;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.detailed-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00f0ff, #38bdf8);
+    transition: width 0.3s ease;
+}
+
+.detailed-progress-meta {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.detailed-wizard-body {
+    padding: 0 20px 22px 20px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    flex: 1 1 auto;
+    max-height: calc(92vh - 120px);
+    -webkit-overflow-scrolling: touch;
 }
 
 .detailed-progress-bar {
@@ -21503,7 +21539,7 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     position: fixed;
     inset: 0;
     z-index: 99999;
-    background: radial-gradient(circle at 50% 42%, #0c1d33 0%, #071322 52%, #040b14 100%);
+    background: radial-gradient(circle at 50% 42%, #0e223d 0%, #071324 50%, #030912 100%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -21512,14 +21548,14 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     -webkit-user-select: none;
     opacity: 1;
     visibility: visible;
-    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.55s;
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s;
 }
 
 .auralite-splash-screen.splash-hidden {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: scale(1.035);
+    transform: scale(1.045);
 }
 
 .splash-ambient-backdrop {
@@ -21529,34 +21565,52 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     overflow: hidden;
 }
 
+.splash-starfield {
+    position: absolute;
+    inset: 0;
+    background-image:
+        radial-gradient(1.5px 1.5px at 22% 28%, rgba(165, 243, 252, 0.45) 50%, transparent 100%),
+        radial-gradient(1.2px 1.2px at 78% 24%, rgba(192, 132, 252, 0.4) 50%, transparent 100%),
+        radial-gradient(1.8px 1.8px at 32% 72%, rgba(56, 189, 248, 0.35) 50%, transparent 100%),
+        radial-gradient(1.4px 1.4px at 74% 68%, rgba(165, 243, 252, 0.38) 50%, transparent 100%),
+        radial-gradient(1px 1px at 50% 18%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+    opacity: 0.7;
+    animation: splashStarsBreath 5s ease-in-out infinite alternate;
+}
+
+@keyframes splashStarsBreath {
+    0% { opacity: 0.4; transform: scale(0.98); }
+    100% { opacity: 0.85; transform: scale(1.02); }
+}
+
 .splash-aura-orb {
     position: absolute;
     border-radius: 50%;
-    filter: blur(65px);
-    opacity: 0.35;
-    animation: splashOrbFloat 6s ease-in-out infinite alternate;
+    filter: blur(70px);
+    opacity: 0.42;
+    animation: splashOrbFloat 5.5s ease-in-out infinite alternate;
 }
 
 .splash-aura-orb-1 {
-    width: 320px;
-    height: 320px;
-    background: radial-gradient(circle, rgba(38, 214, 255, 0.24) 0%, transparent 70%);
-    top: calc(50% - 210px);
-    left: calc(50% - 160px);
+    width: 340px;
+    height: 340px;
+    background: radial-gradient(circle, rgba(38, 226, 255, 0.28) 0%, transparent 70%);
+    top: calc(50% - 230px);
+    left: calc(50% - 170px);
 }
 
 .splash-aura-orb-2 {
-    width: 340px;
-    height: 340px;
-    background: radial-gradient(circle, rgba(168, 85, 247, 0.2) 0%, transparent 70%);
+    width: 360px;
+    height: 360px;
+    background: radial-gradient(circle, rgba(168, 85, 247, 0.24) 0%, transparent 70%);
     top: calc(50% - 120px);
-    left: calc(50% - 170px);
-    animation-delay: -3s;
+    left: calc(50% - 180px);
+    animation-delay: -2.75s;
 }
 
 @keyframes splashOrbFloat {
-    0% { transform: scale(0.92) translateY(6px); opacity: 0.28; }
-    100% { transform: scale(1.08) translateY(-8px); opacity: 0.45; }
+    0% { transform: scale(0.92) translateY(8px); opacity: 0.32; }
+    100% { transform: scale(1.1) translateY(-10px); opacity: 0.52; }
 }
 
 .splash-center-content {
@@ -21566,42 +21620,193 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     flex-direction: column;
     align-items: center;
     text-align: center;
-    padding: 20px;
-    max-width: 360px;
+    padding: 24px;
+    max-width: 380px;
     width: 100%;
-    animation: splashContentEntrance 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    animation: splashContentEntrance 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 @keyframes splashContentEntrance {
-    0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+    0% { opacity: 0; transform: translateY(16px) scale(0.94); }
     100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .splash-logo-wrapper {
     position: relative;
+    width: 168px;
+    height: 147px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
+    animation: splashEmblemFloat 4s ease-in-out infinite alternate;
+}
+
+@keyframes splashEmblemFloat {
+    0% { transform: translateY(2px); }
+    100% { transform: translateY(-4px); }
+}
+
+/* Anchored exactly at the center of the SVG Orb (cx=120/240 = 50%, cy=144/210 = 68.57%) */
+.splash-orb-stage {
+    position: absolute;
+    left: 50%;
+    top: 68.57%;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* Calm Concentric Acoustic Resonance Ripples emanating from the Orb */
+.splash-orb-ripple {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    border: 1.5px solid rgba(125, 240, 255, 0.7);
+    box-shadow: 0 0 8px rgba(56, 228, 255, 0.25), inset 0 0 10px rgba(165, 243, 252, 0.16);
+    opacity: 0;
+    pointer-events: none;
+    will-change: width, height, opacity;
+    animation:
+        splashRippleExpand 6.0s cubic-bezier(0.05, 0.88, 0.18, 1) infinite,
+        splashRippleFade 6.0s ease-out infinite;
+    animation-delay: 0.45s, 0.45s;
+}
+
+/* Single unbroken fluid expansion (fast at first, smoothly decelerating to screen edge) */
+@keyframes splashRippleExpand {
+    0% {
+        width: 34px;
+        height: 34px;
+    }
+    100% {
+        width: 108vmax;
+        height: 108vmax;
+    }
+}
+
+@keyframes splashRippleFade {
+    0% {
+        opacity: 0;
+    }
+    8% {
+        opacity: 0.72;
+    }
+    55% {
+        opacity: 0.38;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+/* Steady, Serene Volumetric Glow over the Center Orb (no pulsating) */
+.splash-orb-volumetric-glow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 118px;
+    height: 118px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(1.08);
+    background: radial-gradient(circle,
+        rgba(165, 252, 255, 0.78) 0%,
+        rgba(38, 226, 255, 0.55) 26%,
+        rgba(99, 102, 241, 0.32) 54%,
+        rgba(168, 85, 247, 0.14) 74%,
+        transparent 100%);
+    mix-blend-mode: screen;
+    filter: blur(8px);
+    opacity: 0.9;
+    animation: splashVolumetricBloomIn 0.85s ease-out forwards;
+}
+
+.splash-orb-core-flare {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) scale(1.05);
+    background: radial-gradient(circle,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(103, 247, 255, 0.75) 38%,
+        rgba(56, 189, 248, 0) 75%);
+    mix-blend-mode: screen;
+    filter: blur(3px);
+    opacity: 0.88;
+    animation: splashCoreBloomIn 0.85s ease-out forwards;
+}
+
+@keyframes splashVolumetricBloomIn {
+    0% {
+        transform: translate(-50%, -50%) scale(0.75);
+        opacity: 0.2;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1.08);
+        opacity: 0.9;
+    }
+}
+
+@keyframes splashCoreBloomIn {
+    0% {
+        transform: translate(-50%, -50%) scale(0.75);
+        opacity: 0.2;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1.05);
+        opacity: 0.88;
+    }
 }
 
 .splash-auralite-mark {
-    width: 146px;
-    height: 128px;
+    position: relative;
+    z-index: 2;
+    width: 168px;
+    height: 147px;
     display: block;
     overflow: visible;
-    filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.45));
 }
 
-.splash-orb-halo {
+.splash-chevron-orb-reflection {
     transform-origin: 120px 144px;
-    animation: splashOrbHaloPulse 1.9s ease-in-out infinite alternate;
+    animation: splashInnerBouncePulse 2.1s ease-in-out infinite alternate;
+}
+
+@keyframes splashInnerBouncePulse {
+    0% { opacity: 0.35; transform: scale(0.88); }
+    100% { opacity: 1; transform: scale(1.18); }
 }
 
 .splash-orb-core {
     transform-origin: 120px 144px;
-    filter: drop-shadow(0 0 14px rgba(38, 226, 255, 0.85)) drop-shadow(0 0 28px rgba(168, 85, 247, 0.55));
-    animation: splashOrbCoreGlow 1.9s ease-in-out infinite alternate;
+    animation: splashOrbCoreGlow 2.1s ease-in-out infinite alternate;
+}
+
+.splash-orb-pearl {
+    transform-origin: 112.5px 135.5px;
+    animation: splashOrbPearlPulse 2.1s ease-in-out infinite alternate;
+}
+
+@keyframes splashOrbCoreGlow {
+    0% {
+        transform: scale(0.95);
+    }
+    100% {
+        transform: scale(1.08);
+    }
+}
+
+@keyframes splashOrbPearlPulse {
+    0% { opacity: 0.65; }
+    100% { opacity: 0.98; }
 }
 
 @keyframes splashOrbHaloPulse {
@@ -21615,42 +21820,32 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     }
 }
 
-@keyframes splashOrbCoreGlow {
-    0% {
-        transform: scale(0.96);
-        filter: drop-shadow(0 0 10px rgba(38, 226, 255, 0.65)) drop-shadow(0 0 20px rgba(168, 85, 247, 0.4));
-    }
-    100% {
-        transform: scale(1.06);
-        filter: drop-shadow(0 0 22px rgba(103, 247, 255, 1)) drop-shadow(0 0 40px rgba(168, 85, 247, 0.8));
-    }
-}
-
 .splash-brand-title {
-    font-size: 42px;
+    font-size: 44px;
     font-weight: 800;
-    letter-spacing: -0.8px;
+    letter-spacing: -0.9px;
     margin: 0 0 8px 0;
     line-height: 1.08;
-    background: linear-gradient(125deg, #ffffff 25%, #bae6fd 65%, #e9d5ff 100%);
+    background: linear-gradient(125deg, #ffffff 20%, #a5f3fc 58%, #e9d5ff 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    filter: drop-shadow(0 2px 14px rgba(38, 214, 255, 0.22));
+    filter: drop-shadow(0 4px 18px rgba(38, 226, 255, 0.28));
 }
 
 .splash-brand-motto {
     font-size: 11.5px;
     font-weight: 600;
-    letter-spacing: 3.6px;
+    letter-spacing: 3.8px;
     color: #7dd3fc;
-    opacity: 0.78;
+    opacity: 0.84;
     text-transform: uppercase;
-    margin: 0 0 28px 0;
+    margin: 0 0 30px 0;
+    text-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
 }
 
 .splash-loader-wrap {
-    width: 160px;
+    width: 170px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -21671,7 +21866,7 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     border-radius: 999px;
     background: linear-gradient(90deg, #18bce0 0%, #38bdf8 50%, #a855f7 100%);
     box-shadow: 0 0 12px rgba(38, 214, 255, 0.75);
-    transition: width 1.45s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: width 3.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .auralite-splash-screen.splash-loading .splash-loader-fill {
@@ -21685,3 +21880,145 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     background-clip: text !important;
     filter: drop-shadow(0 2px 10px rgba(56, 189, 248, 0.26)) !important;
 }
+
+/* =========================================================================
+   UNIFIED SINGLE BOX: TAILORED NOTCH + BANDWIDTH + INTELLIGENT AUTO INFILL
+   ========================================================================= */
+#unifiedNotchInfillBox {
+    background: rgba(13, 22, 40, 0.92) !important;
+    border: 1.5px solid rgba(52, 211, 153, 0.45) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 14px rgba(52, 211, 153, 0.1) !important;
+}
+
+#unifiedNotchInfillBox .unified-notch-drawer-body {
+    padding: 10px 14px 12px 14px !important;
+}
+
+#unifiedNotchInfillBox .notch-feature-card.unified-notch-section {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    padding: 2px 0 !important;
+    margin: 0 !important;
+}
+
+#unifiedNotchInfillBox .unified-notch-box-divider {
+    height: 1px;
+    background: linear-gradient(90deg, rgba(52, 211, 153, 0.08) 0%, rgba(52, 211, 153, 0.35) 50%, rgba(52, 211, 153, 0.08) 100%);
+    margin: 12px 0;
+}
+
+#unifiedNotchInfillBox .unified-infill-group {
+    padding: 0 !important;
+    border: none !important;
+    margin: 0 !important;
+}
+
+#unifiedNotchInfillBox .unified-infill-subrow {
+    background: transparent !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.07) !important;
+    border-radius: 0 !important;
+    padding: 8px 0 2px 0 !important;
+    margin-top: 8px !important;
+}
+
+/* Default: Landscape ripple rings on Play/Pause button are hidden */
+.hearth-landscape-ripple {
+    display: none;
+}
+
+/* =========================================================================
+   LANDSCAPE SANCTUARY MODE (Phone/Mobile Landscape):
+   Displays ONLY the animated Play/Pause button centered with slow,
+   calming water-like ripples emanating outward to the screen edges.
+   ========================================================================= */
+@media screen and (orientation: landscape) and (max-height: 600px) {
+    /* Hide surrounding chrome/controls when on Home Sanctuary in landscape */
+    body.consumer-mode #viewReliefNow.active > *:not(.hearth-container),
+    body.consumer-mode #viewReliefNow.active .hearth-container > *:not(#hearthBtnWrap),
+    body.consumer-mode #stickyAnalyzer,
+    body.consumer-mode .consumer-bottom-bar,
+    body.consumer-mode .consumer-tab-nav {
+        display: none !important;
+    }
+
+    body.consumer-mode #viewReliefNow.active .hearth-container {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        z-index: 40 !important;
+    }
+
+    body.consumer-mode #viewReliefNow.active #hearthBtnWrap {
+        transform: scale(1.12);
+    }
+
+    body.consumer-mode #viewReliefNow.active .hearth-ring-pulse {
+        display: none !important;
+    }
+
+    /* Single slow, fluid water ripple emanating from the Play/Pause button */
+    .hearth-landscape-ripple {
+        display: block;
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 172px;
+        height: 172px;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        border: 1.5px solid rgba(125, 240, 255, 0.7);
+        box-shadow: 0 0 8px rgba(56, 228, 255, 0.25), inset 0 0 10px rgba(165, 243, 252, 0.16);
+        opacity: 0;
+        pointer-events: none;
+        will-change: width, height, opacity;
+        z-index: 1;
+        animation:
+            hearthLandscapeRippleExpand 8.5s cubic-bezier(0.05, 0.88, 0.18, 1) infinite,
+            hearthLandscapeRippleFade 8.5s ease-out infinite;
+    }
+}
+
+@keyframes hearthLandscapeRippleExpand {
+    0% {
+        width: 172px;
+        height: 172px;
+    }
+    100% {
+        width: 112vmax;
+        height: 112vmax;
+    }
+}
+
+@keyframes hearthLandscapeRippleFade {
+    0% {
+        opacity: 0;
+    }
+    8% {
+        opacity: 0.7;
+    }
+    55% {
+        opacity: 0.36;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+
+
