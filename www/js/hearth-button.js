@@ -162,74 +162,54 @@
  </g>
 </svg>
 
-<!-- ============ 3 · FOCUS FLOW ============ -->
+<!-- ============ 3 · AMBIENT SOUND WAVES (MIXES & NOISE) ============ -->
 <svg class="scene scene--aurora" viewBox="0 0 220 220" aria-hidden="true"><defs>
- <radialGradient id="fBg" cx=".5" cy=".5" r=".75"><stop offset="0" stop-color="#3b34b8"/><stop offset=".55" stop-color="#17206e"/><stop offset="1" stop-color="#060a2a"/></radialGradient>
- <radialGradient id="fV"><stop offset="0" stop-color="#9a74ff" stop-opacity=".7"/><stop offset="1" stop-color="#9a74ff" stop-opacity="0"/></radialGradient>
- <radialGradient id="fT"><stop offset="0" stop-color="#26ecd0" stop-opacity=".6"/><stop offset="1" stop-color="#26ecd0" stop-opacity="0"/></radialGradient>
- <radialGradient id="fCore"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#bff8ff" stop-opacity=".95"/><stop offset=".7" stop-color="#6a8cff" stop-opacity=".4"/><stop offset="1" stop-color="#6a8cff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="fBg" cx=".5" cy=".45" r=".75"><stop offset="0" stop-color="#1e296e"/><stop offset=".55" stop-color="#0e1745"/><stop offset="1" stop-color="#04081c"/></radialGradient>
+ <radialGradient id="fV"><stop offset="0" stop-color="#9a74ff" stop-opacity=".48"/><stop offset="1" stop-color="#9a74ff" stop-opacity="0"/></radialGradient>
+ <radialGradient id="fT"><stop offset="0" stop-color="#26ecd0" stop-opacity=".42"/><stop offset="1" stop-color="#26ecd0" stop-opacity="0"/></radialGradient>
  <linearGradient id="fS" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="220" y2="0"><stop offset="0" stop-color="#b08cff"/><stop offset=".5" stop-color="#5ff0ff"/><stop offset="1" stop-color="#6dffc2"/></linearGradient>
+ <linearGradient id="fWaveFill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5ff0ff" stop-opacity=".22"/><stop offset="1" stop-color="#5ff0ff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="fWaveFill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b08cff" stop-opacity=".20"/><stop offset="1" stop-color="#b08cff" stop-opacity="0"/></linearGradient>
+ <linearGradient id="fWaveFill3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6dffc2" stop-opacity=".16"/><stop offset="1" stop-color="#6dffc2" stop-opacity="0"/></linearGradient>
 </defs>
  <rect width="220" height="220" fill="url(#fBg)"/>
- <circle class="bloom" cx="40" cy="48" r="96" fill="url(#fV)"/>
- <circle class="bloom b2" cx="186" cy="178" r="96" fill="url(#fT)"/>
+ <circle class="bloom" cx="55" cy="60" r="95" fill="url(#fV)"/>
+ <circle class="bloom b2" cx="170" cy="165" r="95" fill="url(#fT)"/>
 
- <!-- streamlines spiral inward: attention being gathered to one point -->
- <g class="spin" fill="none" stroke="url(#fS)" stroke-width="1.2" stroke-linecap="round">
-  <animateTransform attributeName="transform" type="rotate" from="0 110 110" to="360 110 110" dur="18s" repeatCount="indefinite"/>
-  <path class="arm" transform="rotate(0 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
-  <path class="arm" transform="rotate(45 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
-  <path class="arm" transform="rotate(90 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
-  <path class="arm" transform="rotate(135 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
-  <path class="arm" transform="rotate(180 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
-  <path class="arm" transform="rotate(225 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
-  <path class="arm" transform="rotate(270 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
-  <path class="arm" transform="rotate(315 110 110)" d="M218,110C204,46 134,30 114,90C108,108 110,110 110,110"/>
+ <!-- Back Sound Wave Ribbon (slow drift) -->
+ <g opacity=".65">
+  <animateTransform attributeName="transform" type="translate" from="0 0" to="-220 0" dur="14s" repeatCount="indefinite"/>
+  <path d="M-220,122 Q-165,94 -110,122 T0,122 T110,122 T220,122 T330,122 T440,122 L440,220 L-220,220 Z" fill="url(#fWaveFill2)"/>
+  <path d="M-220,122 Q-165,94 -110,122 T0,122 T110,122 T220,122 T330,122 T440,122" fill="none" stroke="#b08cff" stroke-width="1.3" stroke-opacity=".65"/>
  </g>
 
- <!-- concentric rings contracting into focal center -->
- <g fill="none" stroke="#7df9ff" stroke-width="1.1">
-  <circle cx="110" cy="110" r="75" opacity="0">
-   <animate attributeName="r" dur="3.6s" values="85;18" repeatCount="indefinite" begin="0s"/>
-   <animate attributeName="opacity" dur="3.6s" values="0;0.85;0.05" repeatCount="indefinite" begin="0s"/>
-  </circle>
-  <circle cx="110" cy="110" r="75" opacity="0">
-   <animate attributeName="r" dur="3.6s" values="85;18" repeatCount="indefinite" begin="1.2s"/>
-   <animate attributeName="opacity" dur="3.6s" values="0;0.85;0.05" repeatCount="indefinite" begin="1.2s"/>
-  </circle>
-  <circle cx="110" cy="110" r="75" opacity="0">
-   <animate attributeName="r" dur="3.6s" values="85;18" repeatCount="indefinite" begin="2.4s"/>
-   <animate attributeName="opacity" dur="3.6s" values="0;0.85;0.05" repeatCount="indefinite" begin="2.4s"/>
-  </circle>
+ <!-- Mid Sound Wave Ribbon (gentle counter-glide) -->
+ <g opacity=".85">
+  <animateTransform attributeName="transform" type="translate" from="-220 0" to="0 0" dur="10.5s" repeatCount="indefinite"/>
+  <path d="M-220,112 Q-165,82 -110,112 T0,112 T110,112 T220,112 T330,112 T440,112 L440,220 L-220,220 Z" fill="url(#fWaveFill1)"/>
+  <path d="M-220,112 Q-165,82 -110,112 T0,112 T110,112 T220,112 T330,112 T440,112" fill="none" stroke="url(#fS)" stroke-width="1.8" stroke-linecap="round"/>
  </g>
 
- <!-- rotating inner lens iris -->
- <g fill="none" stroke="#eaf6ff" stroke-width=".8" stroke-linejoin="round">
-  <polygon opacity=".65" points="156,110 133,149.8 87,149.8 64,110 87,70.2 133,70.2">
-   <animateTransform attributeName="transform" type="rotate" from="0 110 110" to="360 110 110" dur="24s" repeatCount="indefinite"/>
-  </polygon>
-  <polygon opacity=".45" points="144,110 127,139.4 93,139.4 76,110 93,80.6 127,80.6">
-   <animateTransform attributeName="transform" type="rotate" from="360 110 110" to="0 110 110" dur="32s" repeatCount="indefinite"/>
-  </polygon>
-  <circle cx="110" cy="110" r="70" stroke-dasharray="2 8" opacity=".55">
-   <animateTransform attributeName="transform" type="rotate" from="0 110 110" to="360 110 110" dur="40s" repeatCount="indefinite"/>
-  </circle>
+ <!-- Front Harmonic Wave Ribbon (luminous mint-cyan) -->
+ <g opacity=".75">
+  <animateTransform attributeName="transform" type="translate" from="0 0" to="-220 0" dur="7.5s" repeatCount="indefinite"/>
+  <path d="M-220,130 Q-165,110 -110,130 T0,130 T110,130 T220,130 T330,130 T440,130 L440,220 L-220,220 Z" fill="url(#fWaveFill3)"/>
+  <path d="M-220,130 Q-165,110 -110,130 T0,130 T110,130 T220,130 T330,130 T440,130" fill="none" stroke="#6dffc2" stroke-width="1.4" stroke-opacity=".8"/>
  </g>
 
- <!-- living pulsing focal core -->
- <circle class="core" cx="110" cy="110" r="38" fill="url(#fCore)">
-  <animate attributeName="r" dur="3s" values="32;44;32" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1"/>
-  <animate attributeName="opacity" dur="3s" values=".8;1;.8" repeatCount="indefinite"/>
- </circle>
+ <!-- Upper Whisper Harmonic Line -->
+ <g opacity=".5">
+  <animateTransform attributeName="transform" type="translate" from="-220 0" to="0 0" dur="17s" repeatCount="indefinite"/>
+  <path d="M-220,96 Q-165,78 -110,96 T0,96 T110,96 T220,96 T330,96 T440,96" fill="none" stroke="#8ceeff" stroke-width="1" stroke-opacity=".55"/>
+ </g>
 
- <!-- floating spark motes -->
- <g fill="#fff">
-  <circle cx="28" cy="110" r=".9"><animate attributeName="opacity" dur="2.4s" values=".2;1;.2" repeatCount="indefinite"/></circle>
-  <circle cx="190" cy="70" r=".8"><animate attributeName="opacity" dur="3.1s" values=".2;1;.2" repeatCount="indefinite" begin="0.5s"/></circle>
-  <circle cx="150" cy="30" r=".9"><animate attributeName="opacity" dur="2.8s" values=".2;1;.2" repeatCount="indefinite" begin="1.2s"/></circle>
-  <circle cx="60" cy="186" r=".8"><animate attributeName="opacity" dur="3.5s" values=".2;1;.2" repeatCount="indefinite" begin="0.8s"/></circle>
-  <circle cx="176" cy="160" r=".9"><animate attributeName="opacity" dur="2.6s" values=".2;1;.2" repeatCount="indefinite" begin="1.5s"/></circle>
-  <circle cx="82" cy="34" r=".7"><animate attributeName="opacity" dur="3.3s" values=".2;1;.2" repeatCount="indefinite" begin="0.3s"/></circle>
+ <!-- Soft breathing ambient motes -->
+ <g fill="#e0f7ff">
+  <circle cx="42" cy="72" r=".9"><animate attributeName="opacity" dur="3.4s" values=".15;.75;.15" repeatCount="indefinite"/></circle>
+  <circle cx="172" cy="64" r=".8"><animate attributeName="opacity" dur="4.1s" values=".15;.7;.15" repeatCount="indefinite" begin="0.8s"/></circle>
+  <circle cx="128" cy="46" r=".85"><animate attributeName="opacity" dur="3.8s" values=".15;.65;.15" repeatCount="indefinite" begin="1.6s"/></circle>
+  <circle cx="72" cy="174" r=".8"><animate attributeName="opacity" dur="4.4s" values=".15;.6;.15" repeatCount="indefinite" begin="1.1s"/></circle>
+  <circle cx="164" cy="166" r=".9"><animate attributeName="opacity" dur="3.6s" values=".15;.7;.15" repeatCount="indefinite" begin="2.1s"/></circle>
  </g>
 </svg>
 
