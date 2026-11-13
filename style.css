@@ -17261,18 +17261,127 @@ body.visualizer-hidden.in-pitch-match .container {
 .hb-atmos[data-scene=forest] .scene--forest,
 .hb-atmos[data-scene=surf]   .scene--surf,
 .hb-atmos[data-scene=aurora] .scene--aurora,
-.hb-atmos[data-scene=rain]   .scene--rain {
+.hb-atmos[data-scene=rain]   .scene--rain,
+.hb-atmos[data-scene=lens]   .hb-lens-world {
     opacity: 1;
     visibility: visible;
     transition: opacity .9s ease;
 }
 
 /* Paused unless active = 0 battery drain from hidden scenes */
-.hb-atmos .scene * { animation-play-state: paused; }
+.hb-atmos .scene *,
+.hb-atmos .hb-lens-world * { animation-play-state: paused; }
 .hb-atmos[data-scene=forest] .scene--forest *,
 .hb-atmos[data-scene=surf]   .scene--surf *,
 .hb-atmos[data-scene=aurora] .scene--aurora *,
-.hb-atmos[data-scene=rain]   .scene--rain * { animation-play-state: running; }
+.hb-atmos[data-scene=rain]   .scene--rain *,
+.hb-atmos[data-scene=lens]   .hb-lens-world * { animation-play-state: running; }
+
+/* Optical Lens World Layer (Ocean, Stream, City, Waterfall, Photo Worlds) */
+.hb-lens-world {
+    position: absolute;
+    left: -9%;
+    top: -9%;
+    width: 118%;
+    height: 118%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .9s ease, visibility 0s .9s, filter .5s ease;
+    filter: url(#lensfx);
+    animation: lensPush 26s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+.hb-lens-world svg,
+.hb-lens-world video {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.hb-lens-world video {
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity .6s ease;
+}
+
+.hb-lens-world[data-r="1"] video {
+    filter: saturate(.85) brightness(.88);
+}
+
+.hb-lens-world[data-r="2"] video {
+    filter: saturate(.62) brightness(.72) contrast(1.06);
+}
+
+.hb-lens-world svg * {
+    transform-box: view-box;
+}
+
+@keyframes lensPush {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+}
+
+@keyframes lensFall {
+    from { transform: translate(8px, -30px); }
+    to { transform: translate(-16px, 235px); }
+}
+
+@keyframes lensSlide {
+    0% { transform: translateY(0); opacity: 0; }
+    10% { opacity: .9; }
+    100% { transform: translateY(60px); opacity: 0; }
+}
+
+@keyframes lensDrift {
+    to { transform: translateX(var(--L)); }
+}
+
+@keyframes lensGlow {
+    50% { opacity: .7; }
+}
+
+@keyframes lensMote {
+    0% { transform: translate(0, 0); opacity: 0; }
+    20% { opacity: .85; }
+    100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+}
+
+/* Rain / Water Drop Style Pill on Top-Left of Hero Lens */
+.lens-rain-cycle-btn {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(13, 23, 38, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: all 0.2s ease;
+}
+
+.lens-rain-cycle-btn:hover {
+    background: rgba(20, 34, 56, 0.88);
+    border-color: rgba(56, 228, 255, 0.4);
+    color: #f8fafc;
+}
+
+.lens-rain-cycle-btn.is-rain-active {
+    background: rgba(6, 182, 212, 0.18);
+    border-color: rgba(56, 228, 255, 0.45);
+    color: #7dd3fc;
+}
 
 /* Centre scrim keeps the Play label legible; glass rim + specular on top */
 .hb-glass {
@@ -17557,18 +17666,127 @@ body.visualizer-hidden.in-pitch-match .container {
 .hb-atmos[data-scene=forest] .scene--forest,
 .hb-atmos[data-scene=surf]   .scene--surf,
 .hb-atmos[data-scene=aurora] .scene--aurora,
-.hb-atmos[data-scene=rain]   .scene--rain {
+.hb-atmos[data-scene=rain]   .scene--rain,
+.hb-atmos[data-scene=lens]   .hb-lens-world {
     opacity: 1;
     visibility: visible;
     transition: opacity .9s ease;
 }
 
 /* Paused unless active = 0 battery drain from hidden scenes */
-.hb-atmos .scene * { animation-play-state: paused; }
+.hb-atmos .scene *,
+.hb-atmos .hb-lens-world * { animation-play-state: paused; }
 .hb-atmos[data-scene=forest] .scene--forest *,
 .hb-atmos[data-scene=surf]   .scene--surf *,
 .hb-atmos[data-scene=aurora] .scene--aurora *,
-.hb-atmos[data-scene=rain]   .scene--rain * { animation-play-state: running; }
+.hb-atmos[data-scene=rain]   .scene--rain *,
+.hb-atmos[data-scene=lens]   .hb-lens-world * { animation-play-state: running; }
+
+/* Optical Lens World Layer (Ocean, Stream, City, Waterfall, Photo Worlds) */
+.hb-lens-world {
+    position: absolute;
+    left: -9%;
+    top: -9%;
+    width: 118%;
+    height: 118%;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .9s ease, visibility 0s .9s, filter .5s ease;
+    filter: url(#lensfx);
+    animation: lensPush 26s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+.hb-lens-world svg,
+.hb-lens-world video {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.hb-lens-world video {
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity .6s ease;
+}
+
+.hb-lens-world[data-r="1"] video {
+    filter: saturate(.85) brightness(.88);
+}
+
+.hb-lens-world[data-r="2"] video {
+    filter: saturate(.62) brightness(.72) contrast(1.06);
+}
+
+.hb-lens-world svg * {
+    transform-box: view-box;
+}
+
+@keyframes lensPush {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+}
+
+@keyframes lensFall {
+    from { transform: translate(8px, -30px); }
+    to { transform: translate(-16px, 235px); }
+}
+
+@keyframes lensSlide {
+    0% { transform: translateY(0); opacity: 0; }
+    10% { opacity: .9; }
+    100% { transform: translateY(60px); opacity: 0; }
+}
+
+@keyframes lensDrift {
+    to { transform: translateX(var(--L)); }
+}
+
+@keyframes lensGlow {
+    50% { opacity: .7; }
+}
+
+@keyframes lensMote {
+    0% { transform: translate(0, 0); opacity: 0; }
+    20% { opacity: .85; }
+    100% { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+}
+
+/* Rain / Water Drop Style Pill on Top-Left of Hero Lens */
+.lens-rain-cycle-btn {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(13, 23, 38, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #cbd5e1;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: all 0.2s ease;
+}
+
+.lens-rain-cycle-btn:hover {
+    background: rgba(20, 34, 56, 0.88);
+    border-color: rgba(56, 228, 255, 0.4);
+    color: #f8fafc;
+}
+
+.lens-rain-cycle-btn.is-rain-active {
+    background: rgba(6, 182, 212, 0.18);
+    border-color: rgba(56, 228, 255, 0.45);
+    color: #7dd3fc;
+}
 
 /* Convex Optical Lens Glass & Specular highlights */
 .hb-glass {
