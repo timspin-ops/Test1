@@ -225,12 +225,8 @@ class TinnitusAudioEngine {
     }
 
     playGentleClick() {
-        // Fire subtle haptic impact on mobile/iOS if available, but keep audio completely silent to avoid clicks/pops/chirps over audio
-        if (typeof window !== 'undefined' && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics) {
-            try {
-                window.Capacitor.Plugins.Haptics.impact({ style: 'LIGHT' });
-            } catch (_) {}
-        }
+        // All UI touches are completely silent (no audio, no haptic buzz)
+        return;
     }
 
     init() {
@@ -3497,6 +3493,8 @@ class TinnitusAudioEngine {
     }
 
     playSwooshSound(direction = 'forward') {
+        // UI navigation must be completely silent — no swoosh audio
+        return;
         try {
             // Throttle swoosh sounds when user is rapidly switching tabs/views
             if (this._lastSwooshTime && (Date.now() - this._lastSwooshTime < 220)) {
