@@ -1891,6 +1891,30 @@
                     </div>
                 </details>
 
+                <!-- What is Tailored Sound & Notch Therapy? (Collapsed at top of Sound & Notch Settings) -->
+                <details class="clinical-advanced-drawer cr-explainer-drawer" style="margin-top: 0; margin-bottom: 12px;">
+                    <summary style="font-size: 13.5px; color: #ffffff; font-weight: 700;">
+                        <span style="display: flex; align-items: center; gap: 8px;">
+                            <span>ℹ️</span>
+                            <span>What is Tailored Sound &amp; Notch Therapy?</span>
+                        </span>
+                    </summary>
+                    <div class="advanced-drawer-body">
+                        <p class="cr-explainer-text" style="margin-bottom: 8px; font-size: 13px; line-height: 1.55; color: #f1f5f9;">
+                            Based on clinical neuroscience by Prof. Christo Pantev and Dr. Hidehiko Okamoto (PNAS, 2010). Tailored Notch Therapy carves a precise silent window centered at your matched tinnitus pitch out of high-quality nature recordings and colored noise—allowing hyperactive tinnitus neurons to rest while stimulating healthy neighboring frequencies.
+                        </p>
+                        <div style="background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.18); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: #cbd5e1;">
+                            <strong style="color: var(--primary-cyan, #00f0ff); display: block; margin-bottom: 4px;">🔬 Clinical Protocol Summary:</strong>
+                            <ul style="margin: 0; padding-left: 16px; color: #cbd5e1;">
+                                <li><strong>Lateral Inhibition:</strong> Acoustic energy directly flanking your notch stimulates adjacent auditory neurons, which activate inhibitory interneurons to calm hyperactive ringing neurons.</li>
+                                <li><strong>High-Quality Recordings &amp; Auto Infill:</strong> Soundscapes use authentic field and studio recordings. If a natural soundscape doesn't reach your tinnitus frequency on its own, <strong>Intelligent Auto Infill</strong> automatically fills in gentle flanking energy around your notch so lateral inhibition still works at full strength.</li>
+                                <li><strong>Notch Bandwidth:</strong> 1/6 Octave is the clinical standard for targeted relief without hollowing out natural audio textures.</li>
+                                <li><strong>Volume Rule (Mixing Point):</strong> Listen at a comfortable conversational volume (~60 dBA) where the soundscape softly blends with your tinnitus rather than completely overpowering it.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </details>
+
                 <!-- 1. Combined Tailored Notch Filter, Bandwidth & Intelligent Auto Infill (1 Unified Box, open by default) -->
                 <details class="clinical-advanced-drawer unified-notch-infill-drawer" id="unifiedNotchInfillBox" open style="margin-bottom: 10px;">
                     <summary>
@@ -1959,7 +1983,7 @@
                                     </div>
                                     <span id="infillToggleStateText" class="notch-state-pill active">Active</span>
                                 </div>
-                                <span class="notch-card-desc">Energizes notch flanks so lateral inhibition actively calms ringing during soft nature sounds.</span>
+                                <span class="notch-card-desc">If a high-quality soundscape recording doesn't naturally reach your tinnitus frequency, Auto Infill automatically fills in the notch flanks so lateral inhibition still works.</span>
                                 <input type="checkbox" id="toggleIntelligentInfillSetting" style="display:none;" hidden checked aria-label="Toggle Intelligent Notch Infill">
 
                                 <!-- Infill Volume / Intensity Control integrated inside same box -->
@@ -2219,9 +2243,9 @@
                     </div>
                 </details>
 
-                <!-- Advanced CR Parameters & Timing Drawer (Default collapsed) -->
-                <details class="clinical-advanced-drawer pro-only" id="crAdvancedDrawer">
-                    <summary>Advanced Acoustic CR Settings</summary>
+                <!-- Advanced CR Parameters & Timing Drawer (Open inside Advanced Settings) -->
+                <details class="clinical-advanced-drawer pro-only" id="crAdvancedDrawer" open>
+                    <summary>Acoustic CR Parameters &amp; Timing</summary>
                     <div class="advanced-drawer-body">
                         <!-- Compact Balanced 2-Column Dropdowns Grid -->
                         <div class="cr-advanced-dropdowns-grid">
@@ -2389,6 +2413,30 @@
             <span class="therapy-accordion-chip" id="binauralAccordionChip">Delta 2.5 Hz • S-Curve</span>
         </div>
         <div class="view-card-panel" id="binauralPanel">
+                <!-- What are Binaural Beats & Brainwave Entrainment? (Collapsed at top of Binaural Settings) -->
+                <details class="clinical-advanced-drawer cr-explainer-drawer" style="margin-top: 0; margin-bottom: 12px;">
+                    <summary style="font-size: 13.5px; color: #ffffff; font-weight: 700;">
+                        <span style="display: flex; align-items: center; gap: 8px;">
+                            <span>ℹ️</span>
+                            <span>What are Binaural Beats &amp; Brainwave Entrainment?</span>
+                        </span>
+                    </summary>
+                    <div class="advanced-drawer-body">
+                        <p class="cr-explainer-text" style="margin-bottom: 8px; font-size: 13px; line-height: 1.55; color: #f1f5f9;">
+                            Tinnitus loudness and distress are closely linked to stress and nervous system hyper-arousal. When two slightly offset frequencies are played into each ear (or delivered as gentle isochronic pulses), your auditory brainstem perceives a soothing rhythmic beat and naturally guides brainwave activity toward calm relaxation or deep sleep.
+                        </p>
+                        <div style="background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.18); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: #cbd5e1;">
+                            <strong style="color: var(--primary-cyan, #00f0ff); display: block; margin-bottom: 4px;">🔬 Clinical Protocol Summary:</strong>
+                            <ul style="margin: 0; padding-left: 16px; color: #cbd5e1;">
+                                <li><strong>Target Brainwave States:</strong> Select <strong>&delta; Delta (2.5 Hz)</strong> for deep sleep, <strong>&theta; Theta (6 Hz)</strong> for meditation and tension relief, <strong>&alpha; Alpha (10 Hz)</strong> for daytime calm, <strong>&beta; Beta (20 Hz)</strong> for focus, or <strong>&gamma; Gamma (40 Hz)</strong> for cognitive clarity.</li>
+                                <li><strong>Headphones vs. Speakers:</strong> <strong>Binaural (Headphones)</strong> sends separate left and right frequencies to each ear. <strong>Isochronic (Speakers/Mono)</strong> uses gentle rhythmic pulses that work without headphones or with single-sided hearing.</li>
+                                <li><strong>Brainwave Journeys:</strong> Gradually glides your entrainment frequency from alert states down into deep rest over 15–60 minutes.</li>
+                                <li><strong>Volume Rule:</strong> Keep carrier tones soft and soothing in the background beneath your primary soundscape.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </details>
+
                 <!-- Box 1: Entrainment Delivery Mode (Default collapsed - Top priority) -->
                 <details class="clinical-advanced-drawer" style="margin-top: 0; margin-bottom: 10px;">
                     <summary>
@@ -2426,7 +2474,7 @@
                 </details>
 
                 <!-- Box 2: Target Brainwave State & Carrier Resonance (Combined) -->
-                <details class="clinical-advanced-drawer" style="margin-bottom: 10px;">
+                <details class="clinical-advanced-drawer" open style="margin-bottom: 10px;">
                     <summary>
                         <div class="drawer-summary-wrap">
                             <span class="drawer-summary-left">
@@ -2954,7 +3002,7 @@
                             <div class="controls-mechanism-box">
                                 <strong class="controls-mech-title" style="color: #34d399;">✓ How It Helps (Lateral Inhibition):</strong>
                                 <p class="controls-mech-desc">
-                                    Tailored Notch Therapy carves your exact tinnitus pitch out of natural broadband soundscapes. When you listen, healthy frequencies directly flanking your pitch stimulate adjacent auditory neurons. These neighboring neurons activate natural inhibitory interneurons (lateral inhibition), forcing the hyperactive tinnitus neurons to quiet down and stop straining.
+                                    Tailored Notch Therapy carves your exact tinnitus pitch out of high-quality nature recordings and broadband noise colors. When you listen, healthy frequencies directly flanking your pitch stimulate adjacent auditory neurons, activating natural inhibitory interneurons (lateral inhibition) that calm hyperactive tinnitus neurons. And if a natural soundscape recording doesn't reach your tinnitus frequency on its own, <strong>Intelligent Auto Infill</strong> automatically supplies gentle flanking energy so every soundscape remains therapeutically effective.
                                 </p>
                             </div>
 
@@ -2987,8 +3035,8 @@
                                         <span class="controls-std-pill">STD: Active (ON) · Default ON</span>
                                     </div>
                                     <p class="controls-setting-desc">
-                                        <strong>What it does:</strong> Nature recordings naturally fluctuate between quiet and louder passages. When natural sound dips, lateral inhibition can weaken. Auto Infill dynamically monitors acoustic energy and gently energizes the notch flanks with soft comfort noise.<br>
-                                        <strong>Standard (STD):</strong> <em>Active (ON).</em> Keeps inhibitory neuro-acoustic pressure steady without altering the character of your chosen sound.
+                                        <strong>What it does:</strong> High-quality nature recordings (like gentle rain, deep ocean waves, or forest streams) often concentrate their energy in lower or mid frequencies and may not naturally reach a higher tinnitus pitch. If your chosen soundscape doesn't hit your tinnitus frequency—or dips during quiet passages—Intelligent Auto Infill automatically fills in soft, targeted acoustic energy around your notch flanks.<br>
+                                        <strong>Standard (STD):</strong> <em>Active (ON).</em> Ensures every soundscape recording delivers full lateral inhibition at your exact tinnitus pitch without changing the relaxing feel of the audio.
                                     </p>
                                 </div>
 
@@ -3106,8 +3154,18 @@
                         </span>
                     </summary>
                     <div class="advanced-drawer-body">
-                        <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 12px;">Here is what each acoustic texture and soundscape does and when to use it:</p>
+                        <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 10px; line-height: 1.55;">
+                            All AuraLite soundscapes are <strong>high-quality acoustic recordings</strong>—crafted from authentic field recordings of rain, ocean surf, forest streams, and studio ambient sanctuaries rather than harsh synthetic loops.
+                        </p>
+                        <div style="padding: 10px 12px; margin-bottom: 12px; background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.3); border-radius: 8px; font-size: 12.5px; line-height: 1.55; color: #e2e8f0;">
+                            <strong style="color: #34d399; display: block; margin-bottom: 2px;">✨ What if a soundscape doesn't reach my tinnitus frequency?</strong>
+                            Real nature recordings (like deep ocean waves or cabin rain) don't always carry energy up into high-pitched tinnitus frequencies. Whenever a soundscape doesn't naturally hit your tinnitus frequency, <strong>Intelligent Auto Infill</strong> automatically fills in gentle acoustic energy around your notch flanks so you still get full therapeutic relief with any soundscape you love.
+                        </div>
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; font-size: 12.5px; line-height: 1.55;">
+                            <div style="padding: 10px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 8px;">
+                                <strong style="color: #2dd4bf;">🌧️ High-Quality Nature Recordings</strong>
+                                <p style="margin: 3px 0 0; color: #94a3b8;">Authentic, high-resolution recordings of <em>Gentle Cabin Rain</em>, <em>Beach Waves on Rocks</em>, <em>Forest Streams</em>, and <em>Island Rain &amp; Leaves</em>. Paired with Intelligent Auto Infill so even warm, low-frequency nature sounds cover high-pitched tinnitus.</p>
+                            </div>
                             <div style="padding: 10px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 8px;">
                                 <strong style="color: #fbbf24;">🌅 Signature Sanctuaries (by Chris Rose)</strong>
                                 <p style="margin: 3px 0 0; color: #94a3b8;">High-fidelity acoustic sanctuaries including <em>Sunlight Through Leaves</em>, <em>Kailash Path</em>, <em>Neon Sunrise</em>, and <em>Rain with Thunderstorm</em>. Beautiful authentic recordings that mask ringing with musical tranquility.</p>
@@ -3273,6 +3331,69 @@
                 <button type="button" id="copyProfileBtn" class="profile-action-btn" style="width: 100%; justify-content: center;">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     <span>Copy Audiology Summary Report</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         VIEW 12: NIGHT LIGHT & THEME SELECTION (DRILL DOWN)
+         ========================================================================= -->
+    <div class="app-view" id="viewNightLight">
+        <div class="view-header-bar">
+            <button type="button" class="back-to-dashboard-btn" id="btnNightLightBackToSettings" data-back-to="viewReliefNow">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                <span>Back to Settings</span>
+            </button>
+            <div class="view-title-wrap">
+                <span class="view-title-icon">🌙</span>
+                <h2 class="view-title-text">Night Light &amp; Theme</h2>
+            </div>
+            <span class="status-pill" id="nightLightViewBadge">Deep Indigo</span>
+        </div>
+        <div class="view-card-panel" id="nightLightPanel">
+            <p class="settings-clean-desc" style="margin-bottom: 18px;">
+                Choose the screen luminance and color warmth that feels most restful on your eyes during evening and bedside listening.
+            </p>
+            <div class="nightlight-themes-list" role="radiogroup" aria-label="Night Light Atmosphere Theme">
+                <button type="button" class="nightlight-theme-card active" data-settings-dimmer="indigo">
+                    <div class="nightlight-theme-left">
+                        <span class="nightlight-theme-swatch swatch-indigo" aria-hidden="true">🌙</span>
+                        <div class="nightlight-theme-text">
+                            <div class="nightlight-theme-title-row">
+                                <strong>Deep Indigo</strong>
+                                <span class="nightlight-rec-badge">Recommended</span>
+                            </div>
+                            <span>Balanced evening dark slate for everyday comfort</span>
+                        </div>
+                    </div>
+                    <span class="nightlight-theme-check" aria-hidden="true">✓</span>
+                </button>
+
+                <button type="button" class="nightlight-theme-card" data-settings-dimmer="amber">
+                    <div class="nightlight-theme-left">
+                        <span class="nightlight-theme-swatch swatch-amber" aria-hidden="true">🕯️</span>
+                        <div class="nightlight-theme-text">
+                            <div class="nightlight-theme-title-row">
+                                <strong>Warm Amber</strong>
+                            </div>
+                            <span>Zero blue-light candlelight warmth for pre-sleep relaxation</span>
+                        </div>
+                    </div>
+                    <span class="nightlight-theme-check" aria-hidden="true">✓</span>
+                </button>
+
+                <button type="button" class="nightlight-theme-card" data-settings-dimmer="black">
+                    <div class="nightlight-theme-left">
+                        <span class="nightlight-theme-swatch swatch-black" aria-hidden="true">🌑</span>
+                        <div class="nightlight-theme-text">
+                            <div class="nightlight-theme-title-row">
+                                <strong>Pitch Dark (OLED)</strong>
+                            </div>
+                            <span>True pure black zero-glare surface for dark bedrooms</span>
+                        </div>
+                    </div>
+                    <span class="nightlight-theme-check" aria-hidden="true">✓</span>
                 </button>
             </div>
         </div>
@@ -5057,148 +5178,241 @@
         </div>
 
         <div class="consumer-settings-body">
-            <!-- Box 1: About AuraLite & Quick Start Guide (Top Option as requested) -->
-            <details class="clinical-advanced-drawer" id="settingsAboutDrawer" open style="margin-top: 0; margin-bottom: 10px; border-left: 3px solid var(--primary-cyan, #00f0ff);">
+            <!-- Section 1: Tinnitus Matching -->
+            <details class="clinical-advanced-drawer settings-clean-section" id="settingsWizardDrawer" open>
                 <summary>
-                    <span style="display: flex; align-items: center; gap: 8px;">
-                        <span>📖</span>
-                        <span>About AuraLite &amp; Quick Start Guide</span>
-                    </span>
+                    <span class="settings-summary-title">Tinnitus Matching</span>
+                    <span class="settings-summary-value" id="settingsWizardHeaderValue">6,000 Hz</span>
                 </summary>
-                <div class="advanced-drawer-body">
-                    <p class="settings-item-sub" style="margin-bottom: 10px;">
-                        3-step quick start guide, therapy controls decoder, soundscapes &amp; noise colors, multiple tone instructions, founder's story, and privacy guarantee.
-                    </p>
-                    <button type="button" id="btnSettingsOpenAppAbout" class="settings-primary-btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 14px; font-weight: 700; margin-bottom: 8px;">
-                        <span>📖 Open About &amp; User Guide &rarr;</span>
-                    </button>
-                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;">
-                        <button type="button" id="btnAboutShortcutQuickStart" class="settings-secondary-btn" style="font-size: 11px; padding: 7px 8px; justify-content: center;">
-                            <span>⚡ Quick Start</span>
-                        </button>
-                        <button type="button" id="btnAboutShortcutControls" class="settings-secondary-btn" style="font-size: 11px; padding: 7px 8px; justify-content: center;">
-                            <span>🎛️ Controls Guide</span>
-                        </button>
-                        <button type="button" id="btnAboutShortcutSounds" class="settings-secondary-btn" style="font-size: 11px; padding: 7px 8px; justify-content: center;">
-                            <span>🎧 Noise &amp; Sounds</span>
-                        </button>
-                        <button type="button" id="btnAboutShortcutTones" class="settings-secondary-btn" style="font-size: 11px; padding: 7px 8px; justify-content: center;">
-                            <span>🎹 Multiple Tones</span>
-                        </button>
+                <div class="advanced-drawer-body settings-clean-body">
+                    <p class="settings-clean-desc">Identify your tinnitus pitch so Auralite can tailor your sound therapy.</p>
+                    <div class="settings-status-grid">
+                        <div class="settings-status-item">
+                            <span class="settings-status-label">Current Pitch</span>
+                            <strong class="settings-status-val" id="settingsPitchValueText">6,000 Hz</strong>
+                        </div>
+                        <div class="settings-status-item">
+                            <span class="settings-status-label">Match Status</span>
+                            <strong class="settings-status-val is-accent" id="settingsPitchStatusText">Completed</strong>
+                        </div>
                     </div>
-                </div>
-            </details>
-
-            <!-- Box 2: Tinnitus Matching Wizard & Calibration (Wizards) -->
-            <details class="clinical-advanced-drawer" id="settingsWizardDrawer" style="margin-top: 0; margin-bottom: 10px;">
-                <summary>
-                    <span style="display: flex; align-items: center; gap: 8px;">
-                        <span>🧙</span>
-                        <span>Tinnitus Matching Wizard &amp; Calibration</span>
-                    </span>
-                </summary>
-                <div class="advanced-drawer-body">
-                    <p class="settings-item-sub" style="margin-bottom: 8px;">Select rapid slider tuning or clinical forced-choice comparison:</p>
-                    <div class="settings-wizard-options-row" style="display: flex; gap: 8px; margin-bottom: 8px;">
-                        <button type="button" id="btnSettingsQuickWizard" class="settings-primary-btn" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px; font-size: 12px; font-weight: 700; background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(245, 158, 11, 0.1)); border: 1px solid rgba(245, 158, 11, 0.5); color: #fbbf24; border-radius: 10px; cursor: pointer;">
-                            <span>⚡ Quick Match</span>
-                        </button>
-                        <button type="button" id="btnSettingsDetailedWizard" class="settings-primary-btn" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 8px; font-size: 12px; font-weight: 700; background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(0, 119, 255, 0.1)); border: 1px solid rgba(0, 240, 255, 0.5); color: var(--accent-cyan, #00f0ff); border-radius: 10px; cursor: pointer;">
-                            <span>🔬 Detailed (A/B)</span>
-                        </button>
-                    </div>
+                    <span id="settingsProfileSummaryText" style="display:none;" hidden></span>
+                    <button type="button" id="btnSettingsStartMatching" class="settings-primary-action-btn">Start Matching</button>
                     <button type="button" id="btnSettingsOpenWizard" style="display: none;" hidden></button>
-                    <div style="margin-top: 8px;">
-                        <button type="button" id="btnSettingsVolumeCal" class="settings-secondary-btn btn-open-calibration-modal" onclick="if(window.openCalibrationModal) window.openCalibrationModal(event);" style="width: 100%; border-color: rgba(0, 240, 255, 0.25); color: #e2e8f0; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                            <span>🎧</span>
-                            <span>Earphone Volume Baseline Check (~60 dBA)</span>
-                        </button>
-                    </div>
-                    <div style="margin-top: 8px; display: flex; gap: 8px;">
-                        <button type="button" id="btnSettingsResetCalibration" class="settings-secondary-btn" style="flex: 1; border-color: rgba(239, 68, 68, 0.35); color: #f87171; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; padding: 7px 10px;">
-                            <span>🔄</span>
-                            <span>Reset Pitch Match</span>
-                        </button>
-                        <button type="button" id="btnSettingsResetListening" class="settings-secondary-btn" style="flex: 1; border-color: rgba(148, 163, 184, 0.35); color: #94a3b8; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11.5px; padding: 7px 10px;">
-                            <span>⏱️</span>
-                            <span>Reset Sound Hours</span>
-                        </button>
-                    </div>
+
+                    <details class="settings-advanced-disclosure">
+                        <summary class="settings-advanced-summary">
+                            <span>Advanced Settings</span>
+                            <span class="adv-chevron" aria-hidden="true">▾</span>
+                        </summary>
+                        <div class="settings-advanced-body">
+                            <div class="settings-adv-group">
+                                <span class="settings-adv-group-label">Match Method</span>
+                                <div class="settings-adv-row">
+                                    <button type="button" id="btnSettingsQuickWizard" class="settings-adv-btn">⚡ Quick Match</button>
+                                    <button type="button" id="btnSettingsDetailedWizard" class="settings-adv-btn">🔬 Detailed (A/B)</button>
+                                </div>
+                            </div>
+                            <div class="settings-adv-group">
+                                <span class="settings-adv-group-label">Calibration</span>
+                                <button type="button" id="btnSettingsVolumeCal" class="settings-adv-btn btn-open-calibration-modal" onclick="if(window.openCalibrationModal) window.openCalibrationModal(event);">🎧 Earphone Volume Calibration (~60 dBA)</button>
+                            </div>
+                            <div class="settings-adv-group">
+                                <span class="settings-adv-group-label">Diagnostics &amp; Resets</span>
+                                <button type="button" id="btnSettingsOpenAudioLab" class="settings-adv-btn">🎛️ Precision Audio Lab &amp; Diagnostics</button>
+                                <div class="settings-adv-row">
+                                    <button type="button" id="btnSettingsResetCalibration" class="settings-adv-btn is-danger">🔄 Reset Match</button>
+                                    <button type="button" id="btnSettingsResetListening" class="settings-adv-btn">⏱️ Reset Listening Hours</button>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
                 </div>
             </details>
 
-            <!-- Box 3: Night Light Atmosphere (Night Light) -->
-            <details class="clinical-advanced-drawer" id="settingsNightLightDrawer" style="margin-bottom: 10px;">
+            <!-- Section 2: About Auralite -->
+            <details class="clinical-advanced-drawer settings-clean-section" id="settingsAboutDrawer">
                 <summary>
-                    <span style="display: flex; align-items: center; gap: 8px;">
-                        <span>🌙</span>
-                        <span>Night Light Atmosphere</span>
-                    </span>
+                    <span class="settings-summary-title">About Auralite</span>
+                    <span class="settings-summary-value">User Guide</span>
                 </summary>
-                <div class="advanced-drawer-body">
-                    <p class="settings-item-sub" style="margin-bottom: 8px;">Choose screen luminance when resting in bed.</p>
-                    <div class="settings-pill-options">
-                        <button type="button" class="settings-pill-btn active" data-settings-dimmer="indigo">🌙 Deep Indigo</button>
-                        <button type="button" class="settings-pill-btn" data-settings-dimmer="amber">🕯️ Warm Amber</button>
-                        <button type="button" class="settings-pill-btn" data-settings-dimmer="black">🌑 Pitch Dark (OLED)</button>
+                <div class="advanced-drawer-body settings-clean-body">
+                    <p class="settings-clean-desc">Learn how Auralite works in three simple steps to calm your tinnitus.</p>
+                    <div class="settings-status-grid">
+                        <div class="settings-status-item">
+                            <span class="settings-status-label">Quick Start</span>
+                            <strong class="settings-status-val">3 Simple Steps</strong>
+                        </div>
+                        <div class="settings-status-item">
+                            <span class="settings-status-label">Documentation</span>
+                            <strong class="settings-status-val">Controls &amp; Sound Guide</strong>
+                        </div>
                     </div>
+                    <button type="button" id="btnSettingsOpenAppAbout" class="settings-primary-action-btn">Open Guide</button>
+
+                    <details class="settings-advanced-disclosure">
+                        <summary class="settings-advanced-summary">
+                            <span>Advanced Settings</span>
+                            <span class="adv-chevron" aria-hidden="true">▾</span>
+                        </summary>
+                        <div class="settings-advanced-body">
+                            <div class="settings-adv-group">
+                                <span class="settings-adv-group-label">Direct Guide Sections</span>
+                                <div class="settings-adv-grid">
+                                    <button type="button" id="btnAboutShortcutQuickStart" class="settings-adv-btn">⚡ Quick Start</button>
+                                    <button type="button" id="btnAboutShortcutControls" class="settings-adv-btn">🎛️ Controls Guide</button>
+                                    <button type="button" id="btnAboutShortcutSounds" class="settings-adv-btn">🎧 Noise &amp; Sounds</button>
+                                    <button type="button" id="btnAboutShortcutTones" class="settings-adv-btn">🎹 Multiple Tones</button>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
                 </div>
             </details>
 
-            <!-- Box 4: Science & Safety Guide (Science & Safety - How it Works removed as it's now in About above) -->
-            <details class="clinical-advanced-drawer" id="settingsScienceDrawer" style="margin-bottom: 10px;">
+            <!-- Section 3: Science & Safety -->
+            <details class="clinical-advanced-drawer settings-clean-section" id="settingsScienceDrawer">
                 <summary>
-                    <span style="display: flex; align-items: center; gap: 8px;">
-                        <span>🔬</span>
-                        <span>Science &amp; Safety Guide</span>
-                    </span>
+                    <span class="settings-summary-title">Science &amp; Safety</span>
+                    <span class="settings-summary-value">Clinical Guide</span>
                 </summary>
-                <div class="advanced-drawer-body">
-                    <p class="settings-item-sub" style="margin-bottom: 10px;">
-                        Peer-reviewed neuro-auditory mechanisms, lateral inhibition clinical studies, and audiological safety notices.
-                    </p>
-                    <div class="settings-actions-row">
-                        <button type="button" id="btnSettingsOpenAbout" class="settings-secondary-btn">🔬 Open Science Guide</button>
-                        <button type="button" id="btnSettingsDisclaimers" class="settings-secondary-btn">🛡️ Safety &amp; Disclaimers</button>
+                <div class="advanced-drawer-body settings-clean-body">
+                    <p class="settings-clean-desc">Peer-reviewed neuro-auditory mechanisms and safe listening guidelines.</p>
+                    <div class="settings-status-grid">
+                        <div class="settings-status-item">
+                            <span class="settings-status-label">Listening Rule</span>
+                            <strong class="settings-status-val">Mixing Point (~60 dBA)</strong>
+                        </div>
+                        <div class="settings-status-item">
+                            <span class="settings-status-label">Evidence Base</span>
+                            <strong class="settings-status-val">Lateral Inhibition &amp; CR</strong>
+                        </div>
                     </div>
+                    <button type="button" id="btnSettingsOpenAbout" class="settings-primary-action-btn">Open Science Screen</button>
+
+                    <details class="settings-advanced-disclosure">
+                        <summary class="settings-advanced-summary">
+                            <span>Advanced Settings</span>
+                            <span class="adv-chevron" aria-hidden="true">▾</span>
+                        </summary>
+                        <div class="settings-advanced-body">
+                            <div class="settings-adv-group">
+                                <span class="settings-adv-group-label">Safety &amp; Clinical Tools</span>
+                                <button type="button" id="btnSettingsDisclaimers" class="settings-adv-btn">🛡️ Safety &amp; Medical Disclaimers</button>
+                                <button type="button" class="settings-adv-btn btn-open-calibration-modal">🎧 Volume Baseline Calibration (~60 dBA)</button>
+                            </div>
+                        </div>
+                    </details>
                 </div>
             </details>
 
-            <!-- Box 5: My Progress & Daily Habituation Tracker (My Progress) -->
-            <details class="clinical-advanced-drawer" id="settingsProgressDrawer" style="margin-bottom: 10px;">
+            <!-- Section 4: Night Light -->
+            <details class="clinical-advanced-drawer settings-clean-section" id="settingsNightLightDrawer">
                 <summary>
-                    <span style="display: flex; align-items: center; gap: 8px;">
-                        <span>📊</span>
-                        <span>My Progress &amp; Listening Stats</span>
-                    </span>
+                    <span class="settings-summary-title">Night Light</span>
+                    <span class="settings-summary-value" id="settingsNightLightHeaderValue">Deep Indigo</span>
                 </summary>
-                <div class="advanced-drawer-body">
-                    <p class="settings-item-sub" style="margin-bottom: 10px;">Track your daily listening hours, sound therapy streaks, comfort check-ins, and habituation trend.</p>
-                    <button type="button" id="btnSettingsOpenProgress" class="settings-primary-btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 14px; font-weight: 700;">
-                        <span>📊 Open Progress Dashboard &rarr;</span>
-                    </button>
+                <div class="advanced-drawer-body settings-clean-body">
+                    <p class="settings-clean-desc">Adjust screen luminance and warmth for comfortable bedside listening.</p>
+                    <div class="settings-status-grid">
+                        <div class="settings-status-item">
+                            <span class="settings-status-label">Current Theme</span>
+                            <strong class="settings-status-val" id="settingsNightLightStatusText">Deep Indigo</strong>
+                        </div>
+                        <div class="settings-status-item">
+                            <span class="settings-status-label">Display Mode</span>
+                            <strong class="settings-status-val" id="settingsNightLightSubStatus">Balanced Dark</strong>
+                        </div>
+                    </div>
+                    <button type="button" id="btnSettingsOpenNightLight" class="settings-primary-action-btn">Open Theme Selection</button>
+
+                    <details class="settings-advanced-disclosure">
+                        <summary class="settings-advanced-summary">
+                            <span>Advanced Settings</span>
+                            <span class="adv-chevron" aria-hidden="true">▾</span>
+                        </summary>
+                        <div class="settings-advanced-body">
+                            <div class="settings-adv-group">
+                                <span class="settings-adv-group-label">Quick Theme Switch</span>
+                                <div class="settings-pill-options">
+                                    <button type="button" class="settings-pill-btn active" data-settings-dimmer="indigo">🌙 Deep Indigo</button>
+                                    <button type="button" class="settings-pill-btn" data-settings-dimmer="amber">🕯️ Warm Amber</button>
+                                    <button type="button" class="settings-pill-btn" data-settings-dimmer="black">🌑 Pitch Dark</button>
+                                </div>
+                            </div>
+                        </div>
+                    </details>
                 </div>
             </details>
 
-            <!-- Box 6: Membership & Pro Status -->
-            <details class="clinical-advanced-drawer" id="settingsMembershipDrawer" style="margin-bottom: 10px;">
+            <!-- Section 5: Progress & Stats -->
+            <details class="clinical-advanced-drawer settings-clean-section" id="settingsProgressDrawer">
                 <summary>
-                    <span style="display: flex; align-items: center; gap: 8px;">
-                        <span>⭐</span>
-                        <span>Membership &amp; Pro Access</span>
-                    </span>
+                    <span class="settings-summary-title">Progress &amp; Stats</span>
+                    <span class="settings-summary-value" id="settingsProgressHeaderValue">Active</span>
                 </summary>
-                <div class="advanced-drawer-body">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <span class="pro-crown-badge">⭐ MEMBERSHIP STATUS</span>
-                        <span class="settings-tier-badge" id="settingsTierStatusBadge">Pro Active</span>
+                <div class="advanced-drawer-body settings-clean-body">
+                    <p class="settings-clean-desc">Track your daily listening hours, sound streaks, and habituation comfort.</p>
+                    <div class="settings-status-grid">
+                        <div class="settings-status-item">
+                            <span class="settings-status-label">This Week</span>
+                            <strong class="settings-status-val" id="settingsProgressStatusText">0 min comfort sound</strong>
+                        </div>
+                        <div class="settings-status-item">
+                            <span class="settings-status-label">Check-In Log</span>
+                            <strong class="settings-status-val">Daily Trend</strong>
+                        </div>
                     </div>
-                    <strong class="settings-item-title" id="settingsMembershipTierTitle">Auralite Pro™ Full Access</strong>
-                    <p class="settings-item-sub" id="settingsMembershipTierDesc">Personalized sound carving, rhythmic cycles, focus waves &amp; infinite soundscapes.</p>
-                    <div class="settings-actions-row" style="margin-top: 10px;">
-                        <button type="button" id="btnSettingsUpgrade" class="settings-primary-btn">⭐ Manage Membership / Upgrade</button>
-                        <button type="button" id="btnSettingsRestore" class="settings-secondary-btn">Restore Purchases</button>
+                    <button type="button" id="btnSettingsOpenProgress" class="settings-primary-action-btn">Open Statistics</button>
+
+                    <details class="settings-advanced-disclosure">
+                        <summary class="settings-advanced-summary">
+                            <span>Advanced Settings</span>
+                            <span class="adv-chevron" aria-hidden="true">▾</span>
+                        </summary>
+                        <div class="settings-advanced-body">
+                            <div class="settings-adv-group">
+                                <span class="settings-adv-group-label">Assessments &amp; Reports</span>
+                                <button type="button" id="btnSettingsOpenAssessment" class="settings-adv-btn">🩺 Hearing Check &amp; Tracking Tools</button>
+                                <button type="button" id="btnSettingsExportDoctor" class="settings-adv-btn">📄 Export Care Provider Summary</button>
+                            </div>
+                        </div>
+                    </details>
+                </div>
+            </details>
+
+            <!-- Section 6: Membership & Pro Access -->
+            <details class="clinical-advanced-drawer settings-clean-section" id="settingsMembershipDrawer">
+                <summary>
+                    <span class="settings-summary-title">Membership &amp; Access</span>
+                    <span class="settings-summary-value" id="settingsTierStatusBadge">Pro Active</span>
+                </summary>
+                <div class="advanced-drawer-body settings-clean-body">
+                    <p class="settings-clean-desc" id="settingsMembershipTierDesc">Personalized sound carving, rhythmic cycles, focus waves &amp; infinite soundscapes.</p>
+                    <div class="settings-status-grid">
+                        <div class="settings-status-item">
+                            <span class="settings-status-label">Current Plan</span>
+                            <strong class="settings-status-val" id="settingsMembershipTierTitle">Auralite Pro™ Full Access</strong>
+                        </div>
+                        <div class="settings-status-item">
+                            <span class="settings-status-label">Access Status</span>
+                            <strong class="settings-status-val is-accent" id="settingsMembershipAccessLevel">All Therapies Unlocked</strong>
+                        </div>
                     </div>
+                    <button type="button" id="btnSettingsUpgrade" class="settings-primary-action-btn">Manage Membership</button>
+
+                    <details class="settings-advanced-disclosure">
+                        <summary class="settings-advanced-summary">
+                            <span>Advanced Settings</span>
+                            <span class="adv-chevron" aria-hidden="true">▾</span>
+                        </summary>
+                        <div class="settings-advanced-body">
+                            <div class="settings-adv-group">
+                                <span class="settings-adv-group-label">Subscription Controls</span>
+                                <button type="button" id="btnSettingsRestore" class="settings-adv-btn">🔄 Restore Purchases</button>
+                            </div>
+                        </div>
+                    </details>
                 </div>
             </details>
         </div>

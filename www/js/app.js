@@ -1938,15 +1938,15 @@ const SETTING_INFO_DICTIONARY = {
     noiseType: {
         category: 'SOUND & NOTCH CONTROL',
         title: 'Source Sound & Atmosphere',
-        what: 'The core audio bed (Natural Field Recordings like Forest Rain or Ocean Swell, or calibrated colored noise profiles) used for masking and notch carving.',
-        why: 'Authentic nature recordings and colored noises (pink, brown) roll off harsh high frequencies, providing an organic acoustic blanket that eases auditory strain during extended relaxation.',
-        suggested: 'Ocean Swell, Forest Rain, or Pink Noise (balanced, soothing clinical standard).'
+        what: 'High-quality authentic field recordings (Cabin Rain, Ocean Waves, Forest Streams, Signature Sanctuaries) and calibrated colored noise profiles used for masking and notch carving.',
+        why: 'High-quality nature recordings and colored noises roll off harsh frequencies for effortless listening. If a natural recording does not reach your tinnitus frequency, Intelligent Auto Infill automatically fills in the flanking frequencies so notch therapy still works at full strength.',
+        suggested: 'Gentle Cabin Rain, Deep Ocean Waves, or Pink Noise with Intelligent Auto Infill enabled.'
     },
     intelligentInfill: {
         category: 'CLINICAL NOTCH SHAPING',
         title: 'Intelligent Spectral Notch Infill',
-        what: 'An intelligent psychoacoustic energy booster with customizable Infill Volume/Intensity and Bandwidth Spread that actively energizes the flank boundaries right outside your notch filter when listening to soft, sparse nature sounds.',
-        why: 'Natural sounds (like gentle rain or ocean waves) can have low acoustic energy at high frequencies where tinnitus ringing typically occurs. Intelligent Infill ensures your auditory cortex receives adequate neighboring acoustic stimulation, maximizing lateral inhibition to effectively quiet tinnitus even during the quietest nature soundscapes.',
+        what: 'An automatic spectral infill engine that detects when a high-quality soundscape recording does not reach your tinnitus frequency and gently fills in the flanking frequencies right outside your notch filter.',
+        why: 'High-quality nature recordings (like gentle rain or ocean waves) naturally focus their energy in lower and mid frequencies and may not hit your specific tinnitus pitch. Intelligent Auto Infill automatically supplies targeted flanking energy around your notch so lateral inhibition works reliably with any soundscape.',
         suggested: 'Active (ON) with 50% (STD) intensity and ±¼ Oct (STD) spread (Clinical standard for natural soundscapes).'
     },
     acousticTone: {
@@ -12453,6 +12453,7 @@ function switchAppView(viewId, isBack = false) {
         }
         currentAppViewId = viewId;
         try { if (typeof updateIOSTabBarActiveState === "function") updateIOSTabBarActiveState(viewId); } catch(_) {}
+        try { if (typeof syncRefactoredSettingsUI === 'function') syncRefactoredSettingsUI(); } catch (_) {}
 
         // View-specific body classes for dock styling & screen breathing room
         if (document.body && document.body.classList) {
@@ -14964,6 +14965,9 @@ function syncNotchSwitchUI() {
     if (typeof updateHomeHeroStatus === 'function') {
         updateHomeHeroStatus();
     }
+    if (typeof window !== 'undefined' && typeof window.syncRefactoredSettingsUI === 'function') {
+        window.syncRefactoredSettingsUI();
+    }
 }
 window.syncNotchSwitchUI = syncNotchSwitchUI;
 
@@ -17473,6 +17477,195 @@ function initMainVisualizerToggle() {
 }
 
 // Consumer Settings Controller
+function syncRefactoredSettingsUI() {
+    var targets = [];
+    try {
+        if (typeof getTinnitusNotchFrequencies === 'function') {
+            targets = getTinnitusNotchFrequencies() || [];
+        }
+    } catch (_) {}
+
+    var hasMatch = Array.isArray(targets) && targets.length > 0 && Number.isFinite(Number(targets[0])) && Number(targets[0]) > 0;
+    var formattedHz = hasMatch ? (Math.round(Number(targets[0])).toLocaleString() + ' Hz') : 'Not tuned';
+
+    var notchToggle = document.getElementById('notchEnabled');
+    var isNotchOn = !!(notchToggle && notchToggle.checked);
+
+    // 1. Tinnitus Matching section
+    var pitchValEl = document.getElementById('settingsPitchValueText');
+    if (pitchValEl) {
+        pitchValEl.textContent = hasMatch ? formattedHz : 'Not set';
+    }
+    var wizardHdrEl = document.getElementById('settingsWizardHeaderValue');
+    if (wizardHdrEl) {
+        wizardHdrEl.textContent = hasMatch ? formattedHz : 'Not tuned';
+    }
+    var pitchStatusEl = document.getElementById('settingsPitchStatusText');
+    if (pitchStatusEl) {
+        pitchStatusEl.textContent = hasMatch ? (isNotchOn ? 'Completed · Active' : 'Completed') : 'Not matched';
+    }
+
+    // 2. Night Light (Display Mode) section & #viewNightLight
+    var bodyClasses = document.body ? document.body.classList : null;
+    var isBlack = !!(bodyClasses && bodyClasses.contains('oled-pitch-black'));
+    var isAmber = !!(bodyClasses && bodyClasses.contains('oled-amber-mode'));
+    var dimmerMode = isBlack ? 'black' : (isAmber ? 'amber' : 'indigo');
+
+    var nightHeaderLabel = dimmerMode === 'black' ? 'Pitch Black' : (dimmerMode === 'amber' ? 'Warm Amber' : 'Midnight Indigo');
+    var nightSubLabel = dimmerMode === 'black' ? 'True OLED Off' : (dimmerMode === 'amber' ? 'Blue-Light Free' : 'Deep Calm Dark');
+
+    var nightHdrEl = document.getElementById('settingsNightLightHeaderValue');
+    if (nightHdrEl) nightHdrEl.textContent = nightHeaderLabel;
+
+    var nightStatusEl = document.getElementById('settingsNightLightStatusText');
+    if (nightStatusEl) nightStatusEl.textContent = nightHeaderLabel;
+
+    var nightSubEl = document.getElementById('settingsNightLightSubStatus');
+    if (nightSubEl) nightSubEl.textContent = nightSubLabel;
+
+    var nightBadgeEl = document.getElementById('nightLightViewBadge');
+    if (nightBadgeEl) nightBadgeEl.textContent = nightHeaderLabel;
+
+    document.querySelectorAll('.settings-pill-btn[data-settings-dimmer], .nightlight-theme-card[data-settings-dimmer]').forEach(function(el) {
+        var m = el.getAttribute('data-settings-dimmer') || 'indigo';
+        var selected = (m === dimmerMode);
+        el.classList.toggle('active', selected);
+        el.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+
+    // 3. Progress & Stats section
+    var hoursEl = document.getElementById('consumerPeaceHours');
+    var unitEl = document.getElementById('consumerPeaceUnit');
+    var progressStatusEl = document.getElementById('settingsProgressStatusText');
+    if (progressStatusEl && hoursEl) {
+        var hrsText = (hoursEl.textContent || '0').trim();
+        var unitText = unitEl ? (unitEl.textContent || '').trim() : 'hrs';
+        progressStatusEl.textContent = unitText ? (hrsText + ' ' + unitText) : hrsText;
+    }
+
+    // 4. Membership section
+    var unlocked = false;
+    try {
+        if (typeof isProUnlocked === 'function') {
+            unlocked = !!isProUnlocked();
+        } else if (typeof TiniePro !== 'undefined' && TiniePro && typeof TiniePro.isUnlocked === 'function') {
+            unlocked = !!TiniePro.isUnlocked();
+        }
+    } catch (_) {}
+    var accessEl = document.getElementById('settingsMembershipAccessLevel');
+    if (accessEl) {
+        accessEl.textContent = unlocked ? 'Pro Unlocked' : 'Free Plan';
+    }
+
+    // 5. #viewNoise essential summary
+    var noiseNotchEl = document.getElementById('noiseEssentialNotchStatus');
+    if (noiseNotchEl) {
+        if (isNotchOn && hasMatch) {
+            noiseNotchEl.textContent = 'Active · ' + formattedHz;
+        } else if (isNotchOn) {
+            noiseNotchEl.textContent = 'Active';
+        } else if (hasMatch) {
+            noiseNotchEl.textContent = 'Off · ' + formattedHz;
+        } else {
+            noiseNotchEl.textContent = 'Off · Not tuned';
+        }
+    }
+    var infillToggle = document.getElementById('toggleIntelligentInfillSetting');
+    var infillSlider = document.getElementById('infillIntensitySlider');
+    var noiseInfillEl = document.getElementById('noiseEssentialInfillStatus');
+    if (noiseInfillEl) {
+        var infillOn = !!(infillToggle && infillToggle.checked);
+        var infillPct = infillSlider ? Math.round(Number(infillSlider.value)) : NaN;
+        noiseInfillEl.textContent = infillOn
+            ? (Number.isFinite(infillPct) ? ('Active · ' + infillPct + '%') : 'Active')
+            : 'Off';
+    }
+    var btnNoisePrimary = document.getElementById('btnNoisePrimaryAction');
+    if (btnNoisePrimary) {
+        btnNoisePrimary.textContent = isNotchOn ? 'Pause Notch Filter' : 'Enable Notch Filter';
+        btnNoisePrimary.classList.toggle('is-secondary', isNotchOn);
+        btnNoisePrimary.setAttribute('aria-pressed', isNotchOn ? 'true' : 'false');
+    }
+
+    // 6. #viewCR essential summary
+    var crToggle = document.getElementById('masterTherapyToggle');
+    var isCROn = !!(crToggle && crToggle.checked);
+    var crStatusEl = document.getElementById('crEssentialStatus');
+    if (crStatusEl) {
+        crStatusEl.textContent = isCROn ? (hasMatch ? 'Active · ' + formattedHz : 'Active') : 'Off';
+    }
+    var crRangeEl = document.getElementById('therapyRange');
+    var crDurationEl = document.getElementById('crDurationPreset');
+    var crRangeStatusEl = document.getElementById('crEssentialRangeStatus');
+    if (crRangeStatusEl) {
+        var rangeText = '';
+        if (crRangeEl) {
+            rangeText = (crRangeEl.tagName === 'SELECT' && crRangeEl.selectedIndex >= 0)
+                ? (crRangeEl.options[crRangeEl.selectedIndex].textContent || '').trim()
+                : (crRangeEl.value || '').trim();
+        }
+        var durText = '';
+        if (crDurationEl) {
+            durText = (crDurationEl.tagName === 'SELECT' && crDurationEl.selectedIndex >= 0)
+                ? (crDurationEl.options[crDurationEl.selectedIndex].textContent || '').trim()
+                : (crDurationEl.value || '').trim();
+        }
+        crRangeStatusEl.textContent = rangeText || durText || 'Standard';
+    }
+    var btnCRPrimary = document.getElementById('btnCRPrimaryAction');
+    if (btnCRPrimary) {
+        btnCRPrimary.textContent = isCROn ? 'Pause Acoustic CR' : 'Start Acoustic CR';
+        btnCRPrimary.classList.toggle('is-secondary', isCROn);
+        btnCRPrimary.setAttribute('aria-pressed', isCROn ? 'true' : 'false');
+    }
+
+    // 7. #viewBinaural essential summary
+    var binToggle = document.getElementById('masterBinauralToggle');
+    var isBinOn = !!(binToggle && binToggle.checked);
+    var binFreqEl = document.getElementById('binauralBeatFreq');
+    var binTargetEl = document.getElementById('binauralEssentialTargetStatus');
+    if (binTargetEl) {
+        var freqLabel = '';
+        if (binFreqEl) {
+            if (binFreqEl.tagName === 'SELECT' && binFreqEl.selectedIndex >= 0) {
+                freqLabel = (binFreqEl.options[binFreqEl.selectedIndex].textContent || '').trim();
+            } else if (binFreqEl.value) {
+                freqLabel = binFreqEl.value + ' Hz';
+            }
+        }
+        if (isBinOn) {
+            binTargetEl.textContent = freqLabel ? ('Active · ' + freqLabel) : 'Active';
+        } else {
+            binTargetEl.textContent = freqLabel ? ('Off · ' + freqLabel) : 'Off';
+        }
+    }
+    var deliveryChecked = document.querySelector('input[name="binauralDeliveryMode"]:checked');
+    var binDeliveryEl = document.getElementById('binauralEssentialDeliveryStatus');
+    if (binDeliveryEl) {
+        var dVal = deliveryChecked ? (deliveryChecked.value || '').toLowerCase() : '';
+        var dLabel = 'Headphones';
+        if (dVal.indexOf('speaker') !== -1 || dVal.indexOf('isochronic') !== -1 || dVal.indexOf('free') !== -1) {
+            dLabel = 'Speakers (Isochronic)';
+        } else if (dVal.indexOf('mono') !== -1) {
+            dLabel = 'Mono Blend';
+        } else if (deliveryChecked) {
+            var lbl = deliveryChecked.closest('label');
+            if (lbl) {
+                var cleanLbl = (lbl.textContent || '').trim().split('\n')[0].trim();
+                if (cleanLbl && cleanLbl.length <= 28) dLabel = cleanLbl;
+            }
+        }
+        binDeliveryEl.textContent = dLabel;
+    }
+    var btnBinauralPrimary = document.getElementById('btnBinauralPrimaryAction');
+    if (btnBinauralPrimary) {
+        btnBinauralPrimary.textContent = isBinOn ? 'Pause Binaural Beats' : 'Start Binaural Beats';
+        btnBinauralPrimary.classList.toggle('is-secondary', isBinOn);
+        btnBinauralPrimary.setAttribute('aria-pressed', isBinOn ? 'true' : 'false');
+    }
+}
+window.syncRefactoredSettingsUI = syncRefactoredSettingsUI;
+
 function initConsumerSettings() {
     var gearBtn = document.getElementById('btnConsumerSettings');
     var modal = document.getElementById('consumerSettingsModal');
@@ -17491,6 +17684,7 @@ function initConsumerSettings() {
                 }
             }
 
+            syncRefactoredSettingsUI();
             modal.removeAttribute('hidden');
             modal.style.display = 'flex';
         });
@@ -17609,18 +17803,180 @@ function initConsumerSettings() {
         });
     }
 
-    var dimmerPills = document.querySelectorAll('.settings-pill-btn');
-    dimmerPills.forEach(function(btn) {
+    var closeModal = function() {
+        if (modal) {
+            modal.setAttribute('hidden', '');
+            modal.style.display = 'none';
+        }
+    };
+
+    // Unified Night Light / OLED Dimmer handler (Settings pill + #viewNightLight cards)
+    var dimmerButtons = document.querySelectorAll('.settings-pill-btn[data-settings-dimmer], .nightlight-theme-card[data-settings-dimmer]');
+    dimmerButtons.forEach(function(btn) {
         btn.addEventListener('click', function() {
-            dimmerPills.forEach(function(b) { b.classList.remove('active'); });
-            btn.classList.add('active');
             var mode = btn.getAttribute('data-settings-dimmer') || 'indigo';
             if (document.body && document.body.classList) {
                 document.body.classList.toggle('oled-pitch-black', mode === 'black');
                 document.body.classList.toggle('oled-amber-mode', mode === 'amber');
             }
+            syncRefactoredSettingsUI();
         });
     });
+
+    // Refactored Settings Primary & Detail-Screen Navigation Buttons
+    var btnStartMatching = document.getElementById('btnSettingsStartMatching');
+    if (btnStartMatching) {
+        btnStartMatching.addEventListener('click', function() {
+            closeModal();
+            if (typeof openQuickMatchWizard === 'function') {
+                openQuickMatchWizard();
+            }
+        });
+    }
+
+    var btnOpenNightLight = document.getElementById('btnSettingsOpenNightLight');
+    if (btnOpenNightLight) {
+        btnOpenNightLight.addEventListener('click', function() {
+            closeModal();
+            if (typeof switchAppView === 'function') {
+                switchAppView('viewNightLight');
+            }
+            syncRefactoredSettingsUI();
+        });
+    }
+
+    var btnBackFromNightLight = document.getElementById('btnNightLightBackToSettings');
+    if (btnBackFromNightLight) {
+        btnBackFromNightLight.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (typeof switchAppView === 'function') {
+                switchAppView('viewReliefNow', true);
+            }
+            syncRefactoredSettingsUI();
+            if (modal) {
+                modal.removeAttribute('hidden');
+                modal.style.display = 'flex';
+            }
+        });
+    }
+
+    var btnOpenAssessment = document.getElementById('btnSettingsOpenAssessment');
+    if (btnOpenAssessment) {
+        btnOpenAssessment.addEventListener('click', function() {
+            closeModal();
+            if (typeof switchAppView === 'function') {
+                switchAppView('viewAssessment');
+            }
+        });
+    }
+
+    var btnExportDoctor = document.getElementById('btnSettingsExportDoctor');
+    if (btnExportDoctor) {
+        btnExportDoctor.addEventListener('click', function() {
+            closeModal();
+            var docBtn = document.getElementById('btnExportDoctorSummary');
+            if (docBtn) {
+                docBtn.click();
+            } else if (typeof openDoctorSummaryModal === 'function') {
+                openDoctorSummaryModal();
+            }
+        });
+    }
+
+    // Module Essential Primary Actions (#viewNoise, #viewCR, #viewBinaural)
+    var btnNoisePrimary = document.getElementById('btnNoisePrimaryAction');
+    if (btnNoisePrimary) {
+        btnNoisePrimary.addEventListener('click', function() {
+            var notchToggle = document.getElementById('notchEnabled');
+            if (notchToggle) {
+                var nextState = !notchToggle.checked;
+                notchToggle.checked = nextState;
+                if (!nextState) {
+                    notchToggle.dataset.userExplicitlyUnchecked = 'true';
+                } else {
+                    delete notchToggle.dataset.userExplicitlyUnchecked;
+                }
+            }
+            if (typeof syncNotchSwitchUI === 'function') {
+                syncNotchSwitchUI();
+            }
+            if (typeof updateTherapyMix === 'function') {
+                updateTherapyMix();
+            }
+            syncRefactoredSettingsUI();
+        });
+    }
+
+    var btnCRPrimary = document.getElementById('btnCRPrimaryAction');
+    if (btnCRPrimary) {
+        btnCRPrimary.addEventListener('click', function() {
+            if (typeof toggleTherapyModuleDirect === 'function') {
+                toggleTherapyModuleDirect('masterTherapyToggle', 'Acoustic CR');
+            }
+            syncRefactoredSettingsUI();
+        });
+    }
+
+    var btnBinauralPrimary = document.getElementById('btnBinauralPrimaryAction');
+    if (btnBinauralPrimary) {
+        btnBinauralPrimary.addEventListener('click', function() {
+            if (typeof toggleTherapyModuleDirect === 'function') {
+                toggleTherapyModuleDirect('masterBinauralToggle', 'Binaural Beats');
+            }
+            syncRefactoredSettingsUI();
+        });
+    }
+
+    // Single-open accordion behavior on refactored top-level settings sections
+    var cleanSections = document.querySelectorAll('#consumerSettingsModal .settings-clean-section');
+    cleanSections.forEach(function(sec) {
+        sec.addEventListener('toggle', function() {
+            if (sec.open) {
+                cleanSections.forEach(function(other) {
+                    if (other !== sec && other.open) {
+                        other.open = false;
+                        other.querySelectorAll('.settings-advanced-disclosure').forEach(function(adv) {
+                            adv.open = false;
+                        });
+                    }
+                });
+            } else {
+                sec.querySelectorAll('.settings-advanced-disclosure').forEach(function(adv) {
+                    adv.open = false;
+                });
+            }
+        });
+    });
+
+    // Live sync listeners for module essential summaries
+    [
+        'notchEnabled',
+        'notchWidth',
+        'toggleIntelligentInfillSetting',
+        'masterTherapyToggle',
+        'crDurationPreset',
+        'therapyRange',
+        'masterBinauralToggle',
+        'binauralBeatFreq'
+    ].forEach(function(elId) {
+        var el = document.getElementById(elId);
+        if (el) {
+            el.addEventListener('change', syncRefactoredSettingsUI);
+        }
+    });
+
+    var infillSliderEl = document.getElementById('infillIntensitySlider');
+    if (infillSliderEl) {
+        infillSliderEl.addEventListener('input', syncRefactoredSettingsUI);
+        infillSliderEl.addEventListener('change', syncRefactoredSettingsUI);
+    }
+
+    document.querySelectorAll('input[name="binauralDeliveryMode"]').forEach(function(radio) {
+        radio.addEventListener('change', syncRefactoredSettingsUI);
+    });
+
+    syncRefactoredSettingsUI();
 }
 
 // Home Header Sleep Timer Controller
