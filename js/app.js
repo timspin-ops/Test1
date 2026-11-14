@@ -21664,3 +21664,845 @@ document.addEventListener('click', function(e) {
     }
 })();
 
+/* ==================================================
+   IN-PLACE PLAY BUTTON RADIAL FREQUENCY TUNER
+   ================================================== */
+(function() {
+    'use strict';
+
+    var MIN_FREQ = 500;
+    var MAX_FREQ = 12000;
+    var SPAN_FREQ = MAX_FREQ - MIN_FREQ;
+    var MIN_ANGLE = -140;
+    var MAX_ANGLE = 140;
+    var SPAN_ANGLE = MAX_ANGLE - MIN_ANGLE;
+    var LONG_PRESS_MS = 700;
+    var MOVE_CANCEL_PX = 12;
+    var TAP_DRAG_THRESHOLD_PX = 6;
+    var PAUSE_FINE_RESET_MS = 140;
+    var REVERSAL_CONFIRM_PX = 1.2;
+    var FINE_RAMP_DISTANCE_PX = 48;
+    var FINE_MIN_CUSHION = 0.12;
+
+    var DIAL_CX = 140;
+    var DIAL_CY = 140;
+
+    var currentFreq = 3858;
+    var currentFloatFreq = 3858;
+    var initialSlotState = null;
+
+    var isOpen = false;
+    var isDragging = false;
+    var pointerSession = null;
+    var freqVelocity = 0;
+    var inertiaRafId = null;
+
+    var longPressTimerId = null;
+    var longPressStartX = 0;
+    var longPressStartY = 0;
+    var longPressCurrentX = 0;
+    var longPressCurrentY = 0;
+    var longPressPointerId = null;
+    var suppressNextPlayClick = false;
+    var suppressClearTimerId = null;
+
+    var ticksBuilt = false;
+    var tickRecords = [];
+
+    function clampFreq(value) {
+        var n = Number(value);
+        if (!Number.isFinite(n)) return MIN_FREQ;
+        return Math.max(MIN_FREQ, Math.min(MAX_FREQ, n));
+    }
+
+    function readAppTinnitusFrequency() {
+        var raw = NaN;
+        try {
+            if (Array.isArray(toneSlots) && toneSlots[0] && Number.isFinite(Number(toneSlots[0].frequency))) {
+                raw = Number(toneSlots[0].frequency);
+            }
+        } catch (_) {}
+
+        if (!Number.isFinite(raw) || raw < 20) {
+            try {
+                var stored = Number(localStorage.getItem('tinie_primary_freq'));
+                if (Number.isFinite(stored) && stored >= 20) raw = stored;
+            } catch (_) {}
+        }
+
+        if (!Number.isFinite(raw) || raw < 20) {
+            try {
+                if (typeof getTinnitusNotchFrequencies === 'function') {
+                    var list = getTinnitusNotchFrequencies();
+                    if (Array.isArray(list) && list.length > 0 && Number.isFinite(Number(list[0]))) {
+                        raw = Number(list[0]);
+                    }
+                }
+            } catch (_) {}
+        }
+
+        if (!Number.isFinite(raw) || raw < 20) {
+            raw = 3858;
+        }
+        return Math.round(clampFreq(raw));
+    }
+
+    function freqToAngle(freq) {
+        var clamped = clampFreq(freq);
+        var ratio = (clamped - MIN_FREQ) / SPAN_FREQ;
+        return MIN_ANGLE + ratio * SPAN_ANGLE;
+    }
+
+    function polarToCartesian(cx, cy, radius, angleDeg) {
+        var rad = (angleDeg - 90) * (Math.PI / 180);
+        return {
+            x: cx + radius * Math.cos(rad),
+            y: cy + radius * Math.sin(rad)
+        };
+    }
+
+    function buildFrequencyTicks() {
+        var ticksGroup = document.getElementById('freqTunerTicks');
+        if (!ticksGroup || ticksBuilt) return;
+
+        var svgNs = 'http://www.w3.org/2000/svg';
+        var frag = document.createDocumentFragment();
+        tickRecords = [];
+
+        // Radiate outward from the Play button rim (r = 100 in 280x280 viewBox)
+        for (var f = MIN_FREQ; f <= MAX_FREQ; f += 25) {
+            var tierClass = null;
+            var innerR = 100;
+            var outerR = 112;
+
+            if (f % 250 === 0) {
+                tierClass = 'freq-tick-major';
+                outerR = 126;
+            } else if (f % 125 === 0) {
+                tierClass = 'freq-tick-medium';
+                outerR = 119;
+            } else if (f % 50 === 0) {
+                tierClass = 'freq-tick-minor';
+                outerR = 112;
+            } else {
+                continue;
+            }
+
+            var angle = freqToAngle(f);
+            var p1 = polarToCartesian(DIAL_CX, DIAL_CY, innerR, angle);
+            var p2 = polarToCartesian(DIAL_CX, DIAL_CY, outerR, angle);
+
+            var line = document.createElementNS(svgNs, 'line');
+            line.setAttribute('x1', p1.x.toFixed(2));
+            line.setAttribute('y1', p1.y.toFixed(2));
+            line.setAttribute('x2', p2.x.toFixed(2));
+            line.setAttribute('y2', p2.y.toFixed(2));
+            line.setAttribute('class', tierClass);
+            frag.appendChild(line);
+
+            tickRecords.push({
+                freq: f,
+                el: line,
+                baseClass: tierClass
+            });
+        }
+
+        ticksGroup.innerHTML = '';
+        ticksGroup.appendChild(frag);
+        ticksBuilt = true;
+    }
+
+    function updateDialVisuals() {
+        var rounded = Math.round(currentFreq);
+        var angle = freqToAngle(currentFreq);
+
+        var readoutEl = document.getElementById('freqTunerReadout');
+        if (readoutEl) {
+            readoutEl.textContent = rounded + ' Hz';
+        }
+
+        var dialEl = document.getElementById('frequencyTunerDial');
+        if (dialEl) {
+            dialEl.setAttribute('aria-valuenow', String(rounded));
+            dialEl.setAttribute('aria-valuetext', rounded + ' Hz');
+        }
+
+        var pointerGroup = document.getElementById('freqTunerPointerGroup');
+        if (pointerGroup) {
+            pointerGroup.setAttribute('transform', 'rotate(' + angle.toFixed(2) + ' ' + DIAL_CX + ' ' + DIAL_CY + ')');
+        }
+
+        var closestIndex = -1;
+        var minDelta = Infinity;
+        for (var i = 0; i < tickRecords.length; i++) {
+            var d = Math.abs(tickRecords[i].freq - rounded);
+            if (d < minDelta) {
+                minDelta = d;
+                closestIndex = i;
+            }
+        }
+
+        for (var j = 0; j < tickRecords.length; j++) {
+            var rec = tickRecords[j];
+            if (j === closestIndex && minDelta <= 20) {
+                rec.el.setAttribute('class', rec.baseClass + ' freq-tick-active');
+            } else {
+                rec.el.setAttribute('class', rec.baseClass);
+            }
+        }
+    }
+
+    function previewLiveAudioFrequency(hz) {
+        try {
+            if (Array.isArray(toneSlots) && toneSlots[0]) {
+                toneSlots[0].frequency = hz;
+            }
+            if (window.audio && typeof window.audio.updateNotchFrequencies === 'function') {
+                var isNotchOn = Boolean(document.getElementById('notchEnabled') && document.getElementById('notchEnabled').checked);
+                if (isNotchOn && typeof getTinnitusNotchFrequencies === 'function') {
+                    var targets = getTinnitusNotchFrequencies();
+                    if (Array.isArray(targets) && targets.length === 0 && toneSlots[0]) {
+                        targets = [hz];
+                    }
+                    var notchWidth = parseFloat((document.getElementById('notchWidth') && document.getElementById('notchWidth').value) || window.audio.notchOctaves || 0.1667);
+                    window.audio.updateNotchFrequencies(targets, notchWidth);
+                    if (typeof window.audio.updateCRTherapyTargets === 'function') {
+                        window.audio.updateCRTherapyTargets(targets);
+                    }
+                }
+            }
+        } catch (_) {}
+    }
+
+    function restoreInitialSlotState() {
+        try {
+            if (initialSlotState && Array.isArray(toneSlots) && toneSlots[0]) {
+                toneSlots[0].frequency = initialSlotState.frequency;
+                toneSlots[0].matched = initialSlotState.matched;
+                toneSlots[0].active = initialSlotState.active;
+                if (typeof syncNotchFrequenciesAcrossApp === 'function') {
+                    syncNotchFrequenciesAcrossApp();
+                }
+            }
+        } catch (_) {}
+    }
+
+    function setFrequency(value) {
+        var clampedFloat = clampFreq(value);
+        currentFloatFreq = clampedFloat;
+        var rounded = Math.round(clampedFloat);
+        var changed = (rounded !== currentFreq);
+        currentFreq = rounded;
+        updateDialVisuals();
+        if (isOpen && changed) {
+            previewLiveAudioFrequency(rounded);
+        }
+        return currentFreq;
+    }
+
+    function getFrequency() {
+        return Math.round(clampFreq(currentFreq));
+    }
+
+    function stopInertia() {
+        if (inertiaRafId !== null) {
+            cancelAnimationFrame(inertiaRafId);
+            inertiaRafId = null;
+        }
+        freqVelocity = 0;
+    }
+
+    function getNearestTickFreq(freq) {
+        var nearest50 = Math.round(freq / 50) * 50;
+        var nearest125 = Math.round(freq / 125) * 125;
+        var d50 = Math.abs(freq - nearest50);
+        var d125 = Math.abs(freq - nearest125);
+        var best = (d125 < d50) ? nearest125 : nearest50;
+        return clampFreq(best);
+    }
+
+    function startInertiaLoop() {
+        stopInertiaLoopInternal();
+        var coastVelocity = freqVelocity;
+        if (Math.abs(coastVelocity) < 0.05) {
+            coastVelocity = 0;
+        }
+
+        function step() {
+            if (!isOpen || isDragging) {
+                inertiaRafId = null;
+                return;
+            }
+
+            if (Math.abs(coastVelocity) >= 0.04) {
+                currentFloatFreq = clampFreq(currentFloatFreq + coastVelocity);
+                coastVelocity *= 0.91;
+                if (currentFloatFreq <= MIN_FREQ || currentFloatFreq >= MAX_FREQ) {
+                    coastVelocity = 0;
+                }
+                setFrequency(currentFloatFreq);
+            } else {
+                coastVelocity = 0;
+                var nearest = getNearestTickFreq(currentFloatFreq);
+                var snapDelta = nearest - currentFloatFreq;
+                if (Math.abs(snapDelta) > 0.05 && Math.abs(snapDelta) <= 1.2) {
+                    currentFloatFreq = clampFreq(currentFloatFreq + snapDelta * 0.14);
+                    setFrequency(currentFloatFreq);
+                } else {
+                    inertiaRafId = null;
+                    return;
+                }
+            }
+
+            inertiaRafId = requestAnimationFrame(step);
+        }
+
+        if (coastVelocity !== 0) {
+            inertiaRafId = requestAnimationFrame(step);
+        }
+    }
+
+    function stopInertiaLoopInternal() {
+        if (inertiaRafId !== null) {
+            cancelAnimationFrame(inertiaRafId);
+            inertiaRafId = null;
+        }
+    }
+
+    function setDraggingVisualState(active) {
+        var dialEl = document.getElementById('frequencyTunerDial');
+        var btnEl = document.getElementById('btnHearthRelief');
+        if (dialEl) dialEl.classList.toggle('is-dragging', active);
+        if (btnEl) btnEl.classList.toggle('is-dragging', active);
+    }
+
+    function startDialPointerSession(e, startedOnBtn) {
+        if (!isOpen) return;
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+
+        stopInertia();
+        pointerSession = {
+            pointerId: (e.pointerId !== undefined) ? e.pointerId : 'mouse',
+            startedOnBtn: startedOnBtn,
+            startX: e.clientX,
+            startY: e.clientY,
+            movedBeyondTap: !startedOnBtn,
+            lastX: e.clientX,
+            lastY: e.clientY,
+            lastMoveTs: performance.now(),
+            smoothedSpeedPxPerMs: 0,
+            lastDir: 0,
+            dirConfirmPx: 0,
+            oneWayTravelPx: 0
+        };
+        freqVelocity = 0;
+
+        if (!startedOnBtn) {
+            isDragging = true;
+            setDraggingVisualState(true);
+            e.preventDefault();
+        }
+    }
+
+    function handleGlobalPointerMove(e) {
+        var pid = (e.pointerId !== undefined) ? e.pointerId : 'mouse';
+
+        if (longPressTimerId !== null && longPressPointerId === pid) {
+            longPressCurrentX = e.clientX;
+            longPressCurrentY = e.clientY;
+            if (Math.hypot(e.clientX - longPressStartX, e.clientY - longPressStartY) > MOVE_CANCEL_PX) {
+                cancelLongPressTimer();
+            }
+        }
+
+        if (!pointerSession || !isOpen) return;
+        if (pointerSession.pointerId !== pid) return;
+
+        if (!pointerSession.movedBeyondTap) {
+            var moveDist = Math.hypot(e.clientX - pointerSession.startX, e.clientY - pointerSession.startY);
+            if (moveDist <= TAP_DRAG_THRESHOLD_PX) {
+                return;
+            }
+            pointerSession.movedBeyondTap = true;
+            isDragging = true;
+            setDraggingVisualState(true);
+            pointerSession.lastX = e.clientX;
+            pointerSession.lastY = e.clientY;
+            pointerSession.lastMoveTs = performance.now();
+            pointerSession.smoothedSpeedPxPerMs = 0;
+            pointerSession.lastDir = 0;
+            pointerSession.dirConfirmPx = 0;
+            pointerSession.oneWayTravelPx = 0;
+            return;
+        }
+
+        var now = performance.now();
+        var dt = now - pointerSession.lastMoveTs;
+
+        // If the user paused their finger briefly, re-engage the fine-tuning cushion
+        if (dt > PAUSE_FINE_RESET_MS) {
+            pointerSession.oneWayTravelPx = 0;
+            pointerSession.smoothedSpeedPxPerMs = 0;
+            pointerSession.dirConfirmPx = 0;
+            freqVelocity = 0;
+        }
+
+        // Left / Down decreases frequency; Right / Up increases frequency
+        var dx = e.clientX - pointerSession.lastX;
+        var dy = e.clientY - pointerSession.lastY;
+        pointerSession.lastX = e.clientX;
+        pointerSession.lastY = e.clientY;
+        pointerSession.lastMoveTs = now;
+
+        var absMove = Math.hypot(dx, dy);
+        if (absMove < 0.01) return;
+
+        var rawDirectional = dx - dy;
+        if (Math.abs(rawDirectional) < 0.01) return;
+
+        var moveSign = rawDirectional > 0 ? 1 : -1;
+        var effectivePx = Math.min(absMove, Math.abs(rawDirectional));
+
+        // Detect direction reversal vs. sustained one-way travel
+        if (pointerSession.lastDir === 0) {
+            pointerSession.lastDir = moveSign;
+            pointerSession.oneWayTravelPx += effectivePx;
+        } else if (moveSign === pointerSession.lastDir) {
+            pointerSession.dirConfirmPx = 0;
+            pointerSession.oneWayTravelPx += effectivePx;
+        } else {
+            pointerSession.dirConfirmPx += effectivePx;
+            if (pointerSession.dirConfirmPx >= REVERSAL_CONFIRM_PX) {
+                // Confirmed direction reversal: drop immediately into fine-tuning cushion
+                pointerSession.lastDir = moveSign;
+                pointerSession.oneWayTravelPx = pointerSession.dirConfirmPx;
+                pointerSession.dirConfirmPx = 0;
+                pointerSession.smoothedSpeedPxPerMs *= 0.25;
+                freqVelocity = 0;
+            } else {
+                // Sub-pixel / tiny reversal: keep ultra-fine cushion active
+                pointerSession.oneWayTravelPx = Math.min(pointerSession.oneWayTravelPx, 4);
+            }
+        }
+
+        // Smooth pointer speed (px/ms)
+        var clampedDt = Math.max(4, Math.min(80, dt));
+        var instSpeed = effectivePx / clampedDt;
+        pointerSession.smoothedSpeedPxPerMs = pointerSession.smoothedSpeedPxPerMs * 0.65 + instSpeed * 0.35;
+
+        // Distance-based fine cushion: starts at 0.12x on start/pause/reversal, ramps to 1.0x over 48px of one-way travel
+        var travelRatio = Math.min(1, pointerSession.oneWayTravelPx / FINE_RAMP_DISTANCE_PX);
+        var cushionFactor = FINE_MIN_CUSHION + (1 - FINE_MIN_CUSHION) * Math.pow(travelRatio, 1.6);
+
+        // Non-linear velocity curve (px/ms -> Hz/px)
+        var speedNorm = Math.min(1, pointerSession.smoothedSpeedPxPerMs / 1.35);
+        var baseHzPerPx = 1.6 + 38.4 * Math.pow(speedNorm, 1.75);
+
+        var hzPerPx = baseHzPerPx * cushionFactor;
+        var deltaFreq = moveSign * effectivePx * hzPerPx;
+
+        currentFloatFreq = clampFreq(currentFloatFreq + deltaFreq);
+        setFrequency(currentFloatFreq);
+
+        freqVelocity = freqVelocity * 0.6 + deltaFreq * 0.4;
+
+        e.preventDefault();
+    }
+
+    function armShortClickSuppression() {
+        suppressNextPlayClick = true;
+        if (suppressClearTimerId !== null) {
+            clearTimeout(suppressClearTimerId);
+        }
+        suppressClearTimerId = setTimeout(function() {
+            suppressNextPlayClick = false;
+            suppressClearTimerId = null;
+        }, 140);
+    }
+
+    function handleGlobalPointerEnd(e) {
+        var pid = (e && e.pointerId !== undefined) ? e.pointerId : 'mouse';
+        if (longPressPointerId === pid) {
+            cancelLongPressTimer();
+        }
+
+        if (!pointerSession) return;
+        if (pointerSession.pointerId !== pid) return;
+
+        var wasDragged = pointerSession.movedBeyondTap;
+        var lastTs = pointerSession.lastMoveTs;
+        var endSpeed = pointerSession.smoothedSpeedPxPerMs || 0;
+        var endTravel = pointerSession.oneWayTravelPx || 0;
+        pointerSession = null;
+
+        isDragging = false;
+        setDraggingVisualState(false);
+
+        if (wasDragged) {
+            var btnEl = document.getElementById('btnHearthRelief');
+            if (btnEl && e && e.target && btnEl.contains(e.target)) {
+                armShortClickSuppression();
+            }
+            var isFastFlick = (
+                (performance.now() - lastTs <= 65) &&
+                endSpeed > 0.65 &&
+                endTravel > 45 &&
+                Math.abs(freqVelocity) >= 8
+            );
+            if (isFastFlick) {
+                startInertiaLoop();
+            } else {
+                freqVelocity = 0;
+            }
+        }
+    }
+
+    function openFrequencyTuner() {
+        var wrap = document.getElementById('hearthBtnWrap');
+        var radialContainer = document.getElementById('frequencyTunerModal');
+        var overlay = document.getElementById('hearthTuningOverlay');
+        var dialEl = document.getElementById('frequencyTunerDial');
+        if (!wrap || !radialContainer) return;
+
+        buildFrequencyTicks();
+
+        var startFreq = readAppTinnitusFrequency();
+        if (Array.isArray(toneSlots) && toneSlots[0]) {
+            initialSlotState = {
+                frequency: toneSlots[0].frequency,
+                matched: Boolean(toneSlots[0].matched),
+                active: Boolean(toneSlots[0].active)
+            };
+        } else {
+            initialSlotState = null;
+        }
+
+        currentFloatFreq = startFreq;
+        currentFreq = startFreq;
+        updateDialVisuals();
+
+        isOpen = true;
+        wrap.classList.add('is-freq-tuning');
+        radialContainer.setAttribute('aria-hidden', 'false');
+        if (overlay) overlay.setAttribute('aria-hidden', 'false');
+        if (dialEl) dialEl.setAttribute('tabindex', '0');
+    }
+
+    function closeFrequencyTuner(skipRestore) {
+        if (!isOpen) return;
+
+        stopInertia();
+        isDragging = false;
+        pointerSession = null;
+        isOpen = false;
+        setDraggingVisualState(false);
+
+        if (!skipRestore) {
+            restoreInitialSlotState();
+        }
+        initialSlotState = null;
+
+        var wrap = document.getElementById('hearthBtnWrap');
+        var radialContainer = document.getElementById('frequencyTunerModal');
+        var overlay = document.getElementById('hearthTuningOverlay');
+        var dialEl = document.getElementById('frequencyTunerDial');
+
+        if (wrap) wrap.classList.remove('is-freq-tuning');
+        if (radialContainer) radialContainer.setAttribute('aria-hidden', 'true');
+        if (overlay) overlay.setAttribute('aria-hidden', 'true');
+        if (dialEl) dialEl.setAttribute('tabindex', '-1');
+    }
+
+    function saveFrequency() {
+        var savedHz = getFrequency();
+
+        try {
+            if (Array.isArray(toneSlots) && toneSlots[0]) {
+                toneSlots[0].frequency = savedHz;
+                toneSlots[0].matched = true;
+                toneSlots[0].active = true;
+            }
+            if (typeof primaryToneMatched !== 'undefined') {
+                primaryToneMatched = true;
+            }
+            if (typeof primaryToneState !== 'undefined' && Array.isArray(toneSlots) && toneSlots[0]) {
+                primaryToneState = toneSlots[0];
+            }
+
+            var freqSlider = document.getElementById('freqSlider');
+            if (freqSlider) {
+                freqSlider.value = String(savedHz);
+            }
+            var fineFreqSlider = document.getElementById('fineFreqSlider');
+            if (fineFreqSlider) {
+                fineFreqSlider.value = String(savedHz);
+            }
+            var freqDisplay = document.getElementById('freqDisplay');
+            if (freqDisplay) {
+                freqDisplay.textContent = savedHz + ' Hz';
+            }
+
+            try {
+                localStorage.setItem('tinie_primary_freq', String(savedHz));
+                localStorage.setItem('tinie_profile_matched', 'true');
+                localStorage.setItem('tinie_pitch_matched_complete', 'true');
+                var matchedList = (Array.isArray(toneSlots) ? toneSlots : [])
+                    .filter(function(t) { return t && t.matched && Number.isFinite(Number(t.frequency)); })
+                    .map(function(t) { return Math.round(Number(t.frequency)); });
+                if (matchedList.length > 0) {
+                    localStorage.setItem('tinie_matched_tones', JSON.stringify(matchedList));
+                }
+            } catch (_) {}
+
+            if (typeof saveToneSlotsToStorage === 'function') {
+                saveToneSlotsToStorage();
+            }
+            if (typeof renderMatchedTonesBox === 'function') {
+                renderMatchedTonesBox();
+            }
+            if (typeof syncNotchFrequenciesAcrossApp === 'function') {
+                syncNotchFrequenciesAcrossApp();
+            }
+            if (typeof syncNotchSwitchUI === 'function') {
+                syncNotchSwitchUI();
+            }
+            if (typeof updateHomeHeroStatus === 'function') {
+                updateHomeHeroStatus();
+            }
+            if (typeof syncRefactoredSettingsUI === 'function') {
+                syncRefactoredSettingsUI();
+            }
+            if (typeof updateTherapyMix === 'function') {
+                updateTherapyMix();
+            }
+        } catch (_) {}
+
+        closeFrequencyTuner(true);
+        return savedHz;
+    }
+
+    function cancelLongPressTimer() {
+        if (longPressTimerId !== null) {
+            clearTimeout(longPressTimerId);
+            longPressTimerId = null;
+        }
+        longPressPointerId = null;
+    }
+
+    function isHearthCurrentlyPlaying() {
+        var mainBtn = document.getElementById('btnHearthRelief');
+        var mainLabel = document.getElementById('hearthLabel');
+        return Boolean(
+            (mainBtn && mainBtn.classList.contains('playing')) ||
+            (mainLabel && mainLabel.textContent.trim().toLowerCase() === 'pause')
+        );
+    }
+
+    function bindPlayButtonAndDialInteractions() {
+        var btnHearth = document.getElementById('btnHearthRelief');
+        if (!btnHearth || btnHearth.dataset.freqTunerBound === 'true') return;
+        btnHearth.dataset.freqTunerBound = 'true';
+
+        // Capturing click handler:
+        // 1) Consumes trailing click right after long-press or drag
+        // 2) When clicking Play while in tuning mode: matches Tone 1 & starts Play (if paused), returning home
+        btnHearth.addEventListener('click', function(e) {
+            if (suppressNextPlayClick) {
+                suppressNextPlayClick = false;
+                if (suppressClearTimerId !== null) {
+                    clearTimeout(suppressClearTimerId);
+                    suppressClearTimerId = null;
+                }
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                return;
+            }
+
+            if (isOpen) {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                var wasPlaying = isHearthCurrentlyPlaying();
+                saveFrequency();
+                if (!wasPlaying && typeof toggleHearthPlayback === 'function') {
+                    toggleHearthPlayback();
+                }
+            }
+        }, true);
+
+        btnHearth.addEventListener('contextmenu', function(e) {
+            if (longPressTimerId !== null || suppressNextPlayClick || isOpen) {
+                e.preventDefault();
+            }
+        });
+
+        btnHearth.addEventListener('pointerdown', function(e) {
+            if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+
+            if (isOpen) {
+                startDialPointerSession(e, true);
+                return;
+            }
+
+            cancelLongPressTimer();
+            longPressStartX = e.clientX;
+            longPressStartY = e.clientY;
+            longPressCurrentX = e.clientX;
+            longPressCurrentY = e.clientY;
+            longPressPointerId = (e.pointerId !== undefined) ? e.pointerId : 'mouse';
+
+            longPressTimerId = setTimeout(function() {
+                var holdPid = longPressPointerId;
+                longPressTimerId = null;
+                longPressPointerId = null;
+                armShortClickSuppression();
+                openFrequencyTuner();
+
+                // Begin live finger tracking immediately without requiring pointer lift/re-touch
+                stopInertia();
+                pointerSession = {
+                    pointerId: holdPid,
+                    startedOnBtn: false,
+                    movedBeyondTap: true,
+                    startX: longPressCurrentX,
+                    startY: longPressCurrentY,
+                    lastX: longPressCurrentX,
+                    lastY: longPressCurrentY,
+                    lastMoveTs: performance.now(),
+                    smoothedSpeedPxPerMs: 0,
+                    lastDir: 0,
+                    dirConfirmPx: 0,
+                    oneWayTravelPx: 0
+                };
+                isDragging = true;
+                setDraggingVisualState(true);
+            }, LONG_PRESS_MS);
+        });
+
+        btnHearth.addEventListener('pointermove', function(e) {
+            if (longPressTimerId === null) return;
+            var pid = (e.pointerId !== undefined) ? e.pointerId : 'mouse';
+            if (longPressPointerId !== pid) return;
+            longPressCurrentX = e.clientX;
+            longPressCurrentY = e.clientY;
+            if (Math.hypot(e.clientX - longPressStartX, e.clientY - longPressStartY) > MOVE_CANCEL_PX) {
+                cancelLongPressTimer();
+            }
+        });
+
+        btnHearth.addEventListener('pointerup', cancelLongPressTimer);
+        btnHearth.addEventListener('pointercancel', cancelLongPressTimer);
+        btnHearth.addEventListener('pointerleave', cancelLongPressTimer);
+    }
+
+    function handleDialKeyDown(e) {
+        if (!isOpen) return;
+        var step = e.shiftKey ? 10 : 1;
+
+        switch (e.key) {
+            case 'ArrowRight':
+            case 'ArrowUp':
+                e.preventDefault();
+                stopInertia();
+                setFrequency(getFrequency() + step);
+                break;
+            case 'ArrowLeft':
+            case 'ArrowDown':
+                e.preventDefault();
+                stopInertia();
+                setFrequency(getFrequency() - step);
+                break;
+            case 'PageUp':
+                e.preventDefault();
+                stopInertia();
+                setFrequency(getFrequency() + 100);
+                break;
+            case 'PageDown':
+                e.preventDefault();
+                stopInertia();
+                setFrequency(getFrequency() - 100);
+                break;
+            case 'Home':
+                e.preventDefault();
+                stopInertia();
+                setFrequency(MIN_FREQ);
+                break;
+            case 'End':
+                e.preventDefault();
+                stopInertia();
+                setFrequency(MAX_FREQ);
+                break;
+            case 'Enter':
+                e.preventDefault();
+                var wasPlaying = isHearthCurrentlyPlaying();
+                saveFrequency();
+                if (!wasPlaying && typeof toggleHearthPlayback === 'function') {
+                    toggleHearthPlayback();
+                }
+                break;
+        }
+    }
+
+    function initFrequencyTunerComponent() {
+        buildFrequencyTicks();
+        bindPlayButtonAndDialInteractions();
+
+        var dialEl = document.getElementById('frequencyTunerDial');
+        if (dialEl && dialEl.dataset.tunerDialBound !== 'true') {
+            dialEl.dataset.tunerDialBound = 'true';
+            dialEl.addEventListener('pointerdown', function(e) {
+                startDialPointerSession(e, false);
+            });
+            dialEl.addEventListener('keydown', handleDialKeyDown);
+        }
+
+        var btnHearth = document.getElementById('btnHearthRelief');
+        if (btnHearth && btnHearth.dataset.tunerBtnKeyBound !== 'true') {
+            btnHearth.dataset.tunerBtnKeyBound = 'true';
+            btnHearth.addEventListener('keydown', function(e) {
+                if (isOpen && e.key !== 'Enter' && e.key !== ' ') {
+                    handleDialKeyDown(e);
+                }
+            });
+        }
+
+        if (document.body.dataset.tunerGlobalBound !== 'true') {
+            document.body.dataset.tunerGlobalBound = 'true';
+            window.addEventListener('pointermove', handleGlobalPointerMove, { passive: false });
+            window.addEventListener('touchmove', function(e) {
+                if (isOpen && pointerSession) {
+                    e.preventDefault();
+                }
+            }, { passive: false });
+            window.addEventListener('pointerup', handleGlobalPointerEnd);
+            window.addEventListener('pointercancel', handleGlobalPointerEnd);
+            window.addEventListener('pointerdown', function(e) {
+                if (!isOpen) return;
+                var wrap = document.getElementById('hearthBtnWrap');
+                if (wrap && !wrap.contains(e.target)) {
+                    closeFrequencyTuner(false);
+                }
+            });
+            document.addEventListener('keydown', function(e) {
+                if (isOpen && e.key === 'Escape') {
+                    e.preventDefault();
+                    closeFrequencyTuner(false);
+                }
+            });
+        }
+    }
+
+    window.openFrequencyTuner = openFrequencyTuner;
+    window.closeFrequencyTuner = function() { closeFrequencyTuner(false); };
+    window.setFrequency = setFrequency;
+    window.getFrequency = getFrequency;
+    window.saveFrequency = saveFrequency;
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initFrequencyTunerComponent);
+    } else {
+        initFrequencyTunerComponent();
+    }
+})();
+

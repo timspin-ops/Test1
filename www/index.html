@@ -352,7 +352,26 @@
         <div class="hearth-btn-wrap" id="hearthBtnWrap">
             <div class="hearth-ring-pulse"></div>
             <span class="hearth-landscape-ripple hearth-landscape-ripple-1" aria-hidden="true"></span>
+
+            <!-- Radial Frequency Dial Ring: expands outwards from the rim of the Play button -->
+            <div id="frequencyTunerModal" class="hearth-radial-tuner" aria-hidden="true">
+                <div id="frequencyTunerDial" class="hearth-radial-dial" role="slider" tabindex="-1" aria-label="Tinnitus Frequency" aria-valuemin="500" aria-valuemax="12000" aria-valuenow="3858" aria-valuetext="3858 Hz">
+                    <svg id="freqTunerSvg" class="freq-tuner-svg" viewBox="0 0 280 280" aria-hidden="true">
+                        <circle class="freq-tuner-ring-plate" cx="140" cy="140" r="136" />
+                        <circle class="freq-tuner-rim-track" cx="140" cy="140" r="98" />
+                        <g id="freqTunerTicks" class="freq-tuner-ticks"></g>
+                        <g id="freqTunerPointerGroup" transform="rotate(0 140 140)">
+                            <path class="freq-tuner-active-cap" d="M 131.5 42.4 A 98 98 0 0 1 148.5 42.4" />
+                            <line class="freq-tuner-pointer-line" x1="140" y1="10" x2="140" y2="42" />
+                        </g>
+                    </svg>
+                </div>
+            </div>
+
             <button type="button" class="hearth-circle-btn" id="btnHearthRelief" aria-label="Play Relief" data-atmo="rain">
+                <div class="hearth-tuning-overlay" id="hearthTuningOverlay" aria-hidden="true">
+                    <div id="freqTunerReadout" class="freq-tuner-readout" aria-live="polite">3858 Hz</div>
+                </div>
                 <div class="hearth-play-pill" id="hearthPlayPill">
                     <span class="hearth-action-icon" id="hearthActionIcon" aria-hidden="true">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg>
@@ -361,6 +380,8 @@
                 </div>
             </button>
         </div>
+
+        <div class="hearth-longpress-hint" id="hearthLongPressHint">Long-press to tune frequency</div>
 
         <!-- Single clean status line: "Say things once" & "Move notch status up" -->
         <div class="home-hero-status-wrap">
@@ -459,7 +480,6 @@
                     <div class="home-module-text-group">
                         <div class="home-module-title-row">
                             <strong class="home-module-title">Sound &amp; Notch</strong>
-                            <span class="home-module-rec-badge">Recommended</span>
                         </div>
                         <span class="home-module-desc">Notch filter, tone &amp; effects</span>
                     </div>
