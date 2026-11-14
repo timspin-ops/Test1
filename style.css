@@ -17335,6 +17335,15 @@ body.visualizer-hidden.in-pitch-match .container {
     100% { transform: translateY(60px); opacity: 0; }
 }
 
+/* Water drops cling briefly, then run down the full lens face */
+@keyframes lensRun {
+    0% { transform: translateY(-10px); opacity: 0; }
+    8% { transform: translateY(0); opacity: .95; }
+    28% { transform: translateY(6px); opacity: .95; }
+    85% { opacity: .85; }
+    100% { transform: translateY(190px); opacity: 0; }
+}
+
 @keyframes lensDrift {
     to { transform: translateX(var(--L)); }
 }
@@ -17738,6 +17747,15 @@ body.visualizer-hidden.in-pitch-match .container {
     0% { transform: translateY(0); opacity: 0; }
     10% { opacity: .9; }
     100% { transform: translateY(60px); opacity: 0; }
+}
+
+/* Water drops cling briefly, then run down the full lens face */
+@keyframes lensRun {
+    0% { transform: translateY(-10px); opacity: 0; }
+    8% { transform: translateY(0); opacity: .95; }
+    28% { transform: translateY(6px); opacity: .95; }
+    85% { opacity: .85; }
+    100% { transform: translateY(190px); opacity: 0; }
 }
 
 @keyframes lensDrift {
@@ -19216,7 +19234,8 @@ body.visualizer-hidden.in-pitch-match .container {
 /* 2. Home Header Spacing: Prevent Auralite Title from Bumping into Visualizer Button */
 .consumer-header-bar {
     gap: 12px !important;
-    padding: calc(max(env(safe-area-inset-top, 0px), 54px) + 6px) 2px 14px 2px !important;
+    padding: calc(max(env(safe-area-inset-top, 0px), 24px) + 6px) 4px 8px 4px !important;
+    margin-bottom: 2px !important;
 }
 
 .consumer-brand-group {
@@ -19787,8 +19806,8 @@ select.attribute-select optgroup,
     flex-direction: column !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 16px !important;
-    margin: 10px 0 20px 0 !important;
+    gap: 12px !important;
+    margin: -4px auto 14px auto !important;
     position: relative !important;
 }
 
@@ -20362,8 +20381,8 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 10px 16px 0;
-    margin-bottom: 8px;
+    padding: 0 16px 0;
+    margin-bottom: 6px;
 }
 
 .hearth-btn-wrap {
@@ -20629,6 +20648,26 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     background: rgba(52, 211, 153, 0.15);
     border-color: rgba(52, 211, 153, 0.4);
     color: #34d399;
+}
+
+/* Portrait Mode Center Alignment: Elevate Hero Play Button & Maintain Vertical Balance */
+@media (orientation: portrait) {
+    .consumer-header-bar {
+        padding-top: calc(max(env(safe-area-inset-top, 0px), 20px) + 4px) !important;
+        padding-bottom: 4px !important;
+        margin-bottom: 0px !important;
+    }
+    .compact-hearth-container {
+        margin: -6px auto 10px auto !important;
+        padding-top: 0 !important;
+        gap: 10px !important;
+    }
+    .home-hero-status-wrap {
+        margin-top: 8px !important;
+    }
+    .home-quick-controls-bar {
+        margin-top: 10px !important;
+    }
 }
 
 /* 5. Background Sound Carousel */
@@ -22310,5 +22349,939 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
         opacity: 0;
     }
 }
+
+/* =========================================================================
+   CALM TINNITUS MATCHING SCREEN REFACTOR (Apple Health / Calm Aesthetics)
+   "One question. One decision. One action."
+   ========================================================================= */
+
+.detailed-wizard-card.calm-matching-modal {
+    max-width: 460px !important;
+    background: #090e1a !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 28px !important;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.8), 0 0 1px rgba(255, 255, 255, 0.2) !important;
+    overflow: hidden !important;
+}
+
+.calm-wizard-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 20px 24px 6px !important;
+    border-bottom: none !important;
+}
+
+.calm-wizard-title {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 1.2px !important;
+    color: #94a3b8 !important;
+    margin: 0 !important;
+}
+
+.calm-progress-wrap {
+    padding: 0 24px 14px !important;
+    margin-bottom: 0 !important;
+}
+
+.calm-progress-meta {
+    display: flex !important;
+    justify-content: center !important;
+    text-align: center !important;
+    margin-bottom: 8px !important;
+    margin-top: 0 !important;
+}
+
+.calm-step-indicator {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #94a3b8 !important;
+    letter-spacing: 0.2px !important;
+}
+
+.calm-progress-bar {
+    height: 3px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border-radius: 999px !important;
+    overflow: hidden !important;
+}
+
+.calm-progress-bar .detailed-progress-fill {
+    height: 100% !important;
+    background: linear-gradient(90deg, #38bdf8, #34d399) !important;
+    border-radius: 999px !important;
+    transition: width 0.3s ease !important;
+}
+
+.calm-wizard-body {
+    padding: 4px 24px 26px !important;
+}
+
+/* Primary Question: Clean, Uncluttered, Front and Center */
+.calm-question-container {
+    margin: 12px 0 22px 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    text-align: center !important;
+}
+
+.calm-hero-question {
+    font-size: 21px !important;
+    font-weight: 700 !important;
+    color: #f8fafc !important;
+    line-height: 1.35 !important;
+    margin: 0 !important;
+    letter-spacing: -0.3px !important;
+}
+
+/* Intake Stage 0 */
+.calm-intake-header {
+    text-align: center;
+    margin-bottom: 16px;
+}
+
+.calm-intake-header .calm-primary-question {
+    font-size: 19px;
+    font-weight: 700;
+    color: #f8fafc;
+    margin: 0 0 6px 0;
+}
+
+.calm-intake-sub {
+    font-size: 13px;
+    color: #94a3b8;
+    margin: 0;
+}
+
+.calm-transition-card {
+    background: rgba(15, 23, 42, 0.6) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 20px !important;
+    padding: 24px 18px !important;
+}
+
+/* Hero Tone A and Tone B Choices */
+.calm-ab-player {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 14px !important;
+    margin: 0 0 16px 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.ab-sequence-card.calm-hero-tone-box {
+    min-height: 140px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 22px 14px !important;
+    border-radius: 22px !important;
+    background: rgba(15, 23, 42, 0.65) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.12) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3) !important;
+    cursor: pointer !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    user-select: none !important;
+    touch-action: manipulation !important;
+}
+
+.calm-tone-letter-badge {
+    font-size: 22px !important;
+    font-weight: 700 !important;
+    color: #f8fafc !important;
+    letter-spacing: -0.2px !important;
+    margin-bottom: 6px !important;
+}
+
+.calm-tone-status {
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    color: #64748b !important;
+    margin-top: 6px !important;
+    transition: color 0.2s ease !important;
+}
+
+/* Interactive & Playing State Accents */
+.ab-sequence-card.calm-hero-tone-box:hover,
+.ab-sequence-card.calm-hero-tone-box:focus-visible {
+    border-color: rgba(255, 255, 255, 0.28) !important;
+    transform: translateY(-2px) !important;
+}
+
+.ab-sequence-card.calm-hero-tone-box:active {
+    transform: scale(0.97) !important;
+}
+
+#cardToneA.active-tone,
+#cardToneA.is-playing {
+    border-color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.14) !important;
+    box-shadow: 0 0 30px rgba(56, 189, 248, 0.32), 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+    transform: scale(1.03) !important;
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+#cardToneA.is-playing .calm-tone-letter-badge {
+    color: #38bdf8 !important;
+}
+
+#cardToneA.is-playing .calm-tone-status {
+    color: #38bdf8 !important;
+    font-weight: 600 !important;
+}
+
+#cardToneB.active-tone,
+#cardToneB.is-playing {
+    border-color: #fbbf24 !important;
+    background: rgba(251, 191, 36, 0.14) !important;
+    box-shadow: 0 0 30px rgba(251, 191, 36, 0.32), 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+    transform: scale(1.03) !important;
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+#cardToneB.is-playing .calm-tone-letter-badge {
+    color: #fbbf24 !important;
+}
+
+#cardToneB.is-playing .calm-tone-status {
+    color: #fbbf24 !important;
+    font-weight: 600 !important;
+}
+
+.ab-sequence-card.calm-hero-tone-box.is-dimmed {
+    opacity: 0.45 !important;
+    filter: grayscale(35%) !important;
+    transform: scale(0.98) !important;
+}
+
+/* Secondary Action: Small, Understated "Play Again" Button */
+.detailed-replay-subtle-wrap {
+    display: flex !important;
+    justify-content: center !important;
+    margin: 2px 0 16px 0 !important;
+}
+
+.detailed-replay-subtle-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 7px 18px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #cbd5e1 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+}
+
+.detailed-replay-subtle-btn:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+.detailed-replay-subtle-btn.is-playing {
+    border-color: rgba(56, 189, 248, 0.4) !important;
+    color: #38bdf8 !important;
+}
+
+/* Early Finish Action ("✓ Use Current Match") - Low Visual Priority, Subordinate */
+.calm-direct-match-wrap {
+    margin: 0 0 16px 0 !important;
+    text-align: center !important;
+}
+
+.calm-direct-match-wrap .btn-direct-match-found,
+.calm-direct-match-wrap .btn-use-current-match {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    background: rgba(16, 185, 129, 0.08) !important;
+    border: 1px solid rgba(16, 185, 129, 0.22) !important;
+    color: #34d399 !important;
+    border-radius: 999px !important;
+    padding: 7px 18px !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    width: auto !important;
+    max-width: 90% !important;
+    transition: all 0.2s ease !important;
+}
+
+.calm-direct-match-wrap .btn-direct-match-found:hover,
+.calm-direct-match-wrap .btn-use-current-match:hover {
+    background: rgba(16, 185, 129, 0.18) !important;
+    color: #ffffff !important;
+    border-color: #34d399 !important;
+}
+
+/* Subordinate Choices: Same Sound, Not Sure, Can't Hear */
+.detailed-subordinate-row {
+    display: flex !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin: 0 0 18px 0 !important;
+}
+
+.detailed-subordinate-btn {
+    background: transparent !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 999px !important;
+    padding: 6px 14px !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    color: #64748b !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+}
+
+.detailed-subordinate-btn:hover {
+    color: #cbd5e1 !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+}
+
+/* Collapsible Volume Matching */
+.matching-volume-collapsible {
+    margin: 8px auto 0 !important;
+    max-width: 340px !important;
+    text-align: center !important;
+}
+
+.matching-volume-summary {
+    cursor: pointer !important;
+    list-style: none !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    color: #64748b !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 5px 14px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.03) !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    transition: all 0.2s ease !important;
+    user-select: none !important;
+}
+
+.matching-volume-summary::-webkit-details-marker {
+    display: none !important;
+}
+
+.matching-volume-summary:hover {
+    color: #94a3b8 !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+}
+
+.matching-volume-readout {
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    color: #94a3b8 !important;
+    font-family: monospace;
+}
+
+.matching-volume-content {
+    margin-top: 10px !important;
+    padding: 12px 16px !important;
+    background: rgba(15, 23, 42, 0.6) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 16px !important;
+}
+
+/* Dedicated Tinnitus Pitch Results Actions */
+.results-actions-primary-group {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+    margin: 18px 0 !important;
+}
+
+.results-action-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    padding: 14px 20px !important;
+    border-radius: 14px !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    border: none !important;
+    text-decoration: none !important;
+    box-sizing: border-box !important;
+}
+
+/* 1. Play Tone (Audition Single Candidate Pitch) */
+.results-btn-audition {
+    background: rgba(56, 189, 248, 0.12) !important;
+    border: 1px solid rgba(56, 189, 248, 0.35) !important;
+    color: #38bdf8 !important;
+}
+
+.results-btn-audition:hover {
+    background: rgba(56, 189, 248, 0.22) !important;
+    border-color: #38bdf8 !important;
+    color: #ffffff !important;
+}
+
+.results-btn-audition.is-playing {
+    background: rgba(239, 68, 68, 0.16) !important;
+    border-color: rgba(239, 68, 68, 0.45) !important;
+    color: #fca5a5 !important;
+}
+
+/* 2. Save My Sound (Hero Action) */
+.results-btn-save {
+    background: linear-gradient(135deg, #00f0ff 0%, #0077ff 100%) !important;
+    color: #020b14 !important;
+    box-shadow: 0 4px 18px rgba(0, 240, 255, 0.3) !important;
+}
+
+.results-btn-save:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 22px rgba(0, 240, 255, 0.45) !important;
+}
+
+/* 3. Refine Further (Secondary Action) */
+.results-btn-refine {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #cbd5e1 !important;
+    font-size: 13.5px !important;
+    padding: 11px 18px !important;
+}
+
+.results-btn-refine:hover {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+/* ==========================================================================
+   PREMIUM WELLNESS HOME SCREEN REFINEMENT (#viewReliefNow)
+   Calm, Endel, Headspace & Apple Health design principles:
+   1. Current soundscape experience -> 2. Play control -> 3. Active therapy
+   -> 4. Sound selection -> 5. Advanced settings
+   ========================================================================== */
+
+/* 0. Overall Home Screen Breathing Room */
+#viewReliefNow {
+    padding-bottom: 36px !important;
+}
+
+/* 1. Header & Secondary Actions: Clean & Legible without Heavy Boxes */
+#viewReliefNow .consumer-header-bar {
+    padding: 10px 4px 6px !important;
+    margin-bottom: 4px !important;
+    border-bottom: none !important;
+    background: transparent !important;
+}
+
+#viewReliefNow #btnConsumerSettings {
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: none !important;
+    color: #cbd5e1 !important;
+    opacity: 0.9 !important;
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    transition: opacity 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease !important;
+}
+
+#viewReliefNow #btnConsumerSettings:hover,
+#viewReliefNow #btnConsumerSettings:focus-visible {
+    opacity: 1 !important;
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+/* 2. Hero Section & Strictly Circular Animated Soundscape Lens */
+#viewReliefNow .compact-hearth-container {
+    padding: 8px 0 6px !important;
+    margin-bottom: 0 !important;
+    position: relative !important;
+}
+
+/* Fullscreen expand button: subtle but clearly visible */
+#viewReliefNow .lens-expand-btn,
+#viewReliefNow #btnExpandVisualizer {
+    top: 10px !important;
+    right: 8px !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 50% !important;
+    background: rgba(15, 23, 42, 0.55) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: none !important;
+    color: #cbd5e1 !important;
+    opacity: 0.85 !important;
+    transition: opacity 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease !important;
+}
+
+#viewReliefNow .lens-expand-btn:hover,
+#viewReliefNow #btnExpandVisualizer:hover {
+    opacity: 1 !important;
+    color: #ffffff !important;
+    background: rgba(52, 211, 153, 0.18) !important;
+    border-color: rgba(52, 211, 153, 0.45) !important;
+}
+
+/* Match wrapper and button dimensions 1:1 so the lens is always a true circle */
+#viewReliefNow .hearth-btn-wrap {
+    width: 186px !important;
+    height: 186px !important;
+    min-width: 186px !important;
+    min-height: 186px !important;
+    max-width: 186px !important;
+    max-height: 186px !important;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+    margin: 6px auto 14px !important;
+}
+
+#viewReliefNow .hearth-circle-btn,
+#viewReliefNow .compact-hearth-container .hearth-circle-btn {
+    width: 186px !important;
+    height: 186px !important;
+    min-width: 186px !important;
+    min-height: 186px !important;
+    max-width: 186px !important;
+    max-height: 186px !important;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow:
+        0 18px 44px rgba(0, 0, 0, 0.55),
+        0 0 32px rgba(56, 189, 248, 0.08),
+        inset 0 0 22px rgba(255, 255, 255, 0.06) !important;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.8s ease,
+                border-color 0.8s ease !important;
+}
+
+@media (max-width: 480px) {
+    #viewReliefNow .hearth-btn-wrap,
+    #viewReliefNow .hearth-circle-btn,
+    #viewReliefNow .compact-hearth-container .hearth-circle-btn {
+        width: 172px !important;
+        height: 172px !important;
+        min-width: 172px !important;
+        min-height: 172px !important;
+        max-width: 172px !important;
+        max-height: 172px !important;
+    }
+}
+
+#viewReliefNow .hearth-circle-btn.playing {
+    border-color: rgba(52, 211, 153, 0.45) !important;
+    box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.62),
+        0 0 42px rgba(52, 211, 153, 0.18),
+        inset 0 0 24px rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Disable outer ring pulse when idle; slow, soft 6s breath only when playing */
+#viewReliefNow .hearth-ring-pulse {
+    opacity: 0 !important;
+    animation: none !important;
+    border-color: rgba(52, 211, 153, 0.22) !important;
+    pointer-events: none !important;
+}
+
+#viewReliefNow .hearth-btn-wrap:has(.hearth-circle-btn.playing) .hearth-ring-pulse {
+    opacity: 1 !important;
+    animation: calmWellnessBreath 6s ease-in-out infinite !important;
+}
+
+@keyframes calmWellnessBreath {
+    0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0.15;
+    }
+    50% {
+        transform: translate(-50%, -50%) scale(1.055);
+        opacity: 0.34;
+    }
+}
+
+/* Play Overlay Inside Lens: Clean Borderless Center Icon + Label (No Oval Pill Box) */
+#viewReliefNow .hearth-play-pill,
+#viewReliefNow .hearth-circle-btn.playing .hearth-play-pill {
+    padding: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+
+/* Hero Status Typography: Crisp, Bright & Immediate Recognition */
+#viewReliefNow .home-hero-status-wrap {
+    margin: 2px auto 14px !important;
+    gap: 4px !important;
+}
+
+#viewReliefNow #homeActiveTrackTitle {
+    font-size: 18.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.25px !important;
+    color: #ffffff !important;
+}
+
+#viewReliefNow #homeActiveTrackSubtitle {
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.1px !important;
+    color: #cbd5e1 !important;
+}
+
+/* 3. Clean, Legible Master Volume & Sleep Timer Bar */
+#viewReliefNow .home-quick-controls-bar {
+    max-width: 356px !important;
+    margin: 0 auto !important;
+    padding: 6px 10px 6px 14px !important;
+    border-radius: 999px !important;
+    background: rgba(13, 23, 40, 0.78) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: none !important;
+    gap: 12px !important;
+    transition: background 0.25s ease, border-color 0.25s ease !important;
+}
+
+#viewReliefNow .home-quick-controls-bar:hover,
+#viewReliefNow .home-quick-controls-bar:focus-within {
+    background: rgba(16, 28, 48, 0.92) !important;
+    border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+#viewReliefNow .home-vol-icon {
+    color: #cbd5e1 !important;
+}
+
+#viewReliefNow #homeMasterVolSlider.home-master-range {
+    height: 4px !important;
+    border-radius: 999px !important;
+}
+
+#viewReliefNow #homeMasterVolSlider.home-master-range::-webkit-slider-thumb {
+    width: 15px !important;
+    height: 15px !important;
+    background: #ffffff !important;
+    border: 2px solid rgba(15, 23, 42, 0.7) !important;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45) !important;
+}
+
+#viewReliefNow #homeSleepTimerPill.home-sleep-timer-pill {
+    padding: 4px 11px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.07) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #e2e8f0 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+
+#viewReliefNow #homeSleepTimerPill.home-sleep-timer-pill:hover {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: #ffffff !important;
+}
+
+/* 4. Section Separation & Crisp Section Headers */
+#viewReliefNow .background-sound-header-row {
+    margin-top: 26px !important;
+    margin-bottom: 10px !important;
+    padding: 0 4px !important;
+}
+
+#viewReliefNow .suite-section-header-wrap {
+    margin-top: 24px !important;
+    margin-bottom: 12px !important;
+    padding: 0 4px !important;
+}
+
+#viewReliefNow .background-sound-header-row .section-title,
+#viewReliefNow .suite-section-header-wrap .section-title {
+    font-size: 11.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 1.3px !important;
+    text-transform: uppercase !important;
+    color: #cbd5e1 !important;
+}
+
+/* Sound Categories Filter Button & Pills */
+#viewReliefNow #btnHomeAllSounds.btn-home-all-sounds {
+    padding: 5px 12px !important;
+    border-radius: 999px !important;
+    background: rgba(15, 25, 45, 0.85) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    color: #f1f5f9 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    gap: 6px !important;
+    box-shadow: none !important;
+}
+
+#viewReliefNow #btnHomeAllSounds.btn-home-all-sounds:hover,
+#viewReliefNow #btnHomeAllSounds.btn-home-all-sounds.filter-active {
+    background: rgba(52, 211, 153, 0.16) !important;
+    border-color: rgba(52, 211, 153, 0.45) !important;
+    color: #ffffff !important;
+}
+
+#viewReliefNow .track-category-filter-bar {
+    gap: 8px !important;
+    padding: 4px 4px 8px 4px !important;
+    margin-bottom: 4px !important;
+}
+
+#viewReliefNow .track-filter-pill {
+    padding: 6px 13px !important;
+    border-radius: 999px !important;
+    background: rgba(15, 25, 45, 0.85) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #e2e8f0 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+}
+
+#viewReliefNow .track-filter-pill:hover {
+    background: rgba(25, 38, 64, 0.95) !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+}
+
+#viewReliefNow .track-filter-pill.active {
+    background: rgba(52, 211, 153, 0.2) !important;
+    border-color: #34d399 !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 0 12px rgba(52, 211, 153, 0.2) !important;
+}
+
+/* 5. Sound Cards: Prevent Top Edge Clipping & Ensure Crisp High-Contrast Readability */
+#viewReliefNow .home-track-carousel-wrapper {
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+    padding-top: 4px !important;
+}
+
+#viewReliefNow .home-track-carousel {
+    gap: 10px !important;
+    margin-top: 0 !important;
+    margin-bottom: 8px !important;
+    padding: 8px 48px 12px 4px !important;
+    overflow-y: visible !important;
+}
+
+#viewReliefNow .home-track-card {
+    opacity: 1 !important;
+    background: rgba(13, 23, 40, 0.88) !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    border-radius: 14px !important;
+    padding: 11px 13px !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28) !important;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+#viewReliefNow .home-track-card:hover {
+    background: rgba(20, 34, 58, 0.96) !important;
+    border-color: rgba(148, 163, 184, 0.4) !important;
+}
+
+#viewReliefNow .home-track-card.active {
+    opacity: 1 !important;
+    background: linear-gradient(145deg, rgba(16, 40, 60, 0.96) 0%, rgba(12, 28, 46, 0.94) 100%) !important;
+    border: 1.5px solid #34d399 !important;
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.38),
+        0 0 16px rgba(52, 211, 153, 0.22) !important;
+}
+
+#viewReliefNow .home-track-card .track-card-name {
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+}
+
+#viewReliefNow .home-track-card .track-card-cat {
+    font-size: 11.5px !important;
+    font-weight: 500 !important;
+    color: #cbd5e1 !important;
+    margin-top: 2px !important;
+}
+
+/* 6. Therapy Modules: Crisp Legibility & Collapsed Inactive Sliders */
+#viewReliefNow .home-therapy-modules-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+}
+
+#viewReliefNow .home-module-tile,
+#viewReliefNow .home-module-tile:not(.active) {
+    opacity: 1 !important;
+    padding: 13px 15px !important;
+    border-radius: 15px !important;
+    background: rgba(13, 23, 40, 0.86) !important;
+    border: 1px solid rgba(148, 163, 184, 0.2) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24) !important;
+    gap: 10px !important;
+    transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
+}
+
+#viewReliefNow .home-module-tile:hover {
+    background: rgba(18, 32, 54, 0.95) !important;
+    border-color: rgba(148, 163, 184, 0.35) !important;
+}
+
+#viewReliefNow .home-module-tile.active,
+#viewReliefNow .home-module-tile.module-active {
+    opacity: 1 !important;
+    background: linear-gradient(160deg, rgba(16, 38, 58, 0.96) 0%, rgba(12, 26, 44, 0.94) 100%) !important;
+    border: 1.5px solid rgba(52, 211, 153, 0.6) !important;
+    box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.35),
+        0 0 14px rgba(52, 211, 153, 0.14) !important;
+}
+
+#viewReliefNow .home-module-info {
+    display: flex !important;
+    align-items: center !important;
+    gap: 11px !important;
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+}
+
+#viewReliefNow .home-module-text-group {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    min-width: 0 !important;
+}
+
+#viewReliefNow .home-module-title-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+}
+
+#viewReliefNow .home-module-title,
+#viewReliefNow .home-module-tile.active .home-module-title,
+#viewReliefNow .home-module-tile.module-active .home-module-title {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    letter-spacing: -0.1px !important;
+}
+
+#viewReliefNow .home-module-rec-badge {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 2px 8px !important;
+    border-radius: 999px !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.25px !important;
+    background: rgba(52, 211, 153, 0.16) !important;
+    border: 1px solid rgba(52, 211, 153, 0.4) !important;
+    color: #6ee7b7 !important;
+}
+
+#viewReliefNow .home-module-desc {
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    color: #cbd5e1 !important;
+    opacity: 1 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+/* Module Settings Button: Clean & Clearly Visible */
+#viewReliefNow .home-module-settings-btn {
+    width: 30px !important;
+    height: 30px !important;
+    border-radius: 8px !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: none !important;
+    color: #cbd5e1 !important;
+    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease !important;
+}
+
+#viewReliefNow .home-module-settings-btn:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+/* Collapse Volume Sliders on Inactive Therapy Modules to Eliminate Control Clutter */
+#viewReliefNow .home-module-tile:not(.active):not(.module-active) .home-module-slider-row {
+    display: none !important;
+}
+
+#viewReliefNow .home-module-tile.active .home-module-slider-row,
+#viewReliefNow .home-module-tile.module-active .home-module-slider-row {
+    display: flex !important;
+    padding-top: 8px !important;
+    margin-top: 2px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+#viewReliefNow .home-module-slider-label {
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    color: #cbd5e1 !important;
+}
+
+#viewReliefNow .home-module-vol-pill {
+    background: transparent !important;
+    border: none !important;
+    color: #f1f5f9 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    min-width: 34px !important;
+    text-align: right !important;
+}
+
+/* 7. Favorites & Mixes Drawer: Clean & Readable Footer Pill */
+#viewReliefNow .consumer-quick-favs-section {
+    margin-top: 24px !important;
+}
+
+#viewReliefNow .home-favs-pill-drawer {
+    background: rgba(13, 23, 40, 0.82) !important;
+    border: 1px solid rgba(148, 163, 184, 0.18) !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+}
+
+
 
 

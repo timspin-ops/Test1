@@ -123,40 +123,54 @@
         const bl = (id, d) => `<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="${d}"/></filter>`;
 
         let defs = `<defs>
-            <radialGradient id="dr2" cx=".5" cy=".62" r=".55"><stop offset=".55" stop-color="#001015" stop-opacity="0"/><stop offset="1" stop-color="#001015" stop-opacity=".62"/></radialGradient>
+            <radialGradient id="dr2" cx=".38" cy=".35" r=".6"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset=".35" stop-color="#d0f8ff" stop-opacity=".55"/><stop offset=".8" stop-color="#0284c7" stop-opacity=".4"/><stop offset="1" stop-color="#031b2e" stop-opacity=".8"/></radialGradient>
             <radialGradient id="fg"><stop offset="0" stop-color="#e8fff8" stop-opacity=".5"/><stop offset="1" stop-color="#e8fff8" stop-opacity="0"/></radialGradient>
             <radialGradient id="sg"><stop offset="0" stop-color="#fff6d6" stop-opacity=".95"/><stop offset=".3" stop-color="#ffe3a6" stop-opacity=".45"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient>
             ${bl('b2', 1.8)}
-            <filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>`;
+            <filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+        </defs>`;
 
+        /* Dynamic teardrop water droplets running down across the lens face */
         let drops = '';
-        const N = H ? 13 : rl ? 6 : 0;
+        const N = H ? 14 : rl ? 8 : 0;
         for (let i = 0; i < N; i++) {
-            const x = 14 + r() * 172;
-            const y = 40 + r() * 120;
-            const rr = 3 + r() * 2.6;
+            const x = 16 + r() * 168;
+            const y = 10 + r() * 55; // start near upper rim
+            const rr = 3.0 + r() * 2.8; // clearly visible teardrop radius
             const kk = 1.9 + r() * 0.9;
             const d = tearPath(x, y, rr, kk);
-            const cy = y - rr * 0.45;
-            defs += `<clipPath id="cp${i}"><path d="${d}"/></clipPath>`;
-            drops += `<g ${animStyle('lensSlide', 3 + r() * 3, r() * 6, 'ease-in')}>
-                <path d="M${x} ${y - rr * kk}V${y - rr * kk - 14}" stroke="#eafff9" stroke-width="1.1" opacity=".2" stroke-linecap="round"/>
-                <g clip-path="url(#cp${i})"><use href="#lensPh" transform="translate(${x} ${cy}) scale(-2.6) translate(${-x} ${-cy})"/></g>
-                <path d="${d}" fill="url(#dr2)" stroke="#eafff9" stroke-opacity=".55" stroke-width=".5"/>
-                <ellipse cx="${x - rr * 0.42}" cy="${y - rr * 0.15}" rx="${rr * 0.17}" ry="${rr * 0.32}" fill="#fff" opacity=".85" transform="rotate(14 ${x - rr * 0.42} ${y - rr * 0.15})"/>
-                <circle cx="${x + rr * 0.38}" cy="${y + rr * 0.5}" r="${rr * 0.12}" fill="#fff" opacity=".5"/>
+            const dist = (220 - y + 10).toFixed(0);
+            const dur = (4.5 + r() * 3.5).toFixed(2);
+            const del = (r() * 6.5).toFixed(2);
+
+            drops += `<g>
+                <animateTransform attributeName="transform" type="translate"
+                    values="0 0; 0 2; 0 8; 0 ${dist}; 0 ${(Number(dist) + 25)}"
+                    keyTimes="0; 0.18; 0.32; 0.88; 1"
+                    dur="${dur}s" begin="-${del}s" repeatCount="indefinite"/>
+                <animate attributeName="opacity"
+                    values="0; 0.95; 0.95; 0.9; 0"
+                    keyTimes="0; 0.08; 0.35; 0.88; 1"
+                    dur="${dur}s" begin="-${del}s" repeatCount="indefinite"/>
+                <!-- Wet trickle streak line behind the descending droplet -->
+                <line x1="${x}" y1="${y - rr * kk}" x2="${x}" y2="${y - rr * kk - 20}" stroke="#e0f8ff" stroke-width="1.2" stroke-linecap="round" opacity="0.4"/>
+                <!-- Glassy refractive teardrop droplet -->
+                <path d="${d}" fill="url(#dr2)" stroke="#e4ffff" stroke-opacity="0.8" stroke-width="0.75"/>
+                <!-- Specular sunlight / ambient glare highlights on droplet body -->
+                <ellipse cx="${x - rr * 0.38}" cy="${y - rr * 0.2}" rx="${rr * 0.22}" ry="${rr * 0.4}" fill="#ffffff" opacity="0.95" transform="rotate(12 ${x - rr * 0.38} ${y - rr * 0.2})"/>
+                <circle cx="${x + rr * 0.36}" cy="${y + rr * 0.45}" r="${rr * 0.18}" fill="#ffffff" opacity="0.75"/>
             </g>`;
         }
 
-        const M = rl ? (H ? 20 : 9) : 0;
+        /* Tiny resting moisture beads scattered on the glass */
+        const M = rl ? (H ? 22 : 12) : 0;
         for (let i = 0; i < M; i++) {
             const x = 6 + r() * 188;
-            const y = 20 + r() * 165;
-            const rr = 0.9 + r() * 1.2;
-            drops += `<path d="${tearPath(x, y, rr, 1.5 + r() * 0.6)}" fill="#cfeee8" fill-opacity=".14" stroke="#eafff9" stroke-opacity=".5" stroke-width=".3"/>
-                <circle cx="${x - rr * 0.35}" cy="${y - rr * 0.1}" r="${rr * 0.2}" fill="#fff" opacity=".8"/>`;
+            const y = 15 + r() * 170;
+            const rr = 0.9 + r() * 1.3;
+            drops += `<path d="${tearPath(x, y, rr, 1.4 + r() * 0.6)}" fill="#cfeee8" fill-opacity=".2" stroke="#eafff9" stroke-opacity=".65" stroke-width=".4"/>
+                <circle cx="${x - rr * 0.35}" cy="${y - rr * 0.1}" r="${rr * 0.22}" fill="#fff" opacity=".85"/>`;
         }
-        defs += `</defs>`;
 
         let layers = '';
         if (rl) {
@@ -188,8 +202,13 @@
         const rainStreaks = (n, w, o, len, d0, d1) => {
             let t = '';
             for (let i = 0; i < n; i++) {
-                const x = r() * 230 - 10;
-                t += `<line x1="${x}" y1="0" x2="${x - len * 0.09}" y2="${len}" stroke="#e4fff8" stroke-width="${w}" stroke-linecap="round" opacity="${o}" ${animStyle('lensFall', d0 + r() * d1, r() * 1.6)}/>`;
+                const sx = r() * 230 - 10;
+                const dur = (d0 + r() * d1).toFixed(2);
+                const del = (r() * 1.6).toFixed(2);
+                t += `<g>
+                    <animateTransform attributeName="transform" type="translate" from="8 -35" to="-16 235" dur="${dur}s" begin="-${del}s" repeatCount="indefinite"/>
+                    <line x1="${sx}" y1="0" x2="${sx - len * 0.09}" y2="${len}" stroke="#e4fff8" stroke-width="${w}" stroke-linecap="round" opacity="${o}"/>
+                </g>`;
             }
             return t;
         };
@@ -230,7 +249,7 @@
             if (oldGlass) oldGlass.remove();
 
             this.btn.insertAdjacentHTML('afterbegin', `
-                <div class="hb-atmos" data-scene="tropic">
+                <div class="hb-atmos" data-scene="lens">
                     <div class="hb-lens-world lens-scene" id="lensSceneWrap" data-r="0">
                         <svg id="lensBaseSvg" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
                         <video id="lensVideo" muted loop playsinline preload="auto" aria-hidden="true"></video>
@@ -258,8 +277,9 @@
             const val = String(trackVal || '').toLowerCase();
 
             // Exact track mappings
-            if (val === 'media-ocean-deep-waves') return { scene: 'tropic', defaultRain: 0 };
-            if (val === 'media-beach-sloping-rocks') return { scene: 'crash', defaultRain: 0 };
+            if (val === 'media-ocean-deep-waves') return { scene: 'crash', defaultRain: 0 };
+            if (val === 'media-beach-sloping-rocks') return { scene: 'tropic', defaultRain: 0 };
+            if (val === 'media-rain-vegetation-island') return { scene: 'tropic', defaultRain: 1 };
             if (val === 'media-waterfall-medium' || val === 'media-waterfall-loud') return { scene: 'jungle', defaultRain: 0 };
             if (val === 'media-urban-rain-city') return { scene: 'street', defaultRain: 1 };
             if (val === 'media-gentle-forest-stream' || val === 'media-forest-stream-medium') return { scene: 'stream', defaultRain: 0 };
@@ -274,7 +294,7 @@
             if (val === 'media-mid-hard-rainfall' || val === 'media-rain-thunder') return { scene: 'misty', defaultRain: 2 };
             if (val === 'media-medium-rain') return { scene: 'eve', defaultRain: 2 };
             if (val === 'media-rain-cabin-gentle' || val === 'media-very-gentle-rain' || val === 'media-gentle-rain-1') return { scene: 'misty', defaultRain: 1 };
-            if (val === 'media-rain-dripping-cabin' || val === 'media-raining-cabin-1' || val === 'media-gentle-rain-2' || val === 'media-rain-vegetation-island') return { scene: 'eve', defaultRain: 1 };
+            if (val === 'media-rain-dripping-cabin' || val === 'media-raining-cabin-1' || val === 'media-gentle-rain-2') return { scene: 'eve', defaultRain: 1 };
 
             // Colored Noises, Gamma, or generic Saved Mixes -> Flowing Sound Waves
             if (/^(pink|brown|green|blue|violet|white|gamma-40)$/i.test(val)) {
@@ -365,11 +385,14 @@
 
         syncState() {
             const noiseSelect = document.getElementById('noiseType');
-            const trackVal = noiseSelect ? noiseSelect.value : '';
+            const trackVal = (window.audio && window.audio.activeNoiseType) ||
+                             (noiseSelect ? noiseSelect.value : '') ||
+                             (window.consumerState && window.consumerState.currentTrack && window.consumerState.currentTrack.trackVal) ||
+                             '';
             const atmo = this.btn.getAttribute('data-atmo') ||
                          document.body.getAttribute('data-atmo') ||
                          (window.consumerState && window.consumerState.activeAtmosphere) ||
-                         'surf';
+                         'rain';
 
             const resolved = this.resolveSceneForTrack(trackVal, atmo);
             const trackChanged = trackVal !== this.currentTrack;

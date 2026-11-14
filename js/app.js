@@ -14548,7 +14548,7 @@ function updateGreetingTime() {
 window.updateGreetingTime = updateGreetingTime;
 
 var consumerState = {
-    activeAtmosphere: 'forest',
+    activeAtmosphere: 'rain',
     isPlayingHearth: false,
     sleepTimerMinutes: 0,
     sleepDimmer: 'indigo',
@@ -14641,7 +14641,7 @@ function populateHomeNoiseTrackCarousel() {
     if (!carousel || !noiseSelect) return;
 
     carousel.innerHTML = '';
-    const currentVal = noiseSelect.value || 'media-ocean-deep-waves';
+    const currentVal = noiseSelect.value || 'media-rain-cabin-gentle';
 
     const optgroups = noiseSelect.querySelectorAll('optgroup');
     optgroups.forEach(group => {
@@ -15123,9 +15123,9 @@ window.initUnifiedHomeTrackCarousel = initUnifiedHomeTrackCarousel;
 function initConsumerWellnessSystem() {
     if (typeof document === 'undefined') return;
 
-    const initNoiseVal = document.getElementById('noiseType')?.value || 'media-ocean-deep-waves';
+    const initNoiseVal = document.getElementById('noiseType')?.value || 'media-rain-cabin-gentle';
     const initNoiseOpt = document.getElementById('noiseType')?.querySelector(`option[value="${initNoiseVal}"]`);
-    const initCleanName = initNoiseOpt ? initNoiseOpt.textContent.replace(/^[^\w\s\(\)]+/, '').trim() : 'Deep Ocean Waves';
+    const initCleanName = initNoiseOpt ? initNoiseOpt.textContent.replace(/^[^\w\s\(\)]+/, '').trim() : 'Gentle Cabin Rain';
     const initAtmo = resolveTrackAtmosphere(initNoiseVal);
     const initEmoji = resolveTrackEmoji(initAtmo);
     const defaultTrackData = {
@@ -15977,13 +15977,13 @@ function updateHearthButtonUI(isPlaying) {
     var sublabel = document.getElementById('hearthSublabel');
     var actionIcon = document.getElementById('hearthActionIcon');
 
-    var currentTrackVal = document.getElementById('noiseType')?.value || 'media-ocean-deep-waves';
-    var defaultAtmo = typeof resolveTrackAtmosphere === 'function' ? resolveTrackAtmosphere(currentTrackVal) : 'surf';
-    var defaultEmoji = typeof resolveTrackEmoji === 'function' ? resolveTrackEmoji(defaultAtmo) : '🌊';
+    var currentTrackVal = document.getElementById('noiseType')?.value || 'media-rain-cabin-gentle';
+    var defaultAtmo = typeof resolveTrackAtmosphere === 'function' ? resolveTrackAtmosphere(currentTrackVal) : 'rain';
+    var defaultEmoji = typeof resolveTrackEmoji === 'function' ? resolveTrackEmoji(defaultAtmo) : '🌧️';
 
     var track = (consumerState && consumerState.currentTrack) ? consumerState.currentTrack : {
-        name: 'Deep Ocean Waves',
-        sub: 'Deep Ocean Waves • Comfort Blanket',
+        name: 'Gentle Cabin Rain',
+        sub: 'Gentle Cabin Rain • Comfort Blanket',
         icon: defaultEmoji,
         atmoAttr: defaultAtmo
     };
@@ -16020,7 +16020,7 @@ function updateHearthButtonUI(isPlaying) {
         if (btnWrap) btnWrap.classList.remove('playing');
         if (actionIcon) actionIcon.innerHTML = playSvg;
         if (label) label.textContent = 'PLAY';
-        if (sublabel) sublabel.textContent = (track.name ? (track.name + ' • Ready') : (track.sub || 'Deep Ocean Waves • Ready'));
+        if (sublabel) sublabel.textContent = (track.name ? (track.name + ' • Ready') : (track.sub || 'Gentle Cabin Rain • Ready'));
     }
     if (typeof updateHomeHeroStatus === 'function') {
         updateHomeHeroStatus(isPlaying);
@@ -16296,9 +16296,9 @@ function startActiveHearthTrack() {
         var layers = playRawMixLayers(track.data);
         updateConsumerNowPlaying(track.name, '🎵', layers, true);
     } else if (track.type === 'track' || (!track.type && track.trackVal)) {
-        var tVal = track.trackVal || document.getElementById('noiseType')?.value || 'media-ocean-deep-waves';
-        var resolvedAtmo = typeof resolveTrackAtmosphere === 'function' ? resolveTrackAtmosphere(tVal) : 'surf';
-        var resolvedEmoji = typeof resolveTrackEmoji === 'function' ? resolveTrackEmoji(resolvedAtmo) : '🌊';
+        var tVal = track.trackVal || document.getElementById('noiseType')?.value || 'media-rain-cabin-gentle';
+        var resolvedAtmo = typeof resolveTrackAtmosphere === 'function' ? resolveTrackAtmosphere(tVal) : 'rain';
+        var resolvedEmoji = typeof resolveTrackEmoji === 'function' ? resolveTrackEmoji(resolvedAtmo) : '🌧️';
         if (track) {
             track.atmoAttr = resolvedAtmo;
             track.icon = resolvedEmoji;
@@ -16337,7 +16337,7 @@ function startActiveHearthTrack() {
         if (typeof updateSuiteButtonsUI === 'function') updateSuiteButtonsUI();
         if (typeof syncHomeTrackCarousel === 'function') syncHomeTrackCarousel(tVal);
         if (typeof updateConsumerNowPlaying === 'function') {
-            updateConsumerNowPlaying(track.name || 'Deep Ocean Waves', track.icon || resolvedEmoji, [resolvedEmoji + ' ' + (track.name || 'Deep Ocean Waves'), '⚡ Tailored Notch'], true);
+            updateConsumerNowPlaying(track.name || 'Gentle Cabin Rain', track.icon || resolvedEmoji, [resolvedEmoji + ' ' + (track.name || 'Gentle Cabin Rain'), '⚡ Tailored Notch'], true);
         }
     }
 
@@ -19718,6 +19718,15 @@ function closeDetailedPsychoacousticWizard() {
     var modal = document.getElementById('detailedMatchWizardModal');
     if (!modal) return;
     stopDetailed2AFCTones();
+    if (detailed2AFC.isPlayingAudition) {
+        detailed2AFC.isPlayingAudition = false;
+        var rIcon = document.getElementById('resultsAuditionIcon');
+        var rLabel = document.getElementById('resultsAuditionLabel');
+        if (rIcon) rIcon.textContent = '▶';
+        if (rLabel) rLabel.textContent = 'Play Tone';
+        var btnAud = document.getElementById('btnResultsAudition');
+        if (btnAud) btnAud.classList.remove('is-playing');
+    }
     modal.setAttribute('hidden', '');
     modal.style.display = 'none';
 }
@@ -19742,16 +19751,16 @@ function stopDetailed2AFCTones() {
     if (cardB) {
         cardB.classList.remove('active-tone', 'is-playing', 'is-dimmed');
     }
-    if (statusA) statusA.textContent = 'Tap if Closer';
-    if (statusB) statusB.textContent = 'Tap if Closer';
+    if (statusA) statusA.textContent = 'Tap if closer';
+    if (statusB) statusB.textContent = 'Tap if closer';
 
     var replayBtn = document.getElementById('btnDetailedReplaySeq');
     if (replayBtn) {
         replayBtn.classList.remove('is-playing');
         var rIcon = document.getElementById('replayPlayIcon');
         var rLabel = document.getElementById('replayPlayLabel');
-        if (rIcon) rIcon.innerHTML = '&#9654;';
-        if (rLabel) rLabel.textContent = 'Replay Tones (Tone A → Tone B)';
+        if (rIcon) rIcon.innerHTML = '&#128257;';
+        if (rLabel) rLabel.textContent = 'Play Again';
     }
 }
 
@@ -19769,7 +19778,7 @@ function playDetailed2AFCSequence() {
         var rIcon = document.getElementById('replayPlayIcon');
         var rLabel = document.getElementById('replayPlayLabel');
         if (rIcon) rIcon.innerHTML = '&#128266;';
-        if (rLabel) rLabel.textContent = 'Playing Tones (Tone A → Tone B)...';
+        if (rLabel) rLabel.textContent = 'Playing...';
     }
 
     var cardA = document.getElementById('cardToneA');
@@ -19777,7 +19786,7 @@ function playDetailed2AFCSequence() {
     var statusA = document.getElementById('statusToneA');
     var statusB = document.getElementById('statusToneB');
 
-    // 1. Play Tone A (800ms) - Bright Cyan Glow on Card A, Card B dimmed
+    // 1. Play Tone A (800ms) - Soft Calm Glow on Card A, Card B dimmed
     if (cardA) {
         cardA.classList.add('active-tone', 'is-playing');
         cardA.classList.remove('is-dimmed');
@@ -19786,7 +19795,7 @@ function playDetailed2AFCSequence() {
         cardB.classList.remove('active-tone', 'is-playing');
         cardB.classList.add('is-dimmed');
     }
-    if (statusA) statusA.textContent = '▶ PLAYING NOW';
+    if (statusA) statusA.textContent = 'Playing now';
     if (statusB) statusB.textContent = 'Waiting...';
 
     var isHarmonicStep = detailed2AFC.harmonicTested && !detailed2AFC.harmonicDecided;
@@ -19808,7 +19817,7 @@ function playDetailed2AFCSequence() {
         if (statusB) statusB.textContent = 'Playing next...';
 
         detailed2AFC.playSeqTimer = setTimeout(function() {
-            // 3. Play Tone B (800ms) - Bright Amber Glow on Card B, Card A dimmed
+            // 3. Play Tone B (800ms) - Soft Warm Glow on Card B, Card A dimmed
             if (cardB) {
                 cardB.classList.add('active-tone', 'is-playing');
                 cardB.classList.remove('is-dimmed');
@@ -19817,7 +19826,7 @@ function playDetailed2AFCSequence() {
                 cardA.classList.remove('active-tone', 'is-playing');
                 cardA.classList.add('is-dimmed');
             }
-            if (statusB) statusB.textContent = '▶ PLAYING NOW';
+            if (statusB) statusB.textContent = 'Playing now';
             if (statusA) statusA.textContent = 'Played';
 
             var waveB = isHarmonicStep ? 'buzzing' : 'sine';
@@ -19838,51 +19847,31 @@ function updateDetailed2AFCUI() {
     var progressFill = document.getElementById('detailedProgressBarFill');
     var confPill = document.getElementById('detailedConfidenceIndicator');
 
-    var pct = Math.min(100, Math.round((detailed2AFC.step / detailed2AFC.maxSteps) * 100));
+    var totalSteps = detailed2AFC.maxSteps || 7;
+    var currentStep = Math.min(totalSteps, detailed2AFC.step || 1);
+    var pct = Math.min(100, Math.round((currentStep / totalSteps) * 100));
     if (progressFill) progressFill.style.width = pct + '%';
-    if (stepCounter) stepCounter.textContent = 'Comparison ' + detailed2AFC.step + ' of ~' + detailed2AFC.maxSteps;
+    
+    var toneNum = (detailed2AFC.currentToneIndex || 0) + 1;
+    var totalTones = detailed2AFC.totalTonesToMatch || 1;
+    var tonePrefix = totalTones > 1 ? ('Tone ' + toneNum + ' of ' + totalTones + ' • ') : '';
+    if (stepCounter) stepCounter.textContent = tonePrefix + 'Step ' + currentStep + ' of ' + totalSteps;
 
-    var confVal = Math.min(97, 72 + detailed2AFC.step * 2);
-    detailed2AFC.confidencePrimary = confVal;
     if (confPill) {
-        var confLevel = confVal > 90 ? 'Very High' : (confVal > 80 ? 'High' : 'Moderate');
-        confPill.textContent = 'Confidence: ' + confVal + '% (' + confLevel + ')';
+        confPill.style.display = 'none';
     }
 
-    // Dynamic Stage Explainer Updates
+    // Dynamic Stage Explainer Updates: "One question. One decision. One action."
     var stageBadge = document.getElementById('detailedStageExplainerBadge');
     var stageStep = document.getElementById('detailedStageStepIndicator');
     var stageTitle = document.getElementById('detailedStageExplainerTitle');
     var stageDesc = document.getElementById('detailedStageExplainerDesc');
 
-    if (stageBadge && stageTitle && stageDesc) {
-        var toneNum = (detailed2AFC.currentToneIndex || 0) + 1;
-        var totalTones = detailed2AFC.totalTonesToMatch || 1;
-        var tonePrefix = totalTones > 1 ? ('TONE ' + toneNum + ' OF ' + totalTones + ' • ') : '';
-
-        if (detailed2AFC.octaveTested && !detailed2AFC.harmonicTested) {
-            stageBadge.textContent = '🔬 ' + tonePrefix + 'OCTAVE HARMONIC CHECK';
-            stageBadge.style.color = '#f59e0b';
-            if (stageStep) stageStep.textContent = 'Tone ' + toneNum + ' Octave Check';
-            var isOctaveLower = detailed2AFC.freqB < detailed2AFC.freqA;
-            stageTitle.textContent = isOctaveLower 
-                ? 'Is Tone ' + toneNum + ' at this pitch (Tone A) or one octave lower (Tone B)?' 
-                : 'Is Tone ' + toneNum + ' at this pitch (Tone A) or one octave higher (Tone B)?';
-            stageDesc.textContent = 'Tone A: ' + (detailed2AFC.freqA ? detailed2AFC.freqA.toLocaleString() : '') + ' Hz vs Tone B (Octave Lower): ' + (detailed2AFC.freqB ? detailed2AFC.freqB.toLocaleString() : '') + ' Hz. The ear often perceives high ringing as an octave higher than it really is. Tap which tone matches your true sound.';
-        } else if (detailed2AFC.harmonicTested && !detailed2AFC.harmonicDecided) {
-            stageBadge.textContent = '🎻 ' + tonePrefix + 'TIMBRE & OVERTONES CHECK';
-            stageBadge.style.color = '#a855f7';
-            if (stageStep) stageStep.textContent = 'Tone ' + toneNum + ' Timbre';
-            stageTitle.textContent = 'Tone ' + toneNum + ': Pure whistle vs rich buzzing sound?';
-            stageDesc.textContent = 'Does Tone ' + toneNum + ' sound like a simple pure sine whistle (Tone A), or does it have complex harmonic overtones/buzzing (Tone B)? Tap which texture matches.';
-        } else {
-            stageBadge.textContent = '🎯 ' + tonePrefix + 'PITCH ZONE NARROWING';
-            stageBadge.style.color = 'var(--primary-cyan)';
-            if (stageStep) stageStep.textContent = 'Tone ' + toneNum + ' · Step ' + detailed2AFC.step;
-            stageTitle.textContent = 'Which tone is closer in pitch to Tone ' + toneNum + '?';
-            var multiTip = (totalTones > 1 && toneNum === 1) ? ' (Tip: Focus on your highest-frequency ringing sound first.)' : '';
-            stageDesc.textContent = 'We test forced-choice frequency pairs (' + (detailed2AFC.freqA ? detailed2AFC.freqA.toLocaleString() : '') + ' Hz vs ' + (detailed2AFC.freqB ? detailed2AFC.freqB.toLocaleString() : '') + ' Hz) to pinpoint Tone ' + toneNum + '.' + multiTip;
-        }
+    if (stageBadge) stageBadge.style.display = 'none';
+    if (stageStep) stageStep.style.display = 'none';
+    if (stageDesc) stageDesc.style.display = 'none';
+    if (stageTitle) {
+        stageTitle.textContent = 'Which sound is closer to your tinnitus?';
     }
 }
 
@@ -19955,6 +19944,18 @@ function handle2AFCDecision(choice) {
         detailed2AFC.lowBound = Math.round(mid * 0.9);
         detailed2AFC.highBound = Math.round(mid * 1.1);
         detailed2AFC.candidateFreq = mid;
+    } else if (choice === 'cant_tell') {
+        // Not Sure: User cannot discern which is closer, narrow bounds slightly around geometric center
+        var center = Math.round(Math.sqrt(detailed2AFC.lowBound * detailed2AFC.highBound));
+        detailed2AFC.lowBound = Math.round(Math.max(250, detailed2AFC.lowBound * 1.08));
+        detailed2AFC.highBound = Math.round(Math.min(16000, detailed2AFC.highBound * 0.92));
+        detailed2AFC.candidateFreq = center;
+    } else if (choice === 'cant_hear') {
+        // Can't Hear: Gently contract bounds toward mid-audible frequencies
+        var center = Math.round(Math.sqrt(detailed2AFC.lowBound * detailed2AFC.highBound));
+        detailed2AFC.lowBound = Math.round(Math.max(500, detailed2AFC.lowBound * 1.12));
+        detailed2AFC.highBound = Math.round(Math.min(12000, detailed2AFC.highBound * 0.88));
+        detailed2AFC.candidateFreq = center;
     }
 
     // Compute next test frequencies
@@ -20014,6 +20015,15 @@ function updateWizardMultiToneUI() {
 
 function showDetailed2AFCResults() {
     stopDetailed2AFCTones();
+    if (detailed2AFC.isPlayingAudition) {
+        detailed2AFC.isPlayingAudition = false;
+        var rIcon = document.getElementById('resultsAuditionIcon');
+        var rLabel = document.getElementById('resultsAuditionLabel');
+        if (rIcon) rIcon.textContent = '▶';
+        if (rLabel) rLabel.textContent = 'Play Tone';
+        var btnAud = document.getElementById('btnResultsAudition');
+        if (btnAud) btnAud.classList.remove('is-playing');
+    }
 
     var testSec = document.getElementById('detailedTestSection');
     var resSec = document.getElementById('detailedResultsSection');
@@ -20039,7 +20049,7 @@ function showDetailed2AFCResults() {
     var microMaxDisplay = document.getElementById('microMaxDisplay');
 
     if (primaryDisplay) primaryDisplay.textContent = primary.toLocaleString() + ' Hz';
-    if (rangeDisplay) rangeDisplay.textContent = 'Target Comfort Zone: ' + lowRange.toLocaleString() + ' – ' + highRange.toLocaleString() + ' Hz';
+    if (rangeDisplay) rangeDisplay.textContent = 'Target Notch Zone: ' + lowRange.toLocaleString() + ' – ' + highRange.toLocaleString() + ' Hz';
     if (confValEl) confValEl.textContent = detailed2AFC.confidencePrimary + '% (Very High)';
     if (octaveValEl) octaveValEl.textContent = detailed2AFC.octaveConfusionDetected ? 'Corrected Octave' : 'Clean / Verified';
     if (harmonicValEl) harmonicValEl.textContent = detailed2AFC.octaveConfusionDetected ? 'Harmonic Layer' : 'Pure Fundamental';
@@ -20244,6 +20254,7 @@ function initDetailedPsychoacousticWizard() {
     var fineSlider = document.getElementById('resultsFineSlider');
     var fineDisplay = document.getElementById('resultsFineDisplay');
     var primaryDisplay = document.getElementById('resultsPrimaryFreqDisplay');
+    var rangeDisplay = document.getElementById('resultsRangeDisplay');
 
     function applyMicroAdjustValue(val) {
         val = Math.max(20, Math.min(20000, Math.round(val)));
@@ -20252,8 +20263,14 @@ function initDetailedPsychoacousticWizard() {
         if (fineSlider) fineSlider.value = val;
         if (fineDisplay) fineDisplay.textContent = val.toLocaleString() + ' Hz';
         if (primaryDisplay) primaryDisplay.textContent = val.toLocaleString() + ' Hz';
-        if (window.audio && typeof window.audio.startPitchTone === 'function' && window._isWizardAuditioning) {
-            window.audio.startPitchTone(val, 0.45);
+        if (rangeDisplay) {
+            var lowR = Math.round(val * 0.94);
+            var highR = Math.round(val * 1.06);
+            rangeDisplay.textContent = 'Target Notch Zone: ' + lowR.toLocaleString() + ' – ' + highR.toLocaleString() + ' Hz';
+        }
+        if (detailed2AFC.isPlayingAudition && window.audio && typeof window.audio.startPitchTone === 'function') {
+            var v = parseFloat(document.getElementById('detailedVolumeSlider')?.value || 45) / 100;
+            window.audio.startPitchTone(val, 'ringing', v, 0);
         }
     }
 
@@ -20274,66 +20291,6 @@ function initDetailedPsychoacousticWizard() {
     if (nudgeP1) nudgeP1.addEventListener('click', function() { applyMicroAdjustValue(detailed2AFC.candidateFreq + 1); });
     if (nudgeP5) nudgeP5.addEventListener('click', function() { applyMicroAdjustValue(detailed2AFC.candidateFreq + 5); });
 
-    // Direct "That's It! That's My Match" Button
-    var btnMatchFound = document.getElementById('btnMatchFoundNow');
-    if (btnMatchFound) {
-        btnMatchFound.addEventListener('click', function() {
-            stopDetailed2AFCTones();
-            detailed2AFC.confidencePrimary = Math.max(90, detailed2AFC.confidencePrimary);
-            if (!detailed2AFC.octaveTested) {
-                detailed2AFC.octaveTested = true;
-                detailed2AFC.freqA = detailed2AFC.candidateFreq;
-                detailed2AFC.freqB = Math.max(250, Math.round(detailed2AFC.candidateFreq / 2));
-                detailed2AFC.step++;
-                updateDetailed2AFCUI();
-                playDetailed2AFCSequence();
-                return;
-            }
-            completeCurrentDetailedTone();
-        });
-    }
-
-    // Direct Exact Match Shortcut on Tone A & Tone B (if present)
-    var btnExactA = document.getElementById('btnExactToneA');
-    if (btnExactA) {
-        btnExactA.addEventListener('click', function(e) {
-            e.stopPropagation();
-            detailed2AFC.candidateFreq = detailed2AFC.freqA;
-            detailed2AFC.confidencePrimary = 95;
-            stopDetailed2AFCTones();
-            if (!detailed2AFC.octaveTested) {
-                detailed2AFC.octaveTested = true;
-                detailed2AFC.freqA = detailed2AFC.candidateFreq;
-                detailed2AFC.freqB = Math.max(250, Math.round(detailed2AFC.candidateFreq / 2));
-                detailed2AFC.step++;
-                updateDetailed2AFCUI();
-                playDetailed2AFCSequence();
-                return;
-            }
-            completeCurrentDetailedTone();
-        });
-    }
-
-    var btnExactB = document.getElementById('btnExactToneB');
-    if (btnExactB) {
-        btnExactB.addEventListener('click', function(e) {
-            e.stopPropagation();
-            detailed2AFC.candidateFreq = detailed2AFC.freqB;
-            detailed2AFC.confidencePrimary = 95;
-            stopDetailed2AFCTones();
-            if (!detailed2AFC.octaveTested) {
-                detailed2AFC.octaveTested = true;
-                detailed2AFC.freqA = detailed2AFC.candidateFreq;
-                detailed2AFC.freqB = Math.max(250, Math.round(detailed2AFC.candidateFreq / 2));
-                detailed2AFC.step++;
-                updateDetailed2AFCUI();
-                playDetailed2AFCSequence();
-                return;
-            }
-            completeCurrentDetailedTone();
-        });
-    }
-
     // Multi-Tone Matching: + Match Secondary / Tertiary Tinnitus Tone from Results
     var btnAddSecondary = document.getElementById('btnAddSecondaryTone');
     if (btnAddSecondary) {
@@ -20350,23 +20307,41 @@ function initDetailedPsychoacousticWizard() {
         });
     }
 
-    // Results Audition Button
+    // Results Audition Button: [Play Tone] / [Stop Tone]
     var btnResAudition = document.getElementById('btnResultsAudition');
     if (btnResAudition) {
         btnResAudition.addEventListener('click', function() {
+            var rIcon = document.getElementById('resultsAuditionIcon');
+            var rLabel = document.getElementById('resultsAuditionLabel');
             if (detailed2AFC.isPlayingAudition) {
                 detailed2AFC.isPlayingAudition = false;
-                btnResAudition.textContent = '▶ Audition Matched Tone';
+                btnResAudition.classList.remove('is-playing');
+                if (rIcon) rIcon.textContent = '▶';
+                if (rLabel) rLabel.textContent = 'Play Tone';
                 if (window.audio && typeof window.audio.stopPitchTone === 'function') {
                     window.audio.stopPitchTone();
                 }
             } else {
                 detailed2AFC.isPlayingAudition = true;
-                btnResAudition.textContent = '⏹ Stop Audition';
+                btnResAudition.classList.add('is-playing');
+                if (rIcon) rIcon.textContent = '⏹';
+                if (rLabel) rLabel.textContent = 'Stop Tone';
                 var v = parseFloat(document.getElementById('detailedVolumeSlider')?.value || 45) / 100;
                 if (window.audio && typeof window.audio.startPitchTone === 'function') {
                     window.audio.startPitchTone(Math.round(detailed2AFC.candidateFreq), 'ringing', v, 0);
                 }
+            }
+        });
+    }
+
+    // Refine Further Button: Toggles the 1 Hz Micro-Adjustment / Diagnostic Drawer
+    var btnRefine = document.getElementById('btnRefineFurther');
+    var detailsRefine = document.getElementById('detailsRefineFurther');
+    if (btnRefine && detailsRefine) {
+        btnRefine.addEventListener('click', function() {
+            detailsRefine.open = !detailsRefine.open;
+            if (detailsRefine.open) {
+                detailsRefine.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
         });
     }
