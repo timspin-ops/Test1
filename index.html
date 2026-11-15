@@ -586,29 +586,62 @@
         <span id="meterValBinaural"></span>
     </div>
 
-    <!-- Quick Favorites & Saved Mixes: Styled matching the mockup pill -->
+    <!-- My Library Shelf (Favourites, My Mixes, Recent) -->
     <div class="consumer-quick-favs-section">
-        <details class="consumer-favs-drawer home-favs-pill-drawer" id="consumerFavsDrawer">
-            <summary class="consumer-favs-summary home-favs-pill-summary">
-                <div class="favs-summary-left">
-                    <span class="favs-summary-icon">★</span>
-                    <span class="favs-summary-title">Favorites &amp; mixes</span>
+        <details class="consumer-favs-drawer home-favs-pill-drawer my-library-home-panel" id="consumerFavsDrawer">
+            <summary class="consumer-favs-summary home-favs-pill-summary my-library-summary">
+                <div class="favs-summary-left my-library-brand">
+                    <span class="favs-summary-icon my-library-badge-icon" aria-hidden="true">★</span>
+                    <span class="favs-summary-title my-library-title">MY LIBRARY</span>
                 </div>
-                <div class="favs-summary-right">
-                    <span class="favs-count-badge" id="homeFavsCountBadge">0 saved ▾</span>
+                <div class="my-library-tabs" role="tablist" aria-label="My Library Categories">
+                    <button type="button" class="my-library-tab active" role="tab" aria-selected="true" data-mylib-tab="favourites">
+                        <span class="mylib-tab-icon" aria-hidden="true">★</span>
+                        <span>Favs</span>
+                    </button>
+                    <button type="button" class="my-library-tab" role="tab" aria-selected="false" data-mylib-tab="mixes">
+                        <span class="mylib-tab-icon" aria-hidden="true">🎵</span>
+                        <span>Mixes</span>
+                    </button>
+                    <button type="button" class="my-library-tab" role="tab" aria-selected="false" data-mylib-tab="recent">
+                        <span class="mylib-tab-icon" aria-hidden="true">🕒</span>
+                        <span>Recent</span>
+                    </button>
                 </div>
+                <span class="my-library-chevron" aria-hidden="true">▾</span>
             </summary>
-            <div class="consumer-favs-drawer-body">
-                <!-- Action Bar: Create Mix + Link to Library -->
-                <div class="favs-drawer-actions-bar">
-                    <button type="button" class="btn-favs-create-mix" id="btnOpenQuickMix">
-                        <span>＋ Create New Mix</span>
+            <div class="consumer-favs-drawer-body my-library-body">
+                <div class="my-library-kicker-row" id="myLibrarySectionKicker">
+                    <span class="mylib-kicker-star" aria-hidden="true">★</span>
+                    <span id="myLibraryKickerText">STARRED SANCTUARY JOURNEYS (6)</span>
+                </div>
+
+                <div class="my-library-carousel-stage">
+                    <button type="button" class="my-library-nav-arrow prev" id="btnMyLibPrev" aria-label="Previous items" title="Previous">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
                     </button>
-                    <button type="button" class="btn-favs-library-link" id="btnHomeFavsToLibrary">
-                        <span>📚 Full Library →</span>
+                    <div class="favs-drawer-list-wrap my-library-cards-track no-swipe" id="consumerFavsDrawerList"></div>
+                    <button type="button" class="my-library-nav-arrow next" id="btnMyLibNext" aria-label="Next items" title="Next">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
                     </button>
                 </div>
-                <div class="favs-drawer-list-wrap" id="consumerFavsDrawerList"></div>
+
+                <div class="my-library-pagination-dots" id="myLibraryDots" aria-hidden="true"></div>
+
+                <div class="my-library-footer-row">
+                    <button type="button" class="btn-mylib-browse-journeys" id="btnHomeFavsFooterLibrary">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                        </svg>
+                        <span>Browse All Journeys</span>
+                    </button>
+                </div>
+
+                <!-- Hidden compatibility stubs -->
+                <span id="homeFavsCountBadge" style="display: none;" hidden aria-hidden="true">6 items</span>
+                <button type="button" id="btnHomeFavsToLibrary" style="display: none;" hidden aria-hidden="true"></button>
+                <button type="button" id="btnOpenQuickMix" style="display: none;" hidden aria-hidden="true"></button>
             </div>
         </details>
         <div class="quick-favs-row" id="consumerQuickFavsRow" style="display: none;" aria-hidden="true"></div>
@@ -728,14 +761,35 @@
         </div>
     </div>
 
-    <!-- Pinned Favorites Shelf in Library -->
+    <!-- Pinned Favorites Shelf in Library (Carousel + Group Lineup) -->
     <div class="library-fav-shelf-wrap" id="libraryFavShelfWrap">
         <div class="library-fav-shelf-header">
-            <span class="lib-fav-heading">⭐ Quick Favorites</span>
+            <div class="lib-fav-heading-group">
+                <span class="lib-fav-heading">⭐ Quick Favorites</span>
+                <span class="lib-fav-count-badge" id="libFavCountBadge"></span>
+            </div>
+            <div class="lib-fav-group-actions">
+                <span class="lib-fav-group-label">Group:</span>
+                <button type="button" class="btn-lib-group-play" id="btnLibPlayGroupSeq" title="Line up Favourites as a Group (1 at a time) in the Player">
+                    <span>1 at a time</span>
+                </button>
+                <button type="button" class="btn-lib-group-play is-shuffle" id="btnLibPlayGroupRandom" title="Line up Favourites as a Group (Random) in the Player">
+                    <span>Random</span>
+                </button>
+            </div>
         </div>
-        <div class="quick-favs-row library-quick-favs-row" id="libraryQuickFavsRow">
-            <!-- Populated dynamically with favorite pills -->
+        <div class="my-library-carousel-stage lib-carousel-stage">
+            <button type="button" class="my-library-nav-arrow prev" id="btnLibFavCarouselPrev" aria-label="Previous Quick Favorites" title="Previous">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="quick-favs-row library-quick-favs-row lib-fav-carousel-track no-swipe" id="libraryQuickFavsRow">
+                <!-- Populated dynamically with favorite carousel cards -->
+            </div>
+            <button type="button" class="my-library-nav-arrow next" id="btnLibFavCarouselNext" aria-label="Next Quick Favorites" title="Next">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
         </div>
+        <div class="my-library-pagination-dots lib-carousel-dots" id="libFavCarouselDots" aria-hidden="true"></div>
     </div>
 
     <!-- Segmented Filter Bar -->
@@ -751,9 +805,24 @@
         <input type="text" id="inputLibrarySearch" class="library-search-input" placeholder="Search journeys, nature sounds, mixes...">
     </div>
 
-    <!-- Dynamic Library Items Grid -->
-    <div class="library-items-container" id="libraryItemsContainer">
-        <!-- Rendered dynamically by renderLibraryView() -->
+    <!-- Library All Journeys Carousel -->
+    <div class="lib-all-journeys-section">
+        <div class="lib-all-carousel-header">
+            <span class="lib-all-heading" id="libAllHeadingLabel">All Journeys &amp; Mixes</span>
+            <span class="lib-all-count-badge" id="libAllCountBadge"></span>
+        </div>
+        <div class="my-library-carousel-stage lib-carousel-stage lib-all-carousel-stage">
+            <button type="button" class="my-library-nav-arrow prev" id="btnLibAllCarouselPrev" aria-label="Previous Journeys" title="Previous">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="library-items-container lib-all-carousel-track no-swipe" id="libraryItemsContainer">
+                <!-- Rendered dynamically as carousel cards by renderLibraryView() -->
+            </div>
+            <button type="button" class="my-library-nav-arrow next" id="btnLibAllCarouselNext" aria-label="Next Journeys" title="Next">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+        </div>
+        <div class="my-library-pagination-dots lib-carousel-dots" id="libAllCarouselDots" aria-hidden="true"></div>
     </div>
 </div>
 
@@ -1198,7 +1267,7 @@
 
                 <!-- Unified Single Relief Journeys Grid (All 11 Journeys) -->
                 <p class="relief-journeys-hint" style="color: var(--text-muted); font-size: 12px; margin: 4px 0 10px 4px; display: flex; align-items: center; gap: 6px;">
-                    <span>Tap any journey to play • Tap <strong style="color: #fbbf24;">☆</strong> to save up to 3 favorites to your Home Screen</span>
+                    <span>Tap any journey to play • Tap <strong style="color: #fbbf24;">☆</strong> to save any number of favorites</span>
                 </p>
                 <div class="sleep-journeys-grid unified-relief-grid" id="unifiedReliefGrid">
                     <!-- 1. Forest Stream Sanctuary (Natural Recording Default Favorite) -->
@@ -2269,6 +2338,19 @@
                     <div class="advanced-drawer-body">
                         <!-- Compact Balanced 2-Column Dropdowns Grid -->
                         <div class="cr-advanced-dropdowns-grid">
+                            <!-- Cell 0: Tone Pitch Protocol (Exact Tass 4-Tone vs Flank 4-Tone vs Random Pitch) -->
+                            <div class="cr-control-cell">
+                                <label class="attribute-label" for="crPitchProtocol">
+                                    <span>Tone Pitch Protocol</span>
+                                    <button type="button" class="setting-info-btn" data-setting-info="crPitchProtocol" title="What is this? Tap for details" aria-label="Info on CR Tone Pitch Protocol">ⓘ</button>
+                                </label>
+                                <select id="crPitchProtocol" class="attribute-select cr-dropdown-select">
+                                    <option value="tass-exact" selected>Exact Tass Protocol (4 Fixed Ratios &bull; STD)</option>
+                                    <option value="flank-4">4 Flank Tones (Custom Bandwidth)</option>
+                                    <option value="random-band">Random Pitch (Continuous in Band)</option>
+                                </select>
+                            </div>
+
                             <!-- Cell 1: Stimulation Bandwidth (Default: ±1/6 Octave Clinical Standard) -->
                             <div class="cr-control-cell">
                                 <label class="attribute-label" for="therapyRange">
@@ -2338,7 +2420,7 @@
                                     <span>Simultaneous Tones</span>
                                     <button type="button" class="setting-info-btn" data-setting-info="crVoiceCount" title="What is this? Tap for details" aria-label="Info on Simultaneous Tones">ⓘ</button>
                                 </label>
-                                <select id="crVoiceCount" class="attribute-select cr-dropdown-select">
+                                <select id="crVoiceCount" class="attribute-select cr-dropdown-select" title="The original Acoustic CR protocol uses four predefined stimulation frequencies around your tinnitus pitch, presented one at a time in randomized order. Multi-tone modes allow 2 or 3 frequencies to play simultaneously and are not part of the original clinical configuration.">
                                     <option value="1" selected>Single Tone (STD)</option>
                                     <option value="2">2 Simultaneous Tones</option>
                                     <option value="3">3 Simultaneous Tones</option>
@@ -3107,12 +3189,11 @@
 
                                 <div class="controls-setting-item">
                                     <div class="controls-setting-header">
-                                        <strong class="controls-setting-name">Voice Count (Tone Count)</strong>
-                                        <span class="controls-std-pill">STD: 4 Tones · Clinical Protocol</span>
+                                        <strong class="controls-setting-name">Simultaneous Tones</strong>
+                                        <span class="controls-std-pill">STD: Single Tone · Clinical Protocol</span>
                                     </div>
                                     <p class="controls-setting-desc">
-                                        <strong>What it does:</strong> Configures how many individual frequency channels are generated around your matched pitch.<br>
-                                        <strong>Standard (STD):</strong> <em>4 Tones.</em> The clinical Tass protocol specifies 4 tones: two spaced below your tinnitus pitch (f1, f2) and two spaced above (f3, f4) to bracket the synchronized neuronal population.
+                                        The original Acoustic CR protocol uses four predefined stimulation frequencies around your tinnitus pitch, presented one at a time in randomized order. Multi-tone modes allow 2 or 3 frequencies to play simultaneously and are not part of the original clinical configuration.
                                     </p>
                                 </div>
 

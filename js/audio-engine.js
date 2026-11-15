@@ -151,6 +151,8 @@ class TinnitusAudioEngine {
         this.binauralSubmaster = null;
         this.binauralAnalyser = null;
         this.backgroundAudio = null;
+        this.pendingCrossFadeSec = 0;
+        this._inStopNoiseFade = false;
     }
 
     startBackgroundKeepAlive() {
@@ -835,13 +837,13 @@ class TinnitusAudioEngine {
         // Start Voice 1 immediately
         spawnVoice(now, true);
 
-        // Lookahead Loop Scheduler: runs every 500ms and schedules upcoming voices up to 25s in advance.
-        // Pre-scheduling 25 seconds in Web Audio hardware makes looping 100% immune to iOS/WebKit timer throttling!
+        // Lookahead Loop Scheduler: runs every 500ms and schedules upcoming voices up to 32s in advance.
+        // Pre-scheduling 32 seconds in Web Audio hardware makes looping immune to throttling and long cross-fades!
         const checkSchedule = () => {
             if (!this.seamlessLoopState || !this.seamlessLoopState.active) return;
 
             const curTime = ctx.currentTime;
-            const lookahead = curTime + 25.0;
+            const lookahead = curTime + 32.0;
 
             while (this.seamlessLoopState.nextStartTime <= lookahead) {
                 spawnVoice(this.seamlessLoopState.nextStartTime, false);
@@ -859,6 +861,7 @@ class TinnitusAudioEngine {
             });
         };
 
+        checkSchedule();
         this.seamlessLoopState.timer = setInterval(checkSchedule, 500);
     }
 
@@ -873,14 +876,17 @@ class TinnitusAudioEngine {
             }
             const voices = Array.isArray(state.activeVoices) ? state.activeVoices.slice() : [];
             const busNode = state.busNode;
+            const skipBusFade = !!this._inStopNoiseFade;
 
             if (busNode && this.ctx && this.ctx.state === "running" && fadeMs > 0) {
-                try {
-                    const now = this.ctx.currentTime;
-                    busNode.gain.cancelScheduledValues(now);
-                    busNode.gain.setValueAtTime(busNode.gain.value, now);
-                    busNode.gain.linearRampToValueAtTime(0.0001, now + (fadeMs / 1000));
-                } catch (_) {}
+                if (!skipBusFade) {
+                    try {
+                        const now = this.ctx.currentTime;
+                        busNode.gain.cancelScheduledValues(now);
+                        busNode.gain.setValueAtTime(busNode.gain.value, now);
+                        busNode.gain.linearRampToValueAtTime(0.0001, now + (fadeMs / 1000));
+                    } catch (_) {}
+                }
                 setTimeout(() => {
                     voices.forEach(v => {
                         try { if (v.src) v.src.stop(); } catch (_) {}
@@ -1779,6 +1785,117 @@ class TinnitusAudioEngine {
         }
     }
 
+    getMediaFileMap() {
+        return {
+            // Signature Sanctuaries by Chris Rose
+            "media-kailash-path": "kailash-path.mp3",
+            "media-neon-sunrise": "neon-sunrise.mp3",
+            "media-sunlight-leaves": "sunlight-leaves.mp3",
+            "media-rain-thunder": "calystheranylen-rain-with-thunderstorm-370981.mp3",
+
+            // New Normalized High-Fidelity Soundscapes
+            "media-ocean-deep-waves": "ocean-deep-waves.mp3",
+            "media-beach-sloping-rocks": "beach-sloping-rocks.mp3",
+            "media-gentle-forest-stream": "gentle-forest-stream.mp3",
+            "media-forest-stream-medium": "forest-stream-medium.mp3",
+            "media-waterfall-loud": "waterfall-loud.mp3",
+            "media-waterfall-medium": "waterfall-medium.mp3",
+            "media-quiet-forest-birds": "quiet-forest-birds.mp3",
+            "media-winter-forest-birds": "winter-forest-birds.mp3",
+            "media-gentle-wind": "gentle-wind.mp3",
+            "media-gentle-rain-1": "gentle-rain-1.mp3",
+            "media-gentle-rain-2": "gentle-rain-2.mp3",
+            "media-medium-rain": "medium-rain.mp3",
+            "media-mid-hard-rainfall": "mid-hard-rainfall.mp3",
+            "media-very-gentle-rain": "very-gentle-rain.mp3",
+            "media-rain-cabin-gentle": "rain-cabin-gentle.mp3",
+            "media-rain-dripping-cabin": "rain-dripping-cabin.mp3",
+            "media-raining-cabin-1": "raining-cabin-1.mp3",
+            "media-rain-vegetation-island": "rain-vegetation-island.mp3",
+            "media-urban-rain-city": "urban-rain-city.mp3",
+            "media-coyotes-distance": "coyotes-distance.mp3",
+            "media-kids-playing": "kids-playing.mp3",
+
+            // Fallback Aliases for Saved User Bookmarks & Legacy Presets
+            "media-ocean-swell": "ocean-deep-waves.mp3",
+            "media-ocean-waves": "ocean-deep-waves.mp3",
+            "media-ocean-shoreline": "beach-sloping-rocks.mp3",
+            "media-relaxing-rain": "gentle-rain-1.mp3",
+            "media-forest-rain": "rain-cabin-gentle.mp3",
+            "media-rain-roof": "rain-dripping-cabin.mp3",
+            "media-waterfall": "waterfall-loud.mp3",
+            "media-waterfall-brook": "waterfall-medium.mp3",
+            "media-babbling-brook": "gentle-forest-stream.mp3",
+            "media-forest-breeze": "quiet-forest-birds.mp3",
+            "media-forest-wind": "gentle-wind.mp3",
+            "media-wind-birds": "quiet-forest-birds.mp3",
+            "media-howling-wind": "gentle-wind.mp3",
+            "media-pretty-windy": "gentle-wind.mp3",
+            "media-wind-field": "gentle-wind.mp3",
+            "media-forest-night": "winter-forest-birds.mp3"
+        };
+    }
+
+    decodeMediaUrlToBuffer(type, relativeUrl, fileUrl) {
+        const loadArrayBuffer = () => {
+            return fetch(fileUrl)
+                .then(res => {
+                    if (!res.ok) throw new Error("HTTP error " + res.status);
+                    return res.arrayBuffer();
+                })
+                .catch(() => {
+                    return new Promise((resolve, reject) => {
+                        try {
+                            const xhr = new XMLHttpRequest();
+                            xhr.open('GET', relativeUrl, true);
+                            xhr.responseType = 'arraybuffer';
+                            xhr.onload = () => {
+                                if (xhr.status === 200 || xhr.status === 0) {
+                                    resolve(xhr.response);
+                                } else {
+                                    reject(new Error("XHR error " + xhr.status));
+                                }
+                            };
+                            xhr.onerror = () => reject(new Error("XHR network error"));
+                            xhr.send();
+                        } catch (e) {
+                            reject(e);
+                        }
+                    });
+                });
+        };
+
+        return loadArrayBuffer().then(buf => {
+            return new Promise((resolve, reject) => {
+                try {
+                    const copy = (buf && buf.slice) ? buf.slice(0) : buf;
+                    const res = this.ctx.decodeAudioData(copy, resolve, reject);
+                    if (res && typeof res.then === 'function') {
+                        res.then(resolve).catch(reject);
+                    }
+                } catch (e) {
+                    reject(e);
+                }
+            });
+        }).then(decoded => {
+            this.mediaAudioBuffers[type] = decoded;
+            return decoded;
+        });
+    }
+
+    preloadNoiseMedia(type) {
+        if (!type || !type.startsWith("media-") || this.mediaAudioBuffers[type]) return;
+        if (!this.isStarted) return;
+        const files = this.getMediaFileMap();
+        const fileName = files[type];
+        if (!fileName || !this.ctx) return;
+        const relativeUrl = `js/media/${fileName}`;
+        const fileUrl = (typeof document !== 'undefined' && document.baseURI && !document.baseURI.startsWith('file:'))
+            ? new URL(relativeUrl, document.baseURI).href
+            : relativeUrl;
+        this.decodeMediaUrlToBuffer(type, relativeUrl, fileUrl).catch(() => {});
+    }
+
     startNoise(type, vol, notchEnabled, matchedFreq, notchWidth, notchFrequencies = [], effects = {}) {
         if (!this.isStarted) this.init();
         this.ensureRunning();
@@ -1806,12 +1923,15 @@ class TinnitusAudioEngine {
             : [];
         const sameSource = this.activeNoiseType === type && this.noiseGain;
         const isTransition = !sameSource;
-        const crossFadeSec = 0.35;
+        const crossFadeSec = (effects && typeof effects.crossFadeSec === 'number' && effects.crossFadeSec > 0)
+            ? effects.crossFadeSec
+            : ((typeof this.pendingCrossFadeSec === 'number' && this.pendingCrossFadeSec > 0) ? this.pendingCrossFadeSec : 0.35);
+        this._activeNoiseFadeSec = crossFadeSec;
         this._noiseTransitionToken = (this._noiseTransitionToken || 0) + 1;
         const currentToken = this._noiseTransitionToken;
 
         if (isTransition) {
-            this.stopNoise(300);
+            this.stopNoise(crossFadeSec > 0.35 ? Math.round(crossFadeSec * 1000) : 300);
             this.activeNoiseType = type;
             this.noiseGain = this.ctx.createGain();
             this.noiseGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
@@ -1826,55 +1946,7 @@ class TinnitusAudioEngine {
                 }
                 // When awaiting custom file upload, stay completely silent (no pink noise or rain)
             } else if (type.startsWith("media-")) {
-                const files = {
-                    // Signature Sanctuaries by Chris Rose
-                    "media-kailash-path": "kailash-path.mp3",
-                    "media-neon-sunrise": "neon-sunrise.mp3",
-                    "media-sunlight-leaves": "sunlight-leaves.mp3",
-                    "media-rain-thunder": "calystheranylen-rain-with-thunderstorm-370981.mp3",
-
-                    // New Normalized High-Fidelity Soundscapes
-                    "media-ocean-deep-waves": "ocean-deep-waves.mp3",
-                    "media-beach-sloping-rocks": "beach-sloping-rocks.mp3",
-                    "media-gentle-forest-stream": "gentle-forest-stream.mp3",
-                    "media-forest-stream-medium": "forest-stream-medium.mp3",
-                    "media-waterfall-loud": "waterfall-loud.mp3",
-                    "media-waterfall-medium": "waterfall-medium.mp3",
-                    "media-quiet-forest-birds": "quiet-forest-birds.mp3",
-                    "media-winter-forest-birds": "winter-forest-birds.mp3",
-                    "media-gentle-wind": "gentle-wind.mp3",
-                    "media-gentle-rain-1": "gentle-rain-1.mp3",
-                    "media-gentle-rain-2": "gentle-rain-2.mp3",
-                    "media-medium-rain": "medium-rain.mp3",
-                    "media-mid-hard-rainfall": "mid-hard-rainfall.mp3",
-                    "media-very-gentle-rain": "very-gentle-rain.mp3",
-                    "media-rain-cabin-gentle": "rain-cabin-gentle.mp3",
-                    "media-rain-dripping-cabin": "rain-dripping-cabin.mp3",
-                    "media-raining-cabin-1": "raining-cabin-1.mp3",
-                    "media-rain-vegetation-island": "rain-vegetation-island.mp3",
-                    "media-urban-rain-city": "urban-rain-city.mp3",
-                    "media-coyotes-distance": "coyotes-distance.mp3",
-                    "media-kids-playing": "kids-playing.mp3",
-
-                    // Fallback Aliases for Saved User Bookmarks & Legacy Presets
-                    "media-ocean-swell": "ocean-deep-waves.mp3",
-                    "media-ocean-waves": "ocean-deep-waves.mp3",
-                    "media-ocean-shoreline": "beach-sloping-rocks.mp3",
-                    "media-relaxing-rain": "gentle-rain-1.mp3",
-                    "media-forest-rain": "rain-cabin-gentle.mp3",
-                    "media-rain-roof": "rain-dripping-cabin.mp3",
-                    "media-waterfall": "waterfall-loud.mp3",
-                    "media-waterfall-brook": "waterfall-medium.mp3",
-                    "media-babbling-brook": "gentle-forest-stream.mp3",
-                    "media-forest-breeze": "quiet-forest-birds.mp3",
-                    "media-forest-wind": "gentle-wind.mp3",
-                    "media-wind-birds": "quiet-forest-birds.mp3",
-                    "media-howling-wind": "gentle-wind.mp3",
-                    "media-pretty-windy": "gentle-wind.mp3",
-                    "media-wind-field": "gentle-wind.mp3",
-                    "media-forest-night": "winter-forest-birds.mp3"
-                };
-
+                const files = this.getMediaFileMap();
                 const fileName = files[type];
                 const relativeUrl = `js/media/${fileName}`;
                 const fileUrl = (typeof document !== 'undefined' && document.baseURI && !document.baseURI.startsWith('file:'))
@@ -1886,56 +1958,20 @@ class TinnitusAudioEngine {
                     this.playMediaAudioBuffer(this.mediaAudioBuffers[type]);
                 } else {
                     // Seamlessly load buffer without injecting harsh un-notched procedural noise bed
-                    const loadArrayBuffer = () => {
-                        return fetch(fileUrl)
-                            .then(res => {
-                                if (!res.ok) throw new Error("HTTP error " + res.status);
-                                return res.arrayBuffer();
-                            })
-                            .catch(() => {
-                                return new Promise((resolve, reject) => {
-                                    try {
-                                        const xhr = new XMLHttpRequest();
-                                        xhr.open('GET', relativeUrl, true);
-                                        xhr.responseType = 'arraybuffer';
-                                        xhr.onload = () => {
-                                            if (xhr.status === 200 || xhr.status === 0) {
-                                                resolve(xhr.response);
-                                            } else {
-                                                reject(new Error("XHR error " + xhr.status));
-                                            }
-                                        };
-                                        xhr.onerror = () => reject(new Error("XHR network error"));
-                                        xhr.send();
-                                    } catch (e) {
-                                        reject(e);
-                                    }
-                                });
-                            });
-                    };
-
-                    loadArrayBuffer()
-                        .then(buf => {
-                            return new Promise((resolve, reject) => {
-                                try {
-                                    const copy = (buf && buf.slice) ? buf.slice(0) : buf;
-                                    const res = this.ctx.decodeAudioData(copy, resolve, reject);
-                                    if (res && typeof res.then === 'function') {
-                                        res.then(resolve).catch(reject);
-                                    }
-                                } catch (e) {
-                                    reject(e);
-                                }
-                            });
-                        })
+                    this.decodeMediaUrlToBuffer(type, relativeUrl, fileUrl)
                         .then(decoded => {
-                            this.mediaAudioBuffers[type] = decoded;
                             // Only activate if this asynchronous load still matches current transition
                             if (this._noiseTransitionToken === currentToken && this.activeNoiseType === type && this.noiseGain) {
                                 if (this.standaloneMediaAudio) {
                                     this.stopStandaloneMediaAudio(80);
                                 }
                                 this.stopProceduralNature();
+                                if (crossFadeSec > 1.0 && this.ctx && this._activeNoiseTargetVol > 0.001) {
+                                    const tNow = this.ctx.currentTime;
+                                    this.noiseGain.gain.cancelScheduledValues(tNow);
+                                    this.noiseGain.gain.setValueAtTime(0.0001, tNow);
+                                    this.noiseGain.gain.linearRampToValueAtTime(this._activeNoiseTargetVol, tNow + crossFadeSec);
+                                }
                                 this.playMediaAudioBuffer(decoded);
                             }
                         })
@@ -2050,6 +2086,7 @@ class TinnitusAudioEngine {
         const fallbackVol = Number.isFinite(defaultSliderVol) ? defaultSliderVol : 0.5;
         const rawVol = (typeof vol === 'number' && Number.isFinite(vol)) ? Math.max(0, Math.min(1.0, vol)) : (vol !== undefined && vol !== null && vol !== '' ? Math.max(0, Math.min(1.0, parseFloat(vol) || fallbackVol)) : fallbackVol);
         const calibratedVol = rawVol <= 0.001 ? 0 : Math.max(0, Math.min(1.0, rawVol * soundscapeGainFactor));
+        this._activeNoiseTargetVol = calibratedVol;
         if (calibratedVol === 0) {
             this.noiseGain.gain.cancelScheduledValues(this.ctx.currentTime);
             this.noiseGain.gain.setValueAtTime(0, this.ctx.currentTime);
@@ -2320,11 +2357,21 @@ class TinnitusAudioEngine {
         }
     }
 
+    resolveFadeMs(fadeMs) {
+        const requested = (typeof this.pendingCrossFadeSec === 'number' && this.pendingCrossFadeSec > 0 && (fadeMs === 2000 || fadeMs === 80))
+            ? Math.round(this.pendingCrossFadeSec * 1000)
+            : (Number(fadeMs) || 0);
+        return Math.max(30, requested);
+    }
+
     stopNoise(fadeMs = 2000) {
+        const effectiveFadeMs = this.resolveFadeMs(fadeMs);
         this.stopInfillPresenceMonitor();
         this.noiseFallbackSettings = null;
-        this.stopSeamlessAudioLoop(fadeMs);
-        this.stopStandaloneMediaAudio(fadeMs);
+        this._inStopNoiseFade = true;
+        this.stopSeamlessAudioLoop(effectiveFadeMs);
+        this._inStopNoiseFade = false;
+        this.stopStandaloneMediaAudio(effectiveFadeMs);
 
         const oldGain = this.noiseGain;
         const oldNoiseBuf = this.noiseBufferSource;
@@ -2370,7 +2417,6 @@ class TinnitusAudioEngine {
             try { this.reverbGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04); } catch(e) {}
         }
 
-        const effectiveFadeMs = Math.max(30, Number(fadeMs) || 0);
         if (this.ctx && this.ctx.state === "running") {
             const now = this.ctx.currentTime;
             const fadeSec = effectiveFadeMs / 1000;
@@ -2591,7 +2637,8 @@ class TinnitusAudioEngine {
             this.binauralGain.gain.setTargetAtTime(safeVolume, now, 0.04);
             return;
         }
-        this.stopBinaural(2000);
+        const bCrossFadeSec = (typeof this.pendingCrossFadeSec === 'number' && this.pendingCrossFadeSec > 0) ? this.pendingCrossFadeSec : 2.0;
+        this.stopBinaural(Math.round(bCrossFadeSec * 1000));
         this.binauralConfig = configKey;
 
         const rightStart = baseCarrier + startBeat;
@@ -2628,7 +2675,7 @@ class TinnitusAudioEngine {
         this.binauralGain = this.ctx.createGain();
         const bNow = this.ctx.currentTime;
         this.binauralGain.gain.setValueAtTime(0.0001, bNow);
-        this.binauralGain.gain.linearRampToValueAtTime(safeVolume, bNow + 2.0);
+        this.binauralGain.gain.linearRampToValueAtTime(safeVolume, bNow + bCrossFadeSec);
 
         const merger = this.ctx.createChannelMerger(2);
 
@@ -2915,7 +2962,7 @@ class TinnitusAudioEngine {
         const oldLFOGain = this.isochronicLFOGain;
         const oldPulseGain = this.isochronicPulseGain;
 
-        const effectiveFadeMs = Math.max(30, Number(fadeMs) || 0);
+        const effectiveFadeMs = this.resolveFadeMs(fadeMs);
 
         if (this.ctx && this.ctx.state === "running") {
             const now = this.ctx.currentTime;
@@ -3099,14 +3146,18 @@ class TinnitusAudioEngine {
     updateCRStatusReadout() {
         const collapsedTherapyText = document.getElementById('collapsedTherapyText');
         if (!collapsedTherapyText) return;
-        const octLabel = Math.abs(this.crRangeOctaves - 0.0625) < 0.01 ? '1/16'
-            : Math.abs(this.crRangeOctaves - 0.125) < 0.01 ? '1/8'
-            : Math.abs(this.crRangeOctaves - 0.1667) < 0.01 ? '1/6'
-            : Math.abs(this.crRangeOctaves - 0.25) < 0.01 ? '1/4'
-            : '½';
+        const octLabel = this.crPitchProtocol === 'tass-exact'
+            ? 'Tass Exact'
+            : (this.crPitchProtocol === 'random-band'
+                ? 'Random Pitch'
+                : (Math.abs(this.crRangeOctaves - 0.0625) < 0.01 ? '1/16'
+                    : Math.abs(this.crRangeOctaves - 0.125) < 0.01 ? '1/8'
+                    : Math.abs(this.crRangeOctaves - 0.1667) < 0.01 ? '1/6'
+                    : Math.abs(this.crRangeOctaves - 0.25) < 0.01 ? '1/4'
+                    : '½') + ' Oct');
         const toneCountText = this.crVoiceCount === 1 ? '1 tone' : `${this.crVoiceCount} tones`;
         const modeText = this.crDurationMode === "clinical-tass" ? 'Clinical 1.5Hz (3:2)' : (this.crDurationMode === "random" ? 'async random' : 'fixed');
-        collapsedTherapyText.innerText = `(CR ${toneCountText}: ${octLabel} Oct · ${modeText})`;
+        collapsedTherapyText.innerText = `(CR ${toneCountText}: ${octLabel} · ${modeText})`;
     }
 
     startCRTherapy(frequencies, range, vol, durationSettings = {}, options = {}) {
@@ -3168,6 +3219,7 @@ class TinnitusAudioEngine {
         }
 
         this.crVoiceCount = 1;
+        this.crPitchProtocol = ["tass-exact", "flank-4", "random-band"].includes(options.pitchProtocol) ? options.pitchProtocol : "tass-exact";
         const validSweeps = ["straight", "random", "toward", "away", "toward-pitch", "away-pitch", "toward-notch", "away-notch"];
         this.crSweepDirection = validSweeps.includes(options.sweepDirection) ? options.sweepDirection : "straight";
         this.crNotchPlacement = ["outside", "inside", "ignore"].includes(options.notchPlacement) ? options.notchPlacement : "outside";
@@ -3193,7 +3245,7 @@ class TinnitusAudioEngine {
         this.crDurationMax = durationBounds[1];
         this.crCycleSeconds = Math.max(0.05, Math.min(10, Number(durationSettings.fixed) || 0.15));
 
-        const configFingerprint = `${frequencyKey}|${crOctaves.toFixed(4)}|${this.crHzRate}|${this.crThreeTwoEnabled}|${this.crDurationMode}|${this.crSweepDirection}|${this.crNotchPlacement}|${this.crNotchOctaves.toFixed(4)}`;
+        const configFingerprint = `${frequencyKey}|${this.crPitchProtocol}|${crOctaves.toFixed(4)}|${this.crHzRate}|${this.crThreeTwoEnabled}|${this.crDurationMode}|${this.crSweepDirection}|${this.crNotchPlacement}|${this.crNotchOctaves.toFixed(4)}`;
 
         // If CR is ALREADY running and only volume or external module toggles changed: do NOT restart sequence or spawn echo loops!
         if (this.isCRTherapyRunning && this.crCurrentConfigFingerprint === configFingerprint) {
@@ -3228,6 +3280,8 @@ class TinnitusAudioEngine {
         }
 
         this.crPermutationQueue = [];
+        this.crRandomFlankQueue = [];
+        this.crLastPlayedFreq = null;
         this.crClinicalStep = 0;
         this.crNextStartTime = this.ctx.currentTime + 0.03;
         this.scheduleCR();
@@ -3242,25 +3296,65 @@ class TinnitusAudioEngine {
 
     // Acoustic CR 4-Quadrant Flank Tone Computation (Peter Tass Clinical Protocol)
     getCR4Frequencies(targetFreq) {
-        const notchOct = Math.max(0.08, this.crNotchOctaves || 0.1667);
-        const rangeOct = Math.max(0.12, this.crRangeOctaves || 0.5);
-        const notchRatio = Math.pow(2, notchOct / 2);
-        const edgeLower = targetFreq / notchRatio;
-        const edgeUpper = targetFreq * notchRatio;
+        const nyquistLimit = (this.ctx && this.ctx.sampleRate) ? (this.ctx.sampleRate * 0.47) : 20000;
+        if (this.crPitchProtocol === "tass-exact") {
+            // Exact published Prof. Peter Tass 4-tone clinical ratios relative to tinnitus pitch fT
+            const ratios = [0.766, 0.900, 1.100, 1.400];
+            return ratios.map(r => Math.max(20, Math.min(nyquistLimit, Math.round(targetFreq * r))));
+        }
 
-        // 2 distinct logarithmically distributed frequencies below the notch
-        const f1 = edgeLower * Math.pow(2, -rangeOct);
-        const f2 = edgeLower * Math.pow(2, -rangeOct * 0.42);
+        const notchOct = Math.max(0, this.crNotchOctaves || 0);
+        const rangeOct = Math.max(0.0625, this.crRangeOctaves || 0.1667);
+        const lowerBounds = this.computeCRFlankBounds(targetFreq, false, rangeOct, notchOct, this.crFrequencies, this.crNotchPlacement);
+        const upperBounds = this.computeCRFlankBounds(targetFreq, true, rangeOct, notchOct, this.crFrequencies, this.crNotchPlacement);
 
-        // 2 distinct logarithmically distributed frequencies above the notch
-        const f3 = edgeUpper * Math.pow(2, rangeOct * 0.42);
-        const f4 = edgeUpper * Math.pow(2, rangeOct);
+        const lowMin = Math.min(lowerBounds.innerFreq, lowerBounds.outerFreq);
+        const lowMax = Math.max(lowerBounds.innerFreq, lowerBounds.outerFreq);
+        const upMin = Math.min(upperBounds.innerFreq, upperBounds.outerFreq);
+        const upMax = Math.max(upperBounds.innerFreq, upperBounds.outerFreq);
 
-        return [Math.round(f1), Math.round(f2), Math.round(f3), Math.round(f4)];
+        // 2 distinct logarithmically distributed frequencies in lower flank + 2 in upper flank
+        const f1 = lowMin * Math.pow(Math.max(1.001, lowMax / Math.max(1, lowMin)), 0.15);
+        const f2 = lowMin * Math.pow(Math.max(1.001, lowMax / Math.max(1, lowMin)), 0.78);
+        const f3 = upMin * Math.pow(Math.max(1.001, upMax / Math.max(1, upMin)), 0.22);
+        const f4 = upMin * Math.pow(Math.max(1.001, upMax / Math.max(1, upMin)), 0.85);
+
+        return [f1, f2, f3, f4].map(f => Math.max(20, Math.min(nyquistLimit, Math.round(f))));
     }
 
-    // Dynamic Permutation Queue: Shuffles all 4 flank tones per cycle so every cycle plays a randomized order
+    // Dynamic Permutation Queue: Shuffles all 4 tones per cycle without back-to-back boundary repeats,
+    // or generates fresh random in-band pitches per burst in random-band mode.
     getNextCRBurstTone() {
+        if (this.crPitchProtocol === "random-band") {
+            if (!this.crRandomFlankQueue || this.crRandomFlankQueue.length === 0) {
+                const flankSlots = [];
+                const targets = (this.crFrequencies && this.crFrequencies.length > 0) ? this.crFrequencies : [4000];
+                targets.forEach(target => {
+                    flankSlots.push({ target, isAbove: false });
+                    flankSlots.push({ target, isAbove: false });
+                    flankSlots.push({ target, isAbove: true });
+                    flankSlots.push({ target, isAbove: true });
+                });
+                for (let i = flankSlots.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [flankSlots[i], flankSlots[j]] = [flankSlots[j], flankSlots[i]];
+                }
+                this.crRandomFlankQueue = flankSlots;
+            }
+            const slot = this.crRandomFlankQueue.shift();
+            const notchOct = Math.max(0, this.crNotchOctaves || 0);
+            const rangeOct = Math.max(0.0625, this.crRangeOctaves || 0.1667);
+            const bounds = this.computeCRFlankBounds(slot.target, slot.isAbove, rangeOct, notchOct, this.crFrequencies, this.crNotchPlacement);
+            const minF = Math.min(bounds.innerFreq, bounds.outerFreq);
+            const maxF = Math.max(bounds.innerFreq, bounds.outerFreq);
+            const ratio = Math.max(1.001, maxF / Math.max(1, minF));
+            const randFreq = minF * Math.pow(ratio, 0.04 + Math.random() * 0.92);
+            const nyquistLimit = (this.ctx && this.ctx.sampleRate) ? (this.ctx.sampleRate * 0.47) : 20000;
+            const finalFreq = Math.max(20, Math.min(nyquistLimit, Math.round(randFreq)));
+            this.crLastPlayedFreq = finalFreq;
+            return { freq: finalFreq, target: slot.target };
+        }
+
         if (!this.crPermutationQueue || this.crPermutationQueue.length === 0) {
             const allTones = [];
             const targets = (this.crFrequencies && this.crFrequencies.length > 0) ? this.crFrequencies : [4000];
@@ -3270,14 +3364,23 @@ class TinnitusAudioEngine {
                     allTones.push({ freq: f, target });
                 });
             });
-            // Fisher-Yates shuffle
+            // Fisher-Yates shuffle per 4-tone cycle
             for (let i = allTones.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [allTones[i], allTones[j]] = [allTones[j], allTones[i]];
             }
+            // Enforce non-repeat across cycle boundary (Tass randomized non-repeating permutation)
+            if (allTones.length > 1 && this.crLastPlayedFreq !== null && allTones[0].freq === this.crLastPlayedFreq) {
+                const swapIdx = 1 + Math.floor(Math.random() * (allTones.length - 1));
+                [allTones[0], allTones[swapIdx]] = [allTones[swapIdx], allTones[0]];
+            }
             this.crPermutationQueue = allTones;
         }
-        return this.crPermutationQueue.shift();
+        const nextTone = this.crPermutationQueue.shift();
+        if (nextTone) {
+            this.crLastPlayedFreq = nextTone.freq;
+        }
+        return nextTone;
     }
 
     // Web Audio Lookahead Engine: Schedules 2.5s ahead to ensure smooth background playback without iOS timer throttling
@@ -3419,6 +3522,8 @@ class TinnitusAudioEngine {
             this.crInterval = null;
         }
         this.crPermutationQueue = [];
+        this.crRandomFlankQueue = [];
+        this.crLastPlayedFreq = null;
         if (this.crVoiceTimers) {
             this.crVoiceTimers.forEach((timer, idx) => {
                 if (timer) clearTimeout(timer);
