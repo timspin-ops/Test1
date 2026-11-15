@@ -19659,7 +19659,7 @@ select.attribute-select optgroup,
     font-weight: 700 !important;
 }
 
-/* Universal Custom iPhone Single-Row Dropdown Sheet */
+/* Universal Standard In-Place Dropdowns */
 .cw-select-wrapper {
     position: relative;
     width: 100%;
@@ -19667,17 +19667,12 @@ select.attribute-select optgroup,
 }
 
 .cw-select-hit-overlay {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    z-index: 6;
-    padding: 0;
-    margin: 0;
-    -webkit-tap-highlight-color: transparent;
+    display: none !important;
+    pointer-events: none !important;
+}
+
+select.attribute-select {
+    pointer-events: auto !important;
 }
 
 .cw-dropdown-backdrop {
@@ -21699,15 +21694,17 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     -webkit-user-select: none !important;
     transition: all 0.22s ease !important;
     margin-bottom: 10px !important;
-    opacity: 0.62 !important;
     box-sizing: border-box !important;
 }
 
 .notch-feature-card:not(.active) {
-    opacity: 0.62 !important;
     background: rgba(10, 16, 28, 0.45) !important;
     border-color: rgba(255, 255, 255, 0.07) !important;
     box-shadow: none !important;
+}
+
+.notch-feature-card:not(.active) .notch-card-desc {
+    opacity: 0.72 !important;
 }
 
 .notch-feature-card.active,
@@ -21724,6 +21721,7 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     justify-content: space-between !important;
     gap: 8px !important;
     width: 100% !important;
+    opacity: 1 !important;
 }
 
 .notch-card-title-group {
@@ -21741,16 +21739,20 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     width: 8px !important;
     height: 8px !important;
     border-radius: 50% !important;
-    background: rgba(255, 255, 255, 0.25) !important;
+    background: #475569 !important;
+    border: 1px solid rgba(255, 255, 255, 0.3) !important;
     display: inline-block !important;
     flex-shrink: 0 !important;
     margin: 0 !important;
-    transition: background 0.2s ease, box-shadow 0.2s ease !important;
+    transition: background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+    cursor: pointer !important;
 }
 
 .notch-feature-card.active .notch-card-led,
-.notch-feature-card.is-active .notch-card-led {
+.notch-feature-card.is-active .notch-card-led,
+.notch-card-led.active {
     background: #34d399 !important;
+    border-color: #10b981 !important;
     box-shadow: 0 0 8px rgba(52, 211, 153, 0.95), 0 0 2px #34d399 !important;
 }
 
@@ -21800,27 +21802,55 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
 
 .notch-state-pill {
     font-size: 10.5px !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.4px !important;
-    padding: 2.5px 9px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.5px !important;
+    padding: 2.5px 10px !important;
     border-radius: 999px !important;
     text-transform: uppercase !important;
     flex-shrink: 0 !important;
     transition: all 0.2s ease !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    line-height: 1.3 !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+.notch-state-pill::before {
+    content: '' !important;
+    display: inline-block !important;
+    width: 6px !important;
+    height: 6px !important;
+    border-radius: 50% !important;
+    flex-shrink: 0 !important;
 }
 
 .notch-state-pill.active {
-    background: rgba(52, 211, 153, 0.18) !important;
+    background: rgba(16, 185, 129, 0.24) !important;
     color: #34d399 !important;
-    border: 1px solid rgba(52, 211, 153, 0.4) !important;
-    box-shadow: 0 0 8px rgba(52, 211, 153, 0.2) !important;
+    border: 1.5px solid #10b981 !important;
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.35), inset 0 0 4px rgba(16, 185, 129, 0.2) !important;
+}
+
+.notch-state-pill.active::before {
+    background: #34d399 !important;
+    box-shadow: 0 0 6px #34d399 !important;
 }
 
 .notch-state-pill.inactive {
-    background: rgba(255, 255, 255, 0.06) !important;
-    color: var(--text-muted, #94a3b8) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    box-shadow: none !important;
+    background: rgba(239, 68, 68, 0.16) !important;
+    color: #fca5a5 !important;
+    border: 1.5px solid rgba(239, 68, 68, 0.6) !important;
+    box-shadow: 0 0 6px rgba(239, 68, 68, 0.22) !important;
+}
+
+.notch-state-pill.inactive::before {
+    background: #f87171 !important;
+    box-shadow: 0 0 4px rgba(248, 113, 113, 0.7) !important;
 }
 
 

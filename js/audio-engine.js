@@ -1026,10 +1026,11 @@ class TinnitusAudioEngine {
                 try { if (oldFlankGain) oldFlankGain.disconnect(); } catch(e){}
             }, 50);
         } else if (this.activeNoiseType && (this.noiseGain || (this.standaloneMediaAudio && !this.standaloneMediaAudio.paused)) && this.lastNotchTargets && this.lastNotchTargets.length > 0) {
-            // Live update: re-engage infill seamlessly with freshest notch targets
+            // Live update: re-engage infill seamlessly with freshest notch targets and actual notch state
             const curVol = (this.noiseGain && this.noiseGain.gain) ? this.noiseGain.gain.value : 0.5;
             const targetFreq = this.lastMatchedFreq || this.lastNotchTargets[0] || 6000;
-            this.startNoise(this.activeNoiseType, curVol, true, targetFreq, this.notchOctaves || 0.1667, this.lastNotchTargets);
+            const isNotchOn = typeof document !== 'undefined' && document.getElementById('notchEnabled') ? Boolean(document.getElementById('notchEnabled').checked) : true;
+            this.startNoise(this.activeNoiseType, curVol, isNotchOn, targetFreq, this.notchOctaves || 0.1667, isNotchOn ? this.lastNotchTargets : []);
         }
     }
 
