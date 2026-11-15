@@ -71,16 +71,19 @@ class TinnitusAudioEngine {
         this.standaloneMediaAudio.loop = true;
         this.mediaAudioBuffers = {};
         this.mediaBufferSource = null;
+        this.intelligentInfillEnabled = false;
+        this.intelligentInfillSpread = 0.25;
+        this.intelligentInfillIntensity = 0.5;
         try {
-            this.intelligentInfillEnabled = (localStorage.getItem('tinie_intelligent_infill') !== 'false');
-            this.intelligentInfillSpread = parseFloat(localStorage.getItem('tinie_intelligent_infill_spread') || localStorage.getItem('acutone_intelligent_infill_spread')) || 0.25;
+            const savedSpread = parseFloat(localStorage.getItem('tinie_intelligent_infill_spread') || localStorage.getItem('acutone_intelligent_infill_spread'));
+            if (Number.isFinite(savedSpread) && savedSpread > 0) {
+                this.intelligentInfillSpread = savedSpread;
+            }
             const savedIntensity = parseFloat(localStorage.getItem('tinie_intelligent_infill_intensity') || localStorage.getItem('acutone_intelligent_infill_intensity'));
-            this.intelligentInfillIntensity = Number.isFinite(savedIntensity) ? Math.max(0.1, Math.min(1.0, savedIntensity)) : 0.5;
-        } catch (_) {
-            this.intelligentInfillEnabled = true;
-            this.intelligentInfillSpread = 0.25;
-            this.intelligentInfillIntensity = 0.5;
-        }
+            if (Number.isFinite(savedIntensity)) {
+                this.intelligentInfillIntensity = Math.max(0.1, Math.min(1.0, savedIntensity));
+            }
+        } catch (_) {}
         this.noiseBufferSource = null;
         this.customAudioBuffer = null;
         this.customBufferSource = null;
@@ -217,7 +220,7 @@ class TinnitusAudioEngine {
             if (this.masterVolume && this.ctx) {
                 const currentGain = this.masterVolume.gain.value;
                 if (currentGain < 0.05) {
-                    const targetVol = (typeof this.savedMasterVolume === 'number' && this.savedMasterVolume >= 0.05) ? this.savedMasterVolume : 0.65;
+                    const targetVol = (typeof this.savedMasterVolume === 'number' && this.savedMasterVolume >= 0.05) ? this.savedMasterVolume : 0.2;
                     this.masterVolume.gain.cancelScheduledValues(this.ctx.currentTime);
                     this.masterVolume.gain.setValueAtTime(targetVol, this.ctx.currentTime);
                 }
@@ -251,7 +254,7 @@ class TinnitusAudioEngine {
         } catch (_) {}
         
         this.masterVolume = this.ctx.createGain();
-        this.masterVolume.gain.setValueAtTime(0.65, this.ctx.currentTime);
+        this.masterVolume.gain.setValueAtTime(0.2, this.ctx.currentTime);
 
         this.compressor = this.ctx.createDynamicsCompressor();
         this.compressor.threshold.setValueAtTime(-18, this.ctx.currentTime);
@@ -424,7 +427,7 @@ class TinnitusAudioEngine {
     }
 
     getMasterVolume() {
-        return this.masterVolume ? this.masterVolume.gain.value : 0.65;
+        return this.masterVolume ? this.masterVolume.gain.value : 0.2;
     }
 
     getVoiceNoiseBuffer(brown) {
@@ -968,36 +971,13 @@ class TinnitusAudioEngine {
 
     // Adaptive presence monitor: automatically ramps infill up when ambient energy < -42 dBFS
     updateAdaptiveInfillLevel() {
-        if (!this.intelligentInfillEnabled || !this.notchFlankGain || !this.ctx || !this.lastNotchTargets || this.lastNotchTargets.length === 0) {
-            return;
+        if (this.notchFlankGain && this.ctx) {
+            try {
+                this.notchFlankGain.gain.cancelScheduledValues(this.ctx.currentTime);
+                this.notchFlankGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04);
+            } catch (_) {}
         }
-        const calVol = (this.noiseGain && this.noiseGain.gain) ? this.noiseGain.gain.value : 0.5;
-        if (calVol <= 0.001) {
-            this.notchFlankGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
-            return;
-        }
-
-        const primaryTarget = this.lastMatchedFreq || this.lastNotchTargets[0] || 6000;
-        const powerDb = this.measureBandPowerDensity(primaryTarget, 0.33);
-
-        const intensityScale = Math.max(0.1, Math.min(2.5, (this.intelligentInfillIntensity !== undefined ? Number(this.intelligentInfillIntensity) : 0.5) * 2.0));
-        const maxInfillGain = Math.max(0.02, Math.min(0.20, calVol * 0.25)) * intensityScale;
-        let targetGain = maxInfillGain;
-
-        // Clinical Thresholds:
-        // >= -38 dBFS: Ambient sound provides sufficient lateral inhibition energy -> 0 infill
-        // <= -45 dBFS: Ambient sound has rolled off / quiet -> 100% infill engaged
-        // In between: Smooth linear proportional interpolation
-        if (powerDb >= -38) {
-            targetGain = 0;
-        } else if (powerDb > -45) {
-            const ratio = (-38 - powerDb) / 7.0;
-            targetGain = maxInfillGain * ratio;
-        } else {
-            targetGain = maxInfillGain;
-        }
-
-        this.notchFlankGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.20);
+        return;
     }
 
     startInfillPresenceMonitor() {
@@ -1902,7 +1882,7 @@ class TinnitusAudioEngine {
 
         // Ensure master volume is audible (never stuck at 0.0001)
         if (this.masterVolume && this.ctx && this.masterVolume.gain.value < 0.05) {
-            const targetVol = (typeof this.savedMasterVolume === 'number' && this.savedMasterVolume >= 0.05) ? this.savedMasterVolume : 0.65;
+            const targetVol = (typeof this.savedMasterVolume === 'number' && this.savedMasterVolume >= 0.05) ? this.savedMasterVolume : 0.2;
             this.masterVolume.gain.cancelScheduledValues(this.ctx.currentTime);
             this.masterVolume.gain.setValueAtTime(targetVol, this.ctx.currentTime);
         }
@@ -2082,8 +2062,8 @@ class TinnitusAudioEngine {
 
         this.noiseFallbackSettings = null;
         const soundscapeGainFactor = (typeof SOUNDSCAPE_GAIN_FACTORS !== 'undefined' && SOUNDSCAPE_GAIN_FACTORS[type]) ? SOUNDSCAPE_GAIN_FACTORS[type] : 1.0;
-        const defaultSliderVol = (typeof document !== 'undefined' && document.getElementById('noiseVolumeSlider')) ? parseFloat(document.getElementById('noiseVolumeSlider').value) : 0.5;
-        const fallbackVol = Number.isFinite(defaultSliderVol) ? defaultSliderVol : 0.5;
+        const defaultSliderVol = (typeof document !== 'undefined' && document.getElementById('noiseVolumeSlider')) ? parseFloat(document.getElementById('noiseVolumeSlider').value) : 0.2;
+        const fallbackVol = Number.isFinite(defaultSliderVol) ? defaultSliderVol : 0.2;
         const rawVol = (typeof vol === 'number' && Number.isFinite(vol)) ? Math.max(0, Math.min(1.0, vol)) : (vol !== undefined && vol !== null && vol !== '' ? Math.max(0, Math.min(1.0, parseFloat(vol) || fallbackVol)) : fallbackVol);
         const calibratedVol = rawVol <= 0.001 ? 0 : Math.max(0, Math.min(1.0, rawVol * soundscapeGainFactor));
         this._activeNoiseTargetVol = calibratedVol;
@@ -2096,7 +2076,7 @@ class TinnitusAudioEngine {
             this.noiseGain.gain.setValueAtTime(0.0001, now);
             this.noiseGain.gain.linearRampToValueAtTime(calibratedVol, now + crossFadeSec);
         } else {
-            this.noiseGain.gain.setTargetAtTime(calibratedVol, this.ctx.currentTime, 0.05);
+            this.noiseGain.gain.setTargetAtTime(calibratedVol, this.ctx.currentTime, 0.03);
         }
         if (this.standaloneMediaAudio) {
             this.standaloneMediaAudio.volume = Math.max(0, Math.min(1.0, calibratedVol));
@@ -2108,7 +2088,8 @@ class TinnitusAudioEngine {
             this.standaloneDeckB.volume = Math.max(0, Math.min(1.0, calibratedVol));
         }
 
-        // Clean up previous notch flanking presence node
+        // Clean up any legacy notch flanking presence node so no synthetic noise hiss is injected
+        this.stopInfillPresenceMonitor();
         if (this.notchFlankSource) {
             try { this.notchFlankSource.stop(); } catch(e){}
             try { this.notchFlankSource.disconnect(); } catch(e){}
@@ -2128,95 +2109,33 @@ class TinnitusAudioEngine {
         this.lastMatchedFreq = matchedFreq;
         this.lastNotchTargets = notchTargets;
 
-        // Flanking acoustic presence: for darker soundscapes (brown noise, ocean surf, rain) with matched tinnitus,
-        // inject targeted soothing noise around EACH matched frequency so lateral inhibition neurons are properly stimulated
-        // on either side of each notch without blasting overall volume.
-        const isDarkSoundscape = type.startsWith('media-') || ['brown', 'ocean', 'surf', 'rain', 'green', 'pink'].includes(type);
-        const isIntelligentInfillOn = this.intelligentInfillEnabled === true;
-        const needsFlankPresence = isIntelligentInfillOn && notchEnabled && notchTargets.length > 0 && isDarkSoundscape;
-        if (needsFlankPresence && this.noiseGain) {
-            try {
-                const flankBufSize = Math.floor(this.ctx.sampleRate * 2.0);
-                const flankBuf = this.ctx.createBuffer(1, flankBufSize, this.ctx.sampleRate);
-                const flankData = flankBuf.getChannelData(0);
-                let b0 = 0, b1 = 0, b2 = 0;
-                for (let i = 0; i < flankBufSize; i++) {
-                    const white = Math.random() * 2 - 1;
-                    b0 = 0.99886 * b0 + white * 0.0555179;
-                    b1 = 0.99332 * b1 + white * 0.0750759;
-                    b2 = 0.96900 * b2 + white * 0.1538520;
-                    flankData[i] = (b0 + b1 + b2 + white * 0.5362) * 0.45;
-                }
-                const flankSrc = this.ctx.createBufferSource();
-                flankSrc.buffer = flankBuf;
-                flankSrc.loop = true;
-
-                this.notchFlankGain = this.ctx.createGain();
-                const intensityScale = Math.max(0.1, Math.min(2.5, (this.intelligentInfillIntensity !== undefined ? Number(this.intelligentInfillIntensity) : 0.5) * 2.0));
-                const infillGain = calibratedVol <= 0.001 ? 0 : Math.max(0.02, Math.min(0.20, calibratedVol * 0.25)) * intensityScale;
-                const now = this.ctx.currentTime;
-                if (isTransition) {
-                    this.notchFlankGain.gain.cancelScheduledValues(now);
-                    this.notchFlankGain.gain.setValueAtTime(0.0001, now);
-                    this.notchFlankGain.gain.linearRampToValueAtTime(infillGain, now + crossFadeSec);
-                } else {
-                    this.notchFlankGain.gain.setTargetAtTime(infillGain, now, 0.05);
-                }
-
-                this.notchFlankBands = [];
-                const spreadVal = Math.max(0.05, Math.min(1.0, Number(this.intelligentInfillSpread) || 0.25));
-                const notchOctVal = Math.max(0.02, Math.min(0.5, Number(notchWidth) || 0.1667));
-
-                notchTargets.forEach(freq => {
-                    const numF = Number(freq);
-                    if (Number.isFinite(numF) && numF >= 100 && numF <= 22000) {
-                        // 4th-Order (24 dB/octave) Moore & Glasberg ERB Flanking Filter Bank
-                        const { fLow, fHigh, bandQ } = this.calculateInfillFlanks(numF, notchOctVal, spreadVal);
-
-                        // Lower Flank 4th-order cascade: two 2nd-order bandpass filters in series
-                        const bandLow1 = this.ctx.createBiquadFilter();
-                        bandLow1.type = "bandpass";
-                        bandLow1.frequency.setValueAtTime(fLow, this.ctx.currentTime);
-                        bandLow1.Q.setValueAtTime(bandQ, this.ctx.currentTime);
-
-                        const bandLow2 = this.ctx.createBiquadFilter();
-                        bandLow2.type = "bandpass";
-                        bandLow2.frequency.setValueAtTime(fLow, this.ctx.currentTime);
-                        bandLow2.Q.setValueAtTime(bandQ, this.ctx.currentTime);
-
-                        flankSrc.connect(bandLow1);
-                        bandLow1.connect(bandLow2);
-                        bandLow2.connect(this.notchFlankGain);
-                        this.notchFlankBands.push(bandLow1, bandLow2);
-
-                        // Upper Flank 4th-order cascade: two 2nd-order bandpass filters in series
-                        const bandHigh1 = this.ctx.createBiquadFilter();
-                        bandHigh1.type = "bandpass";
-                        bandHigh1.frequency.setValueAtTime(fHigh, this.ctx.currentTime);
-                        bandHigh1.Q.setValueAtTime(bandQ, this.ctx.currentTime);
-
-                        const bandHigh2 = this.ctx.createBiquadFilter();
-                        bandHigh2.type = "bandpass";
-                        bandHigh2.frequency.setValueAtTime(fHigh, this.ctx.currentTime);
-                        bandHigh2.Q.setValueAtTime(bandQ, this.ctx.currentTime);
-
-                        flankSrc.connect(bandHigh1);
-                        bandHigh1.connect(bandHigh2);
-                        bandHigh2.connect(this.notchFlankGain);
-                        this.notchFlankBands.push(bandHigh1, bandHigh2);
-                    }
-                });
-
-                // Route directly to noiseSubmaster / masterVolume so infill noise is NOT erased by the notch filter!
-                this.notchFlankGain.connect(this.noiseSubmaster || this.masterVolume);
-                flankSrc.start(this.ctx.currentTime);
-                this.notchFlankSource = flankSrc;
-                this.notchFlankBand = this.notchFlankBands[0] || null;
-
-                // Start adaptive real-time acoustic presence detection monitor
-                this.startInfillPresenceMonitor();
-            } catch (_) {}
+        // Fast-path when same noise/media source and filter/effect topology already exist:
+        // update gain, notch frequencies, tone, and reverb in-place without disconnecting the graph.
+        const topologyKey = `${notchEnabled ? notchTargets.length : 0}:${effects.dusk ? 1 : 0}:${effects.swell ? 1 : 0}:${effects.swellSweep ? 1 : 0}:${effects.orbit ? 1 : 0}`;
+        if (sameSource && this.noiseChainEnd && this._activeNoiseTopologyKey === topologyKey) {
+            if (notchEnabled && notchTargets.length > 0) {
+                this.updateNotchFrequencies(notchTargets, notchWidth);
+            }
+            if (this.noiseToneFilter) {
+                const tVal = (effects.tone !== undefined && effects.tone !== null) ? Number(effects.tone) : 0.5;
+                const tDb = tVal < 0.5 ? -14 * (1 - (tVal / 0.5)) : 8 * ((tVal - 0.5) / 0.5);
+                try {
+                    this.noiseToneFilter.gain.setTargetAtTime(tDb, this.ctx.currentTime, 0.03);
+                } catch (_) {}
+            }
+            if (this.reverbGain) {
+                const revAmount = (effects.reverb !== undefined) ? Number(effects.reverb) : (document.getElementById('noiseReverbSlider') ? parseFloat(document.getElementById('noiseReverbSlider').value) || 0 : 0);
+                const targetGain = revAmount <= 0.001 ? 0 : Math.min(0.95, revAmount * 0.95);
+                try {
+                    this.reverbGain.gain.cancelScheduledValues(this.ctx.currentTime);
+                    this.reverbGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.03);
+                } catch (_) {}
+            }
+            return;
         }
+        this._activeNoiseTopologyKey = topologyKey;
+
+        // Synthetic flanking hiss injection removed to keep volume adjustments and journey playback completely clean.
 
         this.noiseGain.disconnect();
         this.noiseFilters.forEach(filter => filter.disconnect());
@@ -2396,6 +2315,7 @@ class TinnitusAudioEngine {
         this.mediaBufferSource = null;
         this.customBufferSource = null;
         this.activeNoiseType = null;
+        this._activeNoiseTopologyKey = null;
         this.noisePanner = null;
         this.noiseSwellGain = null;
         this.noiseDuskFilter = null;

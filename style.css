@@ -22968,10 +22968,14 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
 
 /* 1. Header & Secondary Actions: Clean & Legible without Heavy Boxes */
 #viewReliefNow .consumer-header-bar {
-    padding: 10px 4px 6px !important;
+    padding: calc(max(env(safe-area-inset-top, 0px), 48px) + 8px) 4px 8px !important;
     margin-bottom: 4px !important;
     border-bottom: none !important;
     background: transparent !important;
+}
+
+body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
+    padding-top: 10px !important;
 }
 
 #viewReliefNow #btnConsumerSettings {
@@ -23727,6 +23731,29 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
 /* ==================================================
    IN-PLACE PLAY BUTTON RADIAL FREQUENCY TUNER
    ================================================== */
+
+#viewReliefNow,
+#viewReliefNow *,
+#viewReliefNow .hearth-container,
+#viewReliefNow .hearth-container *,
+#hearthBtnWrap,
+#hearthBtnWrap *,
+#btnHearthRelief,
+#btnHearthRelief *,
+#frequencyTunerModal,
+#frequencyTunerModal *,
+#frequencyTunerDial {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#hearthBtnWrap,
+#btnHearthRelief,
+#frequencyTunerDial {
+    touch-action: none !important;
+}
 
 #viewReliefNow .hearth-btn-wrap {
     overflow: visible !important;
