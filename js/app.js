@@ -8873,21 +8873,21 @@ document.querySelectorAll('.instant-therapy-btn').forEach(btn => {
 // User Created Custom 1-Click Therapies System
 // ==========================================================================
 const PRESET_ICONS = [
-    { file: 'assets/icons/deep_sleep_sanctuary.png', label: 'Deep Sleep' },
-    { file: 'assets/icons/calm_restoration.png', label: 'Calm Restoration' },
-    { file: 'assets/icons/focus_flow.png', label: 'Focus & Flow' },
-    { file: 'assets/icons/masking_noise.png', label: 'Masking Noise' },
-    { file: 'assets/icons/acoustic_cr.png', label: 'Acoustic CR' },
-    { file: 'assets/icons/binaural_beats.png', label: 'Binaural Beats' },
-    { file: 'assets/icons/nature_soundscapes.png', label: 'Nature Soundscape' },
-    { file: 'assets/icons/ocean_waves.png', label: 'Ocean Waves' },
-    { file: 'assets/icons/rainfall.png', label: 'Rainfall' },
-    { file: 'assets/icons/mindfulness_mode.png', label: 'Mindfulness' },
-    { file: 'assets/icons/theta_state.png', label: 'Theta State' },
-    { file: 'assets/icons/gamma_stimulation.png', label: 'Gamma State' }
+    { file: 'assets/cards/deep-sleep-waves.jpg', label: 'Deep Sleep' },
+    { file: 'assets/cards/stress-release-lotus.jpg', label: 'Calm Restoration' },
+    { file: 'assets/cards/focus-flow-meditation.jpg', label: 'Focus & Flow' },
+    { file: 'assets/cards/instant-masking-zen-stones.jpg', label: 'Masking Noise' },
+    { file: 'assets/cards/acoustic-reset-tones.jpg', label: 'Acoustic CR' },
+    { file: 'assets/cards/alternating-pitch-reset.jpg', label: 'Binaural Beats' },
+    { file: 'assets/cards/winter-forest-bedtime.jpg', label: 'Nature Soundscape' },
+    { file: 'assets/cards/ocean-waves-breath.jpg', label: 'Ocean Waves' },
+    { file: 'assets/cards/gentle-cabin-rain.jpg', label: 'Rainfall' },
+    { file: 'assets/cards/aurora-borealis-lake.jpg', label: 'Mindfulness' },
+    { file: 'assets/cards/evening-theta-glide.jpg', label: 'Theta State' },
+    { file: 'assets/cards/40hz-gentle-pulse.jpg', label: 'Gamma State' }
 ];
 
-let selectedPresetIcon = 'assets/icons/calm_restoration.png';
+let selectedPresetIcon = 'assets/cards/stress-release-lotus.jpg';
 
 function openSaveCustomPresetModal() {
     const modal = document.getElementById('modalSaveCustomPreset');
@@ -8993,7 +8993,7 @@ function saveCurrentMixAsUserPreset() {
     const newPreset = {
         id: 'user_preset_' + Date.now(),
         name: name,
-        icon: selectedPresetIcon || 'assets/icons/calm_restoration.png',
+        icon: selectedPresetIcon || 'assets/cards/stress-release-lotus.jpg',
         createdAt: Date.now(),
         noiseOn: isNoise,
         binOn: isBin,
@@ -9097,7 +9097,7 @@ function renderUserCustomPresets() {
             <div class="instant-therapy-btn custom-preset-card" data-custom-preset-id="${p.id}" role="button" tabindex="0" title="Tap to launch. Press × or long-press to delete">
                 <span class="btn-card-fav" data-fav-id="custom-${p.id}" role="button" tabindex="0" title="Set as Quick Favorite" aria-label="Favorite this journey">☆</span>
                 <span class="custom-preset-delete-btn" data-delete-preset-id="${p.id}" title="Remove this saved journey" role="button" tabindex="0">&times;</span>
-                <img src="${p.icon || 'assets/icons/calm_restoration.png'}" alt="${escapeHTML(p.name)}" class="instant-btn-art">
+                <img src="${p.icon || 'assets/cards/stress-release-lotus.jpg'}" alt="${escapeHTML(p.name)}" class="instant-btn-art">
                 <div class="instant-btn-text">
                     <strong>${escapeHTML(p.name)} <span class="custom-tag">MY MIX</span></strong>
                     <small>${escapeHTML(summary)}</small>
@@ -14733,13 +14733,13 @@ function populateHomeNoiseTrackCarousel() {
         } else {
             try { gMode = (localStorage.getItem('tinie_fav_group_mode') === 'random') ? 'random' : 'sequential'; } catch (_) {}
         }
-        const gSub = gMode === 'random' ? 'Favourites • Random' : 'Favourites • 1 at a time';
+        const gSub = gMode === 'random' ? 'Randomize Favourites' : 'Queue Favourites';
         const groupCard = document.createElement('div');
         groupCard.className = `home-track-card is-fav-group-card no-swipe ${currentVal === 'fav-group' ? 'active' : ''}`;
         groupCard.setAttribute('data-track-value', 'fav-group');
         groupCard.setAttribute('data-category', 'all');
         groupCard.innerHTML = `
-            <div class="track-card-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
+            <div class="track-card-icon has-art-thumb"><img src="assets/cards/aurora-borealis-lake.jpg" alt="" class="track-card-thumb" loading="lazy"></div>
             <div class="track-card-text">
                 <strong class="track-card-name" title="Group">Group</strong>
                 <span class="track-card-cat">${gSub}</span>
@@ -14776,13 +14776,17 @@ function populateHomeNoiseTrackCarousel() {
             let cleanTitle = fullText.replace(/^[^\w\s\(\)]+/, '').trim();
             cleanTitle = cleanTitle.replace(/\s*\([^)]*Chris Rose[^)]*\)/gi, '').trim();
             const svgIcon = getTrackCardSvgIcon(category, val);
+            const thumbUrl = (typeof getMyLibraryCardThumb === 'function') ? getMyLibraryCardThumb(val, cleanTitle, cleanGroup) : '';
+            const iconHtml = thumbUrl
+                ? `<div class="track-card-icon has-art-thumb"><img src="${thumbUrl}" alt="" class="track-card-thumb" loading="lazy"></div>`
+                : `<div class="track-card-icon">${svgIcon}</div>`;
 
             const card = document.createElement('div');
             card.className = `home-track-card no-swipe ${val === currentVal ? 'active' : ''}`;
             card.setAttribute('data-track-value', val);
             card.setAttribute('data-category', category);
             card.innerHTML = `
-                <div class="track-card-icon">${svgIcon}</div>
+                ${iconHtml}
                 <div class="track-card-text">
                     <strong class="track-card-name" title="${cleanTitle}">${cleanTitle}</strong>
                     <span class="track-card-cat">${cleanGroup}</span>
@@ -19421,37 +19425,110 @@ var MY_LIBRARY_RECENT_KEY = 'auralite_recent_library_v1';
 function getMyLibraryCardThumb(id, title, sub) {
     var cleanId = String(id || '').replace(/^custom-/, '');
     var exactMap = {
-        'total-reset': 'assets/lens/eve.jpg',
-        'wind-whiteout': 'assets/lens/wind.jpg',
-        'thunder-serenity': 'assets/lens/misty.jpg',
-        'oceanic-breath': 'assets/lens/crash.jpg',
-        'sleep': 'assets/lens/crash.jpg',
-        'kailash-path': 'assets/lens/path.jpg',
-        'babbling-brook': 'assets/lens/stream.jpg',
-        'neon-sunrise': 'assets/lens/burst.jpg',
-        'wake-up': 'assets/lens/burst.jpg',
-        'sunlight-leaves': 'assets/lens/beams.jpg',
-        'focus': 'assets/lens/beams.jpg',
-        'sanctuary-8d': 'assets/lens/beams.jpg',
-        'forest-twilight': 'assets/lens/jungle.jpg',
-        'stress': 'assets/lens/street.jpg',
-        'theta-sweep': 'assets/lens/street.jpg',
-        'night-relief': 'assets/lens/street.jpg',
-        'masking': 'assets/lens/tropic.jpg',
-        'cr-neuromod': 'assets/icons/acoustic_cr.png',
-        'dual-desync': 'assets/icons/acoustic_cr.png',
-        'gamma-sweep': 'assets/icons/gamma_stimulation.png',
-        'gamma40-sensory': 'assets/icons/gamma_stimulation.png'
+        // Predefined Sanctuary Journeys
+        'total-reset': 'assets/cards/full-spectrum-relief.jpg',
+        'wind-whiteout': 'assets/cards/calm-breeze.jpg',
+        'thunder-serenity': 'assets/cards/rain-and-thunder.jpg',
+        'oceanic-breath': 'assets/cards/ocean-waves-breath.jpg',
+        'sleep': 'assets/cards/deep-sleep-waves.jpg',
+        'kailash-path': 'assets/cards/the-kailash-path.jpg',
+        'babbling-brook': 'assets/cards/forest-stream.jpg',
+        'neon-sunrise': 'assets/cards/neon-sunrise-mountains.jpg',
+        'wake-up': 'assets/cards/morning-wake-up.jpg',
+        'sunlight-leaves': 'assets/cards/sunlight-through-leaves.jpg',
+        'focus': 'assets/cards/focus-flow-meditation.jpg',
+        'sanctuary-8d': 'assets/cards/spatial-forest-drift.jpg',
+        'forest-twilight': 'assets/cards/winter-forest-bedtime.jpg',
+        'stress': 'assets/cards/stress-release-lotus.jpg',
+        'theta-sweep': 'assets/cards/evening-theta-glide.jpg',
+        'night-relief': 'assets/cards/bedtime-deep-sleep.jpg',
+        'masking': 'assets/cards/instant-masking-zen-stones.jpg',
+        'cr-neuromod': 'assets/cards/acoustic-reset-tones.jpg',
+        'dual-desync': 'assets/cards/alternating-pitch-reset.jpg',
+        'gamma-sweep': 'assets/cards/gamma-wave-sweep.jpg',
+        'gamma40-sensory': 'assets/cards/40hz-gentle-pulse.jpg',
+        'gamma-sensory': 'assets/cards/40hz-gentle-pulse.jpg',
+        'fav-group': 'assets/cards/aurora-borealis-lake.jpg',
+
+        // Background Sound Tracks (select#noiseType options)
+        'media-ocean-deep-waves': 'assets/cards/ocean-waves-breath.jpg',
+        'media-beach-sloping-rocks': 'assets/cards/beach-waves-on-rocks.jpg',
+        'media-kailash-path': 'assets/cards/the-kailash-path.jpg',
+        'media-neon-sunrise': 'assets/cards/neon-sunrise-mountains.jpg',
+        'media-sunlight-leaves': 'assets/cards/sunlight-through-leaves.jpg',
+        'media-rain-cabin-gentle': 'assets/cards/gentle-cabin-rain.jpg',
+        'media-rain-dripping-cabin': 'assets/cards/cabin-eaves-dripping.jpg',
+        'media-raining-cabin-1': 'assets/cards/cabin-rainfall-campfire.jpg',
+        'media-gentle-rain-1': 'assets/cards/steady-medium-rain.jpg',
+        'media-gentle-rain-2': 'assets/cards/moonlit-mountain-lake.jpg',
+        'media-medium-rain': 'assets/cards/steady-medium-rain.jpg',
+        'media-mid-hard-rainfall': 'assets/cards/cabin-eaves-dripping.jpg',
+        'media-very-gentle-rain': 'assets/cards/island-rain-leaves.jpg',
+        'media-rain-vegetation-island': 'assets/cards/island-rain-leaves.jpg',
+        'media-rain-thunder': 'assets/cards/rain-and-thunder.jpg',
+        'media-gentle-forest-stream': 'assets/cards/forest-stream.jpg',
+        'media-forest-stream-medium': 'assets/cards/morning-wake-up.jpg',
+        'media-waterfall-medium': 'assets/cards/waterfall-cascade.jpg',
+        'media-waterfall-loud': 'assets/cards/waterfall-cascade.jpg',
+        'media-quiet-forest-birds': 'assets/cards/quiet-forest-dandelion.jpg',
+        'media-winter-forest-birds': 'assets/cards/winter-forest-bedtime.jpg',
+        'media-gentle-wind': 'assets/cards/calm-breeze.jpg',
+        'media-coyotes-distance': 'assets/cards/moonlit-mountain-lake.jpg',
+        'media-urban-rain-city': 'assets/cards/bioluminescent-jellyfish.jpg',
+        'media-kids-playing': 'assets/cards/distant-park-butterflies.jpg',
+        'pink': 'assets/cards/pink-noise-spectrum.jpg',
+        'brown': 'assets/cards/brown-noise-dunes.jpg',
+        'green': 'assets/cards/green-noise-sprout.jpg',
+        'blue': 'assets/cards/ocean-dolphins-sunbeams.jpg',
+        'violet': 'assets/cards/coral-reef-sanctuary.jpg',
+        'white': 'assets/cards/white-noise-peaks.jpg',
+        'gamma-40': 'assets/cards/gamma-40hz-wave-mesh.jpg'
     };
     if (exactMap[cleanId]) return exactMap[cleanId];
 
+    // Check if sub carries an embedded noiseType key or known sound keyword
+    var subToken = String(sub || '').trim().toLowerCase();
+    if (exactMap[subToken]) return exactMap[subToken];
+
     var text = (cleanId + ' ' + (title || '') + ' ' + (sub || '')).toLowerCase();
-    if (/ocean|wave|surf|coast|beach/.test(text)) return 'assets/lens/crash.jpg';
-    if (/rain|thunder|storm|drip|cabin/.test(text)) return 'assets/lens/misty.jpg';
-    if (/wind|breeze|air/.test(text)) return 'assets/lens/wind.jpg';
-    if (/stream|brook|water|river/.test(text)) return 'assets/lens/stream.jpg';
-    if (/forest|tree|bird|woodland|canopy/.test(text)) return 'assets/lens/beams.jpg';
-    return 'assets/lens/eve.jpg';
+    if (/aurora|group/.test(text)) return 'assets/cards/aurora-borealis-lake.jpg';
+    if (/waterfall|cascade/.test(text)) return 'assets/cards/waterfall-cascade.jpg';
+    if (/rock|beach|sloping/.test(text)) return 'assets/cards/beach-waves-on-rocks.jpg';
+    if (/sleep.*wave|whale/.test(text)) return 'assets/cards/deep-sleep-waves.jpg';
+    if (/ocean|wave|surf|coast/.test(text)) return 'assets/cards/ocean-waves-breath.jpg';
+    if (/thunder|storm|lightning/.test(text)) return 'assets/cards/rain-and-thunder.jpg';
+    if (/campfire|cabin rainfall/.test(text)) return 'assets/cards/cabin-rainfall-campfire.jpg';
+    if (/cabin/.test(text)) return 'assets/cards/gentle-cabin-rain.jpg';
+    if (/drip|eave|heavy rainfall/.test(text)) return 'assets/cards/cabin-eaves-dripping.jpg';
+    if (/island|vegetation|whispering/.test(text)) return 'assets/cards/island-rain-leaves.jpg';
+    if (/urban|city|jellyfish/.test(text)) return 'assets/cards/bioluminescent-jellyfish.jpg';
+    if (/rain/.test(text)) return 'assets/cards/steady-medium-rain.jpg';
+    if (/wind|breeze|air/.test(text)) return 'assets/cards/calm-breeze.jpg';
+    if (/stream|brook|water|river/.test(text)) return 'assets/cards/forest-stream.jpg';
+    if (/sunrise|dawn|neon/.test(text)) return 'assets/cards/neon-sunrise-mountains.jpg';
+    if (/kailash|mountain|peak/.test(text)) return 'assets/cards/the-kailash-path.jpg';
+    if (/winter|star|milky|twilight|coyote/.test(text)) return 'assets/cards/winter-forest-bedtime.jpg';
+    if (/sunlight|leaves|canopy/.test(text)) return 'assets/cards/sunlight-through-leaves.jpg';
+    if (/bird|dandelion/.test(text)) return 'assets/cards/quiet-forest-dandelion.jpg';
+    if (/park|butterfl/.test(text)) return 'assets/cards/distant-park-butterflies.jpg';
+    if (/morning|wake/.test(text)) return 'assets/cards/morning-wake-up.jpg';
+    if (/spatial|8d|drift|forest|tree|woodland/.test(text)) return 'assets/cards/spatial-forest-drift.jpg';
+    if (/moon|bedtime|night/.test(text)) return 'assets/cards/bedtime-deep-sleep.jpg';
+    if (/theta|glide/.test(text)) return 'assets/cards/evening-theta-glide.jpg';
+    if (/focus|meditat|flow/.test(text)) return 'assets/cards/focus-flow-meditation.jpg';
+    if (/stress|lotus|calm|anxiety/.test(text)) return 'assets/cards/stress-release-lotus.jpg';
+    if (/mask|zen/.test(text)) return 'assets/cards/instant-masking-zen-stones.jpg';
+    if (/gamma.*sweep/.test(text)) return 'assets/cards/gamma-wave-sweep.jpg';
+    if (/gamma|40\s*hz/.test(text)) return 'assets/cards/40hz-gentle-pulse.jpg';
+    if (/alternating|desync|binaural/.test(text)) return 'assets/cards/alternating-pitch-reset.jpg';
+    if (/cr|neuromod|reset tone/.test(text)) return 'assets/cards/acoustic-reset-tones.jpg';
+    if (/pink/.test(text)) return 'assets/cards/pink-noise-spectrum.jpg';
+    if (/brown/.test(text)) return 'assets/cards/brown-noise-dunes.jpg';
+    if (/green/.test(text)) return 'assets/cards/green-noise-sprout.jpg';
+    if (/blue/.test(text)) return 'assets/cards/ocean-dolphins-sunbeams.jpg';
+    if (/violet/.test(text)) return 'assets/cards/coral-reef-sanctuary.jpg';
+    if (/white/.test(text)) return 'assets/cards/white-noise-peaks.jpg';
+    return 'assets/cards/full-spectrum-relief.jpg';
 }
 
 function getMyLibraryShortSub(id, defaultSub) {
@@ -19525,6 +19602,9 @@ function recordRecentLibraryItem(item) {
         localStorage.setItem(MY_LIBRARY_RECENT_KEY, JSON.stringify(trimmed));
         if (_activeMyLibraryTab === 'recent' && typeof renderConsumerFavorites === 'function') {
             renderConsumerFavorites();
+        }
+        if (typeof _currentLibFilter !== 'undefined' && _currentLibFilter === 'recent' && typeof renderLibraryView === 'function') {
+            renderLibraryView();
         }
     } catch (_) {}
 }
@@ -19758,12 +19838,12 @@ function renderConsumerFavorites() {
     } else {
         if (quickFavIds.length > 0) {
             var grpMode = (typeof window.getFavoritesGroupMode === 'function') ? window.getFavoritesGroupMode() : 'sequential';
-            var grpModeLabel = (grpMode === 'random') ? 'Random' : '1 at a time';
+            var grpModeLabel = (grpMode === 'random') ? 'Randomize Favourites' : 'Queue Favourites';
             cardsToRender.push({
                 id: 'fav-group',
                 type: 'fav-group',
                 title: 'Group',
-                sub: 'Favourites (' + quickFavIds.length + ') • ' + grpModeLabel,
+                sub: grpModeLabel + ' (' + quickFavIds.length + ')',
                 thumb: getMyLibraryCardThumb('fav-group', 'Group', 'Aurora Sanctuary'),
                 starred: true,
                 mixData: null
@@ -19778,12 +19858,13 @@ function renderConsumerFavorites() {
                 if (matchedMix.binOn) layerTags.push('Spatial');
                 if (matchedMix.gammaOn) layerTags.push('40Hz');
                 var mSub = layerTags.length > 0 ? layerTags.join(' · ') : 'Custom Mix';
+                var mixNoiseId = (matchedMix.settings && matchedMix.settings.noiseType) || matchedMix.noiseType || '';
                 cardsToRender.push({
                     id: matchedMix.id,
                     type: 'mix',
                     title: matchedMix.name,
                     sub: mSub,
-                    thumb: getMyLibraryCardThumb(matchedMix.id, matchedMix.name, mSub),
+                    thumb: getMyLibraryCardThumb(matchedMix.id, matchedMix.name, mixNoiseId || mSub),
                     starred: true,
                     mixData: matchedMix
                 });
@@ -21663,7 +21744,7 @@ function buildFavGroupTrackObj(mode, atmoOverride) {
         id: 'fav-group',
         groupMode: m,
         name: 'Group',
-        sub: m === 'random' ? 'Favourites • Random' : 'Favourites • 1 at a time',
+        sub: m === 'random' ? 'Randomize Favourites' : 'Queue Favourites',
         icon: '⭐',
         atmoAttr: atmoOverride || 'aurora'
     };
@@ -21676,11 +21757,6 @@ function resolveFavoriteEntry(favId, customMixes, userPresets) {
     var meta = (typeof JOURNEY_METADATA_MAP !== 'undefined') ? JOURNEY_METADATA_MAP[favId] : null;
     var userP = (!matchedMix && !meta) ? allUserPresets.find(function(p) { return p.id === favId || ('custom-' + p.id) === favId; }) : null;
 
-    var title = meta ? meta.title : (matchedMix ? matchedMix.name : (userP ? userP.name : favId));
-    var rawSub = meta ? meta.sub : (matchedMix ? (matchedMix.sub || 'Custom Sound Studio Mix') : 'Sanctuary Journey');
-    var shortSub = (typeof getMyLibraryShortSub === 'function') ? getMyLibraryShortSub(favId, rawSub) : rawSub;
-    var thumb = (typeof getMyLibraryCardThumb === 'function') ? getMyLibraryCardThumb(favId, title, rawSub) : 'assets/lens/rain.jpg';
-
     var mediaType = null;
     if (matchedMix) {
         var ms = matchedMix.settings || matchedMix;
@@ -21690,6 +21766,11 @@ function resolveFavoriteEntry(favId, customMixes, userPresets) {
     } else if (LIB_PRESET_NOISE_MAP[favId]) {
         mediaType = LIB_PRESET_NOISE_MAP[favId];
     }
+
+    var title = meta ? meta.title : (matchedMix ? matchedMix.name : (userP ? userP.name : favId));
+    var rawSub = meta ? meta.sub : (matchedMix ? (matchedMix.sub || 'Custom Sound Studio Mix') : 'Sanctuary Journey');
+    var shortSub = (typeof getMyLibraryShortSub === 'function') ? getMyLibraryShortSub(favId, rawSub) : rawSub;
+    var thumb = (typeof getMyLibraryCardThumb === 'function') ? getMyLibraryCardThumb(favId, title, mediaType || rawSub) : 'assets/cards/steady-medium-rain.jpg';
 
     return {
         id: favId,
@@ -21996,7 +22077,7 @@ function startFavoritesGroupPlayback(mode) {
     }, 1000);
 
     if (typeof showQuickFavToast === 'function') {
-        var modeLabel = _favGroupState.mode === 'random' ? 'Random' : '1 at a time';
+        var modeLabel = _favGroupState.mode === 'random' ? 'Randomize Favourites' : 'Queue Favourites';
         showQuickFavToast('✨ Group Playing', modeLabel + ' (' + favs.length + ' Favourites) • 25s cross-fades active');
     }
     updateFavGroupUI();
@@ -22050,7 +22131,7 @@ function lineUpFavoritesGroup(mode) {
     if (isPlayingNow) {
         startFavoritesGroupPlayback(normalizedMode);
     } else if (typeof showQuickFavToast === 'function') {
-        var modeDesc = normalizedMode === 'random' ? 'Random' : '1 at a time';
+        var modeDesc = normalizedMode === 'random' ? 'Randomize Favourites' : 'Queue Favourites';
         showQuickFavToast('⭐ Group Lined Up', modeDesc + ' (' + favs.length + ' Favourites) • Ready as Group card on Home');
     }
     updateFavGroupUI();
@@ -22160,12 +22241,13 @@ function renderLibraryView(filter, searchQuery) {
         if (mix.gammaOn) layerTags.push('40Hz');
         var subText = mix.sub || (layerTags.length > 0 ? ('Custom Mix · ' + layerTags.join(' · ')) : 'Custom Sound Studio Mix');
 
+        var mixNoiseId = (mix.settings && mix.settings.noiseType) || mix.noiseType || '';
         items.push({
             id: mix.id,
             type: 'custom',
             title: mix.name,
             sub: subText,
-            thumb: (typeof getMyLibraryCardThumb === 'function') ? getMyLibraryCardThumb(mix.id, mix.name, mix.noiseType || subText) : 'assets/lens/forest.jpg',
+            thumb: (typeof getMyLibraryCardThumb === 'function') ? getMyLibraryCardThumb(mix.id, mix.name, mixNoiseId || subText) : 'assets/cards/full-spectrum-relief.jpg',
             isFav: isFav,
             atmo: atmo,
             data: mix
@@ -22187,7 +22269,7 @@ function renderLibraryView(filter, searchQuery) {
             type: 'predefined',
             title: meta.title,
             sub: conciseSub,
-            thumb: (typeof getMyLibraryCardThumb === 'function') ? getMyLibraryCardThumb(pkey, meta.title, rawSub) : 'assets/lens/rain.jpg',
+            thumb: (typeof getMyLibraryCardThumb === 'function') ? getMyLibraryCardThumb(pkey, meta.title, rawSub) : 'assets/cards/steady-medium-rain.jpg',
             isFav: isFav,
             atmo: atmo,
             data: meta
@@ -22197,6 +22279,26 @@ function renderLibraryView(filter, searchQuery) {
     // Apply Active Filter
     if (_currentLibFilter === 'starred') {
         items = items.filter(function(it) { return it.isFav; });
+    } else if (_currentLibFilter === 'recent') {
+        var recentList = (typeof getRecentLibraryItems === 'function') ? getRecentLibraryItems() : [];
+        var orderedRecent = [];
+        var seenRecentKeys = new Set();
+        recentList.forEach(function(rec) {
+            if (!rec || !rec.id) return;
+            var recNormId = String(rec.id).replace(/^custom-/, '');
+            var match = items.find(function(it) {
+                var itNormId = String(it.id).replace(/^custom-/, '');
+                return itNormId === recNormId || (rec.type === 'mix' && it.type === 'custom' && it.title === rec.title);
+            });
+            if (match) {
+                var dedupKey = match.type + ':' + String(match.id).replace(/^custom-/, '');
+                if (!seenRecentKeys.has(dedupKey)) {
+                    seenRecentKeys.add(dedupKey);
+                    orderedRecent.push(match);
+                }
+            }
+        });
+        items = orderedRecent;
     } else if (_currentLibFilter === 'predefined') {
         items = items.filter(function(it) { return it.type === 'predefined'; });
     } else if (_currentLibFilter === 'custom') {

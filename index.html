@@ -113,8 +113,6 @@
 
                 <!-- Center 3D Glowing Orb -->
                 <circle class="splash-orb-core" cx="120" cy="144" r="23.5" fill="url(#splashOrbGrad)" filter="url(#splashOrbGlowFilter)"/>
-                <!-- Crisp Specular Pearl Highlight inside Orb -->
-                <ellipse class="splash-orb-pearl" cx="112.5" cy="135.5" rx="8.5" ry="5.5" transform="rotate(-28 112.5 135.5)" fill="#ffffff" fill-opacity="0.78"/>
             </svg>
         </div>
 
@@ -770,11 +768,11 @@
             </div>
             <div class="lib-fav-group-actions">
                 <span class="lib-fav-group-label">Group:</span>
-                <button type="button" class="btn-lib-group-play" id="btnLibPlayGroupSeq" title="Line up Favourites as a Group (1 at a time) in the Player">
-                    <span>1 at a time</span>
+                <button type="button" class="btn-lib-group-play" id="btnLibPlayGroupSeq" title="Queue Favourites in order as a Group in the Player">
+                    <span>Queue Favourites</span>
                 </button>
-                <button type="button" class="btn-lib-group-play is-shuffle" id="btnLibPlayGroupRandom" title="Line up Favourites as a Group (Random) in the Player">
-                    <span>Random</span>
+                <button type="button" class="btn-lib-group-play is-shuffle" id="btnLibPlayGroupRandom" title="Randomize Favourites as a Group in the Player">
+                    <span>Randomize Favourites</span>
                 </button>
             </div>
         </div>
@@ -796,6 +794,7 @@
     <div class="library-filter-strip">
         <button type="button" class="library-pill-btn active" data-lib-filter="all">All</button>
         <button type="button" class="library-pill-btn" data-lib-filter="starred">★ Starred</button>
+        <button type="button" class="library-pill-btn" data-lib-filter="recent">Recent</button>
         <button type="button" class="library-pill-btn" data-lib-filter="predefined">Journeys</button>
         <button type="button" class="library-pill-btn" data-lib-filter="custom">My Mixes</button>
     </div>
@@ -1273,7 +1272,7 @@
                     <!-- 1. Forest Stream Sanctuary (Natural Recording Default Favorite) -->
                     <div class="sleep-journey-card instant-therapy-btn" data-preset="babbling-brook" id="btnPresetBabblingBrook" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="babbling-brook" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Forest Stream">☆</span>
-                        <div class="sleep-card-icon"><span style="font-size: 26px;">💧</span></div>
+                        <div class="sleep-card-icon"><img src="assets/cards/forest-stream.jpg" alt="Forest Stream Sanctuary"></div>
                         <div class="sleep-card-info">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
                                 <strong>Forest Stream Sanctuary</strong>
@@ -1287,7 +1286,7 @@
                     <!-- 2. Total Multi-Modal Reset (Notch + CR + Binaural - Requires Pitch Match) -->
                     <div class="sleep-journey-card instant-therapy-btn" data-preset="total-reset" id="btnPresetTotalReset" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="total-reset" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Total Reset">☆</span>
-                        <div class="sleep-card-icon"><img src="assets/icons/instant_relief.png" alt="Total Multi-Modal Reset"></div>
+                        <div class="sleep-card-icon"><img src="assets/cards/full-spectrum-relief.jpg" alt="Total Multi-Modal Reset"></div>
                         <div class="sleep-card-info">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
                                 <strong>Total Multi-Modal Reset</strong>
@@ -1301,7 +1300,7 @@
                     <!-- 3. The Kailash Path (Ambient Mix by Chris Rose) -->
                     <div class="sleep-journey-card instant-therapy-btn" data-preset="kailash-path" id="btnPresetKailashPath" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="kailash-path" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite The Kailash Path">☆</span>
-                        <div class="sleep-card-icon"><span style="font-size: 26px;">🏔️</span></div>
+                        <div class="sleep-card-icon"><img src="assets/cards/the-kailash-path.jpg" alt="The Kailash Path"></div>
                         <div class="sleep-card-info">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
                                 <strong>The Kailash Path</strong>
@@ -1315,7 +1314,7 @@
                     <!-- 4. Neon Sunrise (Atmospheric Dawn Ambient Mix by Chris Rose) -->
                     <div class="sleep-journey-card instant-therapy-btn" data-preset="neon-sunrise" id="btnPresetNeonSunrise" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="neon-sunrise" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Neon Sunrise">☆</span>
-                        <div class="sleep-card-icon"><span style="font-size: 26px;">🌅</span></div>
+                        <div class="sleep-card-icon"><img src="assets/cards/neon-sunrise-mountains.jpg" alt="Neon Sunrise"></div>
                         <div class="sleep-card-info">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
                                 <strong>Neon Sunrise</strong>
@@ -1329,7 +1328,7 @@
                     <!-- 5. Sunlight Through Leaves (Woodland Canopy Ambient Mix by Chris Rose) -->
                     <div class="sleep-journey-card instant-therapy-btn" data-preset="sunlight-leaves" id="btnPresetSunlightLeaves" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="sunlight-leaves" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Sunlight Through Leaves">☆</span>
-                        <div class="sleep-card-icon"><span style="font-size: 26px;">🍃</span></div>
+                        <div class="sleep-card-icon"><img src="assets/cards/sunlight-through-leaves.jpg" alt="Sunlight Through Leaves"></div>
                         <div class="sleep-card-info">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
                                 <strong>Sunlight Through Leaves</strong>
@@ -1345,7 +1344,7 @@
                     <!-- 2. Calm Focus & Flow -->
                     <div class="sleep-journey-card instant-therapy-btn" data-preset="focus" id="btnPresetFocus" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="focus" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Calm Focus">☆</span>
-                        <div class="sleep-card-icon"><img src="assets/icons/focus_flow.png" alt="Calm Focus"></div>
+                        <div class="sleep-card-icon"><img src="assets/cards/focus-flow-meditation.jpg" alt="Calm Focus"></div>
                         <div class="sleep-card-info">
                             <strong>Calm Focus &amp; Flow</strong>
                             <span>Green Noise + Alpha Alertness (10 Hz) + 8D Drift</span>
@@ -1356,7 +1355,7 @@
                     <!-- 2. Tinnitus Acute Masking -->
                     <div class="sleep-journey-card instant-therapy-btn" data-preset="masking" id="btnPresetMasking" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="masking" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Acute Masking">☆</span>
-                        <div class="sleep-card-icon"><img src="assets/icons/masking_noise.png" alt="Masking"></div>
+                        <div class="sleep-card-icon"><img src="assets/cards/instant-masking-zen-stones.jpg" alt="Masking"></div>
                         <div class="sleep-card-info">
                             <strong>Tinnitus Acute Masking</strong>
                             <span>Pink/Blue Noise (Tailored 1/6 Octave Notch)</span>
@@ -1367,7 +1366,7 @@
                     <!-- 3. Anxiety & Stress Reset (PRO) -->
                     <div class="sleep-journey-card instant-therapy-btn pro-only" data-preset="stress" id="btnPresetStress" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="stress" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Anxiety Reset">☆</span>
-                        <div class="sleep-card-icon"><img src="assets/icons/calm_restoration.png" alt="Anxiety Reset"></div>
+                        <div class="sleep-card-icon"><img src="assets/cards/stress-release-lotus.jpg" alt="Anxiety Reset"></div>
                         <div class="sleep-card-info">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
                                 <strong>Anxiety &amp; Stress Reset</strong>
@@ -1381,7 +1380,7 @@
                     <!-- 4. Rhythmic Tone Clusters (Acoustic CR) (PRO) -->
                     <div class="sleep-journey-card instant-therapy-btn pro-only" data-preset="cr-neuromod" id="btnPresetCR" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="cr-neuromod" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Acoustic CR">☆</span>
-                        <div class="sleep-card-icon"><img src="assets/icons/acoustic_cr.png" alt="Acoustic CR"></div>
+                        <div class="sleep-card-icon"><img src="assets/cards/acoustic-reset-tones.jpg" alt="Acoustic CR"></div>
                         <div class="sleep-card-info">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
                                 <strong>Acoustic CR Neuromodulation</strong>
@@ -1395,7 +1394,7 @@
                     <!-- 5. 40 Hz Gamma Binding Sweep (PRO) -->
                     <div class="sleep-journey-card instant-therapy-btn pro-only" data-preset="gamma-sweep" id="btnPresetGammaSweep" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="gamma-sweep" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Gamma Sweep">☆</span>
-                        <div class="sleep-card-icon"><img src="assets/icons/gamma_stimulation.png" alt="Gamma Sweep"></div>
+                        <div class="sleep-card-icon"><img src="assets/cards/gamma-wave-sweep.jpg" alt="Gamma Sweep"></div>
                         <div class="sleep-card-info">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
                                 <strong>40 Hz Gamma Binding Sweep</strong>
@@ -1409,7 +1408,7 @@
                     <!-- 6. 40 Hz Gamma Modulated Soundscape (Predefined Acoustic Option) -->
                     <div class="sleep-journey-card instant-therapy-btn" data-preset="gamma-sensory" id="btnPresetGamma40Direct" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="gamma40-sensory" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Gamma 40">☆</span>
-                        <div class="sleep-card-icon"><img src="assets/icons/gamma_stimulation.png" alt="Gamma 40 Acoustic Soundscape"></div>
+                        <div class="sleep-card-icon"><img src="assets/cards/40hz-gentle-pulse.jpg" alt="Gamma 40 Acoustic Soundscape"></div>
                         <div class="sleep-card-info">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
                                 <strong>40 Hz Gamma Soundscape</strong>
@@ -1423,7 +1422,7 @@
                     <!-- 7. Deep Sleep Sanctuary -->
                     <div class="sleep-journey-card instant-therapy-btn" data-preset="sleep" id="cardDeepSleep" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="sleep" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Deep Sleep">☆</span>
-                        <div class="sleep-card-icon"><img src="assets/icons/deep_sleep_sanctuary.png" alt="Deep Sleep"></div>
+                        <div class="sleep-card-icon"><img src="assets/cards/deep-sleep-waves.jpg" alt="Deep Sleep"></div>
                         <div class="sleep-card-info">
                             <strong>Deep Sleep Sanctuary</strong>
                             <span>Deep Ocean Waves Recording + Delta Sleep (2.5 Hz) + Dusk Warmth</span>
@@ -1434,7 +1433,7 @@
                     <!-- 8. S-Curve Deep Theta Sweep (PRO) -->
                     <div class="sleep-journey-card instant-therapy-btn pro-only" data-preset="theta-sweep" id="cardSleepJourney" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="theta-sweep" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Theta Sweep">☆</span>
-                        <div class="sleep-card-icon"><img src="assets/icons/sleep_journey.png" alt="Sleep Journey"></div>
+                        <div class="sleep-card-icon"><img src="assets/cards/evening-theta-glide.jpg" alt="Sleep Journey"></div>
                         <div class="sleep-card-info">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
                                 <strong>S-Curve Deep Theta Sweep</strong>
@@ -1448,7 +1447,7 @@
                     <!-- 9. Rolling Thunder Serenity (PRO) -->
                     <div class="sleep-journey-card instant-therapy-btn pro-only" data-preset="thunder-serenity" id="cardThunderSerenity" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="thunder-serenity" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Rolling Thunder">☆</span>
-                        <div class="sleep-card-icon"><img src="assets/icons/calm_restoration.png" alt="Thunder Serenity"></div>
+                        <div class="sleep-card-icon"><img src="assets/cards/rain-and-thunder.jpg" alt="Thunder Serenity"></div>
                         <div class="sleep-card-info">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
                                 <strong>Rolling Thunder Serenity</strong>
@@ -1462,7 +1461,7 @@
                     <!-- 10. Winter Forest Twilight (PRO) -->
                     <div class="sleep-journey-card instant-therapy-btn pro-only" data-preset="forest-twilight" id="cardForestTwilight" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="forest-twilight" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Winter Forest">☆</span>
-                        <div class="sleep-card-icon"><img src="assets/icons/nature_soundscapes.png" alt="Winter Forest Twilight"></div>
+                        <div class="sleep-card-icon"><img src="assets/cards/winter-forest-bedtime.jpg" alt="Winter Forest Twilight"></div>
                         <div class="sleep-card-info">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
                                 <strong>Winter Forest Twilight</strong>
@@ -1476,7 +1475,7 @@
                     <!-- 11. Night Relief (Notch Masking) -->
                     <div class="sleep-journey-card instant-therapy-btn" data-preset="masking" id="cardNightRelief" role="button" tabindex="0">
                         <span class="btn-card-fav" data-fav-id="night-relief" role="button" tabindex="0" title="Toggle Quick Favorite" aria-label="Favorite Night Relief">☆</span>
-                        <div class="sleep-card-icon"><img src="assets/icons/night_relief.png" alt="Night Relief"></div>
+                        <div class="sleep-card-icon"><img src="assets/cards/bedtime-deep-sleep.jpg" alt="Night Relief"></div>
                         <div class="sleep-card-info">
                             <strong>Night Relief (Notch Masking)</strong>
                             <span>Ultra-gentle background notched noise matched to your frequency</span>

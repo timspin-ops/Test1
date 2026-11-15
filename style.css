@@ -18227,7 +18227,7 @@ body.visualizer-hidden.in-pitch-match .container {
 
 .library-filter-strip {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     overflow-x: auto;
     padding-bottom: 10px;
     -webkit-overflow-scrolling: touch;
@@ -18240,7 +18240,7 @@ body.visualizer-hidden.in-pitch-match .container {
     color: var(--text-muted, #94a3b8);
     font-size: 11px;
     font-weight: 700;
-    padding: 5px 14px;
+    padding: 5px 11px;
     border-radius: 999px;
     cursor: pointer;
     transition: all 0.2s ease;
@@ -22282,11 +22282,6 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     animation: splashOrbCoreGlow 2.1s ease-in-out infinite alternate;
 }
 
-.splash-orb-pearl {
-    transform-origin: 112.5px 135.5px;
-    animation: splashOrbPearlPulse 2.1s ease-in-out infinite alternate;
-}
-
 @keyframes splashOrbCoreGlow {
     0% {
         transform: scale(0.95);
@@ -22294,11 +22289,6 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     100% {
         transform: scale(1.08);
     }
-}
-
-@keyframes splashOrbPearlPulse {
-    0% { opacity: 0.65; }
-    100% { opacity: 0.98; }
 }
 
 @keyframes splashOrbHaloPulse {
@@ -24169,48 +24159,134 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     display: none;
 }
 
-.mylib-journey-card {
+.mylib-journey-card,
+.lib-fav-card,
+.lib-all-carousel-card {
+    position: relative;
+    overflow: hidden;
     flex: 0 0 236px;
     min-width: 215px;
+    min-height: 94px;
     display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 10px;
-    border-radius: 12px;
-    background: rgba(18, 29, 46, 0.86);
-    border: 1px solid rgba(148, 163, 184, 0.16);
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 14px;
+    background: #09111f;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
     cursor: pointer;
     scroll-snap-align: start;
     box-sizing: border-box;
     transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
-.mylib-journey-card:hover {
-    background: rgba(24, 38, 60, 0.94);
-    border-color: rgba(45, 212, 191, 0.35);
+.lib-all-carousel-card {
+    flex: initial;
+    min-width: 0;
 }
 
-.mylib-journey-card.active {
-    background: rgba(17, 43, 50, 0.92);
-    border-color: rgba(45, 212, 191, 0.55);
-    box-shadow: 0 0 12px rgba(45, 212, 191, 0.16);
+.mylib-journey-card:hover,
+.lib-fav-card:hover,
+.lib-all-carousel-card:hover {
+    background: #0d182b;
+    border-color: rgba(45, 212, 191, 0.45);
 }
 
-.mylib-card-thumb-wrap {
-    width: 48px;
-    height: 48px;
-    border-radius: 9px;
-    overflow: hidden;
-    flex-shrink: 0;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: #0f172a;
+.mylib-journey-card.active,
+.lib-fav-card.is-playing-group,
+.lib-all-carousel-card.active,
+.lib-all-carousel-card.is-playing-group {
+    background: #0a1f29;
+    border-color: #2dd4bf;
+    box-shadow: 0 0 0 1px #2dd4bf, 0 6px 18px rgba(45, 212, 191, 0.28);
 }
 
-.mylib-card-thumb {
+.unified-relief-grid .sleep-journey-card {
+    position: relative !important;
+    overflow: hidden !important;
+    min-height: 84px !important;
+    padding: 7px 10px !important;
+    align-items: flex-end !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38) !important;
+}
+
+#viewReliefNow .home-track-card {
+    position: relative !important;
+    overflow: hidden !important;
+    flex: 0 0 186px !important;
+    min-height: 76px !important;
+    padding: 6px 10px !important;
+    align-items: flex-end !important;
+    border-radius: 14px !important;
+}
+
+.mylib-card-thumb-wrap,
+.home-track-card .track-card-icon.has-art-thumb,
+.unified-relief-grid .sleep-card-icon {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #09111f !important;
+    box-shadow: none !important;
+    z-index: 0 !important;
+    pointer-events: none;
+    overflow: hidden !important;
+}
+
+.mylib-card-thumb-wrap::after,
+.home-track-card .track-card-icon.has-art-thumb::after,
+.unified-relief-grid .sleep-card-icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(4, 10, 20, 0) 0%,
+        rgba(4, 10, 20, 0) 56%,
+        rgba(4, 10, 20, 0.48) 78%,
+        rgba(4, 10, 20, 0.78) 100%
+    );
+    pointer-events: none;
+}
+
+.mylib-card-thumb,
+.track-card-thumb,
+.unified-relief-grid .sleep-card-icon img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
     display: block;
+    transform: scale(1.03);
+    transition: transform 0.28s ease;
+}
+
+.mylib-journey-card:hover .mylib-card-thumb,
+.lib-fav-card:hover .mylib-card-thumb,
+.lib-all-carousel-card:hover .mylib-card-thumb,
+.home-track-card:hover .track-card-thumb,
+.unified-relief-grid .sleep-journey-card:hover .sleep-card-icon img {
+    transform: scale(1.07);
+}
+
+.mylib-card-info,
+.mylib-card-actions,
+.lib-row-info,
+.lib-row-trailing,
+.home-track-card .track-card-text,
+.unified-relief-grid .sleep-card-info,
+.unified-relief-grid .sleep-card-badge,
+.unified-relief-grid .btn-card-fav {
+    position: relative;
+    z-index: 2;
 }
 
 .mylib-card-info {
@@ -24218,47 +24294,81 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 3px;
+}
+
+.mylib-card-info,
+.lib-row-info {
+    gap: 1px;
 }
 
 .mylib-card-title-row {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 4px;
+    min-width: 0;
 }
 
 .mylib-card-star {
     color: #fbbf24;
-    font-size: 10.5px;
-    line-height: 1.3;
+    font-size: 9.5px;
+    line-height: 1.2;
     flex-shrink: 0;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
 }
 
 .mylib-card-badge-glyph {
-    font-size: 10.5px;
-    line-height: 1.3;
+    font-size: 9.5px;
+    line-height: 1.2;
     flex-shrink: 0;
 }
 
-.mylib-card-title {
-    font-size: 12px;
-    font-weight: 700;
-    color: #f8fafc;
-    line-height: 1.22;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+#viewReliefNow .home-track-card .track-card-cat {
+    display: none !important;
 }
 
-.mylib-card-sub {
-    font-size: 10.5px;
-    color: #94a3b8;
-    line-height: 1.25;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
+#viewReliefNow .home-track-card .track-card-name {
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.15 !important;
+    color: rgba(248, 250, 252, 0.92) !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.mylib-card-title,
+.lib-row-title,
+.unified-relief-grid .sleep-card-info strong {
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.18 !important;
+    color: rgba(248, 250, 252, 0.94) !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+}
+
+.mylib-card-title,
+.lib-row-title {
+    display: block !important;
+    min-width: 0;
+    white-space: nowrap;
     overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mylib-card-title-row .mylib-card-title {
+    flex: 1;
+}
+
+.mylib-card-sub,
+.lib-row-sub,
+.unified-relief-grid .sleep-card-info span {
+    font-size: 9.5px !important;
+    font-weight: 400 !important;
+    line-height: 1.15 !important;
+    color: rgba(203, 213, 225, 0.80) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+    display: block !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .mylib-card-actions {
@@ -24268,16 +24378,36 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     flex-shrink: 0;
 }
 
+.btn-mylib-play,
+.btn-lib-star,
+.btn-lib-fav-unstar {
+    background: rgba(8, 15, 28, 0.68);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    border-radius: 999px;
+}
+
+.btn-lib-star,
+.btn-lib-fav-unstar {
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    min-height: 24px;
+    font-size: 13px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .btn-mylib-play {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(148, 163, 184, 0.22);
+    padding: 3px 8px;
     color: #f8fafc;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
@@ -24286,9 +24416,15 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
 
 .btn-mylib-play:hover,
 .mylib-journey-card.active .btn-mylib-play {
-    background: rgba(45, 212, 191, 0.2);
-    border-color: rgba(45, 212, 191, 0.55);
+    background: rgba(15, 48, 56, 0.86);
+    border-color: rgba(45, 212, 191, 0.72);
     color: #ffffff;
+}
+
+.unified-relief-grid .sleep-card-badge {
+    background: rgba(8, 15, 28, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
 }
 
 .mylib-play-tri {
