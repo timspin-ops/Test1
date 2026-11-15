@@ -18312,8 +18312,8 @@ body.visualizer-hidden.in-pitch-match .container {
     display: grid;
     grid-auto-flow: column;
     grid-template-rows: repeat(2, minmax(0, auto));
-    grid-auto-columns: calc(50% - 5px);
-    gap: 10px;
+    grid-auto-columns: calc(38% - 6px);
+    gap: 8px;
     flex: 1;
     min-width: 0;
     overflow-x: auto;
@@ -18606,8 +18606,8 @@ body.visualizer-hidden.in-pitch-match .container {
 }
 
 .lib-fav-card {
-    flex: 0 0 248px;
-    min-width: 228px;
+    flex: 0 0 152px;
+    min-width: 144px;
     position: relative;
 }
 
@@ -18634,11 +18634,11 @@ body.visualizer-hidden.in-pitch-match .container {
 
 @media (max-width: 640px) {
     .library-items-container.lib-all-carousel-track {
-        grid-auto-columns: 88%;
+        grid-auto-columns: 140px;
     }
     .lib-fav-card {
-        flex: 0 0 228px;
-        min-width: 212px;
+        flex: 0 0 136px;
+        min-width: 130px;
     }
     .lib-fav-group-actions {
         width: 100%;
@@ -20901,8 +20901,8 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     overflow: hidden;
     margin: 0 -16px;
     padding: 0 16px;
-    mask-image: linear-gradient(to right, black 85%, transparent 100%);
-    -webkit-mask-image: linear-gradient(to right, black 85%, transparent 100%);
+    mask-image: linear-gradient(to right, black 94%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black 94%, transparent 100%);
 }
 
 .home-track-carousel {
@@ -23290,10 +23290,10 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
 }
 
 #viewReliefNow .home-track-carousel {
-    gap: 10px !important;
+    gap: 8px !important;
     margin-top: 0 !important;
     margin-bottom: 8px !important;
-    padding: 8px 48px 12px 4px !important;
+    padding: 8px 24px 12px 4px !important;
     overflow-y: visible !important;
 }
 
@@ -24191,14 +24191,14 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
 .lib-all-carousel-card {
     position: relative;
     overflow: hidden;
-    flex: 0 0 236px;
-    min-width: 215px;
-    min-height: 94px;
+    flex: 0 0 152px;
+    min-width: 144px;
+    min-height: 82px;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: 6px;
-    padding: 7px 10px;
+    padding: 6px 8px;
     border-radius: 14px;
     background: #09111f;
     border: 1px solid rgba(255, 255, 255, 0.18);
@@ -24243,9 +24243,11 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
 #viewReliefNow .home-track-card {
     position: relative !important;
     overflow: hidden !important;
-    flex: 0 0 186px !important;
-    min-height: 76px !important;
-    padding: 6px 10px !important;
+    flex: 0 0 124px !important;
+    width: 124px !important;
+    min-width: 124px !important;
+    min-height: 70px !important;
+    padding: 6px 8px !important;
     align-items: flex-end !important;
     border-radius: 14px !important;
 }
@@ -24354,7 +24356,7 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
 }
 
 #viewReliefNow .home-track-card .track-card-name {
-    font-size: 11.5px !important;
+    font-size: 11px !important;
     font-weight: 600 !important;
     line-height: 1.15 !important;
     color: rgba(248, 250, 252, 0.92) !important;
@@ -24552,9 +24554,18 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
         bottom: -7px;
     }
 
-    .mylib-journey-card {
-        flex: 0 0 220px;
-        min-width: 210px;
+    .mylib-journey-card,
+    .lib-fav-card {
+        flex: 0 0 136px;
+        min-width: 130px;
+        min-height: 78px;
+    }
+
+    #viewReliefNow .home-track-card {
+        flex: 0 0 116px !important;
+        width: 116px !important;
+        min-width: 116px !important;
+        min-height: 68px !important;
     }
 }
 
