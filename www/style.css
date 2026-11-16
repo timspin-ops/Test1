@@ -11239,101 +11239,164 @@ body:not(.is-pro-unlocked) details.clinical-advanced-drawer.pro-only summary::af
     line-height: 1.2;
 }
 
-/* Unified Single Relief Journeys Grid (11 Journeys) */
+/* Unified Single Relief Journeys Grid (Consistent 2-Column Library Style) */
 .unified-relief-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
     margin-top: 14px;
-}
-.unified-relief-grid .sleep-journey-card {
-    display: flex !important;
-    flex-direction: row !important;
-    align-items: center !important;
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    background: rgba(10, 19, 36, 0.7);
-    border: 1px solid rgba(0, 240, 255, 0.2);
-    transition: all 0.2s ease;
-    cursor: pointer;
-    text-align: left;
     width: 100%;
     box-sizing: border-box;
 }
+.unified-relief-grid .sleep-journey-card {
+    position: relative !important;
+    overflow: hidden !important;
+    min-height: 86px !important;
+    height: 86px !important;
+    padding: 8px 10px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+    align-items: flex-start !important;
+    border-radius: 14px !important;
+    background: #09111f !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38) !important;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    text-align: left;
+    width: 100%;
+}
 .unified-relief-grid .sleep-journey-card:hover {
-    border-color: rgba(0, 240, 255, 0.55);
-    background: rgba(14, 25, 48, 0.85);
+    border-color: rgba(45, 212, 191, 0.55) !important;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5) !important;
 }
 .unified-relief-grid .sleep-card-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 10px;
-    overflow: hidden;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(0, 0, 0, 0.3);
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 0 !important;
+    border: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #09111f !important;
+    box-shadow: none !important;
+    z-index: 0 !important;
+    pointer-events: none;
+    overflow: hidden !important;
+}
+.unified-relief-grid .sleep-card-icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(4, 10, 20, 0) 0%,
+        rgba(4, 10, 20, 0.35) 45%,
+        rgba(4, 10, 20, 0.72) 75%,
+        rgba(4, 10, 20, 0.92) 100%
+    );
+    pointer-events: none;
 }
 .unified-relief-grid .sleep-card-icon img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center;
+    display: block;
+    transform: scale(1.03);
+    transition: transform 0.28s ease;
+}
+.unified-relief-grid .sleep-journey-card:hover .sleep-card-icon img {
+    transform: scale(1.08);
 }
 .unified-relief-grid .sleep-card-info {
-    flex: 1;
-    min-width: 0;
+    position: relative !important;
+    z-index: 2 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    pointer-events: none;
 }
 .unified-relief-grid .sleep-card-info strong {
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    line-height: 1.25;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    line-height: 1.2 !important;
+    color: rgba(248, 250, 252, 0.96) !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: block !important;
 }
 .unified-relief-grid .sleep-card-info span {
-    font-size: 11px;
-    color: var(--text-muted);
-    line-height: 1.35;
-    display: block;
-    margin-top: 2px;
-    white-space: normal;
+    font-size: 9.5px !important;
+    font-weight: 400 !important;
+    line-height: 1.2 !important;
+    color: rgba(203, 213, 225, 0.82) !important;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: block !important;
 }
 .unified-relief-grid .sleep-card-badge {
-    font-size: 10.5px;
-    font-weight: 700;
-    padding: 5px 10px;
-    border-radius: 8px;
-    background: rgba(0, 240, 255, 0.12);
-    border: 1px solid rgba(0, 240, 255, 0.35);
-    color: var(--cyan);
-    white-space: nowrap;
-    flex-shrink: 0;
+    display: none !important;
+}
+.unified-relief-grid .btn-card-fav {
+    position: absolute !important;
+    top: 6px !important;
+    right: 6px !important;
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    min-height: 26px !important;
+    padding: 0 !important;
+    font-size: 13px !important;
+    border-radius: 8px !important;
+    background: rgba(10, 18, 30, 0.65) !important;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: #94a3b8 !important;
+    z-index: 5 !important;
+    cursor: pointer;
+}
+.unified-relief-grid .btn-card-fav:hover {
+    color: #fbbf24 !important;
+    border-color: rgba(251, 191, 36, 0.6) !important;
+    transform: scale(1.1) !important;
+}
+.unified-relief-grid .btn-card-fav.is-favorited {
+    color: #fbbf24 !important;
+    background: rgba(251, 191, 36, 0.25) !important;
+    border-color: rgba(251, 191, 36, 0.8) !important;
+}
+.unified-relief-grid .pro-tag {
+    position: absolute !important;
+    top: 6px !important;
+    left: 6px !important;
+    font-size: 8.5px !important;
+    padding: 1px 5px !important;
+    border-radius: 4px !important;
+    background: rgba(245, 158, 11, 0.22) !important;
+    border: 1px solid rgba(251, 191, 36, 0.5) !important;
+    color: #fcd34d !important;
+    z-index: 5 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 2px !important;
 }
 @media (max-width: 480px) {
     .unified-relief-grid {
-        gap: 6px;
-    }
-    .unified-relief-grid .sleep-journey-card {
-        padding: 8px 10px;
-        gap: 8px;
-    }
-    .unified-relief-grid .sleep-card-icon {
-        width: 38px;
-        height: 38px;
-    }
-    .unified-relief-grid .sleep-card-info strong {
-        font-size: 12.5px;
-    }
-    .unified-relief-grid .sleep-card-info span {
-        font-size: 10.5px;
-    }
-    .unified-relief-grid .sleep-card-badge {
-        font-size: 9.5px;
-        padding: 4px 8px;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
     }
 }
 
@@ -14441,23 +14504,30 @@ body[data-atmo="sleep"] .hearth-circle-btn.playing {
 .consumer-settings-card {
     max-width: 520px;
     width: 95%;
+    height: 85vh !important;
+    height: 85dvh !important;
     /* Keep the sheet fully on-screen (respecting notch / home indicator) so the body can scroll inside it */
-    max-height: calc(100vh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100vh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
 }
 
 .consumer-settings-body {
-    display: flex;
-    flex-direction: column;
+    display: flex !important;
+    flex-direction: column !important;
     gap: 14px;
-    padding: 6px 18px calc(18px + env(safe-area-inset-bottom, 0px)) 18px;
+    padding: 6px 18px calc(24px + env(safe-area-inset-bottom, 0px)) 18px;
     /* Scroll inside the sheet: the card clips overflow, so the body must scroll itself */
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
     overscroll-behavior: contain;
-    touch-action: pan-y;
+    touch-action: pan-y !important;
 }
 
 .settings-group-card {
@@ -16733,6 +16803,8 @@ body.visualizer-hidden.in-pitch-match .container {
 #consumerSettingsModal,
 .consumer-settings-modal {
     z-index: 3000 !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
 }
 
 /* Modals launched from within settings (Earphone Baseline Calibration & Pitch Match Prompt) must sit above Settings */
@@ -21496,22 +21568,18 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
    ========================================================================= */
 
 .home-module-led {
-    width: 7px !important;
-    height: 7px !important;
-    border-radius: 50% !important;
-    background: rgba(255, 255, 255, 0.22) !important;
-    display: inline-block !important;
-    flex-shrink: 0 !important;
-    margin-right: 3px !important;
-    box-shadow: none !important;
-    transition: background 0.22s ease, box-shadow 0.22s ease, transform 0.18s ease !important;
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    visibility: hidden !important;
 }
 
 .home-module-tile.active .home-module-led,
 .home-module-tile.module-active .home-module-led {
-    background: #34d399 !important;
-    box-shadow: 0 0 8px rgba(52, 211, 153, 0.95), 0 0 2px #34d399 !important;
-    transform: scale(1.15) !important;
+    display: none !important;
 }
 
 /* Active card outline with mint output indicator glow */
@@ -21610,20 +21678,12 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
 }
 
 .home-module-led {
-    width: 8px !important;
-    height: 8px !important;
-    border-radius: 50% !important;
-    background: rgba(255, 255, 255, 0.25) !important;
-    display: inline-block !important;
-    flex-shrink: 0 !important;
-    margin: 0 !important;
-    transition: background 0.2s ease, box-shadow 0.2s ease !important;
+    display: none !important;
 }
 
 .home-module-tile.active .home-module-led,
 .home-module-tile.module-active .home-module-led {
-    background: #34d399 !important;
-    box-shadow: 0 0 8px rgba(52, 211, 153, 0.95), 0 0 2px #34d399 !important;
+    display: none !important;
 }
 
 .home-module-title {
@@ -23471,16 +23531,20 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
 }
 
 /* Collapse Volume Sliders on Inactive Therapy Modules to Eliminate Control Clutter */
-#viewReliefNow .home-module-tile:not(.active):not(.module-active) .home-module-slider-row {
+#viewReliefNow .home-module-tile:not(.active):not(.module-active) .home-module-slider-row,
+#viewReliefNow .home-module-tile-mockup:not(.active):not(.module-active) .home-module-slider-row {
     display: none !important;
 }
 
 #viewReliefNow .home-module-tile.active .home-module-slider-row,
-#viewReliefNow .home-module-tile.module-active .home-module-slider-row {
+#viewReliefNow .home-module-tile.module-active .home-module-slider-row,
+#viewReliefNow .home-module-tile-mockup.active .home-module-slider-row,
+#viewReliefNow .home-module-tile-mockup.module-active .home-module-slider-row,
+#viewReliefNow .home-module-tile-mockup:has(.ios-switch-input:checked) .home-module-slider-row {
     display: flex !important;
-    padding-top: 8px !important;
-    margin-top: 2px !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding-top: 3px !important;
+    margin-top: 3px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
 }
 
 #viewReliefNow .home-module-slider-label {
@@ -24604,3 +24668,1042 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
 
 
 
+
+
+/* ==========================================================================
+   HOMESCREEN REDESIGN 2026: SPLIT HERO, THERAPY STACK, JOURNEYS & PITCH DECK
+   ========================================================================== */
+
+/* Header visualizer expand button */
+.lens-expand-btn-hdr {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 50% !important;
+    background: rgba(15, 23, 42, 0.6) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #94a3b8 !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+}
+.lens-expand-btn-hdr:hover {
+    color: #38bdf8 !important;
+    border-color: rgba(56, 189, 248, 0.35) !important;
+    background: rgba(15, 23, 42, 0.85) !important;
+}
+
+/* Side-by-side Hero Split Layout - Centered as a cohesive unit on both desktop and mobile */
+.compact-hearth-container.new-hero-split-layout {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 480px !important;
+    margin: 0 auto 8px auto !important;
+    padding: 2px 0 10px 0 !important;
+}
+
+.home-hero-split-top {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 20px !important; /* Slightly increased space between circular button and text block */
+    width: 100% !important;
+    max-width: 395px !important;
+    margin: 0 auto 12px auto !important;
+    padding: 0 !important;
+}
+
+.home-hero-circular-col {
+    flex: 0 0 134px !important;
+    width: 134px !important;
+    min-width: 134px !important;
+    max-width: 134px !important;
+    height: 134px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    position: relative !important;
+    margin: 0 !important;
+}
+
+#viewReliefNow .new-hero-split-layout .hearth-btn-wrap {
+    width: 134px !important;
+    height: 134px !important;
+    min-width: 134px !important;
+    min-height: 134px !important;
+    max-width: 134px !important;
+    max-height: 134px !important;
+    margin: 0 !important;
+    position: relative !important;
+    overflow: visible !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+#viewReliefNow .new-hero-split-layout .hearth-circle-btn {
+    width: 134px !important;
+    height: 134px !important;
+    min-width: 134px !important;
+    min-height: 134px !important;
+    max-width: 134px !important;
+    max-height: 134px !important;
+    border-radius: 50% !important;
+    border: 2px solid rgba(255, 255, 255, 0.22) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(56, 189, 248, 0.12) !important;
+}
+
+#viewReliefNow .new-hero-split-layout .hearth-btn-wrap.playing .hearth-circle-btn {
+    border-color: rgba(52, 211, 153, 0.6) !important;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.62), 0 0 32px rgba(52, 211, 153, 0.25) !important;
+}
+
+.home-hero-circular-col .hearth-longpress-hint {
+    display: none !important;
+}
+
+/* Right side info panel - Organic curved contouring around the circular play button */
+.home-hero-info-panel {
+    flex: 0 0 240px !important;
+    width: 240px !important;
+    min-width: 240px !important;
+    max-width: 240px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    text-align: left !important;
+    padding-left: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+}
+
+.home-hero-pill-row,
+#homeStatusPillBadge {
+    display: none !important;
+}
+
+/* Row 1 (Title): Positioned slightly more left following the upper receding curve of the circular button */
+.home-active-track-name {
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    margin: 0 0 3px 0 !important;
+    margin-left: 0 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    line-height: 1.25 !important;
+    text-align: left !important;
+    align-self: flex-start !important;
+    width: 100% !important;
+    max-width: 240px !important;
+    transition: margin-left 0.2s ease !important;
+}
+
+/* Row 2 (Tagline): Bent outwards around the center equator (belly) of the circular button */
+.home-active-track-tagline {
+    font-size: 12px !important;
+    color: #94a3b8 !important;
+    margin: 0 0 5px 0 !important;
+    margin-left: 12px !important;
+    line-height: 1.32 !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    text-align: left !important;
+    align-self: flex-start !important;
+    width: calc(100% - 12px) !important;
+    max-width: 228px !important;
+    max-height: 32px !important;
+    transition: margin-left 0.2s ease !important;
+}
+
+/* Unmatched Pitch Prompt Link on Home Hero */
+.home-unmatched-prompt-row {
+    margin: 2px 0 6px 0 !important;
+    margin-left: 8px !important;
+    width: calc(100% - 8px) !important;
+    max-width: 232px !important;
+    line-height: 1.2 !important;
+}
+
+.home-match-pitch-inline-link {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #00f0ff !important;
+    text-decoration: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding: 3px 7px !important;
+    background: rgba(0, 240, 255, 0.1) !important;
+    border: 1px solid rgba(0, 240, 255, 0.35) !important;
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.home-match-pitch-inline-link:hover {
+    background: rgba(0, 240, 255, 0.22) !important;
+    border-color: rgba(0, 240, 255, 0.65) !important;
+    color: #ffffff !important;
+    text-decoration: none !important;
+}
+
+/* Row 3 (Stats Row): Tucked back slightly more left following the lower receding curve of the button */
+.home-hero-stats-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 14px !important;
+    width: calc(100% - 3px) !important;
+    margin: 0 !important;
+    margin-left: 3px !important;
+    transition: margin-left 0.2s ease !important;
+}
+
+.home-hero-stat-col {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+    gap: 2px !important;
+}
+
+.home-hero-stat-col .stat-col-label {
+    font-size: 10px !important;
+    color: #64748b !important;
+    font-weight: 600 !important;
+    text-transform: capitalize !important;
+    letter-spacing: 0.2px !important;
+}
+
+.home-hero-stat-col .stat-col-val {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #f1f5f9 !important;
+    letter-spacing: 0.1px !important;
+}
+
+.home-hero-stat-col .stat-col-val.stat-val-active {
+    color: #34d399 !important;
+}
+
+/* Quick Controls Bar underneath Hero */
+.new-hero-split-layout .home-quick-controls-bar {
+    margin-top: 2px !important;
+    width: 100% !important;
+}
+
+/* Therapy Stack Header */
+.therapy-stack-header-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-top: 14px !important;
+    margin-bottom: 9px !important;
+}
+
+.section-title-with-info {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+.section-title-with-info .section-title {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.8px !important;
+    color: #94a3b8 !important;
+    text-transform: uppercase !important;
+}
+
+.section-title-with-info .setting-info-btn {
+    background: none !important;
+    border: none !important;
+    color: #64748b !important;
+    font-size: 13px !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+}
+
+.section-sub-guidance {
+    font-size: 11px !important;
+    color: #64748b !important;
+    font-weight: 500 !important;
+}
+
+/* Therapy Stack Cards List */
+.therapy-stack-cards-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    margin-bottom: 12px !important;
+}
+
+.home-module-tile-mockup {
+    background: rgba(15, 23, 42, 0.72) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 13px !important;
+    padding: 6px 12px !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.home-module-tile-mockup:hover {
+    border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.module-mockup-inner {
+    display: flex !important;
+    align-items: center !important;
+    gap: 9px !important;
+}
+
+.module-icon-box {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+}
+
+.module-icon-box svg {
+    width: 17px !important;
+    height: 17px !important;
+}
+
+.module-icon-box.purple {
+    background: rgba(168, 85, 247, 0.16) !important;
+    border: 1px solid rgba(168, 85, 247, 0.32) !important;
+    color: #c084fc !important;
+}
+
+.module-icon-box.teal {
+    background: rgba(20, 184, 166, 0.16) !important;
+    border: 1px solid rgba(20, 184, 166, 0.32) !important;
+    color: #2dd4bf !important;
+}
+
+.module-icon-box.pink {
+    background: rgba(236, 72, 153, 0.16) !important;
+    border: 1px solid rgba(236, 72, 153, 0.32) !important;
+    color: #f472b6 !important;
+}
+
+.module-mockup-text {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1px !important;
+}
+
+.module-mockup-title {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #f8fafc !important;
+    line-height: 1.2 !important;
+}
+
+.module-mockup-sub {
+    font-size: 10px !important;
+    color: #94a3b8 !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.module-mockup-controls {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    flex-shrink: 0 !important;
+}
+
+/* iOS Toggle Switch */
+.ios-switch-wrap {
+    position: relative !important;
+    display: inline-block !important;
+    width: 38px !important;
+    height: 22px !important;
+    cursor: pointer !important;
+    margin: 0 !important;
+}
+
+.ios-switch-input {
+    opacity: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    position: absolute !important;
+}
+
+.ios-switch-slider {
+    position: absolute !important;
+    cursor: pointer !important;
+    inset: 0 !important;
+    background-color: rgba(255, 255, 255, 0.18) !important;
+    border-radius: 22px !important;
+    transition: background-color 0.28s ease !important;
+}
+
+.ios-switch-slider:before {
+    position: absolute !important;
+    content: "" !important;
+    height: 16px !important;
+    width: 16px !important;
+    left: 3px !important;
+    bottom: 3px !important;
+    background-color: #ffffff !important;
+    border-radius: 50% !important;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35) !important;
+}
+
+.ios-switch-input:checked + .ios-switch-slider {
+    background-color: #3b82f6 !important;
+}
+
+.ios-switch-input:checked + .ios-switch-slider:before {
+    transform: translateX(16px) !important;
+}
+
+.module-chevron-btn {
+    background: none !important;
+    border: none !important;
+    color: #64748b !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 2px !important;
+    width: 22px !important;
+    height: 22px !important;
+    cursor: pointer !important;
+    border-radius: 6px !important;
+    transition: color 0.18s ease, transform 0.15s ease !important;
+}
+
+.module-chevron-btn svg {
+    width: 15px !important;
+    height: 15px !important;
+}
+
+.module-chevron-btn:hover,
+.module-chevron-btn:active {
+    color: #f8fafc !important;
+    transform: translateX(2px) !important;
+}
+
+/* Background Sound Header */
+.background-sound-header-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-top: 14px !important;
+    margin-bottom: 9px !important;
+}
+
+.background-sound-header-row .section-title {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.8px !important;
+    color: #94a3b8 !important;
+    text-transform: uppercase !important;
+}
+
+/* Background Track Carousel Cards: active has bright cyan glowing border */
+#viewReliefNow .home-track-card.active {
+    border: 2px solid #26d6ff !important;
+    box-shadow: 0 0 14px rgba(38, 214, 255, 0.5) !important;
+}
+
+/* Journeys Header */
+.journeys-header-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-top: 16px !important;
+    margin-bottom: 9px !important;
+}
+
+.journeys-header-left {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1px !important;
+}
+
+.journeys-header-left .section-title {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.8px !important;
+    color: #94a3b8 !important;
+    text-transform: uppercase !important;
+}
+
+.btn-see-all-journeys {
+    background: none !important;
+    border: none !important;
+    color: #38bdf8 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 4px 6px !important;
+    border-radius: 6px !important;
+    transition: color 0.2s ease !important;
+}
+
+.btn-see-all-journeys:hover {
+    color: #7dd3fc !important;
+}
+
+/* Journeys 2x2 Grid */
+.home-journeys-grid {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+    margin-top: 4px !important;
+    margin-bottom: 18px !important;
+}
+
+.home-journey-card {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 12px 10px !important;
+    border-radius: 14px !important;
+    cursor: pointer !important;
+    position: relative !important;
+    overflow: hidden !important;
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.home-journey-card:active {
+    transform: scale(0.98) !important;
+}
+
+.home-journey-card.journey-sleep {
+    background: linear-gradient(135deg, rgba(88, 28, 135, 0.42), rgba(15, 23, 42, 0.85)) !important;
+    border-color: rgba(168, 85, 247, 0.25) !important;
+}
+
+.home-journey-card.journey-focus {
+    background: linear-gradient(135deg, rgba(6, 78, 59, 0.42), rgba(15, 23, 42, 0.85)) !important;
+    border-color: rgba(16, 185, 129, 0.25) !important;
+}
+
+.home-journey-card.journey-relief {
+    background: linear-gradient(135deg, rgba(30, 58, 138, 0.42), rgba(15, 23, 42, 0.85)) !important;
+    border-color: rgba(56, 189, 248, 0.25) !important;
+}
+
+.home-journey-card.journey-evening {
+    background: linear-gradient(135deg, rgba(136, 19, 55, 0.42), rgba(15, 23, 42, 0.85)) !important;
+    border-color: rgba(244, 63, 94, 0.25) !important;
+}
+
+.journey-card-icon-wrap {
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    flex-shrink: 0 !important;
+}
+
+.journey-card-icon-wrap.moon { color: #c084fc !important; }
+.journey-card-icon-wrap.leaf { color: #34d399 !important; }
+.journey-card-icon-wrap.mountain { color: #38bdf8 !important; }
+.journey-card-icon-wrap.heart { color: #fb7185 !important; }
+
+.journey-card-content {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+}
+
+.journey-card-title {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #f8fafc !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.journey-card-desc {
+    font-size: 10px !important;
+    color: #94a3b8 !important;
+    line-height: 1.2 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+}
+
+.journey-card-chevron {
+    font-size: 13px !important;
+    color: #64748b !important;
+    font-weight: 700 !important;
+    margin-left: auto !important;
+}
+
+/* Matched Pitches Summary Card */
+.matched-pitches-summary-card {
+    background: rgba(15, 23, 42, 0.85) !important;
+    border: 1px solid rgba(56, 189, 248, 0.22) !important;
+    border-radius: 16px !important;
+    padding: 14px 16px !important;
+    margin: 16px 0 !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important;
+}
+
+.matched-pitches-header {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-bottom: 10px !important;
+}
+
+.matched-pitches-title-wrap {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    color: #f8fafc !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+}
+
+.matched-pitches-count {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.12) !important;
+    padding: 2px 8px !important;
+    border-radius: 10px !important;
+}
+
+.matched-pitches-chips-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+}
+
+.matched-pitch-chip {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 8px 12px !important;
+    background: rgba(30, 41, 59, 0.7) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 10px !important;
+}
+
+.matched-pitch-chip .chip-info {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+}
+
+.matched-pitch-chip .chip-label {
+    font-weight: 700 !important;
+    color: #38bdf8 !important;
+    font-size: 13px !important;
+}
+
+.matched-pitch-chip .chip-freq {
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    font-size: 13px !important;
+    font-family: monospace !important;
+}
+
+.matched-pitch-chip .chip-delete-btn {
+    background: rgba(239, 68, 68, 0.16) !important;
+    border: 1px solid rgba(239, 68, 68, 0.32) !important;
+    color: #f87171 !important;
+    border-radius: 6px !important;
+    padding: 3px 8px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    transition: background 0.15s ease !important;
+}
+
+.matched-pitch-chip .chip-delete-btn:hover {
+    background: rgba(239, 68, 68, 0.35) !important;
+    color: #ffffff !important;
+}
+
+.matched-pitch-empty {
+    font-size: 12px !important;
+    color: #94a3b8 !important;
+    text-align: center !important;
+    padding: 10px 0 !important;
+}
+
+.btn-reset-all-pitches {
+    width: 100% !important;
+    margin-top: 10px !important;
+    padding: 9px 14px !important;
+    background: rgba(239, 68, 68, 0.12) !important;
+    border: 1px solid rgba(239, 68, 68, 0.35) !important;
+    border-radius: 10px !important;
+    color: #fca5a5 !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    transition: background 0.2s ease, border-color 0.2s ease !important;
+}
+
+.btn-reset-all-pitches:hover {
+    background: rgba(239, 68, 68, 0.22) !important;
+    border-color: rgba(239, 68, 68, 0.55) !important;
+    color: #ffffff !important;
+}
+
+.btn-reset-all-pitches:active {
+    transform: scale(0.98) !important;
+}
+
+.btn-reset-all-pitches-mini {
+    background: rgba(239, 68, 68, 0.12) !important;
+    border: 1px solid rgba(239, 68, 68, 0.35) !important;
+    border-radius: 8px !important;
+    color: #fca5a5 !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    padding: 4px 8px !important;
+    cursor: pointer !important;
+}
+
+@media (max-width: 375px) {
+    .home-hero-split-top {
+        gap: 14px !important;
+        max-width: 360px !important;
+    }
+    .home-hero-circular-col {
+        flex: 0 0 118px !important;
+        width: 118px !important;
+        height: 118px !important;
+    }
+    #viewReliefNow .new-hero-split-layout .hearth-btn-wrap,
+    #viewReliefNow .new-hero-split-layout .hearth-circle-btn {
+        width: 118px !important;
+        height: 118px !important;
+        min-width: 118px !important;
+        min-height: 118px !important;
+    }
+    .home-hero-info-panel {
+        flex: 0 0 216px !important;
+        width: 216px !important;
+        min-width: 216px !important;
+        max-width: 216px !important;
+    }
+    .home-active-track-name {
+        font-size: 16px !important;
+        margin-left: 0 !important;
+    }
+    .home-active-track-tagline {
+        margin-left: 9px !important;
+        width: calc(100% - 9px) !important;
+    }
+    .home-unmatched-prompt-row {
+        margin-left: 6px !important;
+    }
+    .home-hero-stats-row {
+        gap: 10px !important;
+        margin-left: 2px !important;
+    }
+}
+
+
+/* ==========================================================================
+   HOMESCREEN REDESIGN 2026: ACTIVE MODULE BORDER HIGHLIGHTS & 1-ROW SETTINGS
+   ========================================================================== */
+
+/* Active Module Glowing Border Highlights (Shown ONLY when active / checked) */
+.home-module-tile-mockup:not(.active):not(.module-active):not(:has(.ios-switch-input:checked)) {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+}
+
+.home-module-tile-mockup.active,
+.home-module-tile-mockup.module-active,
+.home-module-tile-mockup:has(.ios-switch-input:checked) {
+    border-color: rgba(56, 189, 248, 0.7) !important;
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.28), 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+}
+
+#moduleCardNoise:not(.active):not(.module-active):not(:has(.ios-switch-input:checked)) {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+}
+
+#moduleCardNoise.active,
+#moduleCardNoise.module-active,
+#moduleCardNoise:has(.ios-switch-input:checked) {
+    border-color: rgba(168, 85, 247, 0.75) !important;
+    box-shadow: 0 0 18px rgba(168, 85, 247, 0.35), 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+}
+
+#moduleCardCR:not(.active):not(.module-active):not(:has(.ios-switch-input:checked)) {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+}
+
+#moduleCardCR.active,
+#moduleCardCR.module-active,
+#moduleCardCR:has(.ios-switch-input:checked) {
+    border-color: rgba(20, 184, 166, 0.8) !important;
+    box-shadow: 0 0 18px rgba(20, 184, 166, 0.35), 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+}
+
+#moduleCardBinaural:not(.active):not(.module-active):not(:has(.ios-switch-input:checked)) {
+    border-color: rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
+}
+
+#moduleCardBinaural.active,
+#moduleCardBinaural.module-active,
+#moduleCardBinaural:has(.ios-switch-input:checked) {
+    border-color: rgba(236, 72, 153, 0.8) !important;
+    box-shadow: 0 0 18px rgba(236, 72, 153, 0.35), 0 4px 20px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Module Volume Slider Row: Strictly hidden unless module is selected / turned ON */
+.home-module-tile-mockup .home-module-slider-row,
+.home-module-tile-mockup:not(.active):not(.module-active):not(:has(.ios-switch-input:checked)) .home-module-slider-row {
+    display: none !important;
+}
+
+/* Shown only when module is selected / active, and ultra-compact */
+.home-module-tile-mockup.active .home-module-slider-row,
+.home-module-tile-mockup.module-active .home-module-slider-row,
+.home-module-tile-mockup:has(.ios-switch-input:checked) .home-module-slider-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin-top: 2px !important;
+    padding-top: 2px !important;
+    margin-bottom: 0 !important;
+    padding-bottom: 0 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Strictly eliminate any stray dots or pseudo-elements under Volume */
+.home-module-tile-mockup .home-module-slider-row::before,
+.home-module-tile-mockup .home-module-slider-row::after,
+.home-module-tile-mockup .home-module-slider-label::before,
+.home-module-tile-mockup .home-module-slider-label::after,
+.home-module-tile-mockup .module-indicator-dot,
+.home-module-tile-mockup .suite-indicator-led,
+.home-module-tile-mockup .home-module-led,
+.home-module-led {
+    display: none !important;
+    content: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+.home-module-tile-mockup .home-module-slider-label {
+    font-size: 9.5px !important;
+    color: #64748b !important;
+    font-weight: 600 !important;
+    min-width: 36px !important;
+    text-transform: capitalize !important;
+    line-height: 1 !important;
+}
+
+.home-module-tile-mockup .home-module-range {
+    flex: 1 1 auto !important;
+    accent-color: #38bdf8 !important;
+    height: 3px !important;
+    cursor: pointer !important;
+    margin: 0 !important;
+}
+
+.home-module-tile-mockup .home-module-vol-pill {
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    color: #94a3b8 !important;
+    min-width: 26px !important;
+    text-align: right !important;
+    line-height: 1 !important;
+}
+
+/* Remove redundant play buttons on Sanctuary Journeys cards (clicking card plays) */
+.btn-mylib-play,
+.sleep-card-badge {
+    display: none !important;
+}
+
+/* Remove pulsing globe from Binaural Beats */
+#entrainmentOrbCard,
+.entrainment-orb-card {
+    display: none !important;
+}
+
+/* Setting Inline Explainer Popover (Click label for brief description) */
+.setting-row-label,
+.module-setting-row-1line .setting-row-label {
+    cursor: pointer !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    transition: color 0.15s ease !important;
+}
+.setting-row-label:hover,
+.module-setting-row-1line .setting-row-label:hover {
+    color: #38bdf8 !important;
+}
+
+.setting-inline-explainer {
+    position: fixed !important;
+    z-index: 99999 !important;
+    max-width: 310px !important;
+    width: calc(100vw - 48px) !important;
+    background: rgba(11, 19, 36, 0.96) !important;
+    border: 1px solid rgba(56, 189, 248, 0.45) !important;
+    border-radius: 12px !important;
+    padding: 10px 14px 12px 14px !important;
+    color: #f1f5f9 !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), 0 0 16px rgba(56, 189, 248, 0.2) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    box-sizing: border-box !important;
+    font-family: inherit !important;
+    animation: explainerPopIn 0.16s ease-out !important;
+    cursor: pointer !important;
+}
+
+@keyframes explainerPopIn {
+    from { opacity: 0; transform: scale(0.95) translateY(4px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.explainer-popover-header {
+    display: flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    margin-bottom: 6px !important;
+}
+
+.explainer-popover-icon {
+    font-size: 14px !important;
+}
+
+.explainer-popover-title {
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    color: #38bdf8 !important;
+    flex: 1 1 auto !important;
+    letter-spacing: -0.1px !important;
+}
+
+.explainer-popover-close {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: none !important;
+    color: #94a3b8 !important;
+    width: 20px !important;
+    height: 20px !important;
+    border-radius: 50% !important;
+    font-size: 11px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+}
+
+.explainer-popover-body {
+    font-size: 12px !important;
+    line-height: 1.48 !important;
+    color: #cbd5e1 !important;
+}
+
+/* 1-Row Clean Name + Dropdown Settings */
+.cr-1row-settings-list,
+.binaural-1row-settings-card,
+.noise-1row-settings-card,
+.noise-1row-settings-list {
+    background: rgba(15, 23, 42, 0.75) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 14px !important;
+    margin-bottom: 12px !important;
+    overflow: hidden !important;
+}
+
+.module-setting-row-1line {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 11px 14px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    gap: 12px !important;
+}
+
+.module-setting-row-1line:last-child {
+    border-bottom: none !important;
+}
+
+.module-setting-row-1line .setting-row-label {
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    color: #e2e8f0 !important;
+    flex-shrink: 0 !important;
+}
+
+.module-setting-row-1line .setting-row-select {
+    flex: 1 1 auto !important;
+    max-width: 210px !important;
+    background: rgba(15, 23, 42, 0.88) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 8px !important;
+    color: #38bdf8 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    padding: 7px 10px !important;
+    text-align: right !important;
+    direction: ltr !important;
+    outline: none !important;
+    cursor: pointer !important;
+    transition: border-color 0.2s ease, background 0.2s ease !important;
+}
+
+.module-setting-row-1line .setting-row-select:focus,
+.module-setting-row-1line .setting-row-select:hover {
+    border-color: #38bdf8 !important;
+    background: rgba(15, 23, 42, 0.98) !important;
+}

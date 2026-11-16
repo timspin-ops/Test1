@@ -303,12 +303,16 @@ function applyMatchedTonesToAllFeatures(matchedList, primaryWaveform) {
     }
     const infillCheck = document.getElementById('toggleIntelligentInfillSetting');
     if (infillCheck) {
-        infillCheck.checked = false;
-        infillCheck.dataset.userExplicitlyUnchecked = 'true';
-        try { localStorage.setItem('tinie_intelligent_infill', 'false'); } catch (_) {}
-    }
-    if (window.audio && typeof window.audio.setIntelligentInfill === 'function') {
-        window.audio.setIntelligentInfill(false);
+        if (infillCheck.dataset.userExplicitlyUnchecked !== 'true') {
+            infillCheck.checked = true;
+            try {
+                localStorage.setItem('tinie_intelligent_infill', 'true');
+                localStorage.setItem('acutone_intelligent_infill', 'true');
+            } catch (_) {}
+            if (window.audio && typeof window.audio.setIntelligentInfill === 'function') {
+                window.audio.setIntelligentInfill(true);
+            }
+        }
     }
     if (typeof syncNotchSwitchUI === 'function') {
         syncNotchSwitchUI();
@@ -1288,6 +1292,10 @@ function updateBinauralNotchUI() {
             }
         }
     }
+
+    if (typeof syncBinaural1RowUI === 'function') {
+        syncBinaural1RowUI();
+    }
 }
 
 function updateOvertoneFrequencyLabels(baseFreq = parseFloat(document.getElementById('freqSlider')?.value || 6000)) {
@@ -1734,6 +1742,14 @@ function syncPitchMatchedSummaryUI() {
     if (dashboardView) {
         dashboardView.classList.toggle('dashboard-unmatched-state', !hasMatched);
     }
+    document.querySelectorAll('.pitch-req-pill, [data-pitch-req-badge]').forEach(function(el) {
+        if (hasMatched) {
+            el.style.setProperty('display', 'none', 'important');
+        } else {
+            var isDashboardGate = el.closest('#viewDashboard');
+            el.style.setProperty('display', isDashboardGate ? 'inline-flex' : 'none', 'important');
+        }
+    });
     if (step1Badge) {
         step1Badge.style.display = hasMatched ? 'none' : 'inline-flex';
     }
@@ -1811,8 +1827,31 @@ function resetPitchMatchCalibration() {
         t.pan = 0;
     });
     primaryToneMatched = false;
+    if (typeof primaryToneState !== 'undefined' && primaryToneState) {
+        primaryToneState.matched = false;
+    }
     activeToneIndex = 0;
     additionalToneState = [];
+    if (typeof setPitchMatchingComplete === 'function') {
+        setPitchMatchingComplete(false);
+    }
+    if (window.audio && typeof window.audio.stopHarmonic === 'function') {
+        window.audio.stopHarmonic('manual-1');
+        window.audio.stopHarmonic('manual-2');
+        window.audio.stopHarmonic('manual-3');
+    }
+    [0, 1, 2].forEach(function(idx) {
+        const tabEl = document.getElementById('tabTone' + idx);
+        if (tabEl) {
+            tabEl.classList.remove('matched', 'active');
+            tabEl.classList.add('is-hidden');
+            tabEl.setAttribute('hidden', '');
+            tabEl.style.setProperty('display', 'none', 'important');
+            tabEl.setAttribute('aria-selected', 'false');
+        }
+    });
+    const matchBtnText = document.getElementById('matchToneBtnText');
+    if (matchBtnText) matchBtnText.textContent = '🎯 Match Tone 1';
     try {
         localStorage.removeItem('tinie_tone_slots');
         localStorage.removeItem('tinie_profile_matched');
@@ -1844,6 +1883,8 @@ function resetPitchMatchCalibration() {
     if (typeof syncAnalyzerTargetBadge === 'function') syncAnalyzerTargetBadge();
     if (typeof renderToneDeckTabs === 'function') renderToneDeckTabs();
     if (typeof renderMatchedTonesBox === 'function') renderMatchedTonesBox();
+    if (typeof renderMatchedPitchesDeck === 'function') renderMatchedPitchesDeck();
+    if (typeof syncNextToneMatchingState === 'function') syncNextToneMatchingState();
     syncPitchMatchedSummaryUI();
     if (typeof updateDashboardMetrics === 'function') updateDashboardMetrics();
     if (typeof updateProfileSummary === 'function') updateProfileSummary();
@@ -1854,6 +1895,13 @@ function resetPitchMatchCalibration() {
         window.audio.setIntelligentInfill(false);
     }
     addLogEntry('🔄 Pitch Calibration Reset', 'Matched tones cleared for fresh test', 'system');
+    var readoutEl = document.getElementById('freqTunerReadout');
+    if (readoutEl) readoutEl.textContent = 'None';
+    var statPitch = document.getElementById('statPitchVal');
+    if (statPitch) statPitch.textContent = 'None';
+    var statNotch = document.getElementById('statNotchVal');
+    if (statNotch) { statNotch.textContent = 'Off'; statNotch.className = 'stat-col-val'; }
+    if (typeof updateHomeHeroStatus === 'function') updateHomeHeroStatus();
 }
 window.resetPitchMatchCalibration = resetPitchMatchCalibration;
 
@@ -6543,10 +6591,14 @@ function updateTherapyMix() {
         window.gamma40.stopSession();
     }
 
-    if (anyModuleOn && !audio.isStarted) {
-        audio.init();
+    if (anyModuleOn) {
+        if (!audio.isStarted) {
+            audio.init();
+            audio.isStarted = true;
+        }
+        if (audio.ensureRunning) audio.ensureRunning();
     }
-    if (!audio.isStarted) return;
+    if (!audio.isStarted && !anyModuleOn) return;
     const baseFreq = Math.round(primaryToneState.frequency);
 
     // Continuous Pitch Tone or Audition Tone (supports Play All Tones Together while matching Tone 2 & 3)
@@ -6584,6 +6636,16 @@ function updateTherapyMix() {
         }
 
         const notchOn = Boolean(notchCheck?.checked);
+        const infillCheck = document.getElementById('toggleIntelligentInfillSetting');
+        if (notchOn && infillCheck && infillCheck.dataset.userExplicitlyUnchecked !== 'true') {
+            infillCheck.checked = true;
+            if (window.audio && typeof window.audio.setIntelligentInfill === 'function') {
+                window.audio.setIntelligentInfill(true);
+            }
+            if (typeof syncInfillCardUI === 'function') {
+                syncInfillCardUI(true);
+            }
+        }
         const notchWidth = parseFloat(document.getElementById('notchWidth')?.value || 0.1667);
         const effects = {
             orbit: (isPro || isOneClickActive) && Boolean(document.getElementById('effectSpatialOrbit')?.checked),
@@ -6624,24 +6686,29 @@ function updateTherapyMix() {
     const binauralToggle = document.getElementById('masterBinauralToggle');
     if (binauralToggle && binauralToggle.checked) {
         const carrier = document.getElementById('binauralCarrier')?.value || 'sine';
-        const program = document.getElementById('binauralProgramSelect')?.value || 'slow-down';
+        const progSelectEl = document.getElementById('binauralProgramSelect');
+        const program = progSelectEl?.value || 'steady';
         const sessionMins = document.getElementById('binauralSessionDuration')?.value || '30';
         const curveType = document.getElementById('binauralCurveType')?.value || 'relaxed';
         const vol = parseFloat(document.getElementById('binauralVolumeSlider')?.value || 0.2);
 
         const presetPitch = document.getElementById('binauralPitchPreset')?.value;
-        let baseCarrier = 432;
+        let baseCarrier = 216;
         if (presetPitch && presetPitch !== 'custom') {
             baseCarrier = parseFloat(presetPitch);
         } else {
-            baseCarrier = parseFloat(document.getElementById('binauralFundamental')?.value || 432);
+            baseCarrier = parseFloat(document.getElementById('binauralFundamental')?.value || 216);
         }
 
-        const deliveryRadio = document.querySelector('input[name="binauralDeliveryMode"]:checked');
-        const deliveryMode = deliveryRadio ? deliveryRadio.value : 'binaural';
+        const delSelect = document.getElementById('binauralDeliverySelect');
+        const deliveryMode = delSelect ? delSelect.value : (document.querySelector('input[name="binauralDeliveryMode"]:checked')?.value || 'binaural');
 
-        let startBeat = 10.0;
-        let finalBeat = 2.5;
+        const beatType = document.getElementById('binauralBeatFreq')?.value || 'relaxing';
+        const targetHzMap = { relaxing: 2.5, theta: 6.0, alpha: 10.0, beta: 20.0, gamma: 40.0 };
+        const selectedTargetHz = targetHzMap[beatType] !== undefined ? targetHzMap[beatType] : 2.5;
+
+        let startBeat = selectedTargetHz;
+        let finalBeat = selectedTargetHz;
 
         if (program === 'slow-down') {
             startBeat = 10.0; finalBeat = 2.5;
@@ -6653,13 +6720,13 @@ function updateTherapyMix() {
             startBeat = 14.0; finalBeat = 10.0;
         } else if (program === 'gamma-peak') {
             startBeat = 10.0; finalBeat = 40.0;
-        } else if (program === 'steady') {
-            const beatType = document.getElementById('binauralBeatFreq')?.value || 'relaxing';
-            const fixed = { relaxing: 2.5, theta: 6.0, alpha: 10.0, beta: 20.0, gamma: 40.0 }[beatType] || 2.5;
-            startBeat = fixed; finalBeat = fixed;
         } else if (program === 'custom') {
             startBeat = parseFloat(document.getElementById('binauralInitialBeat')?.value || 10);
             finalBeat = parseFloat(document.getElementById('binauralFinalBeat')?.value || 2.5);
+        } else {
+            // Steady frequency matches selected brainwave target exactly
+            startBeat = selectedTargetHz;
+            finalBeat = selectedTargetHz;
         }
 
         const sweep = program !== 'steady';
@@ -6964,8 +7031,23 @@ document.getElementById('noiseToneSlider')?.addEventListener('input', (e) => {
 // Track explicit user interaction with notch filter
 document.getElementById('notchEnabled')?.addEventListener('change', (e) => {
     e.target.dataset.userExplicitlyUnchecked = String(!e.target.checked);
+    const infillCheck = document.getElementById('toggleIntelligentInfillSetting');
+    if (e.target.checked && infillCheck && infillCheck.dataset.userExplicitlyUnchecked !== 'true') {
+        infillCheck.checked = true;
+        try {
+            localStorage.setItem('tinie_intelligent_infill', 'true');
+            localStorage.setItem('acutone_intelligent_infill', 'true');
+        } catch (_) {}
+        if (window.audio && typeof window.audio.setIntelligentInfill === 'function') {
+            window.audio.setIntelligentInfill(true);
+        }
+        if (typeof syncInfillCardUI === 'function') syncInfillCardUI(true);
+    }
     if (typeof syncNotchFrequenciesAcrossApp === 'function') {
         syncNotchFrequenciesAcrossApp();
+    }
+    if (typeof syncNotchSwitchUI === 'function') {
+        syncNotchSwitchUI();
     }
     if (audio.isStarted) updateTherapyMix();
 });
@@ -7450,6 +7532,16 @@ document.getElementById('sleepTimerSelect')?.addEventListener('change', (e) => {
     });
 
     if (val === "off") {
+        window._sleepSecondsRemaining = 0;
+        const homeTimerEl = document.getElementById('homeSleepTimerLabel');
+        if (homeTimerEl) homeTimerEl.textContent = 'Off';
+        const homeTimerPill = document.getElementById('homeSleepTimerPill');
+        if (homeTimerPill) homeTimerPill.classList.remove('timer-active');
+        const headerTimerText = document.getElementById('headerSleepBtnText');
+        if (headerTimerText) headerTimerText.textContent = '🌙 Sleep';
+        const headerTimerBtn = document.getElementById('btnHeaderSleepTimer');
+        if (headerTimerBtn) headerTimerBtn.classList.remove('sleep-active');
+
         if (countdown) {
             countdown.innerText = "";
             countdown.hidden = true;
@@ -7502,12 +7594,26 @@ document.getElementById('sleepTimerSelect')?.addEventListener('change', (e) => {
             badge.classList.add('active-countdown');
         }
     });
+
+    let secondsLeft = parseInt(val) * 60;
+    window._sleepSecondsRemaining = secondsLeft;
+
+    const initialRemMin = Math.ceil(secondsLeft / 60);
+    const homeTimerInit = document.getElementById('homeSleepTimerLabel');
+    if (homeTimerInit) homeTimerInit.textContent = initialRemMin + ' min';
+    const homePillInit = document.getElementById('homeSleepTimerPill');
+    if (homePillInit) homePillInit.classList.add('timer-active');
+    const headerTimerInit = document.getElementById('headerSleepBtnText');
+    if (headerTimerInit) headerTimerInit.textContent = '🌙 ' + (initialRemMin === 60 ? '1h' : (initialRemMin + 'm'));
+    const headerBtnInit = document.getElementById('btnHeaderSleepTimer');
+    if (headerBtnInit) headerBtnInit.classList.add('sleep-active');
+
     updateMasterDockStatus();
     addLogEntry('⏳ Session Timer Activated', `${val} minutes timer set`, 'system');
 
-    let secondsLeft = parseInt(val) * 60;
     audio.sleepTimerInterval = setInterval(() => {
         secondsLeft--;
+        window._sleepSecondsRemaining = secondsLeft;
         const mins = Math.floor(secondsLeft / 60);
         const secs = secondsLeft % 60;
         const timeStr = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
@@ -7518,10 +7624,44 @@ document.getElementById('sleepTimerSelect')?.addEventListener('change', (e) => {
         }
         if (sleepBadge) sleepBadge.innerText = timeStr;
         if (wakeyBadge) wakeyBadge.innerText = timeStr;
+
+        // Home screen live countdown on the Sleep Timer button (e.g. 59 min, 58 min, ... 30s)
+        const homeTimerLive = document.getElementById('homeSleepTimerLabel');
+        if (homeTimerLive) {
+            if (secondsLeft >= 60) {
+                homeTimerLive.textContent = Math.ceil(secondsLeft / 60) + ' min';
+            } else if (secondsLeft > 0) {
+                homeTimerLive.textContent = secondsLeft + 's';
+            } else {
+                homeTimerLive.textContent = 'Off';
+            }
+        }
+        const homePillLive = document.getElementById('homeSleepTimerPill');
+        if (homePillLive) homePillLive.classList.toggle('timer-active', secondsLeft > 0);
+
+        const headerTimerLive = document.getElementById('headerSleepBtnText');
+        if (headerTimerLive) {
+            if (secondsLeft >= 60) {
+                headerTimerLive.textContent = '🌙 ' + Math.ceil(secondsLeft / 60) + 'm';
+            } else if (secondsLeft > 0) {
+                headerTimerLive.textContent = '🌙 ' + secondsLeft + 's';
+            } else {
+                headerTimerLive.textContent = '🌙 Sleep';
+            }
+        }
+        const headerBtnLive = document.getElementById('btnHeaderSleepTimer');
+        if (headerBtnLive) headerBtnLive.classList.toggle('sleep-active', secondsLeft > 0);
+
         updateMasterDockStatus();
 
         if (secondsLeft <= 0) {
             clearInterval(audio.sleepTimerInterval);
+            window._sleepSecondsRemaining = 0;
+            if (homeTimerLive) homeTimerLive.textContent = 'Off';
+            if (homePillLive) homePillLive.classList.remove('timer-active');
+            if (headerTimerLive) headerTimerLive.textContent = '🌙 Sleep';
+            if (headerBtnLive) headerBtnLive.classList.remove('sleep-active');
+
             if (typeof stopFavoritesGroupPlayback === 'function') {
                 stopFavoritesGroupPlayback(false);
             }
@@ -7537,6 +7677,16 @@ document.getElementById('sleepTimerSelect')?.addEventListener('change', (e) => {
             setTimeout(() => {
                 stopContinuousTone();
                 audio.stopAll();
+                window._sleepSecondsRemaining = 0;
+                const homeTimerDone = document.getElementById('homeSleepTimerLabel');
+                if (homeTimerDone) homeTimerDone.textContent = 'Off';
+                const homePillDone = document.getElementById('homeSleepTimerPill');
+                if (homePillDone) homePillDone.classList.remove('timer-active');
+                const headerTimerDone = document.getElementById('headerSleepBtnText');
+                if (headerTimerDone) headerTimerDone.textContent = '🌙 Sleep';
+                const headerBtnDone = document.getElementById('btnHeaderSleepTimer');
+                if (headerBtnDone) headerBtnDone.classList.remove('sleep-active');
+
                 if (window.gamma40 && typeof window.gamma40.stopSession === 'function') {
                     window.gamma40.stopSession();
                 }
@@ -8429,10 +8579,10 @@ function applyInstantTherapyPreset(presetKey) {
         return;
     }
 
-    // Allow natural sanctuary soundscapes & default favorites to play immediately without gating
+    // Allow natural sanctuary soundscapes & non-targeted favorites to play immediately without gating
     const isRelaxationPreset = [
         'kailash-path', 'neon-sunrise', 'sunlight-leaves', 'wake-up', 'babbling-brook', 'wind-whiteout', 'thunder-serenity', 'sleep',
-        'oceanic-breath', 'forest-twilight', 'night-relief', 'masking', 'total-reset'
+        'forest-twilight', 'night-relief', 'focus', 'stress', 'evening-relief'
     ].includes(presetKey);
 
     // Require at least one matched tone for clinical CR neuromodulation protocols
@@ -8623,7 +8773,7 @@ function applyInstantTherapyPreset(presetKey) {
         if (crToggle) crToggle.checked = true;
 
     } else if (presetKey === 'sleep') {
-        journeyName = 'Deep Sleep Waves';
+        journeyName = 'Sleep Recovery';
         if (noiseTypeEl) noiseTypeEl.value = 'media-ocean-deep-waves';
         if (reverbSlider) reverbSlider.value = '0.35';
         if (duskCheck) duskCheck.checked = true;
@@ -8631,6 +8781,20 @@ function applyInstantTherapyPreset(presetKey) {
         // Soothing warm brown noise carrier + Deep Sleep Delta binaural descent
         if (binauralCarrierEl) binauralCarrierEl.value = 'brown';
         if (binauralProgramEl) binauralProgramEl.value = 'deep-sleep';
+        if (binauralDurationEl) binauralDurationEl.value = '45';
+
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = true;
+        if (crToggle) crToggle.checked = false;
+
+    } else if (presetKey === 'evening-relief') {
+        journeyName = 'My Evening Relief';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-rain-cabin-gentle';
+        if (reverbSlider) reverbSlider.value = '0.25';
+        if (duskCheck) duskCheck.checked = true;
+
+        if (binauralCarrierEl) binauralCarrierEl.value = 'brown';
+        if (binauralProgramEl) binauralProgramEl.value = 'slow-down';
         if (binauralDurationEl) binauralDurationEl.value = '45';
 
         if (noiseToggle) noiseToggle.checked = true;
@@ -8679,7 +8843,7 @@ function applyInstantTherapyPreset(presetKey) {
         if (crToggle) crToggle.checked = false;
 
     } else if (presetKey === 'masking') {
-        journeyName = 'Instant Masking';
+        journeyName = 'Tinnitus Relief';
         const freq = primaryToneState.frequency || 6000;
         if (noiseTypeEl) noiseTypeEl.value = freq >= 8500 ? 'blue' : 'pink';
         if (reverbSlider) reverbSlider.value = '0.20';
@@ -8820,28 +8984,38 @@ function applyInstantTherapyPreset(presetKey) {
         updateConsumerNowPlaying(displayName, '⭐', [subText], true);
     }
 
+    const currentTrackObj = {
+        type: 'preset',
+        presetKey: presetKey,
+        name: displayName,
+        sub: subText,
+        icon: '⭐',
+        atmoAttr: (typeof detectAtmosphereFromJourney === 'function') ? detectAtmosphereFromJourney(displayName, subText, '', presetKey, []) : 'forest'
+    };
+
     if (typeof window !== 'undefined' && window.consumerState) {
-        const meta = (typeof JOURNEY_METADATA_MAP !== 'undefined') ? JOURNEY_METADATA_MAP[presetKey] : null;
-        const subText = meta ? meta.sub : 'Acoustic Relief Protocol';
-        const atmoTheme = detectAtmosphereFromJourney(journeyName || (meta ? meta.title : ''), subText, '', presetKey, []);
-        window.consumerState.currentTrack = {
-            type: 'preset',
-            presetKey: presetKey,
-            name: journeyName || (meta ? meta.title : 'Relief Journey'),
-            sub: subText,
-            icon: '⭐',
-            atmoAttr: atmoTheme
-        };
+        window.consumerState.currentTrack = currentTrackObj;
         window.consumerState.isPlayingHearth = true;
-        if (document.body && document.body.setAttribute) {
-            document.body.setAttribute('data-atmo', atmoTheme);
-        }
-        if (typeof updateHearthButtonUI === 'function') {
-            updateHearthButtonUI(true);
-        }
-        if (typeof updateQuickFavPillHighlight === 'function') {
-            updateQuickFavPillHighlight(presetKey);
-        }
+    }
+    if (typeof consumerState !== 'undefined' && consumerState) {
+        consumerState.currentTrack = currentTrackObj;
+        consumerState.isPlayingHearth = true;
+    }
+
+    if (document.body && document.body.setAttribute) {
+        document.body.setAttribute('data-atmo', currentTrackObj.atmoAttr);
+    }
+    if (typeof updateHearthButtonUI === 'function') {
+        updateHearthButtonUI(true);
+    }
+    if (typeof updateQuickFavPillHighlight === 'function') {
+        updateQuickFavPillHighlight(presetKey);
+    }
+
+    var heroTitleEl = document.getElementById('homeActiveTrackTitle');
+    if (heroTitleEl) heroTitleEl.textContent = displayName;
+    if (typeof updateHomeHeroStatus === 'function') {
+        updateHomeHeroStatus(true);
     }
 }
 
@@ -11072,12 +11246,13 @@ const JOURNEY_METADATA_MAP = {
     'total-reset': { title: 'Full Spectrum Relief', sub: 'Triple-layer protocol: Tailored Notch + Soft Pink Binaural + Acoustic CR' },
     'oceanic-breath': { title: 'Ocean Waves & Breath', sub: 'Rhythmic deep surf paced for relaxed breathing + Binaural Glide' },
     'focus': { title: 'Focus Flow', sub: 'Soft woodland birds with Alpha (14 → 10 Hz) Binaural Focus Waves' },
-    'masking': { title: 'Instant Masking', sub: 'Calibrated soothing sound bed tuned to your pitch' },
+    'masking': { title: 'Tinnitus Relief', sub: 'Calibrated soothing sound bed tuned to your pitch' },
     'stress': { title: 'Stress Release', sub: 'Gentle cabin rainfall with Alpha-to-Delta Binaural Unwind' },
     'cr-neuromod': { title: 'Acoustic Reset Tones', sub: 'Clinical 1.5 Hz desynchronization (3:2 ON/OFF cycle)' },
     'gamma-sweep': { title: 'Gamma Wave Sweep', sub: 'Stimulating Binaural progression from Alpha (10 Hz) to Gamma (40 Hz)' },
     'gamma40-sensory': { title: '40 Hz Gentle Pulse', sub: 'Soft amplitude-modulated rhythmic soundscape' },
-    'sleep': { title: 'Deep Sleep Waves', sub: 'Deep ocean waves + Delta (6 → 1.5 Hz) Binaural Sleep Entrainment' },
+    'sleep': { title: 'Sleep Recovery', sub: 'Deep ocean waves + Delta (6 → 1.5 Hz) Binaural Sleep Entrainment' },
+    'evening-relief': { title: 'My Evening Relief', sub: 'Your saved custom soothing session' },
     'theta-sweep': { title: 'Evening Theta Glide', sub: 'Warm cabin eaves rain dripping + Theta-to-Delta Binaural Glide' },
     'forest-twilight': { title: 'Winter Forest Bedtime', sub: 'Quiet winter woodland + Delta (6 → 1.5 Hz) Binaural Sleep Waves' },
     'night-relief': { title: 'Bedtime Deep Sleep', sub: 'Gentle cabin rain + Delta (6 → 1.5 Hz) Binaural Sleep Entrainment' },
@@ -11938,6 +12113,53 @@ window.showAuraliteSplashScreen = showAuraliteSplashScreen;
 window.dismissAuraliteSplashScreen = dismissAuraliteSplashScreen;
 window.initAuraliteSplashScreen = initAuraliteSplashScreen;
 
+
+// =========================================================================
+// MATCHED PITCHES DECK CONTROLLER (Home & Wizard & Find My Sound)
+// =========================================================================
+
+function renderMatchedPitchesDeck() {
+    const chipsList = document.getElementById('matchedPitchesChipsList');
+    const countBadge = document.getElementById('matchedPitchesDeckCount');
+    if (!chipsList) return;
+
+    const matchedList = (Array.isArray(toneSlots) ? toneSlots : []).filter(function(t) {
+        return t && t.matched === true && Number.isFinite(Number(t.frequency)) && Number(t.frequency) >= 20;
+    });
+
+    if (countBadge) {
+        countBadge.textContent = matchedList.length + ' / 3 Matched';
+    }
+
+    if (matchedList.length === 0) {
+        chipsList.innerHTML = '<div class="matched-pitch-empty"><span>No tinnitus pitches set (0/3).</span><div style="margin-top: 4px; color: #64748b; font-size: 11px;">Use the sliders above or tap ⚡ Quick Match to calibrate.</div></div>';
+        return;
+    }
+
+    chipsList.innerHTML = '';
+    matchedList.forEach(function(tone) {
+        const chip = document.createElement('div');
+        chip.className = 'matched-pitch-chip';
+        chip.innerHTML = '<div class="chip-info">' +
+            '<span class="chip-label">' + (tone.label || 'Tone') + '</span>' +
+            '<span class="chip-freq">' + Math.round(tone.frequency).toLocaleString() + ' Hz</span>' +
+            '<span style="font-size: 11px; color: #94a3b8;">(' + (tone.waveform || 'ringing') + ')</span>' +
+            '</div>' +
+            '<button type="button" class="chip-delete-btn" data-slot="' + tone.slotIndex + '" title="Delete ' + tone.label + '">✕ Delete</button>';
+        chip.querySelector('.chip-delete-btn').addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (typeof removeMatchedTone === 'function') {
+                removeMatchedTone(tone.slotIndex);
+            }
+            renderMatchedPitchesDeck();
+            if (typeof updateHomeHeroStatus === 'function') updateHomeHeroStatus();
+            if (typeof syncPitchMatchedSummaryUI === 'function') syncPitchMatchedSummaryUI();
+        });
+        chipsList.appendChild(chip);
+    });
+}
+window.renderMatchedPitchesDeck = renderMatchedPitchesDeck;
+
 function initApp() {
     try { initAuraliteSplashScreen(); } catch(e) { console.error("initAuraliteSplashScreen:", e); }
     try { initScienceControlsTabs(); } catch(e) { console.error("initScienceControlsTabs:", e); }
@@ -11981,6 +12203,9 @@ function initApp() {
     try { initHomeSleepTimer(); } catch(e) { console.error("initHomeSleepTimer:", e); }
     try { initHomeRedesignControls(); } catch(e) { console.error("initHomeRedesignControls:", e); }
     try { initNotchDrawerCardClicks(); } catch(e) { console.error("initNotchDrawerCardClicks:", e); }
+    try { initNoise1RowSettings(); } catch(e) { console.error("initNoise1RowSettings:", e); }
+    try { initBinaural1RowSettings(); } catch(e) { console.error("initBinaural1RowSettings:", e); }
+    try { initDropdownSettingExplainers(); } catch(e) { console.error("initDropdownSettingExplainers:", e); }
 }
 
 if (document.readyState === 'loading') {
@@ -12086,6 +12311,26 @@ function resetTherapySuiteToAllOff() {
         syncTherapyAccordionChips();
     }
 }
+
+// Global Delegation for Reset All Pitches buttons (viewFindMySound, Precision Pitch Match deck, etc.)
+document.addEventListener('click', function(e) {
+    var btn = e.target.closest('#btnResetAllPitches, #btnResetAllPitchesDeck, .btn-reset-all-pitches');
+    if (btn) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (typeof resetPitchMatchCalibration === 'function') {
+            resetPitchMatchCalibration();
+            if (typeof renderMatchedPitchesDeck === 'function') renderMatchedPitchesDeck();
+            if (typeof updateHomeHeroStatus === 'function') updateHomeHeroStatus();
+            if (typeof syncPitchMatchedSummaryUI === 'function') syncPitchMatchedSummaryUI();
+            if (typeof renderToneDeckTabs === 'function') renderToneDeckTabs();
+            if (typeof renderMatchedTonesBox === 'function') renderMatchedTonesBox();
+            if (typeof showQuickFavToast === 'function') {
+                showQuickFavToast('🔄 All Pitches Reset', 'Tinnitus calibration cleared to 0');
+            }
+        }
+    }
+});
 
 // =========================================================================
 // PITCH MATCHING BACKGROUND AUDIO ISOLATION & SEAMLESS RETURN CONTROLLER
@@ -12556,6 +12801,9 @@ function switchAppView(viewId, isBack = false) {
         currentAppViewId = viewId;
         try { if (typeof updateIOSTabBarActiveState === "function") updateIOSTabBarActiveState(viewId); } catch(_) {}
         try { if (typeof syncRefactoredSettingsUI === 'function') syncRefactoredSettingsUI(); } catch (_) {}
+        try { if (typeof syncNoise1RowUI === 'function') syncNoise1RowUI(); } catch (_) {}
+        try { if (typeof syncBinaural1RowUI === 'function') syncBinaural1RowUI(); } catch (_) {}
+        try { if (typeof initDropdownSettingExplainers === 'function') initDropdownSettingExplainers(); } catch (_) {}
 
         // View-specific body classes for dock styling & screen breathing room
         if (document.body && document.body.classList) {
@@ -12670,11 +12918,19 @@ function switchAppView(viewId, isBack = false) {
             if (typeof syncPitchMatchedSummaryUI === 'function') {
                 syncPitchMatchedSummaryUI();
             }
+            if (typeof updateHomeHeroStatus === 'function') {
+                updateHomeHeroStatus();
+            }
             if (typeof updateQuickFavUI === 'function') {
                 updateQuickFavUI();
             }
             if (typeof renderConsumerFavorites === 'function') {
                 renderConsumerFavorites();
+            }
+        }
+        if (viewId === 'viewFindMySound' || viewId === 'viewPitchMatch') {
+            if (typeof renderMatchedPitchesDeck === 'function') {
+                renderMatchedPitchesDeck();
             }
         }
         if (viewId === 'viewCustomBinaural') {
@@ -13553,43 +13809,52 @@ function updateSuiteButtonsUI() {
     });
 }
 
+var _isHandlingModuleToggle = false;
+
 function toggleTherapyModuleDirect(toggleId, moduleName) {
-    const toggle = document.getElementById(toggleId);
-    if (!toggle) return;
+    if (_isHandlingModuleToggle) return;
+    _isHandlingModuleToggle = true;
+    try {
+        const toggle = document.getElementById(toggleId);
+        if (!toggle) return;
 
-    if (window.audio) {
-        window.audio.init();
-        window.audio.ensureRunning();
-    }
+        if (window.audio) {
+            window.audio.init();
+            window.audio.ensureRunning();
+        }
 
-    const willTurnOn = !toggle.checked;
+        const willTurnOn = !toggle.checked;
 
-    // Only Acoustic CR Neuromodulation requires pitch matching; masking noise & binaural can play immediately
-    if (willTurnOn && toggleId === 'masterTherapyToggle' && !hasMatchedAtLeastOneTone()) {
-        const allowed = requirePitchMatchGate(moduleName, () => {
+        // Only Acoustic CR Neuromodulation requires pitch matching; masking noise & binaural can play immediately
+        if (willTurnOn && toggleId === 'masterTherapyToggle' && !hasMatchedAtLeastOneTone()) {
+            const allowed = requirePitchMatchGate(moduleName, () => {
+                applyModuleTurnOn(toggle);
+            });
+            if (!allowed) return;
+        }
+
+        if (willTurnOn) {
             applyModuleTurnOn(toggle);
-        });
-        if (!allowed) return;
-    }
-
-    if (willTurnOn) {
-        applyModuleTurnOn(toggle);
-    } else {
-        toggle.checked = false;
-        toggle.dispatchEvent(new Event('change', { bubbles: true }));
-        updateSuiteButtonsUI();
-        updateMasterDockStatus();
-        updateVisualizerVisibility();
-        updateTopStatusChips();
-        const anyOn = Boolean(
-            document.getElementById('masterNoiseToggle')?.checked ||
-            document.getElementById('masterTherapyToggle')?.checked ||
-            document.getElementById('masterBinauralToggle')?.checked
-        );
-        if (typeof consumerState !== 'undefined') consumerState.isPlayingHearth = anyOn;
-        if (window.consumerState) window.consumerState.isPlayingHearth = anyOn;
-        if (typeof updateHearthButtonUI === 'function') updateHearthButtonUI(anyOn);
-        if (typeof markMixAsModified === 'function') markMixAsModified();
+        } else {
+            toggle.checked = false;
+            updateSuiteButtonsUI();
+            updateMasterDockStatus();
+            updateVisualizerVisibility();
+            updateTopStatusChips();
+            const anyOn = Boolean(
+                document.getElementById('masterNoiseToggle')?.checked ||
+                document.getElementById('masterTherapyToggle')?.checked ||
+                document.getElementById('masterBinauralToggle')?.checked
+            );
+            if (typeof consumerState !== 'undefined') consumerState.isPlayingHearth = anyOn;
+            if (window.consumerState) window.consumerState.isPlayingHearth = anyOn;
+            if (typeof updateHearthButtonUI === 'function') updateHearthButtonUI(anyOn);
+            if (typeof markMixAsModified === 'function') markMixAsModified();
+            if (typeof updateTherapyMix === 'function') updateTherapyMix();
+            if (typeof updateHomeHeroStatus === 'function') updateHomeHeroStatus();
+        }
+    } finally {
+        _isHandlingModuleToggle = false;
     }
 }
 
@@ -13618,17 +13883,14 @@ function applyModuleTurnOn(toggle) {
         const crSweep = document.getElementById('crSweepDirection');
         if (crSweep && (!crSweep.value || crSweep.value === 'undefined')) {
             crSweep.value = 'straight';
-            crSweep.dispatchEvent(new Event('change', { bubbles: true }));
         }
         const crDur = document.getElementById('crDurationPreset');
         if (crDur && (!crDur.value || crDur.value === 'undefined')) {
             crDur.value = '1.5hz';
-            crDur.dispatchEvent(new Event('change', { bubbles: true }));
         }
         const crVoices = document.getElementById('crVoiceCount');
         if (crVoices && (!crVoices.value || crVoices.value === 'undefined')) {
             crVoices.value = '1';
-            crVoices.dispatchEvent(new Event('change', { bubbles: true }));
         }
         const threeTwoBtn = document.getElementById('btnToggleCRThreeTwo');
         const threeTwoText = document.getElementById('btnToggleCRThreeTwoText');
@@ -13641,7 +13903,6 @@ function applyModuleTurnOn(toggle) {
     }
 
     toggle.checked = true;
-    toggle.dispatchEvent(new Event('change', { bubbles: true }));
     updateSuiteButtonsUI();
     updateMasterDockStatus();
     updateVisualizerVisibility();
@@ -13655,9 +13916,20 @@ function applyModuleTurnOn(toggle) {
     if (window.consumerState) window.consumerState.isPlayingHearth = anyOn;
     if (typeof updateHearthButtonUI === 'function') updateHearthButtonUI(anyOn);
     if (typeof markMixAsModified === 'function') markMixAsModified();
+    if (typeof updateTherapyMix === 'function') updateTherapyMix();
+    if (typeof updateHomeHeroStatus === 'function') updateHomeHeroStatus();
 }
 
 function initSuiteModuleButtons() {
+    // On fresh app start, ensure modules are initialized OFF unless currently playing
+    const isAudioPlaying = Boolean(window.audio && window.audio.isStarted && (window.audio.isPlaying || (window.audio.ctx && window.audio.ctx.state === 'running')));
+    if (!isAudioPlaying) {
+        ['masterNoiseToggle', 'masterTherapyToggle', 'masterBinauralToggle'].forEach(id => {
+            const toggle = document.getElementById(id);
+            if (toggle) toggle.checked = false;
+        });
+    }
+
     const pairs = [
         { btnId: 'btnToggleNoise', toggleId: 'masterNoiseToggle', cardId: 'moduleCardNoise', name: 'Masking Noise' },
         { btnId: 'btnToggleCR', toggleId: 'masterTherapyToggle', cardId: 'moduleCardCR', name: 'Acoustic CR' },
@@ -14836,6 +15108,9 @@ function updateSelectedTrackBadge(trackVal) {
 function syncHomeTrackCarousel(trackVal) {
     const carousel = document.getElementById('homeNoiseTrackCarousel');
     if (!carousel) return;
+    if (_favGroupState && _favGroupState.active) {
+        trackVal = 'fav-group';
+    }
 
     const catSelect = document.getElementById('homeTrackCategorySelect');
     let matchedCard = null;
@@ -14925,6 +15200,8 @@ function selectHomeTrack(trackVal, shouldPlay = true) {
     const resolvedEmoji = resolveTrackEmoji(resolvedAtmo);
 
     if (window.consumerState) {
+        window.consumerState.activeJourneyName = null;
+        window.consumerState.activeJourneySub = null;
         window.consumerState.currentTrack = {
             type: 'track',
             trackVal: trackVal,
@@ -14937,6 +15214,8 @@ function selectHomeTrack(trackVal, shouldPlay = true) {
         window.consumerState.isPlayingHearth = true;
     }
     if (typeof consumerState !== 'undefined') {
+        consumerState.activeJourneyName = null;
+        consumerState.activeJourneySub = null;
         consumerState.currentTrack = window.consumerState ? window.consumerState.currentTrack : null;
         consumerState.activeAtmosphere = resolvedAtmo;
         consumerState.isPlayingHearth = true;
@@ -15081,6 +15360,9 @@ function syncNotchSwitchUI() {
     }
     if (typeof window !== 'undefined' && typeof window.syncRefactoredSettingsUI === 'function') {
         window.syncRefactoredSettingsUI();
+    }
+    if (typeof syncNoise1RowUI === 'function') {
+        syncNoise1RowUI();
     }
 }
 window.syncNotchSwitchUI = syncNotchSwitchUI;
@@ -16273,7 +16555,7 @@ function loadAndPlayMixInHearth(f) {
     startActiveHearthTrack();
 }
 
-function loadAndPlayPresetInHearth(presetKey) {
+function loadAndPlayPresetInHearth(presetKey, overrideTitle, overrideSub) {
     if (!presetKey) return;
     if (!window._isGroupInternalSwitch && typeof stopFavoritesGroupPlayback === 'function') {
         stopFavoritesGroupPlayback(false);
@@ -16281,14 +16563,22 @@ function loadAndPlayPresetInHearth(presetKey) {
     if (window.audio && typeof window.audio.playGentleClick === 'function') {
         window.audio.playGentleClick();
     }
+    var PRESET_FALLBACK_TITLES = {
+        'sleep': 'Sleep Recovery',
+        'focus': 'Focus Flow',
+        'masking': 'Tinnitus Relief',
+        'evening-relief': 'My Evening Relief',
+        'night-relief': 'Bedtime Deep Sleep'
+    };
     var meta = (typeof JOURNEY_METADATA_MAP !== 'undefined') ? JOURNEY_METADATA_MAP[presetKey] : null;
-    var title = meta ? meta.title : presetKey;
-    var sub = meta ? meta.sub : 'Acoustic Relief Protocol';
+    var title = overrideTitle || (meta ? meta.title : (PRESET_FALLBACK_TITLES[presetKey] || presetKey));
+    var sub = overrideSub || (meta ? meta.sub : 'Acoustic Relief Protocol');
 
-    // Gate clinical Acoustic CR Neuromodulation protocols if user hasn't matched a pitch yet
-    if ((presetKey === 'cr-neuromod' || presetKey === 'cr-therapy') && !hasMatchedAtLeastOneTone()) {
-        var allowed = requirePitchMatchGate(title, function() {
-            loadAndPlayPresetInHearth(presetKey);
+    // Gate targeted therapy protocols (Notch filtering, Acoustic CR reset tones) if user hasn't matched a pitch yet
+    var TARGETED_PRESET_KEYS = ['total-reset', 'cr-neuromod', 'cr-therapy', 'masking', 'dual-desync'];
+    if (TARGETED_PRESET_KEYS.includes(presetKey) && !hasMatchedAtLeastOneTone()) {
+        var allowed = requirePitchMatchGate(title || 'Targeted Relief Protocol', function() {
+            loadAndPlayPresetInHearth(presetKey, overrideTitle, overrideSub);
         });
         if (!allowed) return;
     }
@@ -16304,6 +16594,8 @@ function loadAndPlayPresetInHearth(presetKey) {
     var atmoTheme = detectAtmosphereFromJourney(title, sub, '', presetKey, []);
 
     if (!consumerState) consumerState = window.consumerState || {};
+    consumerState.activeJourneyName = title;
+    consumerState.activeJourneySub = sub;
     consumerState.currentTrack = {
         type: 'preset',
         presetKey: presetKey,
@@ -16312,6 +16604,13 @@ function loadAndPlayPresetInHearth(presetKey) {
         icon: '⭐',
         atmoAttr: atmoTheme
     };
+    if (window.consumerState) {
+        window.consumerState.activeJourneyName = title;
+        window.consumerState.activeJourneySub = sub;
+        window.consumerState.currentTrack = consumerState.currentTrack;
+        window.consumerState.isPlayingHearth = true;
+    }
+    consumerState.isPlayingHearth = true;
 
     if (document.body && document.body.setAttribute) {
         document.body.setAttribute('data-atmo', atmoTheme);
@@ -16337,6 +16636,15 @@ function loadAndPlayPresetInHearth(presetKey) {
             sub: sub
         });
     }
+
+    var heroTitleEl = document.getElementById('homeActiveTrackTitle');
+    if (heroTitleEl) heroTitleEl.textContent = title;
+    var heroSubEl = document.getElementById('homeActiveTrackSubtitle');
+    if (heroSubEl) heroSubEl.textContent = sub;
+    if (typeof updateHomeHeroStatus === 'function') {
+        updateHomeHeroStatus(true);
+    }
+
     startActiveHearthTrack();
 }
 
@@ -16478,9 +16786,10 @@ function startActiveHearthTrack() {
             noiseToggle.checked = true;
             noiseToggle.dispatchEvent(new Event('change', { bubbles: true }));
         }
+        var hasMatchedPitches = typeof hasMatchedAtLeastOneTone === 'function' ? hasMatchedAtLeastOneTone() : false;
         var notchCheck = document.getElementById('notchEnabled');
-        if (notchCheck && !notchCheck.checked) {
-            notchCheck.checked = true;
+        if (notchCheck) {
+            notchCheck.checked = hasMatchedPitches;
             notchCheck.dispatchEvent(new Event('change', { bubbles: true }));
             if (typeof syncNotchSwitchUI === 'function') syncNotchSwitchUI();
         }
@@ -16488,7 +16797,9 @@ function startActiveHearthTrack() {
         if (typeof updateSuiteButtonsUI === 'function') updateSuiteButtonsUI();
         if (typeof syncHomeTrackCarousel === 'function') syncHomeTrackCarousel(tVal);
         if (typeof updateConsumerNowPlaying === 'function') {
-            updateConsumerNowPlaying(track.name || 'Gentle Cabin Rain', track.icon || resolvedEmoji, [resolvedEmoji + ' ' + (track.name || 'Gentle Cabin Rain'), '⚡ Tailored Notch'], true);
+            var npTags = [resolvedEmoji + ' ' + (track.name || 'Gentle Cabin Rain')];
+            if (hasMatchedPitches) npTags.push('⚡ Tailored Notch');
+            updateConsumerNowPlaying(track.name || 'Gentle Cabin Rain', track.icon || resolvedEmoji, npTags, true);
         }
     }
 
@@ -17226,12 +17537,16 @@ function initIntelligentInfillToggle() {
     // Read user preference from localStorage; respect user choice across sessions
     var saved = localStorage.getItem('acutone_intelligent_infill');
     if (saved === null) saved = localStorage.getItem('tinie_intelligent_infill');
-    var isEnabled = saved === 'true';
+    var notchCheck = document.getElementById('notchEnabled');
+    var isNotchOn = notchCheck ? notchCheck.checked : false;
+    // Default to ON if notch is ON, unless user explicitly set to 'false'
+    var isEnabled = saved === 'false' ? false : (saved === 'true' || isNotchOn);
     toggle.checked = isEnabled;
-    if (!isEnabled) {
+    if (saved === 'false') {
         toggle.dataset.userExplicitlyUnchecked = 'true';
     } else {
         delete toggle.dataset.userExplicitlyUnchecked;
+        toggle.removeAttribute('data-user-explicitly-unchecked');
     }
 
     var spreadRow = document.getElementById('infillSpreadRow');
@@ -17254,6 +17569,7 @@ function initIntelligentInfillToggle() {
                 toggle.dataset.userExplicitlyUnchecked = 'true';
             } else {
                 delete toggle.dataset.userExplicitlyUnchecked;
+                toggle.removeAttribute('data-user-explicitly-unchecked');
             }
             try {
                 localStorage.setItem('tinie_intelligent_infill', on ? 'true' : 'false');
@@ -18193,6 +18509,10 @@ function initHomeSleepTimer() {
             opt.classList.toggle('active', opt.getAttribute('data-sleep-val') === String(val));
         });
 
+        if (val === 'off' || val === 0 || !val || String(val) === '0') {
+            window._sleepSecondsRemaining = 0;
+        }
+
         if (btnText) {
             if (val === 'off' || val === 0 || !val || String(val) === '0') {
                 btnText.textContent = '🌙 Sleep';
@@ -18338,8 +18658,11 @@ function updateHomeHeroStatus(isPlayingExplicit) {
 
     // 2. Resolve Active Track Title
     var trackName = '';
-    if (typeof consumerState !== 'undefined' && consumerState && consumerState.currentTrack && consumerState.currentTrack.name) {
-        trackName = consumerState.currentTrack.name;
+    var cState = (typeof consumerState !== 'undefined' && consumerState) ? consumerState : (typeof window !== 'undefined' ? window.consumerState : null);
+    if (cState && cState.activeJourneyName) {
+        trackName = cState.activeJourneyName;
+    } else if (cState && cState.currentTrack && cState.currentTrack.name) {
+        trackName = cState.currentTrack.name;
     } else {
         var noiseSelect = document.getElementById('noiseType');
         var opt = noiseSelect ? noiseSelect.options[noiseSelect.selectedIndex] : null;
@@ -18349,6 +18672,9 @@ function updateHomeHeroStatus(isPlayingExplicit) {
     }
     if (!trackName) trackName = 'Cabin Rainfall Bed';
     if (titleEl) titleEl.textContent = trackName;
+    if (cState && cState.activeJourneySub && subtitleEl) {
+        subtitleEl.textContent = cState.activeJourneySub;
+    }
 
     // 3. Resolve Notch filter & matched pitches info (Support multiple matched pitches & overtones)
     var hasMatched = (typeof hasMatchedAtLeastOneTone === 'function') ? hasMatchedAtLeastOneTone() : false;
@@ -18414,20 +18740,13 @@ function updateHomeHeroStatus(isPlayingExplicit) {
         timerText = 'stops in ' + timerMins + ' min';
     }
 
-    // 5. Assemble Subtitle: "Playing • 950 Hz, 4,000 Hz notch active • stops in 45 min"
-    var playStatus = isPlaying ? 'Playing' : 'Ready';
+    // 5. Calm Subtitle/Tagline: Clean, concise tagline next to the play button
     if (subtitleEl) {
-        if (hasMatched) {
-            var subParts = [playStatus, notchText];
-            if (timerText) subParts.push(timerText);
-            subtitleEl.textContent = subParts.join(' • ');
-        } else {
-            var esc = (typeof escapeHTML === 'function') ? escapeHTML : function(s) { return String(s); };
-            var linkHtml = '<a href="#quick-match" class="home-match-pitch-inline-link" id="btnHomeLaunchQuick" title="Open Quick Match">Match pitch to activate notch</a>';
-            var htmlParts = [esc(playStatus), linkHtml];
-            if (timerText) htmlParts.push(esc(timerText));
-            subtitleEl.innerHTML = htmlParts.join(' • ');
+        var subText = (cState && cState.activeJourneySub) ? cState.activeJourneySub : 'A calm space for a quieter mind';
+        if (subText.length > 50 && subText.includes(':')) {
+            subText = subText.split(':')[0].trim();
         }
+        subtitleEl.textContent = subText;
     }
 
     // 6. Dot status
@@ -18447,12 +18766,21 @@ function updateHomeHeroStatus(isPlayingExplicit) {
         }
     }
 
-    // 8. Sleep Shortcut Pill - default is Off
+    // 8. Sleep Shortcut Pill - live countdown (59 min, 58 min, etc.), default is Off
     if (sleepLabel) {
-        sleepLabel.textContent = (timerMins > 0 ? (timerMins + ' min') : 'Off');
+        if (typeof window._sleepSecondsRemaining === 'number' && window._sleepSecondsRemaining > 0) {
+            if (window._sleepSecondsRemaining >= 60) {
+                sleepLabel.textContent = Math.ceil(window._sleepSecondsRemaining / 60) + ' min';
+            } else {
+                sleepLabel.textContent = window._sleepSecondsRemaining + 's';
+            }
+        } else {
+            sleepLabel.textContent = (timerMins > 0 ? (timerMins + ' min') : 'Off');
+        }
     }
     if (sleepPill) {
-        sleepPill.classList.toggle('timer-active', timerMins > 0);
+        var isTimerActive = (typeof window._sleepSecondsRemaining === 'number' && window._sleepSecondsRemaining > 0) || (timerMins > 0);
+        sleepPill.classList.toggle('timer-active', Boolean(isTimerActive));
     }
 
     // 9. Favs count
@@ -18460,11 +18788,61 @@ function updateHomeHeroStatus(isPlayingExplicit) {
         var count = getAllSavedMixes().length;
         favCountEl.textContent = count + ' saved ▾';
     }
+
+    // 10. Homescreen Redesign 2026: Split Hero Stats (Pitch, Notch, Status) & Pill
+    var pillTextEl = document.getElementById('homeStatusPillText');
+    if (pillTextEl) {
+        pillTextEl.textContent = isPlaying ? 'PLAYING' : 'READY';
+    }
+
+    var statPitchEl = document.getElementById('statPitchVal');
+    if (statPitchEl) {
+        if (hasMatched && matchedFreqs && matchedFreqs.length > 0) {
+            statPitchEl.textContent = Math.round(matchedFreqs[0]).toLocaleString() + ' Hz';
+        } else {
+            statPitchEl.textContent = 'None';
+        }
+    }
+
+    var statNotchEl = document.getElementById('statNotchVal');
+    if (statNotchEl) {
+        if (isNotchOn && hasMatched) {
+            statNotchEl.textContent = 'Active';
+            statNotchEl.className = 'stat-col-val stat-val-active';
+        } else {
+            statNotchEl.textContent = 'Off';
+            statNotchEl.className = 'stat-col-val';
+        }
+    }
+
+    var statStatusEl = document.getElementById('statStatusVal');
+    if (statStatusEl) {
+        statStatusEl.textContent = isPlaying ? 'Active' : 'Ready';
+        statStatusEl.className = 'stat-col-val' + (isPlaying ? ' stat-val-active' : '');
+    }
+
+    // 11. Unmatched Pitch Prompt under Hero Track Description
+    var promptRow = document.getElementById('homeUnmatchedPromptRow');
+    if (promptRow) {
+        promptRow.style.display = hasMatched ? 'none' : 'block';
+    }
 }
 
 window.updateHomeHeroStatus = updateHomeHeroStatus;
 
 function initHomeRedesignControls() {
+    // Unmatched pitch prompt link navigation
+    var btnLaunchQuick = document.getElementById('btnHomeLaunchQuick');
+    if (btnLaunchQuick && !btnLaunchQuick.dataset.bound) {
+        btnLaunchQuick.dataset.bound = 'true';
+        btnLaunchQuick.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (typeof switchAppView === 'function') {
+                switchAppView('viewFindMySound');
+            }
+        });
+    }
+
     // 1. Master Volume Slider
     var homeVol = document.getElementById('homeMasterVolSlider');
     if (homeVol) {
@@ -18741,10 +19119,8 @@ function initNotchDrawerCardClicks() {
     const ledInfill = document.getElementById('ledInfillCard');
 
     function toggleIntelligentInfill(e) {
-        if (e) {
-            e.preventDefault();
-            e.stopPropagation();
-        }
+        if (e && e.preventDefault) e.preventDefault();
+        if (e && e.stopPropagation) e.stopPropagation();
         const toggle = document.getElementById('toggleIntelligentInfillSetting');
         if (!toggle) return;
         const nextState = !toggle.checked;
@@ -18753,12 +19129,12 @@ function initNotchDrawerCardClicks() {
             toggle.dataset.userExplicitlyUnchecked = 'true';
         } else {
             delete toggle.dataset.userExplicitlyUnchecked;
+            toggle.removeAttribute('data-user-explicitly-unchecked');
         }
         try {
             localStorage.setItem('acutone_intelligent_infill', nextState ? 'true' : 'false');
             localStorage.setItem('tinie_intelligent_infill', nextState ? 'true' : 'false');
         } catch (_) {}
-        toggle.dispatchEvent(new Event('change', { bubbles: true }));
         if (window.audio && typeof window.audio.setIntelligentInfill === 'function') {
             window.audio.setIntelligentInfill(nextState);
         }
@@ -18794,6 +19170,486 @@ function initNotchDrawerCardClicks() {
     }
 }
 window.initNotchDrawerCardClicks = initNotchDrawerCardClicks;
+
+// =========================================================================
+// INLINE SETTINGS EXPLAINER POPOVER FOR 1-ROW DROPDOWN HEADINGS
+// =========================================================================
+
+const SETTING_EXPLANATIONS = {
+    // Sound & Notch Settings
+    'Tailored Notch Filter': {
+        title: 'Tailored Notch Filter',
+        desc: 'Removes audio energy at your specific tinnitus pitch. This acoustic window creates lateral inhibition in auditory cortex neurons, reducing hyperactivity.'
+    },
+    'Notch Bandwidth': {
+        title: 'Notch Bandwidth',
+        desc: 'Sets the width of the acoustic cut around your tinnitus pitch. ±1/6 octave is the clinically proven standard for lateral inhibition without creating noticeable holes in soundscapes.'
+    },
+    'Intelligent Auto Infill': {
+        title: 'Intelligent Auto Infill',
+        desc: 'Subtly boosts comforting harmonic frequencies immediately outside the notch edges. This sharpens cortical contrast, actively accelerating brain habituation.'
+    },
+    'Infill Intensity': {
+        title: 'Infill Intensity',
+        desc: 'Controls how pronounced the compensating harmonic energy is outside the notch cut. Standard (50%) provides optimal comfort and contrast.'
+    },
+    'Infill Spread': {
+        title: 'Infill Spread',
+        desc: 'Determines the frequency reach of the harmonic infill. ±1/4 octave provides wide, natural smoothing around the notch boundary.'
+    },
+    'Tone Brightness': {
+        title: 'Tone Brightness',
+        desc: 'Adjusts the overall spectral tilt of your soundscape from dark and warm (cozy bass emphasis) to crisp and airy.'
+    },
+    'Reverb & Diffusion': {
+        title: 'Reverb & Diffusion',
+        desc: 'Simulates spatial room acoustics. Dry provides in-ear directness; Cozy Room or Open Space adds soothing ambient depth.'
+    },
+    '8D Spatial Orbit': {
+        title: '8D Spatial Orbit',
+        desc: 'Gently moves the soundfield around your head in 360-degree circular motion, redirecting auditory attention away from static tinnitus ringing.'
+    },
+    'Ocean Swell Pacer': {
+        title: 'Ocean Swell Pacer',
+        desc: 'Modulates soundscape volume at 6 cycles per minute, naturally entraining your autonomic nervous system into calm, diaphragmatic breathing.'
+    },
+    'Dusk Warmth Filter': {
+        title: 'Dusk Warmth Filter',
+        desc: 'Progressively softens harsh upper frequencies to reduce auditory fatigue, perfect for evening unwinding and bedtime.'
+    },
+    'Dynamic Breath Sweep': {
+        title: 'Dynamic Breath Sweep',
+        desc: 'Gradually slows rhythmic wave cycles from 10 down to 6 breaths per minute over 10 minutes to induce deep somatic rest.'
+    },
+
+    // CR Neuromodulation Settings
+    'Tone Pitch Protocol': {
+        title: 'Tone Pitch Protocol',
+        desc: "Determines how acoustic neuromodulation reset tones are mathematically placed around your tinnitus pitch. 'Exact Tass' computes 4 precise frequencies flanking the notch according to clinical neuromodulation research."
+    },
+    'Stimulation Bandwidth': {
+        title: 'Stimulation Bandwidth',
+        desc: 'Controls how far above and below your tinnitus frequency the neuromodulation tones are spaced. ±1/6 octave is the standard clinical range proven to maximize lateral inhibition.'
+    },
+    'Pitch Movement': {
+        title: 'Pitch Movement',
+        desc: 'Sets the pitch trajectory pattern. Steady tone delivers pure bursts at fixed target frequencies; Random varies tone pitch progression dynamically to prevent auditory habituation.'
+    },
+    'Duration & Timing': {
+        title: 'Duration & Timing',
+        desc: 'Controls tone burst tempo. 1.5 Hz delivers tones every 667ms, matching the clinical standard rhythm pioneered by Prof. Peter Tass at the Jülich Research Centre.'
+    },
+    '3:2 Cycle Ratio': {
+        title: '3:2 Cycle Ratio',
+        desc: 'Alternates 3 cycles of desynchronizing tone bursts with 2 cycles of silence (pause), allowing uncoupled auditory neurons time to settle and reorganize.'
+    },
+    'Notch Relationship': {
+        title: 'Notch Relationship',
+        desc: 'Keeps neuromodulation tones strictly outside your notched tinnitus frequency, so adjacent healthy neurons are stimulated without aggravating the ringing pitch.'
+    },
+    'Simultaneous Tones': {
+        title: 'Simultaneous Tones',
+        desc: 'Controls how many reset tones play at the exact same moment. Single Tone delivers pure sequential bursts; 2 or 3 tones creates polyphonic neuromodulation.'
+    },
+
+    // Binaural Beats Settings
+    'Delivery Mode': {
+        title: 'Delivery Mode',
+        desc: 'Binaural requires stereo headphones to send distinct left and right frequencies for brainwave entrainment. Isochronic uses gentle rhythmic volume pulses suitable for room speakers or single-sided hearing.'
+    },
+    'Frequency Target': {
+        title: 'Frequency Target',
+        desc: 'The target brainwave rhythm you want to entrain: δ Delta (0.5–4 Hz) for deep sleep, θ Theta (4–8 Hz) for calm meditation, α Alpha (8–13 Hz) for relaxed focus, β Beta for active thinking, γ Gamma (40 Hz) for cognitive clarity.'
+    },
+    'Carrier Waveform': {
+        title: 'Carrier Waveform',
+        desc: 'The acoustic foundation carrying the entrainment beat. Pure Sine provides clean melodic tones; Pink, Brown, or White noise bandpass blends seamlessly with nature soundscapes.'
+    },
+    'Carrier Resonance': {
+        title: 'Carrier Resonance',
+        desc: 'The base tone frequency that carries the binaural beat. 216 Hz or 432 Hz provide warm, organic resonance; 528 Hz offers solfeggio clarity; 174 Hz provides deep grounding.'
+    },
+    'Program Journey': {
+        title: 'Program Journey',
+        desc: 'Gradually glides your brainwave state over the session duration—e.g., Slow Down gently downshifts your mind from an active daytime state (10 Hz) into restorative sleep (2.5 Hz).'
+    },
+    'Session Duration': {
+        title: 'Session Duration',
+        desc: 'Sets total runtime for your brainwave entrainment session before gentle completion.'
+    },
+    'Tailored Tinnitus Notch': {
+        title: 'Tailored Tinnitus Notch',
+        desc: 'Applies precision notch filtering to carrier waveforms at your matched tinnitus frequency, preventing aggravation while delivering entrainment.'
+    },
+    'Brainwave Glide': {
+        title: 'Brainwave Glide',
+        desc: 'Controls the mathematical transition curve between brainwave frequencies. S-shaped provides a natural, organic deceleration into calm.'
+    }
+};
+
+function initNoise1RowSettings() {
+    const notchSelect = document.getElementById('noiseNotchSelect');
+    const notchWidthSelect = document.getElementById('notchWidth');
+    const infillSelect = document.getElementById('infillEnabledSelect');
+    const infillIntensitySelect = document.getElementById('infillIntensitySelect');
+    const infillSpreadSelect = document.getElementById('infillSpreadSelect');
+    const toneSelect = document.getElementById('noiseTonePresetSelect');
+    const reverbSelect = document.getElementById('noiseReverbPresetSelect');
+
+    const orbitSelect = document.getElementById('selectSpatialOrbit');
+    const pacerSelect = document.getElementById('selectBreathSwell');
+    const warmthSelect = document.getElementById('selectDuskWarmth');
+    const sweepSelect = document.getElementById('selectBreathSweep');
+
+    // Tailored Notch Filter select
+    if (notchSelect && !notchSelect.dataset.bound1Row) {
+        notchSelect.dataset.bound1Row = 'true';
+        notchSelect.addEventListener('change', function() {
+            const on = this.value === 'on';
+            const notchCheck = document.getElementById('notchEnabled');
+            if (notchCheck) {
+                notchCheck.checked = on;
+                if (!on) {
+                    notchCheck.dataset.userExplicitlyUnchecked = 'true';
+                } else {
+                    delete notchCheck.dataset.userExplicitlyUnchecked;
+                    notchCheck.removeAttribute('data-user-explicitly-unchecked');
+                }
+            }
+            try {
+                localStorage.setItem('tinie_notch_enabled', on ? 'true' : 'false');
+            } catch (_) {}
+
+            // Default auto infill ON when notch is ON, unless user explicitly disabled infill
+            if (on) {
+                const infillPref = localStorage.getItem('acutone_intelligent_infill') || localStorage.getItem('tinie_intelligent_infill');
+                if (infillPref !== 'false' && infillSelect) {
+                    infillSelect.value = 'on';
+                    const toggle = document.getElementById('toggleIntelligentInfillSetting');
+                    if (toggle) {
+                        toggle.checked = true;
+                        delete toggle.dataset.userExplicitlyUnchecked;
+                        toggle.removeAttribute('data-user-explicitly-unchecked');
+                    }
+                    if (window.audio && typeof window.audio.setIntelligentInfill === 'function') {
+                        window.audio.setIntelligentInfill(true);
+                    }
+                    if (typeof syncInfillCardUI === 'function') syncInfillCardUI(true);
+                }
+            }
+
+            if (typeof syncNotchSwitchUI === 'function') syncNotchSwitchUI();
+            if (typeof updateTherapyMix === 'function') updateTherapyMix();
+        });
+    }
+
+    // Notch Bandwidth
+    if (notchWidthSelect && !notchWidthSelect.dataset.bound1Row) {
+        notchWidthSelect.dataset.bound1Row = 'true';
+        notchWidthSelect.addEventListener('change', function() {
+            const bw = parseFloat(this.value);
+            if (window.audio && typeof window.audio.setNotchBandwidth === 'function') {
+                window.audio.setNotchBandwidth(bw);
+            }
+            try {
+                localStorage.setItem('tinie_notch_bandwidth', String(bw));
+            } catch (_) {}
+            if (typeof updateTherapyMix === 'function') updateTherapyMix();
+        });
+    }
+
+    // Intelligent Auto Infill select (Fixed: guaranteed re-activation)
+    if (infillSelect && !infillSelect.dataset.bound1Row) {
+        infillSelect.dataset.bound1Row = 'true';
+        infillSelect.addEventListener('change', function() {
+            const on = this.value === 'on';
+            const toggle = document.getElementById('toggleIntelligentInfillSetting');
+            if (toggle) {
+                toggle.checked = on;
+                if (!on) {
+                    toggle.dataset.userExplicitlyUnchecked = 'true';
+                } else {
+                    delete toggle.dataset.userExplicitlyUnchecked;
+                    toggle.removeAttribute('data-user-explicitly-unchecked');
+                }
+            }
+            try {
+                localStorage.setItem('tinie_intelligent_infill', on ? 'true' : 'false');
+                localStorage.setItem('acutone_intelligent_infill', on ? 'true' : 'false');
+            } catch (_) {}
+            if (window.audio && typeof window.audio.setIntelligentInfill === 'function') {
+                window.audio.setIntelligentInfill(on);
+            }
+            if (typeof syncInfillCardUI === 'function') syncInfillCardUI(on);
+            if (typeof syncNotchSwitchUI === 'function') syncNotchSwitchUI();
+            if (typeof updateTherapyMix === 'function') updateTherapyMix();
+        });
+    }
+
+    // Infill Intensity select
+    if (infillIntensitySelect && !infillIntensitySelect.dataset.bound1Row) {
+        infillIntensitySelect.dataset.bound1Row = 'true';
+        infillIntensitySelect.addEventListener('change', function() {
+            const val = parseInt(this.value, 10);
+            const slider = document.getElementById('infillIntensitySlider');
+            if (slider) {
+                slider.value = val;
+                slider.dispatchEvent(new Event('input', { bubbles: true }));
+                slider.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            if (window.audio && typeof window.audio.setInfillIntensity === 'function') {
+                window.audio.setInfillIntensity(val / 100);
+            }
+            try {
+                localStorage.setItem('tinie_intelligent_infill_intensity', String(val));
+            } catch (_) {}
+        });
+    }
+
+    // Infill Spread select
+    if (infillSpreadSelect && !infillSpreadSelect.dataset.bound1Row) {
+        infillSpreadSelect.dataset.bound1Row = 'true';
+        infillSpreadSelect.addEventListener('change', function() {
+            const val = parseFloat(this.value);
+            if (window.audio && typeof window.audio.setInfillSpread === 'function') {
+                window.audio.setInfillSpread(val);
+            }
+            try {
+                localStorage.setItem('tinie_intelligent_infill_spread', String(val));
+            } catch (_) {}
+        });
+    }
+
+    // Tone Brightness preset select
+    if (toneSelect && !toneSelect.dataset.bound1Row) {
+        toneSelect.dataset.bound1Row = 'true';
+        toneSelect.addEventListener('change', function() {
+            const slider = document.getElementById('noiseToneSlider');
+            if (slider) {
+                slider.value = this.value;
+                slider.dispatchEvent(new Event('input', { bubbles: true }));
+                slider.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+    }
+
+    // Reverb & Diffusion preset select
+    if (reverbSelect && !reverbSelect.dataset.bound1Row) {
+        reverbSelect.dataset.bound1Row = 'true';
+        reverbSelect.addEventListener('change', function() {
+            const slider = document.getElementById('noiseReverbSlider');
+            if (slider) {
+                slider.value = this.value;
+                slider.dispatchEvent(new Event('input', { bubbles: true }));
+                slider.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+    }
+
+    // Soundscape Enhancers selects
+    const enhancerPairs = [
+        { sel: orbitSelect, checkId: 'effectSpatialOrbit' },
+        { sel: pacerSelect, checkId: 'effectBreathSwell' },
+        { sel: warmthSelect, checkId: 'effectDuskWarmth' },
+        { sel: sweepSelect, checkId: 'effectBreathSweep' }
+    ];
+    enhancerPairs.forEach(({ sel, checkId }) => {
+        if (sel && !sel.dataset.bound1Row) {
+            sel.dataset.bound1Row = 'true';
+            sel.addEventListener('change', function() {
+                const check = document.getElementById(checkId);
+                if (check) {
+                    check.checked = (this.value === 'on');
+                    check.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+        }
+    });
+
+    syncNoise1RowUI();
+}
+window.initNoise1RowSettings = initNoise1RowSettings;
+
+function syncNoise1RowUI() {
+    const notchCheck = document.getElementById('notchEnabled');
+    const notchSelect = document.getElementById('noiseNotchSelect');
+    if (notchSelect && notchCheck) {
+        notchSelect.value = notchCheck.checked ? 'on' : 'off';
+    }
+
+    const infillCheck = document.getElementById('toggleIntelligentInfillSetting');
+    const infillSelect = document.getElementById('infillEnabledSelect');
+    if (infillSelect && infillCheck) {
+        infillSelect.value = infillCheck.checked ? 'on' : 'off';
+    }
+
+    const orbitSelect = document.getElementById('selectSpatialOrbit');
+    const orbitCheck = document.getElementById('effectSpatialOrbit');
+    if (orbitSelect && orbitCheck) orbitSelect.value = orbitCheck.checked ? 'on' : 'off';
+
+    const pacerSelect = document.getElementById('selectBreathSwell');
+    const pacerCheck = document.getElementById('effectBreathSwell');
+    if (pacerSelect && pacerCheck) pacerSelect.value = pacerCheck.checked ? 'on' : 'off';
+
+    const warmthSelect = document.getElementById('selectDuskWarmth');
+    const warmthCheck = document.getElementById('effectDuskWarmth');
+    if (warmthSelect && warmthCheck) warmthSelect.value = warmthCheck.checked ? 'on' : 'off';
+
+    const sweepSelect = document.getElementById('selectBreathSweep');
+    const sweepCheck = document.getElementById('effectBreathSweep');
+    if (sweepSelect && sweepCheck) sweepSelect.value = sweepCheck.checked ? 'on' : 'off';
+}
+window.syncNoise1RowUI = syncNoise1RowUI;
+
+function initBinaural1RowSettings() {
+    const notchSelect = document.getElementById('binauralNotchSelect');
+    const curveSelect = document.getElementById('binauralCurveSelect');
+    const deliverySelect = document.getElementById('binauralDeliverySelect');
+
+    if (notchSelect && !notchSelect.dataset.bound1Row) {
+        notchSelect.dataset.bound1Row = 'true';
+        notchSelect.addEventListener('change', function() {
+            const on = this.value === 'on';
+            const check = document.getElementById('binauralNotchEnabled');
+            if (check) {
+                check.checked = on;
+                if (!on) {
+                    check.dataset.userExplicitlyUnchecked = 'true';
+                } else {
+                    delete check.dataset.userExplicitlyUnchecked;
+                    check.removeAttribute('data-user-explicitly-unchecked');
+                }
+            }
+            if (typeof updateBinauralNotchUI === 'function') updateBinauralNotchUI();
+            if (typeof updateTherapyMix === 'function') updateTherapyMix();
+        });
+    }
+
+    if (curveSelect && !curveSelect.dataset.bound1Row) {
+        curveSelect.dataset.bound1Row = 'true';
+        curveSelect.addEventListener('change', function() {
+            const typeSelect = document.getElementById('binauralCurveType');
+            if (typeSelect) {
+                typeSelect.value = this.value;
+                typeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+    }
+
+    if (deliverySelect && !deliverySelect.dataset.bound1Row) {
+        deliverySelect.dataset.bound1Row = 'true';
+        deliverySelect.addEventListener('change', function() {
+            const val = this.value;
+            const radio = document.querySelector(`input[name="binauralDeliveryMode"][value="${val}"]`);
+            if (radio) {
+                radio.checked = true;
+                radio.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+    }
+
+    syncBinaural1RowUI();
+}
+window.initBinaural1RowSettings = initBinaural1RowSettings;
+
+function syncBinaural1RowUI() {
+    const notchCheck = document.getElementById('binauralNotchEnabled');
+    const notchSelect = document.getElementById('binauralNotchSelect');
+    if (notchSelect && notchCheck) {
+        notchSelect.value = notchCheck.checked ? 'on' : 'off';
+    }
+}
+window.syncBinaural1RowUI = syncBinaural1RowUI;
+
+function initDropdownSettingExplainers() {
+    const popover = document.getElementById('settingInlineExplainer');
+    const popoverTitle = document.getElementById('explainerPopoverTitle');
+    const popoverBody = document.getElementById('explainerPopoverBody');
+    const closeBtn = document.getElementById('btnExplainerPopoverClose');
+
+    function hideExplainer() {
+        if (!popover) return;
+        popover.setAttribute('hidden', '');
+        popover.style.display = 'none';
+        popover.setAttribute('aria-hidden', 'true');
+    }
+
+    function showExplainer(title, desc, anchorEl) {
+        if (!popover || !popoverTitle || !popoverBody) return;
+        popoverTitle.textContent = title;
+        popoverBody.textContent = desc;
+
+        popover.removeAttribute('hidden');
+        popover.style.display = 'block';
+        popover.setAttribute('aria-hidden', 'false');
+
+        // Position popover near the tapped label
+        if (anchorEl) {
+            const rect = anchorEl.getBoundingClientRect();
+            const popoverWidth = Math.min(310, window.innerWidth - 32);
+            let left = rect.left;
+            if (left + popoverWidth > window.innerWidth - 16) {
+                left = window.innerWidth - popoverWidth - 16;
+            }
+            if (left < 16) left = 16;
+
+            let top = rect.bottom + 8;
+            // If near bottom of viewport, position above anchor
+            if (top + 160 > window.innerHeight) {
+                top = Math.max(16, rect.top - 160);
+            }
+            popover.style.left = `${Math.round(left)}px`;
+            popover.style.top = `${Math.round(top)}px`;
+        }
+    }
+
+    if (closeBtn && !closeBtn.dataset.boundClick) {
+        closeBtn.dataset.boundClick = 'true';
+        closeBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            hideExplainer();
+        });
+    }
+
+    if (popover && !popover.dataset.boundClick) {
+        popover.dataset.boundClick = 'true';
+        popover.addEventListener('click', (e) => {
+            e.stopPropagation();
+            hideExplainer();
+        });
+    }
+
+    // Dismiss when clicking anywhere outside
+    if (!window._explainerDocumentClickBound) {
+        window._explainerDocumentClickBound = true;
+        document.addEventListener('click', (e) => {
+            if (popover && !popover.hasAttribute('hidden') && popover.style.display !== 'none') {
+                if (!popover.contains(e.target) && !e.target.closest('.setting-row-label')) {
+                    hideExplainer();
+                }
+            }
+        });
+    }
+
+    // Attach click listeners to all setting row labels in 1-line rows
+    document.querySelectorAll('.module-setting-row-1line .setting-row-label').forEach(label => {
+        if (label.dataset.boundExplainer) return;
+        label.dataset.boundExplainer = 'true';
+        label.setAttribute('title', 'Tap for brief explanation');
+
+        label.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const text = (label.textContent || '').trim();
+            const info = SETTING_EXPLANATIONS[text] || {
+                title: text,
+                desc: `Configure the ${text} parameter for your personalized sound therapy.`
+            };
+            showExplainer(info.title, info.desc, label);
+        });
+    });
+}
+window.initDropdownSettingExplainers = initDropdownSettingExplainers;
 
 
 
@@ -19704,6 +20560,76 @@ function updateMyLibraryPaginationDots(drawerList, dotsEl, prevBtn, nextBtn, ite
     }
 }
 
+function playAnyFavoriteOrJourney(favId) {
+    if (!favId) return;
+
+    if (favId === 'fav-group' || favId === 'group') {
+        if (typeof window.selectFavoritesGroupFromHome === 'function') {
+            window.selectFavoritesGroupFromHome();
+        }
+        return;
+    }
+
+    if (!window._isGroupInternalSwitch && typeof stopFavoritesGroupPlayback === 'function') {
+        stopFavoritesGroupPlayback(false);
+    }
+
+    // 1. Ensure audio engine is initialized and running in response to this user gesture
+    if (window.audio) {
+        if (typeof window.audio.init === 'function') window.audio.init();
+        if (typeof window.audio.ensureRunning === 'function') window.audio.ensureRunning();
+        window.audio.isStarted = true;
+    }
+
+    // 2. Check if this is a custom mix or user preset
+    var customMixes = (typeof getAllSavedMixes === 'function') ? getAllSavedMixes() : [];
+    var userPresets = (typeof getSavedUserPresets === 'function') ? getSavedUserPresets() : [];
+    var matchedMix = customMixes.find(function(m) { return m.id === favId || ('custom-' + m.id) === favId; });
+    var matchedUserPreset = userPresets.find(function(p) { return p.id === favId || ('custom-' + p.id) === favId; });
+
+    if (matchedMix) {
+        if (typeof loadAndPlayMixInHearth === 'function') {
+            loadAndPlayMixInHearth(matchedMix);
+        } else if (typeof playMixObject === 'function') {
+            playMixObject(matchedMix);
+        }
+    } else if (matchedUserPreset) {
+        if (typeof loadAndPlayMixInHearth === 'function') {
+            loadAndPlayMixInHearth(matchedUserPreset);
+        } else if (typeof applyUserCustomPreset === 'function') {
+            applyUserCustomPreset(favId.replace(/^custom-/, ''));
+        }
+    } else {
+        // Predefined Sanctuary Journey (e.g. 'total-reset', 'wind-whiteout', 'thunder-serenity', etc.)
+        var cleanKey = favId.replace(/^custom-/, '');
+        if (typeof loadAndPlayPresetInHearth === 'function') {
+            loadAndPlayPresetInHearth(cleanKey);
+        } else if (typeof applyInstantTherapyPreset === 'function') {
+            applyInstantTherapyPreset(cleanKey);
+        }
+    }
+
+    // 3. Mark Hearth playback active
+    var state = (typeof window !== 'undefined' && window.consumerState) ? window.consumerState : (typeof consumerState !== 'undefined' ? consumerState : {});
+    state.isPlayingHearth = true;
+    if (typeof consumerState !== 'undefined') consumerState.isPlayingHearth = true;
+    if (typeof window !== 'undefined' && window.consumerState) window.consumerState.isPlayingHearth = true;
+
+    // 4. Update UI
+    if (typeof updateHearthButtonUI === 'function') updateHearthButtonUI(true);
+    if (typeof updateHomeHeroStatus === 'function') updateHomeHeroStatus(true);
+    if (typeof updateQuickFavPillHighlight === 'function') updateQuickFavPillHighlight(favId);
+
+    // 5. If called from Library or outside Home, switch back to Home player so user sees it playing
+    var currentView = typeof currentAppViewId !== 'undefined' ? currentAppViewId : null;
+    if (currentView && currentView !== 'viewReliefNow') {
+        if (typeof switchAppView === 'function') {
+            switchAppView('viewReliefNow');
+        }
+    }
+}
+window.playAnyFavoriteOrJourney = playAnyFavoriteOrJourney;
+
 function renderConsumerFavorites() {
     var container = document.getElementById('consumerQuickFavsRow');
     var savedList = document.getElementById('quickMixSavedList');
@@ -20028,20 +20954,24 @@ function renderConsumerFavorites() {
                     '</div>';
 
                 var playAction = function() {
-                    if (entry.type === 'fav-group') {
-                        if (typeof window.selectFavoritesGroupFromHome === 'function') {
-                            window.selectFavoritesGroupFromHome(entry.groupMode);
+                    if (typeof playAnyFavoriteOrJourney === 'function') {
+                        playAnyFavoriteOrJourney(entry.id);
+                    } else {
+                        if (entry.type === 'fav-group') {
+                            if (typeof window.selectFavoritesGroupFromHome === 'function') {
+                                window.selectFavoritesGroupFromHome(entry.groupMode);
+                            }
+                            return;
                         }
-                        return;
+                        if (entry.type === 'mix' && entry.mixData) {
+                            playMixObject(entry.mixData);
+                        } else if (typeof loadAndPlayPresetInHearth === 'function') {
+                            loadAndPlayPresetInHearth(entry.id);
+                        } else if (typeof applyInstantTherapyPreset === 'function') {
+                            applyInstantTherapyPreset(entry.id);
+                        }
+                        updateQuickFavPillHighlight(entry.id);
                     }
-                    if (entry.type === 'mix' && entry.mixData) {
-                        playMixObject(entry.mixData);
-                    } else if (typeof loadAndPlayPresetInHearth === 'function') {
-                        loadAndPlayPresetInHearth(entry.id);
-                    } else if (typeof applyInstantTherapyPreset === 'function') {
-                        applyInstantTherapyPreset(entry.id);
-                    }
-                    updateQuickFavPillHighlight(entry.id);
                 };
 
                 var playBtn = card.querySelector('.btn-mylib-play');
@@ -20065,7 +20995,7 @@ function renderConsumerFavorites() {
                 }
 
                 card.addEventListener('click', function(e) {
-                    if (e.target.closest('button')) return;
+                    if (e.target.closest('.btn-fav-card-delete')) return;
                     playAction();
                 });
 
@@ -20882,6 +21812,15 @@ function updateDetailed2AFCUI() {
 
 function handle2AFCDecision(choice) {
     stopDetailed2AFCTones();
+
+    // When starting A/B matching (first decision on tone 0, step 1), instantly remove all matched tones to start fresh
+    if (detailed2AFC.currentToneIndex === 0 && detailed2AFC.step === 1) {
+        if (typeof resetPitchMatchCalibration === 'function') {
+            resetPitchMatchCalibration();
+        }
+        detailed2AFC.matchedTones = [];
+        detailed2AFC.toneDetails = [];
+    }
 
     detailed2AFC.responseHistory.push({
         step: detailed2AFC.step,
@@ -22273,6 +23212,9 @@ function renderLibraryView(filter, searchQuery) {
                 var card = document.createElement('div');
                 card.className = 'mylib-journey-card lib-fav-card';
                 card.setAttribute('data-fav-card-id', favId);
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+                card.style.cursor = 'pointer';
 
                 card.innerHTML = '<div class="mylib-card-thumb-wrap">' +
                         '<img class="mylib-card-thumb" src="' + escapeHTML(entry.thumb) + '" alt="" loading="lazy">' +
@@ -22287,6 +23229,13 @@ function renderLibraryView(filter, searchQuery) {
                     '<div class="mylib-card-actions">' +
                         '<button type="button" class="btn-lib-fav-unstar" data-fav-unstar="' + escapeHTML(favId) + '" title="Remove from Favorites" aria-label="Remove ' + escapeHTML(entry.title) + ' from Favorites">★</button>' +
                     '</div>';
+
+                card.addEventListener('click', function(e) {
+                    if (e.target.closest('.btn-lib-fav-unstar')) return;
+                    if (typeof playAnyFavoriteOrJourney === 'function') {
+                        playAnyFavoriteOrJourney(favId);
+                    }
+                });
 
                 var unstarBtnEl = card.querySelector('.btn-lib-fav-unstar');
                 if (unstarBtnEl) {
@@ -22709,17 +23658,33 @@ document.addEventListener('click', function(e) {
         try {
             savedInfillPref = localStorage.getItem('acutone_intelligent_infill') || localStorage.getItem('tinie_intelligent_infill');
         } catch (_) {}
-        var shouldEnableInfill = savedInfillPref === 'true';
+        var notchCheck = document.getElementById('notchEnabled');
+        var isNotchOn = notchCheck ? notchCheck.checked : false;
+        // Default Auto Infill to ON if Notch is turned on, unless user explicitly turned it off ('false')
+        var shouldEnableInfill = savedInfillPref === 'false' ? false : (savedInfillPref === 'true' || isNotchOn);
         if (infillSetting) {
             infillSetting.checked = shouldEnableInfill;
-            if (!shouldEnableInfill) {
+            if (savedInfillPref === 'false') {
                 infillSetting.dataset.userExplicitlyUnchecked = 'true';
             } else {
                 delete infillSetting.dataset.userExplicitlyUnchecked;
+                infillSetting.removeAttribute('data-user-explicitly-unchecked');
             }
         }
         if (window.audio && typeof window.audio.setIntelligentInfill === 'function') {
             window.audio.setIntelligentInfill(shouldEnableInfill);
+        }
+        if (typeof syncInfillCardUI === 'function') {
+            syncInfillCardUI(shouldEnableInfill);
+        }
+
+        // 4. Therapy Stack Modules: Off on initial startup, not highlighted, volume sliders hidden
+        ['masterNoiseToggle', 'masterTherapyToggle', 'masterBinauralToggle'].forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.checked = false;
+        });
+        if (typeof updateSuiteButtonsUI === 'function') {
+            updateSuiteButtonsUI();
         }
 
         // 3. Default main volume and all module volumes to 20% (one-time migration from earlier builds)
@@ -23414,11 +24379,20 @@ document.addEventListener('click', function(e) {
         if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
 
         stopInertia();
+        var dialElForCenter = document.getElementById('frequencyTunerDial') || document.getElementById('hearthBtnWrap');
+        var dialRect = dialElForCenter ? dialElForCenter.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
+        var dialCenterX = dialRect.left + dialRect.width / 2;
+        var dialCenterY = dialRect.top + dialRect.height / 2;
+        var initialAngle = Math.atan2(e.clientY - dialCenterY, e.clientX - dialCenterX);
+
         pointerSession = {
             pointerId: (e.pointerId !== undefined) ? e.pointerId : 'mouse',
             startedOnBtn: startedOnBtn,
             startX: e.clientX,
             startY: e.clientY,
+            centerX: dialCenterX,
+            centerY: dialCenterY,
+            lastAngle: initialAngle,
             movedBeyondTap: !startedOnBtn,
             lastX: e.clientX,
             lastY: e.clientY,
@@ -23482,59 +24456,57 @@ document.addEventListener('click', function(e) {
             freqVelocity = 0;
         }
 
-        // Left / Down decreases frequency; Right / Up increases frequency
-        var dx = e.clientX - pointerSession.lastX;
-        var dy = e.clientY - pointerSession.lastY;
+        // Circular / Angular Rotary Tracking: user's finger circles around the dial center
+        var curAngle = Math.atan2(e.clientY - pointerSession.centerY, e.clientX - pointerSession.centerX);
+        var deltaAngle = curAngle - pointerSession.lastAngle;
+        while (deltaAngle > Math.PI) deltaAngle -= 2 * Math.PI;
+        while (deltaAngle < -Math.PI) deltaAngle += 2 * Math.PI;
+        pointerSession.lastAngle = curAngle;
         pointerSession.lastX = e.clientX;
         pointerSession.lastY = e.clientY;
         pointerSession.lastMoveTs = now;
 
-        var absMove = Math.hypot(dx, dy);
-        if (absMove < 0.01) return;
+        var deltaDeg = deltaAngle * (180 / Math.PI);
+        var absDeltaDeg = Math.abs(deltaDeg);
+        if (absDeltaDeg < 0.04) return;
 
-        var rawDirectional = dx - dy;
-        if (Math.abs(rawDirectional) < 0.01) return;
+        // Clockwise = increase frequency, Counter-clockwise = decrease frequency
+        var moveSign = deltaDeg > 0 ? 1 : -1;
+        var effectiveUnits = absDeltaDeg;
 
-        var moveSign = rawDirectional > 0 ? 1 : -1;
-        var effectivePx = Math.min(absMove, Math.abs(rawDirectional));
-
-        // Detect direction reversal vs. sustained one-way travel
+        // Detect direction reversal vs. sustained one-way rotation
         if (pointerSession.lastDir === 0) {
             pointerSession.lastDir = moveSign;
-            pointerSession.oneWayTravelPx += effectivePx;
+            pointerSession.oneWayTravelPx += effectiveUnits;
         } else if (moveSign === pointerSession.lastDir) {
             pointerSession.dirConfirmPx = 0;
-            pointerSession.oneWayTravelPx += effectivePx;
+            pointerSession.oneWayTravelPx += effectiveUnits;
         } else {
-            pointerSession.dirConfirmPx += effectivePx;
-            if (pointerSession.dirConfirmPx >= REVERSAL_CONFIRM_PX) {
-                // Confirmed direction reversal: drop immediately into fine-tuning cushion
+            pointerSession.dirConfirmPx += effectiveUnits;
+            if (pointerSession.dirConfirmPx >= 3) {
+                // Confirmed reversal: reset fine cushion
                 pointerSession.lastDir = moveSign;
                 pointerSession.oneWayTravelPx = pointerSession.dirConfirmPx;
                 pointerSession.dirConfirmPx = 0;
                 pointerSession.smoothedSpeedPxPerMs *= 0.25;
                 freqVelocity = 0;
             } else {
-                // Sub-pixel / tiny reversal: keep ultra-fine cushion active
-                pointerSession.oneWayTravelPx = Math.min(pointerSession.oneWayTravelPx, 4);
+                pointerSession.oneWayTravelPx = Math.min(pointerSession.oneWayTravelPx, 2);
             }
         }
 
-        // Smooth pointer speed (px/ms)
+        // Smooth angular speed (deg/ms)
         var clampedDt = Math.max(4, Math.min(80, dt));
-        var instSpeed = effectivePx / clampedDt;
+        var instSpeed = effectiveUnits / clampedDt;
         pointerSession.smoothedSpeedPxPerMs = pointerSession.smoothedSpeedPxPerMs * 0.65 + instSpeed * 0.35;
 
-        // Distance-based fine cushion: starts at 0.12x on start/pause/reversal, ramps to 1.0x over 48px of one-way travel
-        var travelRatio = Math.min(1, pointerSession.oneWayTravelPx / FINE_RAMP_DISTANCE_PX);
-        var cushionFactor = FINE_MIN_CUSHION + (1 - FINE_MIN_CUSHION) * Math.pow(travelRatio, 1.6);
+        // Angle-based fine cushion: starts ultra-fine on start/reversal, smoothly ramps up
+        var travelRatio = Math.min(1, pointerSession.oneWayTravelPx / 20);
+        var cushionFactor = FINE_MIN_CUSHION + (1 - FINE_MIN_CUSHION) * Math.pow(travelRatio, 1.4);
 
-        // Non-linear velocity curve (px/ms -> Hz/px)
-        var speedNorm = Math.min(1, pointerSession.smoothedSpeedPxPerMs / 1.35);
-        var baseHzPerPx = 1.6 + 38.4 * Math.pow(speedNorm, 1.75);
-
-        var hzPerPx = baseHzPerPx * cushionFactor;
-        var deltaFreq = moveSign * effectivePx * hzPerPx;
+        // 270 deg = 11,500 Hz span (500 to 12,000 Hz)
+        var baseHzPerDeg = SPAN_FREQ / SPAN_ANGLE;
+        var deltaFreq = moveSign * effectiveUnits * baseHzPerDeg * cushionFactor;
 
         currentFloatFreq = clampFreq(currentFloatFreq + deltaFreq);
         setFrequency(currentFloatFreq);
@@ -23947,21 +24919,25 @@ document.addEventListener('click', function(e) {
                     e.preventDefault();
                 }
             });
-            window.addEventListener('pointermove', handleGlobalPointerMove, { passive: false });
+            window.addEventListener('pointermove', function(e) {
+                if (longPressTimerId !== null || (isOpen && pointerSession)) {
+                    handleGlobalPointerMove(e);
+                }
+            }, { passive: true });
             window.addEventListener('touchmove', function(e) {
                 if (isOpen && pointerSession) {
-                    e.preventDefault();
+                    try { e.preventDefault(); } catch (_) {}
                 }
             }, { passive: false });
-            window.addEventListener('pointerup', handleGlobalPointerEnd);
-            window.addEventListener('pointercancel', handleGlobalPointerEnd);
+            window.addEventListener('pointerup', handleGlobalPointerEnd, { passive: true });
+            window.addEventListener('pointercancel', handleGlobalPointerEnd, { passive: true });
             window.addEventListener('pointerdown', function(e) {
                 if (!isOpen) return;
                 var wrap = document.getElementById('hearthBtnWrap');
                 if (wrap && !wrap.contains(e.target)) {
                     closeFrequencyTuner(false);
                 }
-            });
+            }, { passive: true });
             document.addEventListener('keydown', function(e) {
                 if (isOpen && e.key === 'Escape') {
                     e.preventDefault();
@@ -23984,3 +24960,110 @@ document.addEventListener('click', function(e) {
     }
 })();
 
+
+
+// =========================================================================
+// PREDEFINED JOURNEYS & MODULE TOGGLE LIVE CONTROLLER
+// =========================================================================
+
+document.addEventListener('click', function(e) {
+    var card = e.target.closest('.home-journey-card');
+    if (card) {
+        e.preventDefault();
+        e.stopPropagation();
+        var presetKey = card.getAttribute('data-preset');
+        if (!presetKey) return;
+
+        var cardTitle = card.querySelector('.journey-card-title')?.textContent?.trim();
+        var cardDesc = card.querySelector('.journey-card-desc')?.textContent?.trim();
+
+        if (presetKey === 'evening-relief' || presetKey === 'night-relief') {
+            var mixes = (typeof getAllSavedMixes === 'function') ? getAllSavedMixes() : [];
+            if (mixes && mixes.length > 0) {
+                if (typeof loadAndPlayMixInHearth === 'function') {
+                    loadAndPlayMixInHearth(mixes[0]);
+                    return;
+                }
+            }
+        }
+
+        if (typeof loadAndPlayPresetInHearth === 'function') {
+            loadAndPlayPresetInHearth(presetKey, cardTitle, cardDesc);
+        } else if (typeof applyInstantTherapyPreset === 'function') {
+            applyInstantTherapyPreset(presetKey);
+        }
+    }
+});
+
+// Immediate Live Audio Response on Module Toggles (Re-entrancy safe)
+['masterNoiseToggle', 'masterTherapyToggle', 'masterBinauralToggle'].forEach(function(toggleId) {
+    var toggleEl = document.getElementById(toggleId);
+    if (toggleEl) {
+        toggleEl.addEventListener('change', function() {
+            if (_isHandlingModuleToggle) return;
+            _isHandlingModuleToggle = true;
+            try {
+                if (toggleId === 'masterTherapyToggle' && toggleEl.checked) {
+                    var hasMatched = typeof hasMatchedAtLeastOneTone === 'function' ? hasMatchedAtLeastOneTone() : false;
+                    if (!hasMatched) {
+                        toggleEl.checked = false;
+                        if (typeof updateSuiteButtonsUI === 'function') updateSuiteButtonsUI();
+                        if (typeof requirePitchMatchGate === 'function') {
+                            requirePitchMatchGate('Acoustic CR Neuromodulation', function() {
+                                toggleEl.checked = true;
+                                if (window.audio) { window.audio.init(); window.audio.ensureRunning(); window.audio.isStarted = true; }
+                                if (typeof updateSuiteButtonsUI === 'function') updateSuiteButtonsUI();
+                                if (typeof updateTherapyMix === 'function') updateTherapyMix();
+                                if (typeof updateHomeHeroStatus === 'function') updateHomeHeroStatus();
+                            });
+                        }
+                        return;
+                    }
+                }
+
+                if (toggleEl.checked && window.audio) {
+                    window.audio.init();
+                    window.audio.ensureRunning();
+                    window.audio.isStarted = true;
+                }
+
+                if (typeof updateSuiteButtonsUI === 'function') updateSuiteButtonsUI();
+                if (typeof updateTherapyMix === 'function') updateTherapyMix();
+                if (typeof updateHomeHeroStatus === 'function') updateHomeHeroStatus();
+            } finally {
+                _isHandlingModuleToggle = false;
+            }
+        });
+    }
+});
+
+// Live Frequency Target selection in Binaurals
+document.addEventListener('change', function(e) {
+    if (e.target && e.target.id === 'binauralBeatFreq') {
+        var progEl = document.getElementById('binauralProgramSelect');
+        if (progEl) progEl.value = 'steady';
+        if (typeof updateTherapyMix === 'function') updateTherapyMix();
+    }
+    if (e.target && e.target.id === 'binauralCarrier') {
+        if (typeof updateTherapyMix === 'function') updateTherapyMix();
+    }
+    if (e.target && e.target.id === 'binauralPitchPreset') {
+        if (typeof updateTherapyMix === 'function') updateTherapyMix();
+    }
+    if (e.target && e.target.id === 'binauralDeliverySelect') {
+        var radios = document.querySelectorAll('input[name="binauralDeliveryMode"]');
+        radios.forEach(function(r) { r.checked = (r.value === e.target.value); });
+        if (typeof updateTherapyMix === 'function') updateTherapyMix();
+    }
+    if (e.target && e.target.id === 'binauralProgramSelect') {
+        if (typeof updateTherapyMix === 'function') updateTherapyMix();
+    }
+    if (e.target && e.target.id === 'crThreeTwoSelect') {
+        var btn = document.getElementById('btnToggleCRThreeTwo');
+        if (btn) btn.classList.toggle('active', e.target.value === 'on');
+        if (typeof updateTherapyMix === 'function') updateTherapyMix();
+    }
+    if (e.target && (e.target.id === 'crPitchProtocol' || e.target.id === 'therapyRange' || e.target.id === 'crSweepDirection' || e.target.id === 'crDurationPreset' || e.target.id === 'crNotchPlacement' || e.target.id === 'crVoiceCount')) {
+        if (typeof updateTherapyMix === 'function') updateTherapyMix();
+    }
+});
