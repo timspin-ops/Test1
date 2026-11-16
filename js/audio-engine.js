@@ -264,7 +264,7 @@ class TinnitusAudioEngine {
         this.compressor.release.setValueAtTime(0.18, this.ctx.currentTime);
         
         this.analyser = this.ctx.createAnalyser();
-        this.analyser.fftSize = 8192;
+        this.analyser.fftSize = 1024;
         this.analyser.minDecibels = -90;
         this.analyser.maxDecibels = -10;
         this.analyser.smoothingTimeConstant = 0.68;
@@ -305,8 +305,8 @@ class TinnitusAudioEngine {
         this.channelSplitter = this.ctx.createChannelSplitter(2);
         this.analyserL = this.ctx.createAnalyser();
         this.analyserR = this.ctx.createAnalyser();
-        this.analyserL.fftSize = 8192;
-        this.analyserR.fftSize = 8192;
+        this.analyserL.fftSize = 1024;
+        this.analyserR.fftSize = 1024;
         this.analyserL.minDecibels = -90;
         this.analyserL.maxDecibels = -10;
         this.analyserL.smoothingTimeConstant = 0.68;
@@ -1938,13 +1938,16 @@ class TinnitusAudioEngine {
                 if (this.mediaAudioBuffers[type]) {
                     this.playMediaAudioBuffer(this.mediaAudioBuffers[type]);
                 } else {
-                    // Seamlessly load buffer without injecting harsh un-notched procedural noise bed
+                    // Start immediate lightweight audio stream so playback begins instantly (0ms latency, no freeze)
+                    this.playStandaloneMediaAudio(relativeUrl, vol);
+
+                    // Concurrently decode buffer in background for precise DSP and notch filtering
                     this.decodeMediaUrlToBuffer(type, relativeUrl, fileUrl)
                         .then(decoded => {
                             // Only activate if this asynchronous load still matches current transition
                             if (this._noiseTransitionToken === currentToken && this.activeNoiseType === type && this.noiseGain) {
                                 if (this.standaloneMediaAudio) {
-                                    this.stopStandaloneMediaAudio(80);
+                                    this.stopStandaloneMediaAudio(120);
                                 }
                                 this.stopProceduralNature();
                                 if (crossFadeSec > 1.0 && this.ctx && this._activeNoiseTargetVol > 0.001) {

@@ -2016,15 +2016,15 @@ const SETTING_INFO_DICTIONARY = {
         category: 'SOUND & NOTCH CONTROL',
         title: 'Source Sound & Atmosphere',
         what: 'High-quality authentic field recordings (Cabin Rain, Ocean Waves, Forest Streams, Signature Sanctuaries) and calibrated colored noise profiles used for masking and notch carving.',
-        why: 'High-quality nature recordings and colored noises roll off harsh frequencies for effortless listening. If a natural recording does not reach your tinnitus frequency, Intelligent Auto Infill automatically fills in the flanking frequencies so notch therapy still works at full strength.',
+        why: 'High-quality nature recordings and colored noises roll off harsh frequencies for effortless listening. If a natural recording does not reach your tinnitus frequency, Intelligent Auto Infill automatically fills in the flanking frequencies to support consistent notch filtering across soundscapes.',
         suggested: 'Gentle Cabin Rain, Deep Ocean Waves, or Pink Noise with Intelligent Auto Infill enabled.'
     },
     intelligentInfill: {
         category: 'CLINICAL NOTCH SHAPING',
         title: 'Intelligent Spectral Notch Infill',
         what: 'An automatic spectral infill engine that detects when a high-quality soundscape recording does not reach your tinnitus frequency and gently fills in the flanking frequencies right outside your notch filter.',
-        why: 'High-quality nature recordings (like gentle rain or ocean waves) naturally focus their energy in lower and mid frequencies and may not hit your specific tinnitus pitch. Intelligent Auto Infill automatically supplies targeted flanking energy around your notch so lateral inhibition works reliably with any soundscape.',
-        suggested: 'Active (ON) with 50% (STD) intensity and ±¼ Oct (STD) spread (Clinical standard for natural soundscapes).'
+        why: 'High-quality nature recordings (like gentle rain or ocean waves) naturally focus their energy in lower and mid frequencies and may not reach your specific tinnitus pitch. Intelligent Auto Infill gently supplies targeted flanking energy around your notch to support lateral inhibition principles across any soundscape.',
+        suggested: 'Active (ON) with 50% (STD) intensity and ±¼ Oct (STD) spread.'
     },
     acousticTone: {
         category: 'ACOUSTIC SHAPING',
@@ -2037,8 +2037,8 @@ const SETTING_INFO_DICTIONARY = {
         category: 'NOTCH FILTER',
         title: 'Tailored Notch Filter & Bandwidth',
         what: 'The frequency band around your matched tinnitus pitch that is digitally carved out to silence.',
-        why: 'Silencing the exact tinnitus pitch allows surrounding cortical neurons to receive sound stimulation while the hyperactive tinnitus neurons rest, activating lateral inhibition to reduce perceived ringing.',
-        suggested: '1/6 Octave (0.1667) is the audiological clinical standard for lateral inhibition. Choose 1/16 or 1/8 Octave for pinpoint precision, or 1/4 to 1/2 Octave for wider relief bands.'
+        why: 'Filtering around the matched tinnitus pitch allows surrounding frequencies to be stimulated while the matched region rests, an approach investigated in lateral inhibition research.',
+        suggested: '1/6 Octave (0.1667) is widely studied in lateral inhibition literature. Choose 1/16 or 1/8 Octave for narrow precision, or 1/4 to 1/2 Octave for broader filtering.'
     },
     soundscapeEnhancers: {
         category: 'PSYCHOACOUSTIC ENHANCERS',
@@ -2079,43 +2079,43 @@ const SETTING_INFO_DICTIONARY = {
         category: 'CR NEUROMODULATION',
         title: 'CR Frequency Stimulation Range',
         what: 'The octave bandwidth above and below your matched tinnitus pitch where stimulation tones and sweeps are placed.',
-        why: 'Acoustic Coordinated Reset (CR) stimulation delivers tones surrounding your tinnitus frequency to disrupt hypersynchronous neural firing without directly stimulating the tinnitus pitch itself.',
-        suggested: '½ Octave (Clinically established standard for desynchronizing acoustic CR flanks).'
+        why: 'Acoustic Coordinated Reset (CR) stimulation delivers tones surrounding your tinnitus frequency, based on research into desynchronizing neural firing without directly playing the tinnitus pitch.',
+        suggested: '½ Octave (Standard range investigated in acoustic CR research).'
     },
     crDuration: {
         category: 'CR NEUROMODULATION',
         title: 'Pulse Duration & Cycle Pattern',
         what: 'The millisecond timing of each tone pulse and the pattern of stimulation cycles (e.g. 3 cycles active, 2 cycles resting).',
-        why: 'Intermittent pulsed sequences prevent neural adaptation, ensuring that the auditory network continues responding effectively throughout the session.',
+        why: 'Intermittent pulsed sequences are designed to help reduce auditory adaptation during listening sessions.',
         suggested: '120 ms Tone Duration with a 3:2 Active-to-Rest Cycle Pattern.'
     },
     crVoiceCount: {
         category: 'CR NEUROMODULATION',
         title: 'Simultaneous Tones',
         what: 'The original Acoustic CR protocol uses four predefined stimulation frequencies around your tinnitus pitch, presented one at a time in randomized order. Multi-tone modes allow 2 or 3 frequencies to play simultaneously and are not part of the original clinical configuration.',
-        why: 'Presenting 1 tone at a time in randomized order desynchronizes hyperactive neural clusters without cross-frequency chord beating.',
+        why: 'Presenting 1 tone at a time in randomized order follows published research protocols for patterned stimulation without cross-frequency chord beating.',
         suggested: 'Single Tone (STD — 1 tone at a time).'
     },
     crPitchProtocol: {
         category: 'CR NEUROMODULATION',
         title: 'Tone Pitch Protocol',
         what: 'Controls whether CR pulses use Prof. Peter Tass’s exact published 4-tone clinical ratios, custom bandwidth flank tones, or newly randomized pitches on every burst.',
-        why: 'Exact Tass Protocol locks the 4 therapy tones to fixed clinical ratios around your tinnitus pitch fT (0.766×, 0.900×, 1.100×, 1.400×) played at 1.5 Hz with a 3:2 ON/OFF cycle and non-repeating randomized 4-tone permutations across cycles. Random Pitch generates a fresh random frequency within the selected lower/upper flanks on every burst.',
-        suggested: 'Exact Tass Protocol (STD) for authentic clinical Coordinated Reset neuromodulation; Random Pitch or 4 Flank Tones if you want custom bandwidth variation.'
+        why: 'Exact Tass Protocol locks the 4 therapy tones to published research ratios around your tinnitus pitch fT (0.766×, 0.900×, 1.100×, 1.400×) played at 1.5 Hz with a 3:2 ON/OFF cycle and non-repeating randomized 4-tone permutations across cycles. Random Pitch generates a fresh random frequency within the selected lower/upper flanks on every burst.',
+        suggested: 'Exact Tass Protocol (STD) based on published Coordinated Reset neuromodulation research; Random Pitch or 4 Flank Tones if you want custom bandwidth variation.'
     },
     crSweepDirection: {
         category: 'CR NEUROMODULATION',
         title: 'Pitch Movement Trajectory',
         what: 'The directional movement of each stimulation tone pulse across your selected frequency band.',
-        why: 'Varying the pitch trajectory—whether steady tones, randomized jumps, sweeping inward/outward relative to your matched pitch, or sweeping toward/away from your notch filter boundary—prevents neural adaptation and optimizes desynchronization of hyperactive auditory circuits.',
-        suggested: 'Steady Tone is the classic clinical Tass CR standard. Random Points randomizes between inward sweeps (toward), outward sweeps (away), and stationary tones (straight) on every burst for progressive lateral desynchronization.'
+        why: 'Varying the pitch trajectory—whether steady tones, randomized jumps, sweeping inward/outward relative to your matched pitch, or sweeping toward/away from your notch filter boundary—aims to prevent auditory adaptation and support desynchronization of auditory neural activity.',
+        suggested: 'Steady Tone is the classic Tass CR protocol standard. Random Points randomizes between inward sweeps (toward), outward sweeps (away), and stationary tones (straight) on every burst for experimental variety.'
     },
     crNotchPlacement: {
         category: 'CR NEUROMODULATION',
         title: 'Notch Relationship',
         what: 'Determines whether CR stimulation tones are sounded outside, inside, or regardless of the acoustic notch filter boundary.',
-        why: 'In classical clinical Acoustic CR neuromodulation, stimulation tones are placed strictly on flanking skirts outside the tinnitus center (and outside any notched masking frequency) to reset neighboring neural clusters without aggravating the tinnitus pitch itself. Placing tones inside the notch provides targeted center stimulation, while ignoring the notch allows the full range across the matched pitch.',
-        suggested: 'Outside Notch (Flanking Skirts) is the clinical gold standard. Inside Notch is available for experimental direct central modulation.'
+        why: 'In published Acoustic CR neuromodulation research, stimulation tones are placed strictly on flanking skirts outside the tinnitus center (and outside any notched masking frequency) to stimulate neighboring frequencies without directly playing the tinnitus pitch. Placing tones inside the notch provides targeted center stimulation, while ignoring the notch allows the full range across the matched pitch.',
+        suggested: 'Outside Notch (Flanking Skirts) is the published research standard. Inside Notch is available for experimental direct central modulation.'
     },
     binauralCarrier: {
         category: 'BINAURAL BEATS',
@@ -2142,7 +2142,7 @@ const SETTING_INFO_DICTIONARY = {
         category: 'LATERAL INHIBITION',
         title: 'Tailored Tinnitus Notch in Binaurals',
         what: 'Carves out your matched tinnitus frequency from the binaural beat carrier sound.',
-        why: 'Prevents the binaural carrier from exciting the damaged pitch region, ensuring gentle cortical pacing without aggravating tinnitus neurons.',
+        why: 'Prevents the binaural carrier from directly stimulating the matched frequency region, supporting comfortable listening.',
         suggested: 'Active (ON) with a matched pitch.'
     },
     binauralJourney: {
@@ -2170,21 +2170,21 @@ const SETTING_INFO_DICTIONARY = {
         category: 'GAMMA 40 + LATERAL INHIBITION',
         title: 'Tailored Tinnitus Notch Filter in Gamma 40',
         what: 'Carves a steep (>40 dB) spectral silence band out of the 40 Hz amplitude-modulated soundscape at your matched tinnitus pitch(es) and any active harmonic overtones.',
-        why: 'Standard 40 Hz GENUS research protocols use un-notched broadband sound for general sensory entrainment. However, for tinnitus relief, enabling the Notch Filter combines two mechanisms at once: 40 Hz auditory steady-state pacing in surrounding cortical neurons plus lateral inhibition (silence right at your hyperactive tinnitus frequency so neighboring 40 Hz-stimulated neurons quiet the ringing).',
-        suggested: 'ON (1/6 Octave) if listening for tinnitus relief with a matched pitch; OFF (Full Spectrum) if following a pure un-notched 40 Hz research protocol.'
+        why: 'Standard 40 Hz GENUS research protocols use un-notched broadband sound for sensory stimulation research. Enabling the Notch Filter combines 40 Hz auditory pacing in surrounding frequencies with notch filtering at the matched tinnitus frequency, inspired by lateral inhibition research.',
+        suggested: 'ON (1/6 Octave) if using notch filtering with a matched pitch; OFF (Full Spectrum) if following an un-notched 40 Hz research protocol.'
     },
     crVolume: {
         category: 'ACOUSTIC CR VOLUME & MIXING POINT',
         title: 'Acoustic CR Therapy Volume',
         what: 'The playback loudness of the desynchronizing Acoustic CR reset tones.',
-        why: 'In clinical trials, Acoustic CR Neuromodulation works best at the "mixing point"—where therapeutic tones blend softly with your tinnitus rather than drowning it out completely. Complete masking blocks the auditory cortex from uncoupling its hyperactive firing loops.',
+        why: 'In published Acoustic CR research, listening protocols recommend the "mixing point"—where tones blend softly with your tinnitus rather than drowning it out completely. Complete masking may interfere with the intended desynchronization process.',
         suggested: 'Automatically calibrated from your pitch match volume test to equal your tinnitus loudness, but you can adjust this slider anytime to ensure comfortable listening.'
     },
     pitchMatchingDeck: {
         category: 'PRECISION PITCH CALIBRATION',
         title: 'Precision Pitch Matching Deck',
         what: 'An audiologist-grade acoustic workspace for fine-tuning your tinnitus frequency down to 1 Hz, selecting harmonic overtones, testing spatial balance, and matching perceived loudness.',
-        why: 'Acoustic CR Neuromodulation and Tailored Notch Filters require exact frequency alignment. This deck provides full control over multi-tones, harmonic intervals, and octave checks so your therapies target the exact ringing loop.',
+        why: 'Acoustic CR Neuromodulation and Tailored Notch Filters require exact frequency alignment. This deck provides full control over multi-tones, harmonic intervals, and octave checks so your audio modes align precisely with your pitch perception.',
         suggested: 'Listen with headphones in a quiet room. Use the 1 Hz and 10 Hz stepper buttons to lock in your fundamental frequency.'
     }
 };
@@ -2352,7 +2352,7 @@ function drawSpectrumAnalyzer() {
 
     let canvasCtx = canvas.getContext("2d");
     let spectrumCtx = spectrumCanvas.getContext("2d");
-    const bufferLength = 4096;
+    const bufferLength = 512;
     const dataArray = new Uint8Array(bufferLength);
     const dataArrayL = new Uint8Array(bufferLength);
     const dataArrayR = new Uint8Array(bufferLength);
@@ -12094,7 +12094,9 @@ function showAuraliteSplashScreen(durationMs) {
     var fill = document.getElementById('splashLoaderFill');
     if (!splash) return;
 
-    var dur = typeof durationMs === 'number' ? durationMs : 3800;
+    var dur = typeof durationMs === 'number' ? durationMs : 1100;
+    splash.style.display = 'flex';
+    splash.style.pointerEvents = 'auto';
     splash.classList.remove('splash-hidden', 'splash-loading');
     if (fill) {
         fill.style.transition = 'none';
@@ -12125,11 +12127,10 @@ function dismissAuraliteSplashScreen() {
         clearTimeout(splash._hideTimer);
         splash._hideTimer = null;
     }
+    splash.style.pointerEvents = 'none';
     splash.classList.add('splash-hidden');
     setTimeout(function() {
-        if (typeof checkStartupPitchMatchReminder === 'function') {
-            checkStartupPitchMatchReminder();
-        }
+        splash.style.display = 'none';
     }, 450);
 }
 
@@ -12150,18 +12151,6 @@ function checkStartupPitchMatchReminder() {
 
     if (window._hasShownStartupPitchReminder) return;
     window._hasShownStartupPitchReminder = true;
-
-    var promptModal = document.getElementById('pitchMatchPromptModal');
-    if (!promptModal) return;
-
-    var featureContext = document.getElementById('pitchPromptFeatureContext');
-    if (featureContext) {
-        featureContext.innerHTML = '<strong style="color: #00f0ff; display: block; margin-bottom: 4px;">Welcome to Auralite</strong>' +
-            'You have not matched your tinnitus pitch yet. Match your pitch now so all therapy soundscapes and notch filters can be precision-tailored to your ears.';
-    }
-
-    promptModal.removeAttribute('hidden');
-    promptModal.style.display = 'flex';
 }
 window.checkStartupPitchMatchReminder = checkStartupPitchMatchReminder;
 
@@ -12170,10 +12159,13 @@ function initAuraliteSplashScreen() {
     if (splash && !splash.dataset.boundSplash) {
         splash.dataset.boundSplash = 'true';
         // Allow user to tap anywhere on splash screen to dismiss early
+        splash.addEventListener('pointerdown', function() {
+            dismissAuraliteSplashScreen();
+        }, { passive: true });
         splash.addEventListener('click', function() {
             dismissAuraliteSplashScreen();
         });
-        showAuraliteSplashScreen(3800);
+        showAuraliteSplashScreen(1100);
     }
 
     // Tapping the Auralite logo mark in the Home screen header replays the splash screen
@@ -12529,6 +12521,13 @@ function initApp() {
         window.scrollTo(0, 0);
         if (document.documentElement) document.documentElement.scrollLeft = 0;
         if (document.body) document.body.scrollLeft = 0;
+    } catch (_) {}
+    try {
+        setTimeout(function() {
+            if (window.audio && typeof window.audio.preloadNoiseMedia === 'function') {
+                window.audio.preloadNoiseMedia('media-rain-cabin-gentle');
+            }
+        }, 200);
     } catch (_) {}
 }
 
@@ -19632,19 +19631,19 @@ const SETTING_EXPLANATIONS = {
     // Sound & Notch Settings
     'Tailored Notch Filter': {
         title: 'Tailored Notch Filter',
-        desc: 'Removes audio energy at your specific tinnitus pitch. This acoustic window creates lateral inhibition in auditory cortex neurons, reducing hyperactivity.'
+        desc: 'Removes audio energy at your specific tinnitus pitch. Based on research exploring how acoustic filtering may engage lateral inhibition in auditory cortex neurons.'
     },
     'Notch Bandwidth': {
         title: 'Notch Bandwidth',
-        desc: 'Sets the width of the acoustic cut around your tinnitus pitch. ±1/6 octave is the clinically proven standard for lateral inhibition without creating noticeable holes in soundscapes.'
+        desc: 'Sets the width of the acoustic cut around your tinnitus pitch. ±1/6 octave has been widely investigated in research literature on lateral inhibition without creating noticeable holes in soundscapes.'
     },
     'Intelligent Auto Infill': {
         title: 'Intelligent Auto Infill',
-        desc: 'Subtly boosts comforting harmonic frequencies immediately outside the notch edges. This sharpens cortical contrast, actively accelerating brain habituation.'
+        desc: 'Subtly boosts comforting harmonic frequencies immediately outside the notch edges. Designed to support spectral contrast and sound comfort around the notch boundary.'
     },
     'Infill Intensity': {
         title: 'Infill Intensity',
-        desc: 'Controls how pronounced the compensating harmonic energy is outside the notch cut. Standard (50%) provides optimal comfort and contrast.'
+        desc: 'Controls how pronounced the compensating harmonic energy is outside the notch cut. Standard (50%) provides balanced comfort and contrast.'
     },
     'Infill Spread': {
         title: 'Infill Spread',
@@ -19660,29 +19659,29 @@ const SETTING_EXPLANATIONS = {
     },
     '8D Spatial Orbit': {
         title: '8D Spatial Orbit',
-        desc: 'Gently moves the soundfield around your head in 360-degree circular motion, redirecting auditory attention away from static tinnitus ringing.'
+        desc: 'Gently moves the soundfield around your head in 360-degree circular motion, redirecting auditory attention away from static tinnitus perception.'
     },
     'Ocean Swell Pacer': {
         title: 'Ocean Swell Pacer',
-        desc: 'Modulates soundscape volume at 6 cycles per minute, naturally entraining your autonomic nervous system into calm, diaphragmatic breathing.'
+        desc: 'Modulates soundscape volume at 6 cycles per minute, naturally supporting calm, diaphragmatic breathing rhythm.'
     },
     'Dusk Warmth Filter': {
         title: 'Dusk Warmth Filter',
-        desc: 'Progressively softens harsh upper frequencies to reduce auditory fatigue, perfect for evening unwinding and bedtime.'
+        desc: 'Progressively softens upper frequencies to reduce listening fatigue, ideal for evening unwinding and bedtime relaxation.'
     },
     'Dynamic Breath Sweep': {
         title: 'Dynamic Breath Sweep',
-        desc: 'Gradually slows rhythmic wave cycles from 10 down to 6 breaths per minute over 10 minutes to induce deep somatic rest.'
+        desc: 'Gradually slows rhythmic wave cycles from 10 down to 6 breaths per minute over 10 minutes to support deep somatic rest.'
     },
 
     // CR Neuromodulation Settings
     'Tone Pitch Protocol': {
         title: 'Tone Pitch Protocol',
-        desc: "Determines how acoustic neuromodulation reset tones are mathematically placed around your tinnitus pitch. 'Exact Tass' computes 4 precise frequencies flanking the notch according to clinical neuromodulation research."
+        desc: "Determines how acoustic neuromodulation reset tones are mathematically placed around your tinnitus pitch. 'Exact Tass' computes 4 precise frequencies flanking the notch according to published neuromodulation research."
     },
     'Stimulation Bandwidth': {
         title: 'Stimulation Bandwidth',
-        desc: 'Controls how far above and below your tinnitus frequency the neuromodulation tones are spaced. ±1/6 octave is the standard clinical range proven to maximize lateral inhibition.'
+        desc: 'Controls how far above and below your tinnitus frequency the neuromodulation tones are spaced. ±1/6 octave is a standard range studied in Acoustic CR research literature.'
     },
     'Pitch Movement': {
         title: 'Pitch Movement',
@@ -19690,15 +19689,15 @@ const SETTING_EXPLANATIONS = {
     },
     'Duration & Timing': {
         title: 'Duration & Timing',
-        desc: 'Controls tone burst tempo. 1.5 Hz delivers tones every 667ms, matching the clinical standard rhythm pioneered by Prof. Peter Tass at the Jülich Research Centre.'
+        desc: 'Controls tone burst tempo. 1.5 Hz delivers tones every 667ms, matching the rhythm pioneered in research by Prof. Peter Tass at the Jülich Research Centre.'
     },
     '3:2 Cycle Ratio': {
         title: '3:2 Cycle Ratio',
-        desc: 'Alternates 3 cycles of desynchronizing tone bursts with 2 cycles of silence (pause), allowing uncoupled auditory neurons time to settle and reorganize.'
+        desc: 'Alternates 3 cycles of patterned tone bursts with 2 cycles of silence (pause), in accordance with published Acoustic CR research protocols.'
     },
     'Notch Relationship': {
         title: 'Notch Relationship',
-        desc: 'Keeps neuromodulation tones strictly outside your notched tinnitus frequency, so adjacent healthy neurons are stimulated without aggravating the ringing pitch.'
+        desc: 'Keeps neuromodulation tones outside your notched tinnitus frequency, designed to stimulate adjacent frequencies without directly playing the matched pitch.'
     },
     'Simultaneous Tones': {
         title: 'Simultaneous Tones',
@@ -19708,15 +19707,15 @@ const SETTING_EXPLANATIONS = {
     // Binaural Beats Settings
     'Delivery Mode': {
         title: 'Delivery Mode',
-        desc: 'Binaural requires stereo headphones to send distinct left and right frequencies for brainwave entrainment. Isochronic uses gentle rhythmic volume pulses suitable for room speakers or single-sided hearing.'
+        desc: 'Binaural requires stereo headphones to deliver distinct left and right frequencies for binaural beat perception. Isochronic uses gentle rhythmic volume pulses suitable for room speakers or single-sided hearing.'
     },
     'Frequency Target': {
         title: 'Frequency Target',
-        desc: 'The target brainwave rhythm you want to entrain: δ Delta (0.5–4 Hz) for deep sleep, θ Theta (4–8 Hz) for calm meditation, α Alpha (8–13 Hz) for relaxed focus, β Beta for active thinking, γ Gamma (40 Hz) for cognitive clarity.'
+        desc: 'The target rhythmic frequency for your listening experience: δ Delta (0.5–4 Hz) for deep rest, θ Theta (4–8 Hz) for calm meditation, α Alpha (8–13 Hz) for relaxed focus, β Beta for active engagement, γ Gamma (40 Hz) for cognitive wellness.'
     },
     'Carrier Waveform': {
         title: 'Carrier Waveform',
-        desc: 'The acoustic foundation carrying the entrainment beat. Pure Sine provides clean melodic tones; Pink, Brown, or White noise bandpass blends seamlessly with nature soundscapes.'
+        desc: 'The acoustic foundation carrying the beat. Pure Sine provides clean melodic tones; Pink, Brown, or White noise bandpass blends seamlessly with nature soundscapes.'
     },
     'Carrier Resonance': {
         title: 'Carrier Resonance',
@@ -19724,19 +19723,19 @@ const SETTING_EXPLANATIONS = {
     },
     'Program Journey': {
         title: 'Program Journey',
-        desc: 'Gradually glides your brainwave state over the session duration—e.g., Slow Down gently downshifts your mind from an active daytime state (10 Hz) into restorative sleep (2.5 Hz).'
+        desc: 'Gradually glides the beat frequency over the session duration—e.g., Slow Down gently transitions audio pacing from daytime relaxation (10 Hz) toward evening rest (2.5 Hz).'
     },
     'Session Duration': {
         title: 'Session Duration',
-        desc: 'Sets total runtime for your brainwave entrainment session before gentle completion.'
+        desc: 'Sets total runtime for your audio session before gentle completion.'
     },
     'Tailored Tinnitus Notch': {
         title: 'Tailored Tinnitus Notch',
-        desc: 'Applies precision notch filtering to carrier waveforms at your matched tinnitus frequency, preventing aggravation while delivering entrainment.'
+        desc: 'Applies precision notch filtering to carrier waveforms at your matched tinnitus frequency, designed to prevent direct stimulation of the matched pitch.'
     },
     'Brainwave Glide': {
         title: 'Brainwave Glide',
-        desc: 'Controls the mathematical transition curve between brainwave frequencies. S-shaped provides a natural, organic deceleration into calm.'
+        desc: 'Controls the transition curve between beat frequencies. S-shaped provides a natural, smooth progression into relaxation.'
     }
 };
 
@@ -23838,7 +23837,7 @@ function renderLibraryView(filter, searchQuery) {
         return;
     }
 
-    // Horizontal Carousel Cards for Library Journeys & Mixes
+    // Compact iTunes-style List Rows for Library Journeys & Mixes
     container.innerHTML = items.map(function(item) {
         var escapedTitle = escapeHTML(item.title);
         var escapedSub = escapeHTML(item.sub);
@@ -23851,9 +23850,9 @@ function renderLibraryView(filter, searchQuery) {
                     (item.isFav ? '★' : '☆') +
                 '</button>';
 
-        return '<div class="library-item-row lib-all-carousel-card' + (!isPre && !isFavGroup && _isLibraryEditMode ? ' is-edit-mode' : '') + '" data-item-id="' + escapeHTML(item.id) + '" data-item-type="' + item.type + '"' + (isFavGroup ? ' data-group-mode="' + escapeHTML(item.groupMode || 'sequential') + '"' : '') + ' role="button" tabindex="0">' +
-            '<div class="mylib-card-thumb-wrap">' +
-                '<img class="mylib-card-thumb" src="' + escapeHTML(item.thumb) + '" alt="" loading="lazy">' +
+        return '<div class="library-item-row lib-all-list-row' + (!isPre && !isFavGroup && _isLibraryEditMode ? ' is-edit-mode' : '') + '" data-item-id="' + escapeHTML(item.id) + '" data-item-type="' + item.type + '"' + (isFavGroup ? ' data-group-mode="' + escapeHTML(item.groupMode || 'sequential') + '"' : '') + ' role="button" tabindex="0">' +
+            '<div class="lib-row-thumb-wrap">' +
+                '<img class="lib-row-thumb" src="' + escapeHTML(item.thumb) + '" alt="" loading="lazy">' +
             '</div>' +
             '<div class="lib-row-info">' +
                 '<strong class="lib-row-title">' + escapedTitle + '</strong>' +
@@ -23941,8 +23940,9 @@ function renderLibraryView(filter, searchQuery) {
         });
     });
 
-    var columnCount = Math.ceil(items.length / 2);
-    wireLibraryCarousel(container, allDotsEl, allPrevBtn, allNextBtn, columnCount);
+    if (allDotsEl) allDotsEl.style.display = 'none';
+    if (allPrevBtn) allPrevBtn.style.display = 'none';
+    if (allNextBtn) allNextBtn.style.display = 'none';
     updateFavGroupUI();
 }
 
@@ -24827,7 +24827,10 @@ document.addEventListener('click', function(e) {
             var pitchVolSlider = document.getElementById('pitchVolumeSlider');
             var rawVol = pitchVolSlider ? parseFloat(pitchVolSlider.value) : 0.35;
             var pitchVol = Number.isFinite(rawVol) ? Math.max(0.35, Math.min(1.0, rawVol)) : 0.35;
-            window.audio.startPitchTone(hz, 'ringing', pitchVol, 0, { drift: 0 });
+            var t0 = (Array.isArray(toneSlots) && toneSlots[0]) ? toneSlots[0] : null;
+            var charWave = (t0 && t0.waveform) ? t0.waveform : 'ringing';
+            var pan = (t0 && typeof t0.pan === 'number') ? t0.pan : 0;
+            window.audio.startPitchTone(hz, charWave, pitchVol, pan, { drift: 0 });
         } catch (_) {}
     }
 
@@ -24878,6 +24881,7 @@ document.addEventListener('click', function(e) {
             if (Array.isArray(toneSlots) && toneSlots[0]) {
                 toneSlots[0].frequency = rounded;
                 toneSlots[0].matched = true;
+                toneSlots[0].active = true;
             }
             if (typeof syncNotchFrequenciesAcrossApp === 'function') {
                 syncNotchFrequenciesAcrossApp();
@@ -24937,6 +24941,10 @@ document.addEventListener('click', function(e) {
                 } else {
                     inertiaRafId = null;
                     saveFrequency();
+                    if (wasPlayingBeforeTuner) {
+                        resumeHearthAudioAfterTuner();
+                        wasPlayingBeforeTuner = false;
+                    }
                     return;
                 }
             }
@@ -24997,6 +25005,17 @@ document.addEventListener('click', function(e) {
             isDragging = true;
             setDraggingVisualState(true);
             e.preventDefault();
+
+            // When user grabs dial: capture playing state, fade soundscape, and start live tinnitus pitch
+            wasPlayingBeforeTuner = Boolean(
+                isHearthCurrentlyPlaying() ||
+                (window.consumerState && window.consumerState.isPlayingHearth) ||
+                (document.getElementById('masterNoiseToggle') && document.getElementById('masterNoiseToggle').checked) ||
+                (document.getElementById('masterTherapyToggle') && document.getElementById('masterTherapyToggle').checked) ||
+                (document.getElementById('masterBinauralToggle') && document.getElementById('masterBinauralToggle').checked)
+            );
+            fadeOutBackgroundForTuner();
+            playLiveTunerPitch(getFrequency());
         }
     }
 
@@ -25024,6 +25043,17 @@ document.addEventListener('click', function(e) {
             pointerSession.movedBeyondTap = true;
             isDragging = true;
             setDraggingVisualState(true);
+            if (!wasPlayingBeforeTuner) {
+                wasPlayingBeforeTuner = Boolean(
+                    isHearthCurrentlyPlaying() ||
+                    (window.consumerState && window.consumerState.isPlayingHearth) ||
+                    (document.getElementById('masterNoiseToggle') && document.getElementById('masterNoiseToggle').checked) ||
+                    (document.getElementById('masterTherapyToggle') && document.getElementById('masterTherapyToggle').checked) ||
+                    (document.getElementById('masterBinauralToggle') && document.getElementById('masterBinauralToggle').checked)
+                );
+            }
+            fadeOutBackgroundForTuner();
+            playLiveTunerPitch(getFrequency());
             pointerSession.lastX = e.clientX;
             pointerSession.lastY = e.clientY;
             pointerSession.lastMoveTs = performance.now();
@@ -25099,6 +25129,7 @@ document.addEventListener('click', function(e) {
 
         currentFloatFreq = clampFreq(currentFloatFreq + deltaFreq);
         setFrequency(currentFloatFreq);
+        playLiveTunerPitch(Math.round(currentFloatFreq));
 
         freqVelocity = freqVelocity * 0.6 + deltaFreq * 0.4;
 
@@ -25134,6 +25165,11 @@ document.addEventListener('click', function(e) {
         isDragging = false;
         setDraggingVisualState(false);
 
+        // Stop live pitch audition tone
+        if (window.audio && typeof window.audio.stopPitchTone === 'function') {
+            try { window.audio.stopPitchTone(); } catch (_) {}
+        }
+
         if (wasDragged) {
             var btnEl = document.getElementById('btnHearthRelief');
             if (btnEl && e && e.target && btnEl.contains(e.target)) {
@@ -25151,6 +25187,18 @@ document.addEventListener('click', function(e) {
                 freqVelocity = 0;
             }
             saveFrequency();
+
+            // When user lets go of dial: if noise was playing, fade back in (with new notch at T1)
+            if (wasPlayingBeforeTuner) {
+                resumeHearthAudioAfterTuner();
+                wasPlayingBeforeTuner = false;
+            }
+        } else {
+            // Tapped without dragging: restore background sound if ducked
+            if (wasPlayingBeforeTuner) {
+                resumeHearthAudioAfterTuner();
+                wasPlayingBeforeTuner = false;
+            }
         }
     }
 

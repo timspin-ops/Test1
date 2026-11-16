@@ -382,14 +382,20 @@
                                 <stop offset="65%" stop-color="#021216" stop-opacity="0.55" />
                                 <stop offset="100%" stop-color="#010a0e" stop-opacity="0.72" />
                             </radialGradient>
+                            <linearGradient id="dialRimGradient" x1="0%" y1="0%" x2="100%" y2="80%">
+                                <stop offset="0%" stop-color="#2ee59d" />
+                                <stop offset="35%" stop-color="#2dd4bf" />
+                                <stop offset="70%" stop-color="#38bdf8" />
+                                <stop offset="100%" stop-color="#60a5fa" />
+                            </linearGradient>
                         </defs>
                         <circle class="freq-tuner-ring-plate" cx="140" cy="140" r="126" fill="url(#dialPlateBackdrop)" stroke="none" />
-                        <!-- Soft Diffused Glowing Rim Track (Halo + Luminous Core in Mockup Teal) -->
-                        <circle class="freq-tuner-rim-glow-halo" cx="140" cy="140" r="126" stroke="#2dd4bf" stroke-width="5" fill="none" opacity="0.4" filter="url(#dialRimDiffuseGlow)" />
-                        <circle class="freq-tuner-rim-track" cx="140" cy="140" r="126" stroke="#2dd4bf" stroke-width="2.2" fill="none" opacity="0.92" filter="url(#dialRimDiffuseGlow)" />
+                        <!-- Soft Diffused Glowing Rim Track with Teal-to-Cyan-Blue Mockup Gradient -->
+                        <circle class="freq-tuner-rim-glow-halo" cx="140" cy="140" r="126" stroke="url(#dialRimGradient)" stroke-width="5" fill="none" opacity="0.45" filter="url(#dialRimDiffuseGlow)" />
+                        <circle class="freq-tuner-rim-track" cx="140" cy="140" r="126" stroke="url(#dialRimGradient)" stroke-width="2.2" fill="none" opacity="0.95" filter="url(#dialRimDiffuseGlow)" />
                         <g id="freqTunerTicks" class="freq-tuner-ticks"></g>
                         <g id="freqTunerPointerGroup" transform="rotate(0 140 140)">
-                            <circle class="freq-tuner-knob" cx="140" cy="14" r="7" fill="#2dd4bf" stroke="#ffffff" stroke-width="1.6" filter="url(#dialKnobGlow)" />
+                            <circle class="freq-tuner-knob" cx="140" cy="14" r="7.5" fill="#5eead4" stroke="none" filter="url(#dialKnobGlow)" />
                         </g>
                     </svg>
                 </div>
@@ -953,24 +959,15 @@
         <input type="text" id="inputLibrarySearch" class="library-search-input" placeholder="Search journeys, nature sounds, mixes...">
     </div>
 
-    <!-- Library All Journeys Carousel -->
+    <!-- Library All Journeys & Mixes List (iTunes Style Scrollable List) -->
     <div class="lib-all-journeys-section">
-        <div class="lib-all-carousel-header">
+        <div class="lib-all-carousel-header lib-all-list-header">
             <span class="lib-all-heading" id="libAllHeadingLabel">All Journeys &amp; Mixes</span>
             <span class="lib-all-count-badge" id="libAllCountBadge"></span>
         </div>
-        <div class="my-library-carousel-stage lib-carousel-stage lib-all-carousel-stage">
-            <button type="button" class="my-library-nav-arrow prev" id="btnLibAllCarouselPrev" aria-label="Previous Journeys" title="Previous">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-            <div class="library-items-container lib-all-carousel-track no-swipe" id="libraryItemsContainer">
-                <!-- Rendered dynamically as carousel cards by renderLibraryView() -->
-            </div>
-            <button type="button" class="my-library-nav-arrow next" id="btnLibAllCarouselNext" aria-label="Next Journeys" title="Next">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
+        <div class="library-items-container lib-all-items-list" id="libraryItemsContainer">
+            <!-- Rendered dynamically as compact iTunes-style list rows by renderLibraryView() -->
         </div>
-        <div class="my-library-pagination-dots lib-carousel-dots" id="libAllCarouselDots" aria-hidden="true"></div>
     </div>
 </div>
 
@@ -2310,14 +2307,14 @@
                     </summary>
                     <div class="advanced-drawer-body">
                         <p class="cr-explainer-text" style="margin-bottom: 8px; font-size: 13px; line-height: 1.55; color: #f1f5f9;">
-                            Developed by neuroscientist Prof. Peter Tass at the Jülich Research Centre. When tinnitus occurs, brain cells get stuck in an abnormal synchronized loop—firing together in lockstep. Acoustic CR delivers gentle tones surrounding your tinnitus pitch in a desynchronizing pattern to break the loop and reset your auditory brain to quiet.
+                            Acoustic Coordinated Reset (CR) Neuromodulation was developed by neuroscientist Prof. Peter Tass and colleagues at the Jülich Research Centre. The approach is based on research investigating whether patterned acoustic stimulation may help promote desynchronization of neural activity associated with tinnitus perception. AuraLite's Acoustic CR mode delivers gentle tones surrounding the user's matched tinnitus frequency in accordance with published CR research protocols.
                         </p>
                         <div style="background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.18); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 11.5px; line-height: 1.5; color: #cbd5e1;">
                             <strong style="color: var(--primary-cyan, #00f0ff); display: block; margin-bottom: 4px;">🔬 Clinical Protocol Summary:</strong>
                             <ul style="margin: 0; padding-left: 16px; color: #cbd5e1;">
                                 <li><strong>Tone Placement:</strong> 4 discrete pure tones placed outside the tinnitus notch (&plusmn;1/6 to &plusmn;1/4 octave) to desynchronize tonotopic neurons without stimulating the ringing pitch.</li>
                                 <li><strong>3:2 ON/OFF Cycles:</strong> Alternates 3 cycles of desynchronizing bursts with 2 cycles of silence (1.5 Hz rhythm) so uncoupled neurons can settle.</li>
-                                <li><strong>Recommended Schedule:</strong> 3 &times; 1-hour sessions per day (or 4–6 hours total) over 12–24 weeks for sustained synaptic plasticity.</li>
+                                <li><strong>Research Schedule Reference:</strong> Published Acoustic CR studies have investigated listening schedules involving multiple daily sessions over periods of several weeks. Users should consult original research literature and qualified healthcare professionals for medical guidance.</li>
                                 <li><strong>Volume Rule (Mixing Point):</strong> Keep volume just slightly above hearing threshold (+5 to +15 dB SL) where tones gently blend with your tinnitus. Never drown it out completely—full masking blocks neuroplastic habituation.</li>
                             </ul>
                         </div>
@@ -2802,7 +2799,7 @@
                     </summary>
                     <div class="advanced-drawer-body">
                         <p style="font-size: 12.5px; color: #cbd5e1; margin-bottom: 10px;">
-                            Subjective tinnitus is linked to pathologically synchronized firing in tonotopically mapped cortical neurons following peripheral deafferentation. AuraLite incorporates five established, evidence-based neuro-acoustic mechanisms:
+                            Researchers have proposed several neurophysiological models that may contribute to tinnitus perception, including altered neural synchrony, central auditory gain changes, and cortical plasticity following hearing loss. AuraLite incorporates a collection of audio technologies inspired by published tinnitus, neuroscience, sleep, and auditory wellness research:
                         </p>
                         <div style="display: flex; flex-direction: column; gap: 12px; font-size: 12px; line-height: 1.55; color: #cbd5e1;">
                             <div>
@@ -2811,7 +2808,7 @@
                             </div>
                             <div>
                                 <strong style="color: #38bdf8; font-size: 13px;">2. Acoustic CR (Coordinated Reset) Neuromodulation</strong>
-                                <p style="margin: 2px 0;">Developed by Prof. Peter A. Tass at Jülich Research Centre. Delivers clustered pure tones flanking the notch in a pseudo-random 3:2 cycle pattern to desynchronize pathologically clustered neural networks (Tass et al., 2012; Adamchic et al., 2014).</p>
+                                <p style="margin: 2px 0;">Developed by Prof. Peter A. Tass at Jülich Research Centre. Delivers clustered pure tones surrounding the user's matched tinnitus frequency in a pseudo-random 3:2 cycle pattern. Published research has investigated whether this patterned stimulation may help promote desynchronization of neural activity associated with tinnitus perception (Tass et al., 2012; Adamchic et al., 2014).</p>
                             </div>
                             <div>
                                 <strong style="color: #38bdf8; font-size: 13px;">3. Residual Inhibition (RI) Rapid Testing</strong>
@@ -2819,7 +2816,7 @@
                             </div>
                             <div>
                                 <strong style="color: #38bdf8; font-size: 13px;">4. Binaural &amp; Isochronic Brainwave Entrainment</strong>
-                                <p style="margin: 2px 0;">Dichotic detuning creates phantom beats in the brainstem's superior olivary complex, guiding brainwave trajectories down to Delta (2.5 Hz) for deep sleep or Alpha (10 Hz) for autonomic calm (Oster, 1973; Chaieb et al., 2015).</p>
+                                <p style="margin: 2px 0;">Dichotic detuning creates the perception of a binaural beat. Binaural beats have been studied in relation to relaxation, focus, meditation, and sleep experiences, though individual responses vary (Oster, 1973; Chaieb et al., 2015).</p>
                             </div>
                             <div>
                                 <strong style="color: #38bdf8; font-size: 13px;">5. Conversational Reference Anchor Calibration (~60 dBA)</strong>
@@ -2830,8 +2827,13 @@
                             </div>
                             <div>
                                 <strong style="color: #38bdf8; font-size: 13px;">6. 40 Hz Gamma Sensory Stimulation Research</strong>
-                                <p style="margin: 2px 0;">Laboratory investigations (MIT Tsai lab) exploring rhythmic 40 Hz sensory stimulation to reinforce neural circuit synchrony and cognitive wellness (Iaccarino et al., 2016; Martorell et al., 2019).</p>
+                                <p style="margin: 2px 0;">Laboratory investigations (including work from the MIT Tsai Lab) have explored rhythmic 40 Hz sensory stimulation and its potential relationship to neural activity patterns. This remains an active area of research (Iaccarino et al., 2016; Martorell et al., 2019).</p>
+                                <p style="margin: 2px 0; font-size: 11.5px; color: #94a3b8;">Gamma stimulation features are provided as research-inspired wellness tools and are not intended as medical interventions.</p>
                             </div>
+                        </div>
+                        <div style="background: rgba(0, 0, 0, 0.28); border-left: 3px solid #38bdf8; border-radius: 4px; padding: 8px 12px; margin-top: 14px; font-size: 11.5px; line-height: 1.5; color: #94a3b8;">
+                            <strong style="color: #cbd5e1; display: block; margin-bottom: 2px;">Educational &amp; Research Notice:</strong>
+                            AuraLite is an audio wellness and sound-enrichment software application. The acoustic modalities and references described are based on published scientific literature and are provided for educational and wellness purposes. AuraLite is not a medical device and is not intended to diagnose, treat, cure, or prevent any disease or medical condition, including tinnitus. Users experiencing sudden, unilateral, pulsatile, or distressing tinnitus should seek evaluation by an audiologist or physician.
                         </div>
                     </div>
                 </details>
@@ -2856,7 +2858,7 @@
                                 <strong style="color: #34d399;">2. Central Gain Elevation:</strong> Under stress, the brain turns up its sensory volume knob (central auditory gain). This makes internal phantom tinnitus signals ring sharper and louder.
                             </div>
                             <div style="padding: 8px 12px; background: rgba(0, 0, 0, 0.25); border-radius: 6px;">
-                                <strong style="color: #34d399;">3. Breaking the Tension Loop:</strong> Calming natural soundscapes and gentle brainwave entrainment down-regulate autonomic arousal into parasympathetic rest-and-digest, easing hyper-vigilance so tinnitus naturally fades into the background.
+                                <strong style="color: #34d399;">3. Breaking the Tension Loop:</strong> Many users find that calming soundscapes, relaxation-focused audio, and mindfulness-oriented listening experiences help reduce stress and make tinnitus less noticeable during periods of heightened awareness.
                             </div>
                         </div>
                     </div>
@@ -2883,6 +2885,10 @@
                             <div style="background: rgba(0, 0, 0, 0.25); padding: 8px 12px; border-radius: 6px;">
                                 <strong style="color: #fca5a5; display: block; margin-bottom: 2px;">3. Safe Listening Practices:</strong>
                                 Always listen at low to moderate conversational volumes (~60 dBA). Never play tones or soundscapes at uncomfortably loud volumes. Sound therapy should blend softly with your tinnitus at the "mixing point", not drown it out completely. Take regular listening breaks if you experience auditory fatigue.
+                            </div>
+                            <div style="background: rgba(0, 0, 0, 0.25); padding: 8px 12px; border-radius: 6px;">
+                                <strong style="color: #fca5a5; display: block; margin-bottom: 2px;">4. Individual Response Variability:</strong>
+                                Sound-based auditory wellness experiences affect individuals differently. If you experience discomfort, increased awareness, headache, or unexpected sound sensitivity, reduce volume, pause listening, or discontinue use.
                             </div>
                         </div>
                     </div>
@@ -3036,9 +3042,9 @@
                         <!-- Option 2: Acoustic CR Therapy -->
                         <div class="controls-guide-panel" id="panelCtrlCR" role="tabpanel" aria-labelledby="tabCtrlCR" style="display: none;">
                             <div class="controls-mechanism-box">
-                                <strong class="controls-mech-title" style="color: #38bdf8;">✓ How It Helps (Neural Desynchronization):</strong>
+                                <strong class="controls-mech-title" style="color: #38bdf8;">✓ Research Background:</strong>
                                 <p class="controls-mech-desc">
-                                    Developed by neuroscientist Prof. Dr. Peter Tass, Acoustic Coordinated Reset (CR) Neuromodulation targets the root cause of chronic tinnitus: pathological neural hypersynchrony. Tinnitus occurs when thousands of neurons lock into synchronized, rhythmic firing. CR Therapy delivers soft, timed tone pulses targeted just above and below your tinnitus frequency in a pseudo-random sequence. This disrupts the neural feedback loop, breaks up synchronized clusters, and retrains auditory networks to fire independently.
+                                    Developed by neuroscientist Prof. Dr. Peter Tass, Acoustic Coordinated Reset (CR) Neuromodulation is based on research investigating whether patterned acoustic stimulation may influence synchronized neural firing. Published studies suggest that tinnitus may involve abnormally synchronized firing among auditory neuronal networks. Acoustic CR delivers gentle tones surrounding the matched tinnitus frequency in a pseudo-random sequence designed to promote neural desynchronization.
                                 </p>
                             </div>
 
