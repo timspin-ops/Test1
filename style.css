@@ -27287,3 +27287,24 @@ html, body {
     height: 4px !important;
     border-radius: 999px !important;
 }
+
+/* ==========================================================================
+   IPAD, TABLET & MULTITASKING SPLIT-SCREEN RESPONSIVE LAYOUT
+   ========================================================================== */
+@media (min-width: 560px) {
+    #viewReliefNow,
+    .app-view {
+        max-width: 520px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        box-sizing: border-box !important;
+    }
+    .ios-tab-bar {
+        max-width: 520px !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        border-radius: 20px 20px 0 0 !important;
+        box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.45) !important;
+    }
+}
