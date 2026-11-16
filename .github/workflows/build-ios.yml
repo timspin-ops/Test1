@@ -92,7 +92,7 @@ jobs:
         if: ${{ github.event_name == 'push' || inputs.deploy_to_testflight == true }}
         uses: actions/upload-artifact@v4
         with:
-          name: CortexWave-iOS-IPA
+          name: AuraLite-iOS-IPA
           path: build/App/*.ipa
           if-no-files-found: warn
 

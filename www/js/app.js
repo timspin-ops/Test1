@@ -3994,8 +3994,21 @@ AuralitePro = SonoraPro = TiniePro = window.auralitePro = window.AuralitePro = w
     _founderKey: 'auralite_founder_edition',
     _acutoneFounderKey: 'acutone_founder_edition',
     _firstVersionKey: 'auralite_first_installed_version',
+    _firstInstallTimestampKey: 'auralite_first_install_timestamp',
     _v1LaunchUnlocked: true, // v1.0 App Store Launch: All Pro features unlocked & permanently grandfathered for v1.0 early adopters
     _unlocked: null,
+
+    isFounder() {
+        try {
+            return (
+                localStorage.getItem(this._founderKey) === 'true' ||
+                localStorage.getItem(this._acutoneFounderKey) === 'true' ||
+                localStorage.getItem(this._firstVersionKey) === '1.0'
+            );
+        } catch (_) {
+            return false;
+        }
+    },
 
     isUnlocked() {
         if (this._v1LaunchUnlocked) {
@@ -4011,6 +4024,9 @@ AuralitePro = SonoraPro = TiniePro = window.auralitePro = window.AuralitePro = w
                     if (!localStorage.getItem(this._firstVersionKey)) {
                         localStorage.setItem(this._firstVersionKey, '1.0');
                     }
+                    if (!localStorage.getItem(this._firstInstallTimestampKey)) {
+                        localStorage.setItem(this._firstInstallTimestampKey, String(Date.now()));
+                    }
                 } catch (_) {}
             }
             return true;
@@ -4023,7 +4039,8 @@ AuralitePro = SonoraPro = TiniePro = window.auralitePro = window.AuralitePro = w
                 localStorage.getItem(this._sonoraStorageKey) === 'true' ||
                 localStorage.getItem(this._legacyStorageKey) === 'true' ||
                 localStorage.getItem(this._founderKey) === 'true' ||
-                localStorage.getItem(this._acutoneFounderKey) === 'true'
+                localStorage.getItem(this._acutoneFounderKey) === 'true' ||
+                localStorage.getItem(this._firstVersionKey) === '1.0'
             );
         } catch (e) {
             this._unlocked = false;
@@ -4225,14 +4242,20 @@ AuralitePro = SonoraPro = TiniePro = window.auralitePro = window.AuralitePro = w
         const upBtn = document.getElementById('btnProfileUpgrade');
         const testToggleBtn = document.getElementById('btnProfileTestToggle');
 
+        const isFounder = typeof this.isFounder === 'function' ? this.isFounder() : false;
+
         if (titleEl) {
-            titleEl.textContent = unlocked ? '⭐ Auralite Pro™ (Lifetime)' : 'Free Simple Tier';
+            titleEl.textContent = isFounder
+                ? '⭐ AuraLite Founder (Early Adopter Lifetime)'
+                : (unlocked ? '⭐ AuraLite Pro™ (Lifetime)' : 'Free Simple Tier');
             titleEl.style.color = unlocked ? '#ffb703' : '#fff';
         }
         if (descEl) {
-            descEl.textContent = unlocked
-                ? 'All clinical audiology tools unlocked: MP3 nature soundscapes, Acoustic CR neuromodulation, 8D audio & waypoints.'
-                : 'Essential pitch matching, calibrated notch filtering & organic noise maskers.';
+            descEl.textContent = isFounder
+                ? 'Early Adopter Lifetime Access permanently unlocked: Full nature soundscapes, Acoustic CR, 8D audio & waypoints.'
+                : (unlocked
+                    ? 'All clinical audiology tools unlocked: MP3 nature soundscapes, Acoustic CR neuromodulation, 8D audio & waypoints.'
+                    : 'Essential pitch matching, calibrated notch filtering & organic noise maskers.');
         }
         if (upBtn) {
             if (unlocked) {
@@ -21719,12 +21742,17 @@ function initNowPlayingIslandController() {
         proCard.style.display = isPro ? 'none' : 'block';
     }
 
+    var isFounder = false;
+    if (typeof TiniePro !== 'undefined' && typeof TiniePro.isFounder === 'function') {
+        isFounder = TiniePro.isFounder();
+    }
+
     var tierBadge = document.getElementById('settingsTierStatusBadge');
     var tierTitle = document.getElementById('settingsMembershipTierTitle');
     var tierDesc = document.getElementById('settingsMembershipTierDesc');
-    if (tierBadge) tierBadge.textContent = isPro ? '⭐ Pro Active' : 'Free Tier';
-    if (tierTitle) tierTitle.textContent = isPro ? 'Auralite Pro™ Full Access' : 'Free Acoustic Suite';
-    if (tierDesc) tierDesc.textContent = isPro ? 'Personalized sound carving, rhythmic cycles, focus waves & infinite soundscapes.' : 'Standard soothing ambient soundscapes and basic habituation check-ins.';
+    if (tierBadge) tierBadge.textContent = isFounder ? '⭐ Founder Pass' : (isPro ? '⭐ Pro Active' : 'Free Tier');
+    if (tierTitle) tierTitle.textContent = isFounder ? 'AuraLite Founder Edition (Lifetime)' : (isPro ? 'AuraLite Pro™ Full Access' : 'Free Acoustic Suite');
+    if (tierDesc) tierDesc.textContent = isFounder ? 'Early Adopter Lifetime Access: All acoustic modules, notch customization, and journeys permanently grandfathered.' : (isPro ? 'Personalized sound carving, rhythmic cycles, focus waves & infinite soundscapes.' : 'Standard soothing ambient soundscapes and basic habituation check-ins.');
 }
 
 // Hook into playAtmosphereWithNotch to show Now Playing
