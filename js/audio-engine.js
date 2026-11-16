@@ -3081,6 +3081,18 @@ class TinnitusAudioEngine {
         collapsedTherapyText.innerText = `(CR ${toneCountText}: ${octLabel} · ${modeText})`;
     }
 
+    updateCRTherapyTargets(targets) {
+        if (!targets || !Array.isArray(targets)) return;
+        const cleanTargets = targets.map(Number).filter(f => Number.isFinite(f) && f >= 20);
+        if (cleanTargets.length === 0) return;
+        this.crFrequencies = cleanTargets;
+        this.crFrequencyKey = cleanTargets.join(",");
+        if (this.crIntervalId) {
+            this.crFrequencyBag = [];
+            this.updateCRStatusReadout();
+        }
+    }
+
     startCRTherapy(frequencies, range, vol, durationSettings = {}, options = {}) {
         if (!frequencies || !Array.isArray(frequencies) || frequencies.length === 0) {
             this.stopCRTherapy();

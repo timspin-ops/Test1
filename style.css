@@ -68,11 +68,14 @@ html, body {
         radial-gradient(circle at 0% 70%, rgba(16, 185, 129, 0.03), transparent 50%);
     background-attachment: fixed;
     color: var(--text-primary);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Helvetica Neue", Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Inter", Roboto, "Helvetica Neue", Arial, sans-serif;
     font-size: 14px;
     line-height: 1.5;
     min-height: 100vh;
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
 }
 
 /* ==========================================================================
@@ -17679,39 +17682,33 @@ body.visualizer-hidden.in-pitch-match .container {
 }
 
 /* Outward resonant wave emitted on tap */
+/* Outward resonant wave emitted on tap - Perfectly centered on play button */
 .hearth-resonance-ring {
     position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 100%;
-    height: 100%;
     margin: 0;
-    transform: translate(-50%, -50%) scale(0.96);
+    transform: translate(-50%, -50%) scale(1);
     transform-origin: center center;
     border-radius: 50%;
     pointer-events: none;
-    z-index: 1;
+    z-index: 10;
     box-sizing: border-box;
-    border: 2px solid rgba(52, 211, 153, 0.8);
-    box-shadow: 0 0 20px rgba(52, 211, 153, 0.55), inset 0 0 12px rgba(52, 211, 153, 0.35);
-    animation: hearthResonanceExpand 1.15s cubic-bezier(0.1, 0.85, 0.25, 1) forwards;
+    border: 2px solid rgba(52, 236, 210, 0.9);
+    box-shadow: 0 0 16px rgba(52, 236, 210, 0.6), inset 0 0 10px rgba(52, 236, 210, 0.4);
+    animation: hearthResonanceExpand 0.95s cubic-bezier(0.1, 0.85, 0.25, 1) forwards;
 }
 .hearth-resonance-ring--echo {
     border-width: 1.5px;
-    border-color: rgba(56, 189, 248, 0.7);
-    box-shadow: 0 0 25px rgba(56, 189, 248, 0.45);
-    animation-duration: 1.35s;
+    border-color: rgba(56, 189, 248, 0.75);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+    animation-duration: 1.15s;
 }
 @keyframes hearthResonanceExpand {
     0% {
-        transform: translate(-50%, -50%) scale(0.96) translateZ(0);
+        transform: translate(-50%, -50%) scale(1) translateZ(0);
         opacity: 0.95;
     }
-    35% {
-        opacity: 0.75;
-    }
     100% {
-        transform: translate(-50%, -50%) scale(1.65) translateZ(0);
+        transform: translate(-50%, -50%) scale(2.4) translateZ(0);
         opacity: 0;
         border-width: 0.5px;
     }
@@ -18188,7 +18185,8 @@ body.visualizer-hidden.in-pitch-match .container {
     margin: 0 auto;
 }
 
-.library-header-bar {
+.library-header-bar,
+.library-header-bar-unified {
     position: sticky;
     top: 0;
     z-index: 100;
@@ -18196,11 +18194,19 @@ body.visualizer-hidden.in-pitch-match .container {
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     padding: calc(max(env(safe-area-inset-top, 0px), 54px) + 8px) 0 12px 0;
-    margin: 0 0 14px 0;
+    margin: 0 0 10px 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: 14px;
+}
+
+.library-header-title-block {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
 }
 
 #viewLibrary {
@@ -18208,19 +18214,28 @@ body.visualizer-hidden.in-pitch-match .container {
 }
 
 .library-title {
-    font-size: 26px;
+    font-size: 22px;
     font-weight: 800;
     color: #fff;
     letter-spacing: -0.5px;
     margin: 0;
     line-height: 1.1;
+    white-space: nowrap;
 }
 
 .library-subtitle {
     font-size: 12px;
     color: var(--text-muted, #94a3b8);
-    display: block;
-    margin-top: 3px;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.library-delineation-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(45, 212, 191, 0.4) 20%, rgba(56, 189, 248, 0.4) 80%, transparent 100%);
+    margin: 6px 0 10px 0;
 }
 
 .btn-library-back-home {
@@ -18301,7 +18316,8 @@ body.visualizer-hidden.in-pitch-match .container {
     display: flex;
     gap: 6px;
     overflow-x: auto;
-    padding-bottom: 10px;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
     -webkit-overflow-scrolling: touch;
 }
 .library-filter-strip::-webkit-scrollbar { display: none; }
@@ -18326,7 +18342,7 @@ body.visualizer-hidden.in-pitch-match .container {
 }
 
 .library-search-wrap {
-    margin-bottom: 16px;
+    margin-bottom: 12px;
 }
 
 .library-search-input {
@@ -18552,7 +18568,7 @@ body.visualizer-hidden.in-pitch-match .container {
 
 /* Library Pinned Favorites Shelf, Carousel & Group Playback */
 .library-fav-shelf-wrap {
-    margin-bottom: 14px;
+    margin-bottom: 6px;
     padding: 12px 12px 14px;
     background: rgba(15, 23, 42, 0.58);
     backdrop-filter: blur(16px);
@@ -22446,11 +22462,13 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
 }
 
 .consumer-brand-text .consumer-logo {
-    background: linear-gradient(125deg, #ffffff 10%, #38bdf8 52%, #c084fc 100%) !important;
-    -webkit-background-clip: text !important;
-    -webkit-text-fill-color: transparent !important;
-    background-clip: text !important;
-    filter: drop-shadow(0 2px 10px rgba(56, 189, 248, 0.26)) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background: none !important;
+    background-image: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.85)) !important;
 }
 
 /* =========================================================================
@@ -23218,17 +23236,25 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
 }
 
 #viewReliefNow #homeActiveTrackTitle {
-    font-size: 18.5px !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.25px !important;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", Roboto, sans-serif !important;
+    font-size: 16.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
     color: #ffffff !important;
+    line-height: 1.25 !important;
+    margin: 2px 0 3px 0 !important;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75) !important;
 }
 
 #viewReliefNow #homeActiveTrackSubtitle {
-    font-size: 13px !important;
-    font-weight: 500 !important;
-    letter-spacing: 0.1px !important;
-    color: #cbd5e1 !important;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", Roboto, sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.25px !important;
+    color: rgba(226, 232, 240, 0.78) !important;
+    line-height: 1.3 !important;
+    margin: 0 0 4px 0 !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6) !important;
 }
 
 #viewReliefNow .home-match-pitch-inline-link {
@@ -24694,218 +24720,448 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
     background: rgba(15, 23, 42, 0.85) !important;
 }
 
-/* Side-by-side Hero Split Layout - Centered as a cohesive unit on both desktop and mobile */
-.compact-hearth-container.new-hero-split-layout {
+/* ==========================================================================
+   HOMESCREEN HERO REDESIGN: CENTERED RADIAL DIAL & HERO PLAYBACK CONTROLLER
+   ========================================================================== */
+.compact-hearth-container.hero-dial-center-layout {
     display: flex !important;
     flex-direction: column !important;
     align-items: center !important;
+    justify-content: center !important;
     width: 100% !important;
-    max-width: 480px !important;
-    margin: 0 auto 8px auto !important;
-    padding: 2px 0 10px 0 !important;
+    max-width: 440px !important;
+    margin: 0 auto 0 auto !important;
+    padding: 0 12px !important;
+    position: relative !important;
+    z-index: 2 !important;
 }
 
-.home-hero-split-top {
+/* Center Hero Radial Dial Container */
+.hero-radial-dial-wrap {
+    width: 228px !important;
+    height: 228px !important;
+    min-width: 228px !important;
+    min-height: 228px !important;
+    max-width: 228px !important;
+    max-height: 228px !important;
+    position: relative !important;
+    margin: 0 auto 0 auto !important;
     display: flex !important;
-    flex-direction: row !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 20px !important; /* Slightly increased space between circular button and text block */
+    overflow: visible !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+}
+
+.hero-radial-dial-wrap .hearth-radial-tuner {
+    position: absolute !important;
+    inset: 0 !important;
     width: 100% !important;
-    max-width: 395px !important;
-    margin: 0 auto 12px auto !important;
+    height: 100% !important;
+    transform: none !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    z-index: 1 !important;
+}
+
+.hero-radial-dial-wrap .hearth-radial-dial {
+    width: 100% !important;
+    height: 100% !important;
+    cursor: grab !important;
+    touch-action: none !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
+
+.hero-radial-dial-wrap .hearth-radial-dial.is-dragging {
+    cursor: grabbing !important;
+}
+
+/* Glowing Knob on Dial Pointer Track */
+.freq-tuner-knob {
+    transition: r 0.15s ease, filter 0.15s ease !important;
+    cursor: grab !important;
+}
+
+.hearth-radial-dial.is-dragging .freq-tuner-knob {
+    r: 9.5 !important;
+    filter: drop-shadow(0 0 10px #34ecd2) drop-shadow(0 0 18px rgba(52, 236, 210, 0.8)) !important;
+}
+
+/* Dial plate backdrop and cyan rim track - Exact bounding, no dark ring outside */
+.freq-tuner-ring-plate {
+    fill: url(#dialPlateBackdrop) !important;
+    stroke: none !important;
+}
+
+.freq-tuner-rim-glow-halo {
+    pointer-events: none !important;
+}
+
+.freq-tuner-rim-track {
+    stroke: #2dd4bf !important;
+    stroke-width: 2.2 !important;
+    fill: none !important;
+    opacity: 0.92 !important;
+    filter: drop-shadow(0 0 5px rgba(45, 212, 191, 0.85)) drop-shadow(0 0 14px rgba(45, 212, 191, 0.5)) drop-shadow(0 0 22px rgba(45, 212, 191, 0.35)) !important;
+}
+
+.freq-tuner-pointer-line {
+    display: none !important;
+}
+
+/* Dial ticks radiating inward from outer track - Subtle watch face increments */
+.freq-tuner-ticks line {
+    transition: stroke 0.15s ease, opacity 0.15s ease;
+}
+
+.freq-tick-minor {
+    stroke: rgba(140, 185, 200, 0.16) !important;
+    stroke-width: 0.85 !important;
+    stroke-linecap: round !important;
+}
+
+.freq-tick-medium {
+    stroke: rgba(160, 210, 225, 0.3) !important;
+    stroke-width: 1.0 !important;
+    stroke-linecap: round !important;
+}
+
+.freq-tick-major {
+    stroke: rgba(190, 235, 245, 0.45) !important;
+    stroke-width: 1.3 !important;
+    stroke-linecap: round !important;
+}
+
+.freq-tick-cardinal {
+    stroke: rgba(220, 245, 255, 0.65) !important;
+    stroke-width: 1.5 !important;
+    stroke-linecap: round !important;
+}
+
+.freq-tick-active {
+    stroke: #2dd4bf !important;
+    stroke-width: 1.8 !important;
+    filter: drop-shadow(0 0 5px #2dd4bf) !important;
+}
+
+/* Center Content Box inside the Dial (Hz readout, Subtitle & Play Button) */
+.hero-dial-center-box {
+    position: absolute !important;
+    inset: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    pointer-events: none !important;
+    z-index: 2 !important;
+    text-align: center !important;
+    padding-top: 18px !important;
+}
+
+.hero-dial-freq-readout {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Inter", Roboto, sans-serif !important;
+    font-size: 22px !important;
+    font-weight: 600 !important;
+    color: #ffffff !important;
+    letter-spacing: -0.015em !important;
+    line-height: 1.15 !important;
+    margin: 0 0 4px 0 !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8) !important;
+    font-variant-numeric: tabular-nums !important;
+    pointer-events: none !important;
+    -webkit-font-smoothing: antialiased !important;
+}
+
+.hero-dial-subtext {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Inter", Roboto, sans-serif !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    text-transform: none !important;
+    letter-spacing: 0.3px !important;
+    color: rgba(215, 235, 245, 0.72) !important;
+    margin: 0 0 8px 0 !important;
+    line-height: 1 !important;
+    pointer-events: none !important;
+    white-space: nowrap !important;
+    -webkit-font-smoothing: antialiased !important;
+}
+
+/* Circular Play/Pause Glass Button centered inside the dial - Discernible fill against disc in Mockup Teal */
+#viewReliefNow #btnHearthRelief,
+#viewReliefNow .hearth-circle-btn.hero-dial-play-btn,
+#viewReliefNow .compact-hearth-container #btnHearthRelief,
+#btnHearthRelief.hero-dial-play-btn,
+#btnHearthRelief {
+    width: 60px !important;
+    height: 60px !important;
+    min-width: 60px !important;
+    min-height: 60px !important;
+    max-width: 60px !important;
+    max-height: 60px !important;
+    aspect-ratio: 1 / 1 !important;
+    border-radius: 50% !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    z-index: 10 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: radial-gradient(circle at 45% 40%, rgba(20, 68, 76, 0.85) 0%, rgba(10, 36, 42, 0.92) 100%) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: none !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.15) !important;
+    color: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    animation: none !important;
+    outline: none !important;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease !important;
+}
+
+#viewReliefNow #btnHearthRelief:hover,
+#viewReliefNow .hearth-circle-btn.hero-dial-play-btn:hover {
+    border: none !important;
+    outline: none !important;
+    box-shadow: 0 4px 22px rgba(0, 0, 0, 0.5), 0 0 16px rgba(45, 212, 191, 0.45) !important;
+    transform: scale(1.04) !important;
+}
+
+#viewReliefNow #btnHearthRelief:active,
+#viewReliefNow .hearth-circle-btn.hero-dial-play-btn:active {
+    transform: scale(0.96) !important;
+}
+
+#viewReliefNow #btnHearthRelief.playing,
+#viewReliefNow .hero-radial-dial-wrap.playing #btnHearthRelief,
+.hero-radial-dial-wrap.playing .hearth-circle-btn.hero-dial-play-btn,
+.hearth-circle-btn.hero-dial-play-btn.playing {
+    border: none !important;
+    outline: none !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 16px rgba(45, 212, 191, 0.4) !important;
+    color: #2dd4bf !important;
+    animation: none !important;
+}
+
+#btnHearthRelief .hearth-play-pill {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+#btnHearthRelief .hearth-action-icon {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #2dd4bf !important;
+    fill: #2dd4bf !important;
+}
+
+#btnHearthRelief .hearth-action-icon svg {
+    width: 22px !important;
+    height: 22px !important;
+    fill: #2dd4bf !important;
+    color: #2dd4bf !important;
+    filter: drop-shadow(0 0 6px rgba(45, 212, 191, 0.75)) !important;
+}
+    color: #38e8cb !important;
+    filter: drop-shadow(0 2px 8px rgba(52, 236, 210, 0.45)) !important;
+}
+
+#btnHearthRelief .hearth-label {
+    display: none !important;
+}
+
+/* Strictly hide legacy hearth lens background and animations */
+#btnHearthRelief .hb-shell,
+#btnHearthRelief .hb-atmos,
+#btnHearthRelief .hb-lens-world,
+#btnHearthRelief .hb-glass,
+#btnHearthRelief video,
+#btnHearthRelief .hb-video,
+#btnHearthRelief .hb-svg-root,
+#viewReliefNow .hearth-ring-pulse {
+    display: none !important;
+    animation: none !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* Centered Title & Tagline below the hero dial - Positioned close to button & volume row */
+.hero-dial-center-layout .home-hero-info-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    width: 100% !important;
+    max-width: 360px !important;
+    margin: -10px auto 2px auto !important;
     padding: 0 !important;
 }
 
-.home-hero-circular-col {
-    flex: 0 0 134px !important;
-    width: 134px !important;
-    min-width: 134px !important;
-    max-width: 134px !important;
-    height: 134px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    position: relative !important;
-    margin: 0 !important;
-}
-
-#viewReliefNow .new-hero-split-layout .hearth-btn-wrap {
-    width: 134px !important;
-    height: 134px !important;
-    min-width: 134px !important;
-    min-height: 134px !important;
-    max-width: 134px !important;
-    max-height: 134px !important;
-    margin: 0 !important;
-    position: relative !important;
-    overflow: visible !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-}
-
-#viewReliefNow .new-hero-split-layout .hearth-circle-btn {
-    width: 134px !important;
-    height: 134px !important;
-    min-width: 134px !important;
-    min-height: 134px !important;
-    max-width: 134px !important;
-    max-height: 134px !important;
-    border-radius: 50% !important;
-    border: 2px solid rgba(255, 255, 255, 0.22) !important;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(56, 189, 248, 0.12) !important;
-}
-
-#viewReliefNow .new-hero-split-layout .hearth-btn-wrap.playing .hearth-circle-btn {
-    border-color: rgba(52, 211, 153, 0.6) !important;
-    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.62), 0 0 32px rgba(52, 211, 153, 0.25) !important;
-}
-
-.home-hero-circular-col .hearth-longpress-hint {
-    display: none !important;
-}
-
-/* Right side info panel - Organic curved contouring around the circular play button */
-.home-hero-info-panel {
-    flex: 0 0 240px !important;
-    width: 240px !important;
-    min-width: 240px !important;
-    max-width: 240px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    justify-content: center !important;
-    text-align: left !important;
-    padding-left: 0 !important;
-    margin: 0 !important;
-    overflow: visible !important;
-}
-
-.home-hero-pill-row,
-#homeStatusPillBadge {
-    display: none !important;
-}
-
-/* Row 1 (Title): Positioned slightly more left following the upper receding curve of the circular button */
-.home-active-track-name {
-    font-size: 18px !important;
-    font-weight: 700 !important;
+.hero-dial-center-layout .home-active-track-name {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Inter", Roboto, sans-serif !important;
+    font-size: 15px !important;
+    font-weight: 500 !important;
+    letter-spacing: -0.015em !important;
     color: #ffffff !important;
-    margin: 0 0 3px 0 !important;
+    margin: 0 0 1px 0 !important;
     margin-left: 0 !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    line-height: 1.25 !important;
-    text-align: left !important;
-    align-self: flex-start !important;
+    text-align: center !important;
+    align-self: center !important;
     width: 100% !important;
-    max-width: 240px !important;
-    transition: margin-left 0.2s ease !important;
-}
-
-/* Row 2 (Tagline): Bent outwards around the center equator (belly) of the circular button */
-.home-active-track-tagline {
-    font-size: 12px !important;
-    color: #94a3b8 !important;
-    margin: 0 0 5px 0 !important;
-    margin-left: 12px !important;
-    line-height: 1.32 !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    text-align: left !important;
-    align-self: flex-start !important;
-    width: calc(100% - 12px) !important;
-    max-width: 228px !important;
-    max-height: 32px !important;
-    transition: margin-left 0.2s ease !important;
-}
-
-/* Unmatched Pitch Prompt Link on Home Hero */
-.home-unmatched-prompt-row {
-    margin: 2px 0 6px 0 !important;
-    margin-left: 8px !important;
-    width: calc(100% - 8px) !important;
-    max-width: 232px !important;
+    max-width: 340px !important;
     line-height: 1.2 !important;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.75) !important;
+    -webkit-font-smoothing: antialiased !important;
 }
 
-.home-match-pitch-inline-link {
-    font-size: 11px !important;
-    font-weight: 700 !important;
-    color: #00f0ff !important;
-    text-decoration: none !important;
+.hero-dial-center-layout .home-active-track-tagline {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Inter", Roboto, sans-serif !important;
+    font-size: 10px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.2px !important;
+    color: rgba(220, 232, 242, 0.75) !important;
+    margin: 0 0 2px 0 !important;
+    margin-left: 0 !important;
+    text-align: center !important;
+    align-self: center !important;
+    width: 100% !important;
+    max-width: 320px !important;
+    line-height: 1.25 !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6) !important;
+    -webkit-font-smoothing: antialiased !important;
+}
+
+.home-hero-badges-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin: 4px auto 6px auto !important;
+}
+
+.home-hero-badge-pill {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 4px !important;
-    padding: 3px 7px !important;
-    background: rgba(0, 240, 255, 0.1) !important;
-    border: 1px solid rgba(0, 240, 255, 0.35) !important;
-    border-radius: 6px !important;
-    cursor: pointer !important;
-    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    max-width: 100% !important;
+    gap: 5px !important;
+    padding: 3.5px 12px !important;
+    border-radius: 999px !important;
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    letter-spacing: 0.1px !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22) !important;
+}
+
+.home-hero-badge-pill.notch-pill {
+    background: rgba(20, 184, 166, 0.14) !important;
+    border: 1px solid rgba(20, 184, 166, 0.38) !important;
+    color: #2dd4bf !important;
+}
+
+.home-hero-badge-pill.notch-pill svg {
+    color: #2dd4bf !important;
+}
+
+.home-hero-badge-pill.status-pill {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #cbd5e1 !important;
+}
+
+.home-hero-badge-pill.status-pill.is-active {
+    background: rgba(34, 197, 94, 0.14) !important;
+    border-color: rgba(34, 197, 94, 0.42) !important;
+    color: #4ade80 !important;
+}
+
+.home-hero-badge-pill .home-status-dot {
+    width: 6.5px !important;
+    height: 6.5px !important;
+    border-radius: 50% !important;
+    background: #64748b !important;
+    display: inline-block !important;
+}
+
+.home-hero-badge-pill.status-pill.is-active .home-status-dot,
+.home-hero-badge-pill .home-status-dot.active {
+    background: #22c55e !important;
+    box-shadow: 0 0 8px #22c55e !important;
+}
+
+/* Master Volume Floating Card - All on 1 row with Sleep Timer on end */
+.home-master-volume-card {
+    width: 100% !important;
+    max-width: 410px !important;
+    margin: 2px auto 4px auto !important;
+    padding: 5px 12px !important;
+    background: rgba(18, 26, 38, 0.72) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28) !important;
     box-sizing: border-box !important;
 }
 
-.home-match-pitch-inline-link:hover {
-    background: rgba(0, 240, 255, 0.22) !important;
-    border-color: rgba(0, 240, 255, 0.65) !important;
-    color: #ffffff !important;
-    text-decoration: none !important;
-}
-
-/* Row 3 (Stats Row): Tucked back slightly more left following the lower receding curve of the button */
-.home-hero-stats-row {
+.home-master-vol-single-row {
     display: flex !important;
-    flex-direction: row !important;
-    align-items: flex-start !important;
-    justify-content: flex-start !important;
-    gap: 14px !important;
-    width: calc(100% - 3px) !important;
-    margin: 0 !important;
-    margin-left: 3px !important;
-    transition: margin-left 0.2s ease !important;
-}
-
-.home-hero-stat-col {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    text-align: left !important;
-    gap: 2px !important;
-}
-
-.home-hero-stat-col .stat-col-label {
-    font-size: 10px !important;
-    color: #64748b !important;
-    font-weight: 600 !important;
-    text-transform: capitalize !important;
-    letter-spacing: 0.2px !important;
-}
-
-.home-hero-stat-col .stat-col-val {
-    font-size: 13px !important;
-    font-weight: 700 !important;
-    color: #f1f5f9 !important;
-    letter-spacing: 0.1px !important;
-}
-
-.home-hero-stat-col .stat-col-val.stat-val-active {
-    color: #34d399 !important;
-}
-
-/* Quick Controls Bar underneath Hero */
-.new-hero-split-layout .home-quick-controls-bar {
-    margin-top: 2px !important;
+    align-items: center !important;
+    gap: 8px !important;
     width: 100% !important;
+}
+
+.home-master-vol-single-row .home-master-vol-title {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #e2e8f0 !important;
+    letter-spacing: 0.2px !important;
+    white-space: nowrap !important;
+    margin-right: 2px !important;
+    flex-shrink: 0 !important;
+}
+
+.home-master-vol-single-row .home-vol-icon {
+    color: #94a3b8 !important;
+    display: flex !important;
+    align-items: center !important;
+    flex-shrink: 0 !important;
+}
+
+.home-master-vol-single-row .home-master-range {
+    flex: 1 1 auto !important;
+    height: 4px !important;
+    accent-color: #38bdf8 !important;
+    cursor: pointer !important;
+    margin: 0 !important;
+    min-width: 50px !important;
+}
+
+.home-master-vol-single-row .home-master-vol-readout {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #e2e8f0 !important;
+    min-width: 28px !important;
+    text-align: right !important;
+    font-variant-numeric: tabular-nums !important;
+    flex-shrink: 0 !important;
+}
+
+.home-master-vol-single-row .home-sleep-timer-pill {
+    flex-shrink: 0 !important;
+    margin-left: 2px !important;
 }
 
 /* Therapy Stack Header */
@@ -24913,8 +25169,8 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    margin-top: 14px !important;
-    margin-bottom: 9px !important;
+    margin-top: 4px !important;
+    margin-bottom: 4px !important;
 }
 
 .section-title-with-info {
@@ -25035,7 +25291,7 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
 .module-mockup-controls {
     display: flex !important;
     align-items: center !important;
-    gap: 8px !important;
+    gap: 14px !important;
     flex-shrink: 0 !important;
 }
 
@@ -25046,7 +25302,8 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
     width: 38px !important;
     height: 22px !important;
     cursor: pointer !important;
-    margin: 0 !important;
+    margin: 0 4px 0 0 !important;
+    flex-shrink: 0 !important;
 }
 
 .ios-switch-input {
@@ -25093,22 +25350,27 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
     display: flex !important;
     align-items: center !important;
     justify-content: center !important;
-    padding: 2px !important;
-    width: 22px !important;
-    height: 22px !important;
+    padding: 4px !important;
+    width: 28px !important;
+    height: 28px !important;
+    min-width: 28px !important;
+    min-height: 28px !important;
     cursor: pointer !important;
-    border-radius: 6px !important;
-    transition: color 0.18s ease, transform 0.15s ease !important;
+    border-radius: 8px !important;
+    transition: color 0.18s ease, transform 0.15s ease, background-color 0.18s ease !important;
+    pointer-events: auto !important;
+    flex-shrink: 0 !important;
 }
 
 .module-chevron-btn svg {
-    width: 15px !important;
-    height: 15px !important;
+    width: 16px !important;
+    height: 16px !important;
 }
 
 .module-chevron-btn:hover,
 .module-chevron-btn:active {
     color: #f8fafc !important;
+    background: rgba(255, 255, 255, 0.08) !important;
     transform: translateX(2px) !important;
 }
 
@@ -25117,8 +25379,8 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    margin-top: 14px !important;
-    margin-bottom: 9px !important;
+    margin-top: 5px !important;
+    margin-bottom: 4px !important;
 }
 
 .background-sound-header-row .section-title {
@@ -25140,8 +25402,8 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    margin-top: 16px !important;
-    margin-bottom: 9px !important;
+    margin-top: 5px !important;
+    margin-bottom: 4px !important;
 }
 
 .journeys-header-left {
@@ -25176,16 +25438,33 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
     color: #7dd3fc !important;
 }
 
-/* Journeys 2x2 Grid */
-.home-journeys-grid {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
+/* Journeys Horizontal Carousel Selection */
+.home-journeys-grid,
+.home-journeys-carousel {
+    display: flex !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x mandatory !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
     gap: 10px !important;
     margin-top: 4px !important;
     margin-bottom: 18px !important;
+    padding: 2px 2px 8px !important;
+}
+
+.home-journeys-grid::-webkit-scrollbar,
+.home-journeys-carousel::-webkit-scrollbar {
+    display: none !important;
 }
 
 .home-journey-card {
+    flex: 0 0 204px !important;
+    min-width: 204px !important;
+    max-width: 204px !important;
+    scroll-snap-align: start !important;
+    box-sizing: border-box !important;
     display: flex !important;
     align-items: center !important;
     gap: 10px !important;
@@ -25198,6 +25477,11 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
     -webkit-backdrop-filter: blur(10px) !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.home-journey-card:hover {
+    border-color: rgba(45, 212, 191, 0.4) !important;
+    transform: translateY(-1px) !important;
 }
 
 .home-journey-card:active {
@@ -25222,6 +25506,158 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
 .home-journey-card.journey-evening {
     background: linear-gradient(135deg, rgba(136, 19, 55, 0.42), rgba(15, 23, 42, 0.85)) !important;
     border-color: rgba(244, 63, 94, 0.25) !important;
+}
+
+.home-journey-card.journey-kailash {
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.42), rgba(15, 23, 42, 0.85)) !important;
+    border-color: rgba(56, 189, 248, 0.25) !important;
+}
+
+.home-journey-card.journey-ocean {
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.42), rgba(15, 23, 42, 0.85)) !important;
+    border-color: rgba(45, 212, 191, 0.25) !important;
+}
+
+.home-journey-card.journey-sunlight {
+    background: linear-gradient(135deg, rgba(161, 98, 7, 0.42), rgba(15, 23, 42, 0.85)) !important;
+    border-color: rgba(250, 204, 21, 0.25) !important;
+}
+
+.home-journey-card.journey-reset {
+    background: linear-gradient(135deg, rgba(109, 40, 217, 0.42), rgba(15, 23, 42, 0.85)) !important;
+    border-color: rgba(192, 132, 252, 0.25) !important;
+}
+
+/* Recommended for You Horizontal Carousel */
+.home-recommended-carousel-stage {
+    position: relative;
+    margin-top: 4px;
+    margin-bottom: 24px;
+}
+
+.home-recommended-track {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 12px;
+    padding: 2px 2px 10px;
+}
+
+.home-recommended-track::-webkit-scrollbar {
+    display: none;
+}
+
+.home-rec-card {
+    flex: 0 0 112px !important;
+    width: 112px !important;
+    min-width: 112px !important;
+    max-width: 112px !important;
+    height: 68px !important;
+    min-height: 68px !important;
+    max-height: 68px !important;
+    scroll-snap-align: start;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    background: rgba(18, 29, 46, 0.88) !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+    cursor: pointer;
+    position: relative !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+    box-sizing: border-box !important;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.home-rec-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(45, 212, 191, 0.55) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45) !important;
+}
+
+.home-rec-card:active {
+    transform: scale(0.97);
+}
+
+.home-rec-thumb-wrap {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    background: #09111f !important;
+}
+
+.home-rec-thumb-wrap img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    display: block !important;
+    transition: transform 0.3s ease !important;
+}
+
+.home-rec-card:hover .home-rec-thumb-wrap img {
+    transform: scale(1.06) !important;
+}
+
+.home-rec-img-gradient {
+    position: absolute !important;
+    inset: 0 !important;
+    background: linear-gradient(180deg, rgba(3, 10, 20, 0.08) 0%, rgba(3, 10, 20, 0.45) 55%, rgba(3, 10, 20, 0.88) 100%) !important;
+    z-index: 1 !important;
+    pointer-events: none !important;
+}
+
+.home-rec-overlay-content {
+    position: absolute !important;
+    inset: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-end !important;
+    padding: 6px 8px !important;
+    z-index: 2 !important;
+    pointer-events: none !important;
+    box-sizing: border-box !important;
+}
+
+.home-rec-title {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    color: #ffffff !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
+    margin: 0 0 1px 0 !important;
+}
+
+.home-rec-sub {
+    font-size: 9.5px !important;
+    font-weight: 400 !important;
+    color: rgba(220, 235, 245, 0.78) !important;
+    line-height: 1.1 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
+    margin: 0 !important;
+}
+
+/* Eliminate % relief row, footer, and standalone pills */
+.home-rec-footer,
+.home-rec-match-pill,
+.home-rec-play-btn,
+.home-rec-badge,
+.home-rec-info {
+    display: none !important;
 }
 
 .journey-card-icon-wrap {
@@ -25706,4 +26142,1006 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
 .module-setting-row-1line .setting-row-select:hover {
     border-color: #38bdf8 !important;
     background: rgba(15, 23, 42, 0.98) !important;
+}
+
+
+/* ==========================================================================
+   IMMERSIVE SOUNDSCAPE BACKDROP & FULL-WIDTH ATMOSPHERE BACKGROUND
+   ========================================================================== */
+#viewReliefNow {
+    position: relative !important;
+    overflow-x: hidden !important;
+    transform: none !important;
+    animation: none !important;
+}
+
+.home-hero-soundscape-backdrop {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100vw !important;
+    height: 480px !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+}
+
+body:has(#viewLibrary.active) .home-hero-soundscape-backdrop,
+body:has(#viewFindMySound.active) .home-hero-soundscape-backdrop {
+    display: none !important;
+}
+
+.home-hero-soundscape-img {
+    position: absolute !important;
+    inset: 0 !important;
+    background-image: url('assets/cards/sunlight-forest-hero.jpg') !important;
+    background-size: cover !important;
+    background-position: center top !important;
+    background-repeat: no-repeat !important;
+    transition: background-image 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+    transform: none !important;
+    filter: brightness(1.05) contrast(1.02) saturate(1.1) !important;
+    image-rendering: -webkit-optimize-contrast !important;
+}
+
+.home-hero-soundscape-vignette {
+    position: absolute !important;
+    inset: 0 !important;
+    pointer-events: none !important;
+    background:
+        /* Radial edge vignette dimming outward to all edges */
+        radial-gradient(ellipse 95% 85% at 50% 42%, rgba(0, 0, 0, 0) 36%, rgba(7, 12, 22, 0.45) 70%, rgba(5, 9, 16, 0.88) 100%),
+        /* Linear gradient dimming top and bottom gradually */
+        linear-gradient(
+            to bottom,
+            rgba(5, 9, 16, 0.75) 0%,
+            rgba(7, 12, 22, 0.42) 12%,
+            rgba(7, 12, 22, 0.08) 26%,
+            rgba(7, 12, 22, 0.0) 38%,
+            rgba(7, 12, 22, 0.15) 58%,
+            rgba(7, 12, 22, 0.52) 74%,
+            rgba(7, 12, 22, 0.85) 88%,
+            rgba(5, 9, 16, 0.98) 96%,
+            var(--bg-dark, #070c16) 100%
+        ) !important;
+}
+
+/* ==========================================================================
+   THERAPY STACK MODULE HEIGHT & SPACING REDUCTION (~20-25%)
+   ========================================================================== */
+.therapy-stack-cards-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 5px !important;
+    margin-bottom: 8px !important;
+}
+
+.home-module-tile-mockup {
+    padding: 5px 10px !important;
+    border-radius: 11px !important;
+    background: rgba(18, 26, 38, 0.72) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28) !important;
+    margin-bottom: 0 !important;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+.home-module-tile-mockup .module-icon-box {
+    width: 27px !important;
+    height: 27px !important;
+    border-radius: 7px !important;
+}
+
+.home-module-tile-mockup .module-icon-box svg {
+    width: 15px !important;
+    height: 15px !important;
+}
+
+.home-module-tile-mockup .module-mockup-title {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: #f8fafc !important;
+    line-height: 1.15 !important;
+}
+
+.home-module-tile-mockup .module-mockup-sub {
+    font-size: 9.5px !important;
+    color: #94a3b8 !important;
+    line-height: 1.1 !important;
+}
+
+.home-module-tile-mockup.active .home-module-slider-row,
+.home-module-tile-mockup.module-active .home-module-slider-row,
+.home-module-tile-mockup:has(.ios-switch-input:checked) .home-module-slider-row {
+    margin-top: 2px !important;
+    padding-top: 2px !important;
+    gap: 6px !important;
+}
+
+.home-module-tile-mockup .home-module-range {
+    height: 3px !important;
+}
+
+.home-module-tile-mockup .home-module-slider-label {
+    font-size: 9px !important;
+}
+
+.home-module-tile-mockup .home-module-vol-pill {
+    font-size: 9.5px !important;
+}
+
+.consumer-section-header {
+    padding: 4px 2px !important;
+    margin-bottom: 3px !important;
+}
+
+.consumer-section-header .section-title {
+    font-size: 11.5px !important;
+    letter-spacing: 0.8px !important;
+}
+
+.consumer-section-header .section-sub-guidance {
+    font-size: 10px !important;
+}
+
+/* Layering, Elevation & Floating Glass Cards over Soundscape */
+.home-track-card,
+.home-journey-card,
+.home-rec-card {
+    background: rgba(18, 26, 38, 0.72) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* ==========================================================================
+   PITCH CENTER VIEW (REPLACES MATCH PITCH)
+   ========================================================================== */
+#viewFindMySound {
+    padding: 0 16px 80px 16px !important;
+    max-width: 460px !important;
+    margin: 0 auto !important;
+}
+
+.pitch-center-hero-card {
+    background: rgba(18, 26, 38, 0.76) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(56, 189, 248, 0.28) !important;
+    border-radius: 14px !important;
+    padding: 14px 16px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 20px rgba(56, 189, 248, 0.12) !important;
+    text-align: center !important;
+}
+
+.pitch-center-hero-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 6px !important;
+}
+
+.pitch-center-hero-badge {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.7px !important;
+    color: #38bdf8 !important;
+}
+
+.pitch-center-status-badge {
+    font-size: 10.5px !important;
+    font-weight: 600 !important;
+    padding: 2.5px 8px !important;
+    border-radius: 999px !important;
+    background: rgba(34, 197, 94, 0.14) !important;
+    border: 1px solid rgba(34, 197, 94, 0.35) !important;
+    color: #4ade80 !important;
+}
+
+.pitch-center-freq-display {
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: center !important;
+    gap: 5px !important;
+    margin: 6px 0 !important;
+}
+
+.pitch-center-freq-val {
+    font-size: 38px !important;
+    font-weight: 800 !important;
+    color: #ffffff !important;
+    letter-spacing: -1px !important;
+    line-height: 1 !important;
+    text-shadow: 0 0 20px rgba(56, 189, 248, 0.5) !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+.pitch-center-freq-unit {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: #38bdf8 !important;
+}
+
+.pitch-center-meta-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    margin-bottom: 8px !important;
+}
+
+.pitch-center-meta-chip {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    padding: 3px 9px !important;
+    border-radius: 6px !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: #cbd5e1 !important;
+}
+
+.pitch-center-hero-hint {
+    font-size: 11px !important;
+    color: #94a3b8 !important;
+    margin: 0 !important;
+    line-height: 1.35 !important;
+}
+
+.pitch-center-slots-card {
+    background: rgba(18, 26, 38, 0.72) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 14px !important;
+    padding: 14px 16px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+.pitch-center-card-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 4px !important;
+}
+
+.pitch-center-title-group {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+.pitch-center-title {
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    color: #f1f5f9 !important;
+}
+
+.pitch-center-count {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    color: #38bdf8 !important;
+    background: rgba(56, 189, 248, 0.12) !important;
+    padding: 2px 7px !important;
+    border-radius: 999px !important;
+}
+
+.pitch-center-desc {
+    font-size: 11px !important;
+    color: #94a3b8 !important;
+    margin: 0 0 10px 0 !important;
+    line-height: 1.35 !important;
+}
+
+.pitch-center-slots-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 7px !important;
+}
+
+.pitch-slot-item {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 8px 12px !important;
+    border-radius: 10px !important;
+    background: rgba(15, 23, 42, 0.6) !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    transition: border-color 0.2s ease, background 0.2s ease !important;
+}
+
+.pitch-slot-item.is-active {
+    border-color: rgba(56, 189, 248, 0.75) !important;
+    background: rgba(56, 189, 248, 0.09) !important;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.2) !important;
+}
+
+.pitch-slot-left {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+}
+
+.pitch-slot-label-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+}
+
+.pitch-slot-name {
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #f8fafc !important;
+}
+
+.pitch-slot-active-tag {
+    font-size: 9.5px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.5px !important;
+    padding: 1.5px 6px !important;
+    border-radius: 999px !important;
+    background: rgba(34, 197, 94, 0.2) !important;
+    color: #4ade80 !important;
+    border: 1px solid rgba(34, 197, 94, 0.4) !important;
+}
+
+.pitch-slot-freq-row {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 5px !important;
+}
+
+.pitch-slot-freq {
+    font-size: 13.5px !important;
+    font-weight: 800 !important;
+    color: #38bdf8 !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+.pitch-slot-wave {
+    font-size: 10px !important;
+    color: #64748b !important;
+}
+
+.pitch-slot-empty-desc {
+    font-size: 10.5px !important;
+    color: #64748b !important;
+}
+
+.pitch-slot-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+}
+
+.btn-slot-activate {
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    padding: 4px 8px !important;
+    border-radius: 6px !important;
+    background: rgba(56, 189, 248, 0.16) !important;
+    border: 1px solid rgba(56, 189, 248, 0.4) !important;
+    color: #38bdf8 !important;
+    cursor: pointer !important;
+}
+
+.btn-slot-audition {
+    font-size: 10.5px !important;
+    font-weight: 600 !important;
+    padding: 4px 8px !important;
+    border-radius: 6px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    color: #e2e8f0 !important;
+    cursor: pointer !important;
+}
+
+.btn-slot-recal {
+    font-size: 10.5px !important;
+    font-weight: 600 !important;
+    padding: 4px 8px !important;
+    border-radius: 6px !important;
+    background: rgba(168, 85, 247, 0.14) !important;
+    border: 1px solid rgba(168, 85, 247, 0.35) !important;
+    color: #c084fc !important;
+    cursor: pointer !important;
+}
+
+.btn-slot-clear {
+    font-size: 11px !important;
+    padding: 4px 6px !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    border: 1px solid rgba(239, 68, 68, 0.3) !important;
+    color: #f87171 !important;
+    cursor: pointer !important;
+}
+
+.btn-slot-match-new {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    padding: 5px 10px !important;
+    border-radius: 7px !important;
+    background: rgba(56, 189, 248, 0.14) !important;
+    border: 1px solid rgba(56, 189, 248, 0.45) !important;
+    color: #38bdf8 !important;
+    cursor: pointer !important;
+}
+
+.pitch-center-actions-row {
+    margin-top: 10px !important;
+    display: flex !important;
+    justify-content: flex-end !important;
+}
+
+.btn-pitch-center-reset {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    background: transparent !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 6px !important;
+    color: #94a3b8 !important;
+    padding: 4px 9px !important;
+    cursor: pointer !important;
+}
+
+.pitch-center-wizard-card {
+    background: rgba(18, 26, 38, 0.72) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border: 1px solid rgba(168, 85, 247, 0.28) !important;
+    border-radius: 14px !important;
+    padding: 14px 16px !important;
+    margin-bottom: 12px !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+.pitch-center-wizard-badge {
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.6px !important;
+    color: #c084fc !important;
+    margin-bottom: 3px !important;
+}
+
+.pitch-center-wizard-title {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: #ffffff !important;
+    margin: 0 0 4px 0 !important;
+}
+
+.pitch-center-wizard-desc {
+    font-size: 11px !important;
+    color: #94a3b8 !important;
+    line-height: 1.35 !important;
+    margin: 0 0 10px 0 !important;
+}
+
+.btn-pitch-center-wizard {
+    width: 100% !important;
+    padding: 11px 16px !important;
+    border-radius: 10px !important;
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.3) 0%, rgba(56, 189, 248, 0.3) 100%) !important;
+    border: 1px solid rgba(168, 85, 247, 0.5) !important;
+    color: #ffffff !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    transition: transform 0.15s ease, box-shadow 0.2s ease !important;
+}
+
+.btn-pitch-center-wizard:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 4px 16px rgba(168, 85, 247, 0.35) !important;
+}
+
+.pitch-workflow-strip {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 9px 12px !important;
+    border-radius: 11px !important;
+    background: rgba(15, 23, 42, 0.65) !important;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+
+.workflow-step {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 1px !important;
+}
+
+.workflow-step-icon {
+    font-size: 14px !important;
+}
+
+.workflow-step-name {
+    font-size: 10.5px !important;
+    color: #cbd5e1 !important;
+    font-weight: 700 !important;
+}
+
+.workflow-step.active .workflow-step-name {
+    color: #38bdf8 !important;
+}
+
+.workflow-step-role {
+    font-size: 8.5px !important;
+    color: #64748b !important;
+}
+
+.workflow-arrow {
+    color: #475569 !important;
+    font-size: 12px !important;
+}
+
+/* ==========================================================================
+   VIEWPORT SAFEGUARDS, LOGO POSITIONING & 10% CARD REDUCTION
+   ========================================================================== */
+html, body {
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+}
+
+#viewReliefNow {
+    overflow-x: hidden !important;
+    max-width: 100vw !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+#viewReliefNow .consumer-header-bar {
+    position: relative !important;
+    z-index: 5 !important;
+    padding: 8px 16px 2px !important;
+    margin-bottom: 0 !important;
+    border-bottom: none !important;
+    background: transparent !important;
+    box-sizing: border-box !important;
+}
+
+#viewReliefNow .consumer-brand-group#homeBrandHeaderGroup {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 9px !important;
+    margin-left: 4px !important;
+    background: transparent !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+}
+
+#viewReliefNow .consumer-brand-text .consumer-logo {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    background: none !important;
+    background-image: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Inter", Roboto, sans-serif !important;
+    font-size: 21px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.015em !important;
+    line-height: 1.1 !important;
+    margin: 0 !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.9) !important;
+    -webkit-font-smoothing: antialiased !important;
+}
+
+#viewReliefNow .consumer-brand-text .consumer-tagline {
+    display: block !important;
+    color: rgba(220, 235, 245, 0.78) !important;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Inter", Roboto, sans-serif !important;
+    font-size: 8.5px !important;
+    font-weight: 500 !important;
+    letter-spacing: 0.9px !important;
+    text-transform: uppercase !important;
+    line-height: 1.1 !important;
+    margin-top: 1px !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9) !important;
+    -webkit-font-smoothing: antialiased !important;
+}
+
+/* Tightened section headers & eliminated dead space between sections */
+#viewReliefNow .therapy-stack-header-row,
+#viewReliefNow .background-sound-header-row,
+#viewReliefNow .journeys-header-row,
+#viewReliefNow .recommended-header-row {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    margin-top: 5px !important;
+    margin-bottom: 4px !important;
+    padding: 0 4px !important;
+}
+
+#viewReliefNow .therapy-stack-header-row {
+    margin-top: 4px !important;
+}
+
+#viewReliefNow .section-title {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.8px !important;
+    color: #94a3b8 !important;
+    text-transform: uppercase !important;
+}
+
+#viewReliefNow .section-sub-guidance {
+    font-size: 10px !important;
+    color: #64748b !important;
+    font-weight: 400 !important;
+}
+
+#viewReliefNow .therapy-stack-cards-list {
+    margin-bottom: 22px !important;
+    gap: 9px !important;
+}
+
+#viewReliefNow .background-sound-header-row {
+    margin-top: 14px !important;
+}
+
+#viewReliefNow .home-track-carousel-wrapper {
+    margin-bottom: 5px !important;
+}
+
+#viewReliefNow .home-journeys-carousel {
+    margin-bottom: 5px !important;
+}
+
+#viewReliefNow .home-recommended-carousel-stage {
+    margin-top: 2px !important;
+    margin-bottom: 16px !important;
+}
+
+/* Soundscape Track Cards (~10% reduced to 112px x 68px) */
+#viewReliefNow .home-track-card {
+    flex: 0 0 112px !important;
+    width: 112px !important;
+    min-width: 112px !important;
+    max-width: 112px !important;
+    height: 68px !important;
+    min-height: 68px !important;
+    max-height: 68px !important;
+    border-radius: 12px !important;
+    box-sizing: border-box !important;
+}
+
+/* Recommended For You Cards (Same 112px x 68px size, text on image) */
+#viewReliefNow .home-rec-card {
+    flex: 0 0 112px !important;
+    width: 112px !important;
+    min-width: 112px !important;
+    max-width: 112px !important;
+    height: 68px !important;
+    min-height: 68px !important;
+    max-height: 68px !important;
+    border-radius: 12px !important;
+    box-sizing: border-box !important;
+}
+
+/* Guided Journeys Cards (Description starts at left edge of card under icon for full width readability) */
+#viewReliefNow .home-journey-card {
+    flex: 0 0 166px !important;
+    width: 166px !important;
+    min-width: 166px !important;
+    max-width: 166px !important;
+    height: 66px !important;
+    min-height: 66px !important;
+    max-height: 66px !important;
+    padding: 7px 9px !important;
+    border-radius: 12px !important;
+    box-sizing: border-box !important;
+    display: grid !important;
+    grid-template-columns: auto 1fr auto !important;
+    grid-template-rows: auto auto !important;
+    align-items: center !important;
+    column-gap: 6px !important;
+    row-gap: 2px !important;
+}
+
+#viewReliefNow .home-journey-card .journey-card-icon-wrap {
+    grid-column: 1 / 2 !important;
+    grid-row: 1 / 2 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+#viewReliefNow .home-journey-card .journey-card-content {
+    display: contents !important;
+}
+
+#viewReliefNow .home-journey-card .journey-card-title {
+    grid-column: 2 / 3 !important;
+    grid-row: 1 / 2 !important;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Inter", Roboto, sans-serif !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: #f8fafc !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    margin: 0 !important;
+    -webkit-font-smoothing: antialiased !important;
+}
+
+#viewReliefNow .home-journey-card .journey-card-chevron {
+    grid-column: 3 / 4 !important;
+    grid-row: 1 / 2 !important;
+    justify-self: end !important;
+    font-size: 12px !important;
+    color: #64748b !important;
+    margin: 0 !important;
+}
+
+#viewReliefNow .home-journey-card .journey-card-desc {
+    grid-column: 1 / 4 !important;
+    grid-row: 2 / 3 !important;
+    width: 100% !important;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Inter", Roboto, sans-serif !important;
+    font-size: 9.5px !important;
+    color: #94a3b8 !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    margin: 0 !important;
+    padding-left: 1px !important;
+    -webkit-font-smoothing: antialiased !important;
+}
+
+/* Strict override ensuring Play Button in Hero Dial is 60px, perfectly balanced, has discernible glass fill, and NO animation */
+#viewReliefNow #btnHearthRelief,
+#viewReliefNow .hearth-circle-btn.hero-dial-play-btn,
+#viewReliefNow .compact-hearth-container #btnHearthRelief,
+#btnHearthRelief {
+    width: 60px !important;
+    height: 60px !important;
+    min-width: 60px !important;
+    min-height: 60px !important;
+    max-width: 60px !important;
+    max-height: 60px !important;
+    border-radius: 50% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    animation: none !important;
+    border: none !important;
+    outline: none !important;
+    background: radial-gradient(circle at 45% 40%, rgba(20, 68, 76, 0.85) 0%, rgba(10, 36, 42, 0.92) 100%) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.15) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease !important;
+}
+
+#viewReliefNow #btnHearthRelief:hover,
+#viewReliefNow .hearth-circle-btn.hero-dial-play-btn:hover {
+    border: none !important;
+    outline: none !important;
+    background: radial-gradient(circle at 45% 40%, rgba(28, 82, 92, 0.9) 0%, rgba(14, 44, 52, 0.95) 100%) !important;
+    box-shadow: 0 4px 22px rgba(0, 0, 0, 0.5), 0 0 16px rgba(45, 212, 191, 0.45) !important;
+    transform: scale(1.04) !important;
+}
+
+#viewReliefNow #btnHearthRelief.playing,
+#viewReliefNow .hero-radial-dial-wrap.playing #btnHearthRelief,
+.hero-radial-dial-wrap.playing .hearth-circle-btn.hero-dial-play-btn,
+.hearth-circle-btn.hero-dial-play-btn.playing {
+    border: none !important;
+    outline: none !important;
+    background: radial-gradient(circle at 45% 40%, rgba(20, 68, 76, 0.88) 0%, rgba(10, 36, 42, 0.94) 100%) !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 16px rgba(45, 212, 191, 0.4) !important;
+    color: #2dd4bf !important;
+    animation: none !important;
+}
+
+/* Smaller refined volume slider thumb for therapy modules & master volume */
+.home-module-tile-mockup .home-module-range::-webkit-slider-thumb,
+.home-module-range::-webkit-slider-thumb {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    width: 10px !important;
+    height: 10px !important;
+    min-width: 10px !important;
+    min-height: 10px !important;
+    max-width: 10px !important;
+    max-height: 10px !important;
+    border-radius: 50% !important;
+    background: #34d399 !important;
+    box-shadow: 0 0 6px rgba(52, 211, 153, 0.75), 0 1px 2px rgba(0, 0, 0, 0.4) !important;
+    cursor: pointer !important;
+    border: none !important;
+}
+
+.home-module-tile-mockup .home-module-range::-moz-range-thumb,
+.home-module-range::-moz-range-thumb {
+    width: 10px !important;
+    height: 10px !important;
+    min-width: 10px !important;
+    min-height: 10px !important;
+    max-width: 10px !important;
+    max-height: 10px !important;
+    border-radius: 50% !important;
+    background: #34d399 !important;
+    box-shadow: 0 0 6px rgba(52, 211, 153, 0.75) !important;
+    border: none !important;
+    cursor: pointer !important;
+}
+
+.home-master-range::-webkit-slider-thumb,
+#homeMasterVolSlider.home-master-range::-webkit-slider-thumb {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    width: 12px !important;
+    height: 12px !important;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    box-shadow: 0 0 6px rgba(56, 189, 248, 0.6) !important;
+    cursor: pointer !important;
+    border: none !important;
+}
+
+.home-master-range::-moz-range-thumb,
+#homeMasterVolSlider.home-master-range::-moz-range-thumb {
+    width: 12px !important;
+    height: 12px !important;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    border: none !important;
+    cursor: pointer !important;
+}
+
+#viewReliefNow .hearth-ring-pulse,
+.hearth-ring-pulse {
+    display: none !important;
+    animation: none !important;
+    opacity: 0 !important;
+}
+
+/* Pitch Center Multi-Pitch Toggles */
+.btn-slot-toggle-active {
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    padding: 4px 8px !important;
+    border-radius: 6px !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+}
+.btn-slot-toggle-active.is-active {
+    background: rgba(16, 185, 129, 0.18) !important;
+    border: 1px solid rgba(52, 211, 153, 0.5) !important;
+    color: #34d399 !important;
+}
+.btn-slot-toggle-active.is-inactive {
+    background: rgba(255, 255, 255, 0.06) !important;
+    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+    color: #94a3b8 !important;
+}
+.pitch-slot-inactive-tag {
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    color: #94a3b8 !important;
+    background: rgba(255, 255, 255, 0.06) !important;
+    padding: 2px 6px !important;
+    border-radius: 4px !important;
+}
+
+/* Brighter Settings and Visualizer buttons in Header (top right) */
+#viewReliefNow .consumer-icon-btn,
+#viewReliefNow #btnConsumerSettings,
+#viewReliefNow #btnExpandVisualizer,
+#btnConsumerSettings,
+#btnExpandVisualizer {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    color: #ffffff !important;
+    opacity: 1 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    transition: all 0.2s ease !important;
+}
+
+#viewReliefNow .consumer-icon-btn svg,
+#viewReliefNow #btnConsumerSettings svg,
+#viewReliefNow #btnExpandVisualizer svg,
+#btnConsumerSettings svg,
+#btnExpandVisualizer svg {
+    color: #ffffff !important;
+    stroke: #ffffff !important;
+    opacity: 1 !important;
+    filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.75)) !important;
+}
+
+#viewReliefNow .consumer-icon-btn:hover,
+#viewReliefNow #btnConsumerSettings:hover,
+#viewReliefNow #btnExpandVisualizer:hover {
+    background: rgba(255, 255, 255, 0.28) !important;
+    border-color: rgba(255, 255, 255, 0.55) !important;
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.35) !important;
+    transform: scale(1.06) !important;
+}
+
+/* Strictly hide all play/pause words inside play button circle - icons only */
+#btnHearthRelief .hearth-label,
+#viewReliefNow #btnHearthRelief .hearth-label,
+.hearth-play-pill .hearth-label,
+.compact-hearth-container #btnHearthRelief .hearth-label,
+#btnHearthRelief .hearth-sublabel,
+#viewReliefNow #btnHearthRelief .hearth-sublabel,
+#hearthLabel {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    font-size: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    pointer-events: none !important;
+    overflow: hidden !important;
+    line-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+/* Master Volume Highlighted Track up to slider position */
+#viewReliefNow #homeMasterVolSlider.home-master-range,
+.home-master-vol-single-row .home-master-range,
+.home-master-range {
+    flex: 1 1 auto !important;
+    height: 4px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(to right, #38bdf8 0%, #2dd4bf var(--master-vol-pct, 80%), rgba(255, 255, 255, 0.14) var(--master-vol-pct, 80%), rgba(255, 255, 255, 0.14) 100%) !important;
+    outline: none !important;
+    cursor: pointer !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+}
+
+#viewReliefNow #homeMasterVolSlider.home-master-range::-webkit-slider-thumb,
+.home-master-vol-single-row .home-master-range::-webkit-slider-thumb {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    width: 14px !important;
+    height: 14px !important;
+    border-radius: 50% !important;
+    background: #ffffff !important;
+    box-shadow: 0 0 8px rgba(45, 212, 191, 0.6), 0 1px 3px rgba(0, 0, 0, 0.4) !important;
+    border: none !important;
+    cursor: pointer !important;
+}
+
+#viewReliefNow #homeMasterVolSlider.home-master-range::-moz-range-progress,
+.home-master-range::-moz-range-progress {
+    background: linear-gradient(to right, #38bdf8, #2dd4bf) !important;
+    height: 4px !important;
+    border-radius: 999px !important;
+}
+
+#viewReliefNow #homeMasterVolSlider.home-master-range::-moz-range-track,
+.home-master-range::-moz-range-track {
+    background: rgba(255, 255, 255, 0.14) !important;
+    height: 4px !important;
+    border-radius: 999px !important;
 }

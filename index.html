@@ -10,6 +10,12 @@
 </head>
 
 <body class="mode-simple consumer-mode visualizer-hidden">
+<!-- Immersive Fixed Soundscape Background (Stays 100% fixed as page scrolls) -->
+<div class="home-hero-soundscape-backdrop" id="homeHeroSoundscapeBackdrop" aria-hidden="true">
+    <div class="home-hero-soundscape-img" id="homeHeroSoundscapeImg"></div>
+    <div class="home-hero-soundscape-vignette"></div>
+</div>
+
 <!-- =========================================================================
      AURALITE PREMIUM SPLASH SCREEN
      ========================================================================= -->
@@ -342,80 +348,105 @@
         </div>
     </div>
 
-    <!-- The Hero Lens & Now Playing Hearth -->
-    <div class="hearth-container compact-hearth-container new-hero-split-layout">
-        <div class="home-hero-split-top">
-            <!-- Left: Circular play button with radial dial around it -->
-            <div class="home-hero-circular-col">
-                <div class="hearth-btn-wrap" id="hearthBtnWrap">
-                    <div class="hearth-ring-pulse"></div>
-                    <span class="hearth-landscape-ripple hearth-landscape-ripple-1" aria-hidden="true"></span>
+    <!-- The Hero Radial Dial & Now Playing Hearth -->
+    <div class="hearth-container compact-hearth-container hero-dial-center-layout">
+        <!-- Radial Pitch Dial Hero Element (Drag to adjust pitch, Tap center button to play/pause) -->
+        <div class="hero-radial-dial-wrap" id="hearthBtnWrap">
+            <div class="hearth-ring-pulse" style="display: none !important;"></div>
 
-                    <!-- Radial Frequency Dial Ring -->
-                    <div id="frequencyTunerModal" class="hearth-radial-tuner" aria-hidden="true">
-                        <div id="frequencyTunerDial" class="hearth-radial-dial" role="slider" tabindex="-1" aria-label="Tinnitus Frequency" aria-valuemin="500" aria-valuemax="12000" aria-valuenow="3858" aria-valuetext="3858 Hz">
-                            <svg id="freqTunerSvg" class="freq-tuner-svg" viewBox="0 0 280 280" aria-hidden="true">
-                                <circle class="freq-tuner-ring-plate" cx="140" cy="140" r="136" />
-                                <circle class="freq-tuner-rim-track" cx="140" cy="140" r="98" />
-                                <g id="freqTunerTicks" class="freq-tuner-ticks"></g>
-                                <g id="freqTunerPointerGroup" transform="rotate(0 140 140)">
-                                    <path class="freq-tuner-active-cap" d="M 131.5 42.4 A 98 98 0 0 1 148.5 42.4" />
-                                    <line class="freq-tuner-pointer-line" x1="140" y1="10" x2="140" y2="42" />
-                                </g>
-                            </svg>
-                        </div>
-                    </div>
-
-                    <button type="button" class="hearth-circle-btn" id="btnHearthRelief" aria-label="Play Relief" data-atmo="rain">
-                        <div class="hearth-tuning-overlay" id="hearthTuningOverlay" aria-hidden="true">
-                            <div id="freqTunerReadout" class="freq-tuner-readout" aria-live="polite">3858 Hz</div>
-                        </div>
-                        <div class="hearth-play-pill" id="hearthPlayPill">
-                            <span class="hearth-action-icon" id="hearthActionIcon" aria-hidden="true">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,3 20,12 6,21"/></svg>
-                            </span>
-                            <span class="hearth-label" id="hearthLabel">PLAY</span>
-                        </div>
-                    </button>
+            <!-- Radial Frequency Dial Ring -->
+            <div id="frequencyTunerModal" class="hearth-radial-tuner" aria-hidden="false">
+                <div id="frequencyTunerDial" class="hearth-radial-dial" role="slider" tabindex="0" aria-label="Tinnitus Frequency Dial" aria-valuemin="500" aria-valuemax="12000" aria-valuenow="6782" aria-valuetext="6,782 Hz">
+                    <svg id="freqTunerSvg" class="freq-tuner-svg" viewBox="0 0 280 280" aria-hidden="true">
+                        <defs>
+                            <filter id="dialKnobGlow" x="-50%" y="-50%" width="200%" height="200%">
+                                <feGaussianBlur stdDeviation="3" result="blur" />
+                                <feMerge>
+                                    <feMergeNode in="blur" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                            <filter id="dialRimDiffuseGlow" x="-60%" y="-60%" width="220%" height="220%">
+                                <feGaussianBlur in="SourceGraphic" stdDeviation="8" result="wideHalo" />
+                                <feGaussianBlur in="SourceGraphic" stdDeviation="4" result="midHalo" />
+                                <feGaussianBlur in="SourceGraphic" stdDeviation="1.5" result="softCore" />
+                                <feMerge>
+                                    <feMergeNode in="wideHalo" />
+                                    <feMergeNode in="midHalo" />
+                                    <feMergeNode in="softCore" />
+                                    <feMergeNode in="SourceGraphic" />
+                                </feMerge>
+                            </filter>
+                            <radialGradient id="dialPlateBackdrop" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#041a1e" stop-opacity="0.38" />
+                                <stop offset="65%" stop-color="#021216" stop-opacity="0.55" />
+                                <stop offset="100%" stop-color="#010a0e" stop-opacity="0.72" />
+                            </radialGradient>
+                        </defs>
+                        <circle class="freq-tuner-ring-plate" cx="140" cy="140" r="126" fill="url(#dialPlateBackdrop)" stroke="none" />
+                        <!-- Soft Diffused Glowing Rim Track (Halo + Luminous Core in Mockup Teal) -->
+                        <circle class="freq-tuner-rim-glow-halo" cx="140" cy="140" r="126" stroke="#2dd4bf" stroke-width="5" fill="none" opacity="0.4" filter="url(#dialRimDiffuseGlow)" />
+                        <circle class="freq-tuner-rim-track" cx="140" cy="140" r="126" stroke="#2dd4bf" stroke-width="2.2" fill="none" opacity="0.92" filter="url(#dialRimDiffuseGlow)" />
+                        <g id="freqTunerTicks" class="freq-tuner-ticks"></g>
+                        <g id="freqTunerPointerGroup" transform="rotate(0 140 140)">
+                            <circle class="freq-tuner-knob" cx="140" cy="14" r="7" fill="#2dd4bf" stroke="#ffffff" stroke-width="1.6" filter="url(#dialKnobGlow)" />
+                        </g>
+                    </svg>
                 </div>
-                <div class="hearth-longpress-hint" id="hearthLongPressHint">Long-press to tune frequency</div>
             </div>
 
-            <!-- Right: Title, Subtitle, 3-stat columns (Pill removed per design update) -->
-            <div class="home-hero-info-panel">
-                <div class="home-hero-pill-row" style="display: none;" hidden aria-hidden="true">
-                    <span class="home-status-pill-badge" id="homeStatusPillBadge">
-                        <span class="home-status-dot" id="homeStatusDot"></span>
-                        <span class="home-status-pill-text" id="homeStatusPillText">READY</span>
-                    </span>
-                </div>
-                <h2 class="home-active-track-name" id="homeActiveTrackTitle">Gentle Cabin Rain</h2>
-                <p class="home-active-track-tagline" id="homeActiveTrackSubtitle">A calm space for a quieter mind</p>
-
-                <div class="home-unmatched-prompt-row" id="homeUnmatchedPromptRow" style="display: none;">
-                    <a href="#match-pitch" class="home-match-pitch-inline-link" id="btnHomeLaunchQuick" title="Match pitch for targeted relief">🎯 Match pitch for targeted therapy →</a>
-                </div>
-
-                <div class="home-hero-stats-row">
-                    <div class="home-hero-stat-col">
-                        <span class="stat-col-label">Pitch</span>
-                        <span class="stat-col-val" id="statPitchVal">5,025 Hz</span>
+            <!-- Dial Center Content: Hz readout, Your Frequency, and Play/Pause Button -->
+            <div class="hero-dial-center-box">
+                <div class="hero-dial-freq-readout" id="heroDialFreqReadout">6,782 Hz</div>
+                <div class="hero-dial-subtext" id="heroDialSubtext">Your Frequency</div>
+                <button type="button" class="hearth-circle-btn hero-dial-play-btn" id="btnHearthRelief" aria-label="Play Relief" data-atmo="forest">
+                    <div class="hearth-tuning-overlay" id="hearthTuningOverlay" style="display: none;" aria-hidden="true">
+                        <div id="freqTunerReadout" class="freq-tuner-readout">6782 Hz</div>
                     </div>
-                    <div class="home-hero-stat-col">
-                        <span class="stat-col-label">Notch</span>
-                        <span class="stat-col-val" id="statNotchVal">Active</span>
+                    <div class="hearth-play-pill" id="hearthPlayPill">
+                        <span class="hearth-action-icon" id="hearthActionIcon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="#2dd4bf" style="margin-left: 2px;"><polygon points="7,4 20,12 7,20"/></svg>
+                        </span>
+                        <span class="hearth-label" id="hearthLabel" style="display: none !important;" hidden aria-hidden="true"></span>
                     </div>
-                    <div class="home-hero-stat-col">
-                        <span class="stat-col-label">Status</span>
-                        <span class="stat-col-val stat-val-active" id="statStatusVal">Ready</span>
-                    </div>
-                </div>
+                </button>
             </div>
         </div>
 
-        <!-- Master volume and sleep timer bar -->
-        <div class="home-quick-controls-bar">
-            <div class="home-master-volume-group">
+        <!-- Track Title, Tagline & Status Badges below the hero dial -->
+        <div class="home-hero-info-panel">
+            <h2 class="home-active-track-name" id="homeActiveTrackTitle">Focus Flow</h2>
+            <p class="home-active-track-tagline" id="homeActiveTrackSubtitle">Clarity • Calm • Productivity</p>
+
+            <div class="home-unmatched-prompt-row" id="homeUnmatchedPromptRow" style="display: none;">
+                <a href="#pitch-center" class="home-match-pitch-inline-link" id="btnHomeLaunchQuick" title="Match pitch for targeted relief">🎯 Match pitch for targeted therapy →</a>
+            </div>
+
+            <div class="home-hero-badges-row" id="homeHeroBadgesRow">
+                <div class="home-hero-badge-pill notch-pill" id="homeHeroNotchPill">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12h5l3-7 4 14 3-7h5"/>
+                    </svg>
+                    <span id="homeHeroNotchText">Notch <span id="homeHeroNotchFreq">6,782 Hz</span></span>
+                </div>
+                <div class="home-hero-badge-pill status-pill" id="homeHeroStatusPill">
+                    <span class="home-status-dot" id="homeHeroStatusDot"></span>
+                    <span id="homeHeroStatusText">Active</span>
+                </div>
+            </div>
+
+            <!-- Hidden stat elements for legacy query preservation -->
+            <div style="display: none !important;" hidden aria-hidden="true">
+                <span id="statPitchVal">6,782 Hz</span>
+                <span id="statNotchVal">Active</span>
+                <span id="statStatusVal">Ready</span>
+            </div>
+        </div>
+
+        <!-- Master Volume Card (Single row with sleep timer on end) -->
+        <div class="home-master-volume-card" id="homeMasterVolumeCard">
+            <div class="home-master-vol-single-row">
+                <span class="home-master-vol-title">Master Volume</span>
                 <span class="home-vol-icon" aria-hidden="true">
                     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                         <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
@@ -423,12 +454,13 @@
                         <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
                     </svg>
                 </span>
-                <input type="range" id="homeMasterVolSlider" min="0" max="1" step="0.01" value="0.2" aria-label="Master Volume" class="home-master-range">
+                <input type="range" id="homeMasterVolSlider" min="0" max="1" step="0.01" value="0.8" aria-label="Master Volume" class="home-master-range">
+                <span id="homeMasterVolPercent" class="home-master-vol-readout">80%</span>
+                <button type="button" id="homeSleepTimerPill" class="home-sleep-timer-pill" aria-label="Sleep Timer" title="Sleep Timer">
+                    <span class="home-timer-icon" aria-hidden="true">⏱</span>
+                    <span id="homeSleepTimerLabel">Off</span>
+                </button>
             </div>
-            <button type="button" id="homeSleepTimerPill" class="home-sleep-timer-pill" aria-label="Sleep Timer" title="Sleep Timer">
-                <span class="home-timer-icon" aria-hidden="true">⏱</span>
-                <span id="homeSleepTimerLabel">Off</span>
-            </button>
         </div>
     </div>
 
@@ -582,12 +614,12 @@
             <span class="section-title">JOURNEYS</span>
             <span class="section-sub-guidance">Pre-designed sessions for your goals</span>
         </div>
-        <button type="button" class="btn-see-all-journeys" id="btnHomeSeeAllJourneys" data-nav="viewInstantRelief">
+        <button type="button" class="btn-see-all-journeys" id="btnHomeSeeAllJourneys" data-nav="viewLibrary" title="Browse Library">
             <span>See all &gt;</span>
         </button>
     </div>
 
-    <div class="home-journeys-grid">
+    <div class="home-journeys-grid home-journeys-carousel no-swipe">
         <!-- Card 1: Sleep Recovery -->
         <div class="home-journey-card journey-sleep" data-preset="sleep" role="button" tabindex="0">
             <div class="journey-card-icon-wrap moon">
@@ -644,6 +676,62 @@
             </div>
             <span class="journey-card-chevron">&gt;</span>
         </div>
+
+        <!-- Card 5: The Kailash Path -->
+        <div class="home-journey-card journey-kailash" data-preset="kailash-path" role="button" tabindex="0">
+            <div class="journey-card-icon-wrap mountain" style="color: #38bdf8;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m8 3 4 8 5-5 5 15H2L8 3z"/>
+                </svg>
+            </div>
+            <div class="journey-card-content">
+                <strong class="journey-card-title">The Kailash Path</strong>
+                <span class="journey-card-desc">Mountain sanctuary &bull; Deep peace</span>
+            </div>
+            <span class="journey-card-chevron">&gt;</span>
+        </div>
+
+        <!-- Card 6: Oceanic Breath -->
+        <div class="home-journey-card journey-ocean" data-preset="oceanic-breath" role="button" tabindex="0">
+            <div class="journey-card-icon-wrap leaf" style="color: #2dd4bf;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12h20M2 17h20M2 7h20"/>
+                </svg>
+            </div>
+            <div class="journey-card-content">
+                <strong class="journey-card-title">Oceanic Breath</strong>
+                <span class="journey-card-desc">Rhythmic tidal swell &bull; Restoration</span>
+            </div>
+            <span class="journey-card-chevron">&gt;</span>
+        </div>
+
+        <!-- Card 7: Sunlight Leaves -->
+        <div class="home-journey-card journey-sunlight" data-preset="sunlight-leaves" role="button" tabindex="0">
+            <div class="journey-card-icon-wrap leaf" style="color: #facc15;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                </svg>
+            </div>
+            <div class="journey-card-content">
+                <strong class="journey-card-title">Sunlight Leaves</strong>
+                <span class="journey-card-desc">Warm forest glade &bull; Serenity</span>
+            </div>
+            <span class="journey-card-chevron">&gt;</span>
+        </div>
+
+        <!-- Card 8: Total Reset -->
+        <div class="home-journey-card journey-reset" data-preset="total-reset" role="button" tabindex="0">
+            <div class="journey-card-icon-wrap purple" style="color: #c084fc;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                </svg>
+            </div>
+            <div class="journey-card-content">
+                <strong class="journey-card-title">Total Reset</strong>
+                <span class="journey-card-desc">Triple layer full relief protocol</span>
+            </div>
+            <span class="journey-card-chevron">&gt;</span>
+        </div>
     </div>
 
     <!-- Hidden compatibility elements strictly outside the visual hierarchy -->
@@ -670,65 +758,39 @@
         </div>
     </div>
     
-    <!-- My Library Shelf (Favourites, My Mixes, Recent) -->
-    <div class="consumer-quick-favs-section">
-        <details class="consumer-favs-drawer home-favs-pill-drawer my-library-home-panel" id="consumerFavsDrawer">
-            <summary class="consumer-favs-summary home-favs-pill-summary my-library-summary">
-                <div class="favs-summary-left my-library-brand">
-                    <span class="favs-summary-icon my-library-badge-icon" aria-hidden="true">★</span>
-                    <span class="favs-summary-title my-library-title">MY LIBRARY</span>
-                </div>
-                <div class="my-library-tabs" role="tablist" aria-label="My Library Categories">
-                    <button type="button" class="my-library-tab active" role="tab" aria-selected="true" data-mylib-tab="favourites">
-                        <span class="mylib-tab-icon" aria-hidden="true">★</span>
-                        <span>Favs</span>
-                    </button>
-                    <button type="button" class="my-library-tab" role="tab" aria-selected="false" data-mylib-tab="mixes">
-                        <span class="mylib-tab-icon" aria-hidden="true">🎵</span>
-                        <span>Mixes</span>
-                    </button>
-                    <button type="button" class="my-library-tab" role="tab" aria-selected="false" data-mylib-tab="recent">
-                        <span class="mylib-tab-icon" aria-hidden="true">🕒</span>
-                        <span>Recent</span>
-                    </button>
-                </div>
-                <span class="my-library-chevron" aria-hidden="true">▾</span>
-            </summary>
-            <div class="consumer-favs-drawer-body my-library-body">
-                <div class="my-library-kicker-row" id="myLibrarySectionKicker">
-                    <span class="mylib-kicker-star" aria-hidden="true">★</span>
-                    <span id="myLibraryKickerText">STARRED SANCTUARY JOURNEYS (6)</span>
-                </div>
+    <!-- Recommended for You Carousel -->
+    <div class="consumer-section-header recommended-header-row">
+        <div class="journeys-header-left">
+            <span class="section-title">RECOMMENDED FOR YOU</span>
+            <span class="section-sub-guidance">Personalized journeys based on your listening history &amp; relief</span>
+        </div>
+        <button type="button" class="btn-see-all-journeys" id="btnRecommendedSeeAll" data-nav="viewLibrary" title="Browse Full Library">
+            <span>See all &gt;</span>
+        </button>
+    </div>
 
-                <div class="my-library-carousel-stage">
-                    <button type="button" class="my-library-nav-arrow prev" id="btnMyLibPrev" aria-label="Previous items" title="Previous">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-                    </button>
-                    <div class="favs-drawer-list-wrap my-library-cards-track no-swipe" id="consumerFavsDrawerList"></div>
-                    <button type="button" class="my-library-nav-arrow next" id="btnMyLibNext" aria-label="Next items" title="Next">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-                    </button>
-                </div>
+    <div class="home-recommended-carousel-stage">
+        <div class="home-recommended-track no-swipe" id="homeRecommendedTrack">
+            <!-- Populated dynamically by renderHomeRecommendations() in app.js -->
+        </div>
+        <div class="my-library-pagination-dots home-recommended-dots" id="homeRecommendedDots" aria-hidden="true"></div>
+    </div>
 
-                <div class="my-library-pagination-dots" id="myLibraryDots" aria-hidden="true"></div>
-
-                <div class="my-library-footer-row">
-                    <button type="button" class="btn-mylib-browse-journeys" id="btnHomeFavsFooterLibrary">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-                        </svg>
-                        <span>Browse All Journeys</span>
-                    </button>
-                </div>
-
-                <!-- Hidden compatibility stubs -->
-                <span id="homeFavsCountBadge" style="display: none;" hidden aria-hidden="true">6 items</span>
-                <button type="button" id="btnHomeFavsToLibrary" style="display: none;" hidden aria-hidden="true"></button>
-                <button type="button" id="btnOpenQuickMix" style="display: none;" hidden aria-hidden="true"></button>
-            </div>
+    <!-- Hidden compatibility stubs for legacy My Library hooks -->
+    <div style="display: none !important;" hidden aria-hidden="true">
+        <details id="consumerFavsDrawer">
+            <summary id="consumerFavsSummary"></summary>
+            <div id="consumerFavsDrawerList"></div>
+            <div id="myLibraryDots"></div>
+            <span id="homeFavsCountBadge"></span>
+            <button type="button" id="btnHomeFavsToLibrary"></button>
+            <button type="button" id="btnHomeFavsFooterLibrary"></button>
+            <button type="button" id="btnOpenQuickMix"></button>
+            <button type="button" id="btnMyLibPrev"></button>
+            <button type="button" id="btnMyLibNext"></button>
+            <span id="myLibraryKickerText"></span>
         </details>
-        <div class="quick-favs-row" id="consumerQuickFavsRow" style="display: none;" aria-hidden="true"></div>
+        <div id="consumerQuickFavsRow"></div>
     </div>
 
     <!-- Hidden fallback for legacy profile banner -->
@@ -832,17 +894,15 @@
      LIBRARY VIEW (Predefined Sanctuary Journeys & Custom Saved Mixes)
      ========================================================================= -->
 <div class="app-view" id="viewLibrary" style="display: none;">
-    <div class="library-header-bar">
-        <div class="library-header-top-row">
-            <button type="button" class="btn-library-back-home" id="btnLibraryBackToHome" data-back-to="viewReliefNow" aria-label="Back to Home" title="Return to Home Screen">
-                <span>← Home</span>
-            </button>
-            <div class="library-header-actions"></div>
-        </div>
+    <div class="library-header-bar library-header-bar-unified">
+        <button type="button" class="btn-library-back-home" id="btnLibraryBackToHome" data-back-to="viewReliefNow" aria-label="Back to Home" title="Return to Home Screen">
+            <span>← Home</span>
+        </button>
         <div class="library-header-title-block">
             <h1 class="library-title">Library</h1>
             <span class="library-subtitle">Curated Journeys &amp; Custom Mixes</span>
         </div>
+        <div class="library-header-actions"></div>
     </div>
 
     <!-- Pinned Favorites Shelf in Library (Carousel + Group Lineup) -->
@@ -875,6 +935,9 @@
         </div>
         <div class="my-library-pagination-dots lib-carousel-dots" id="libFavCarouselDots" aria-hidden="true"></div>
     </div>
+
+    <!-- Clear Section Delineation Divider -->
+    <div class="library-delineation-line" aria-hidden="true"></div>
 
     <!-- Segmented Filter Bar -->
     <div class="library-filter-strip">
@@ -914,89 +977,74 @@
 <div class="app-view" id="viewFindMySound">
     <div class="consumer-header-bar">
         <div class="consumer-brand-group">
-            <h1 class="consumer-logo">Match Pitch</h1>
-            <span class="consumer-tagline">Personal Pitch Calibration</span>
+            <h1 class="consumer-logo">Pitch Center</h1>
+            <span class="consumer-tagline">Manage Tinnitus Frequencies &amp; Active Notch</span>
         </div>
         <button type="button" class="btn-return-sanctuary consumer-return-btn" data-back-to="viewReliefNow" aria-label="Return to Home">← Home</button>
     </div>
 
-    <!-- Simple Segmented Toggle (Like Studio / Audio Lab switcher) -->
-    <div class="lab-nav-segmented-toggle" role="tablist" aria-label="Matching Method" style="margin: 0 auto 16px auto; max-width: 340px;">
-        <button type="button" class="lab-seg-btn active" id="btnModeQuickMatch" role="tab" aria-selected="true">
-            <span>⚡ Quick Match</span>
-        </button>
-        <button type="button" class="lab-seg-btn" id="btnToggleToDetailedAB" role="tab" aria-selected="false">
-            <span>🔬 Detailed A/B Match</span>
+    <!-- Hidden compatibility stubs for legacy script references -->
+    <div style="display: none !important;" hidden aria-hidden="true">
+        <button type="button" id="btnModeQuickMatch"></button>
+        <button type="button" id="btnToggleToDetailedAB"></button>
+        <button type="button" id="btnTuningListen"></button>
+        <span id="analogFreqReadout">6000</span>
+        <span id="analogVolReadout">45%</span>
+        <input type="range" id="analogToneSlider" min="1" max="100" value="65">
+        <input type="range" id="analogVolumeSlider" min="5" max="100" value="45">
+        <button type="button" id="btnSaveConsumerProfile"></button>
+        <button type="button" id="btnOpenAudioLabFromFindSound"></button>
+    </div>
+
+    <!-- 1. ACTIVE TARGET PITCH HERO CARD -->
+    <div class="pitch-center-hero-card" id="pitchCenterHeroCard">
+        <div class="pitch-center-hero-top">
+            <span class="pitch-center-hero-badge">🎯 Active Target Pitch</span>
+            <span class="pitch-center-status-badge active" id="pitchCenterActiveBadge">🟢 In Notches &amp; Therapies</span>
+        </div>
+        <div class="pitch-center-freq-display">
+            <span class="pitch-center-freq-val" id="pitchCenterActiveFreq">6,782</span>
+            <span class="pitch-center-freq-unit">Hz</span>
+        </div>
+        <div class="pitch-center-meta-row">
+            <span class="pitch-center-meta-chip" id="pitchCenterActiveWave">Sine Tone (Pure)</span>
+            <span class="pitch-center-meta-chip" id="pitchCenterActiveSlot">Tone 1 (Primary)</span>
+        </div>
+        <p class="pitch-center-hero-hint">Drag the radial dial on the Home screen anytime for quick day-to-day fine tuning.</p>
+    </div>
+
+    <!-- 2. GUIDED A/B TESTING WIZARD CARD (DISCOVER & RECALIBRATE FIRST) -->
+    <div class="pitch-center-wizard-card" id="pitchCenterWizardCard">
+        <div class="pitch-center-wizard-top">
+            <div class="pitch-center-wizard-badge">🔬 Scientific Calibration</div>
+            <h3 class="pitch-center-wizard-title">A/B Testing Wizard</h3>
+            <p class="pitch-center-wizard-desc">Discover or recalibrate your tinnitus pitch through guided 2-alternative forced-choice (2AFC) comparisons, with octave error checks and harmonic overtone calibration.</p>
+        </div>
+        <button type="button" class="btn-pitch-center-wizard" id="btnStartABWizardFromCenter">
+            <span>🔬 Start Guided A/B Wizard →</span>
         </button>
     </div>
 
-    <!-- Analog Rotary Tuning Card (Matching Slider + Listen + MATCH button) -->
-    <div class="analog-tuning-card" style="margin-bottom: 16px;">
-        <div class="analog-tuning-top">
-            <span class="tuning-guide-label" style="font-weight: 700; color: #fff;">1. Slide until the pitch matches your tinnitus</span>
-            <button type="button" class="tuning-listen-pill" id="btnTuningListen">▶ Listen Sample</button>
-        </div>
-
-        <div style="display: flex; justify-content: center; align-items: baseline; gap: 4px; margin: 10px 0 6px;">
-            <span id="analogFreqReadout" style="font-size: 28px; font-weight: 800; color: var(--accent-cyan, #00f0ff); font-family: monospace;">6,000</span>
-            <span style="font-size: 13px; color: var(--text-muted, #94a3b8); font-weight: 600;">Hz</span>
-        </div>
-
-        <div class="analog-slider-wrap">
-            <span class="analog-end-label">250 Hz (Deeper)</span>
-            <input type="range" id="analogToneSlider" min="1" max="100" value="65" class="analog-range-slider" aria-label="Tune Pitch">
-            <span class="analog-end-label">14 kHz (Higher)</span>
-        </div>
-
-        <!-- Volume Matching Step (Loudness Balance) -->
-        <div class="analog-tuning-top" style="margin-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px;">
-            <span class="tuning-guide-label" style="font-weight: 700; color: #fff;">2. Match Volume: Slide until tone loudness = tinnitus loudness</span>
-            <span id="analogVolReadout" style="font-size: 15px; font-weight: 800; color: var(--accent-cyan, #00f0ff); font-family: monospace;">45%</span>
-        </div>
-
-        <div class="analog-slider-wrap" style="margin-top: 8px;">
-            <span class="analog-end-label">Quiet (5%)</span>
-            <input type="range" id="analogVolumeSlider" min="5" max="100" value="45" class="analog-range-slider" aria-label="Match Volume to Tinnitus Loudness">
-            <span class="analog-end-label">Loud (100%)</span>
-        </div>
-
-        <div class="analog-helper-hint" style="margin-top: 10px; margin-bottom: 14px;">
-            <span>Tune pitch &amp; volume to match your internal sound &bull; Calibrates your CR Therapy volume automatically</span>
-        </div>
-
-        <button type="button" id="btnSaveConsumerProfile" class="consumer-cta-btn" style="width: 100%; justify-content: center; padding: 13px 20px; font-size: 14px; font-weight: 700;">
-            <span>🎯 Match Tone</span>
-        </button>
-    </div>
-
-    <!-- Matched Pitches Summary Card (Manage / Delete / Reset) -->
-    <div class="matched-pitches-summary-card" id="matchedPitchesDeckCard">
-        <div class="matched-pitches-header">
-            <div class="matched-pitches-title-wrap">
-                <span class="matched-pitches-badge-icon">🎯</span>
-                <strong class="matched-pitches-title">Matched Tinnitus Pitches</strong>
+    <!-- 3. SAVED PITCH MATCHES (UP TO 3 ACTIVE TONES) -->
+    <div class="pitch-center-slots-card" id="matchedPitchesDeckCard">
+        <div class="pitch-center-card-header">
+            <div class="pitch-center-title-group">
+                <span class="pitch-center-icon">🎯</span>
+                <strong class="pitch-center-title">Saved Pitch Matches</strong>
             </div>
-            <span class="matched-pitches-count" id="matchedPitchesDeckCount">0 / 3 Matched</span>
+            <span class="pitch-center-count" id="matchedPitchesDeckCount">1 / 3 Matched</span>
         </div>
-        <div class="matched-pitches-chips-list" id="matchedPitchesChipsList">
-            <!-- Dynamic chips rendered by renderMatchedPitchesDeck() -->
+        <p class="pitch-center-desc">Select which pitches to target in your sound therapy. You can have multiple active pitches simultaneously for complete multi-tonal masking.</p>
+        
+        <div class="pitch-center-slots-list" id="matchedPitchesChipsList">
+            <!-- Dynamically populated by renderPitchCenterView() / renderMatchedPitchesDeck() -->
         </div>
-        <div class="matched-pitches-actions">
-            <button type="button" class="btn-reset-all-pitches" id="btnResetAllPitches" title="Clear all matched pitches">
+
+        <div class="pitch-center-actions-row">
+            <button type="button" class="btn-pitch-center-reset" id="btnResetAllPitches" title="Clear all matched pitches">
                 <span>🔄 Reset All Pitches</span>
             </button>
         </div>
-    </div>
-
-    <!-- Precision Pitch Matching Gateway (Audio Lab) at bottom -->
-    <div class="audio-lab-inline-box" id="cardGatewayToAudioLab" style="margin-top: 0;">
-        <div class="audio-lab-inline-text">
-            <strong>Looking for Advanced Precision Pitch Matching?</strong>
-            <span>Fine-tune multi-tones, harmonic intervals &amp; 1 Hz steppers in the Pitch Matching Deck.</span>
-        </div>
-        <button type="button" id="btnOpenAudioLabFromFindSound" class="audio-lab-inline-btn">
-            <span>🎯 Precision Pitch Match &rarr;</span>
-        </button>
     </div>
 </div>
 
@@ -2873,7 +2921,7 @@
                             <div style="padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;">
                                 <strong style="color: #38bdf8;">Step 1: Match Your Pitch</strong>
                                 <p style="margin: 4px 0 0; color: #94a3b8;">
-                                    Open <strong>Tinnitus Matching Wizard</strong> from Settings or Home. Select <strong>⚡ Quick Match</strong> (smooth slider with ±1 Hz and ±10 Hz nudge buttons) or <strong>🔬 Detailed A/B Match</strong> (forced-choice testing). Use the <em>Earphone Volume Baseline Check (~60 dBA)</em> to calibrate against conversational speech. If you hear multiple ringing sounds, use the <em>Multi-Tone Matching Panel</em> in Detailed A/B to match secondary and tertiary pitches.
+                                    Go to <strong>Pitch Center</strong> from the bottom navigation or tap the prompt on Home. Use the scientific <strong>🔬 A/B Testing Wizard</strong> for guided calibration (forced-choice testing with octave error checks). You can match and activate up to 3 individual pitches at the same time for Notch therapy and Acoustic CR neuromodulation. For everyday fine-tuning, simply rotate the <strong>Radial Pitch Dial</strong> directly on the Home screen.
                                 </p>
                             </div>
                             <div style="padding: 10px 14px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;">
@@ -3593,25 +3641,25 @@
                 Select either the rapid 30-second match for quick relief, or the detailed wizard for deep precision.
             </div>
             <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px;">
-                <button type="button" id="btnPitchPromptQuick" class="btn-primary" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; font-size: 13px; font-weight: 700; background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(245, 158, 11, 0.08)); border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24; border-radius: 10px; cursor: pointer; text-align: left;">
-                    <div>
-                        <div style="display: flex; align-items: center; gap: 6px;">
-                            <span>⚡</span>
-                            <span>Quick Match (Slide &amp; Lock-in)</span>
-                            <span style="font-size: 9px; padding: 1px 6px; background: rgba(245, 158, 11, 0.25); border-radius: 4px; color: #fde68a;">SLIDE &amp; LOCK-IN</span>
-                        </div>
-                        <div style="font-size: 11px; font-weight: 400; color: #cbd5e1; margin-top: 2px;">Slide the analog frequency slider to match your ringing tone and lock in with 1 tap.</div>
-                    </div>
-                    <span style="font-size: 16px; margin-left: 8px;">→</span>
-                </button>
                 <button type="button" id="btnPitchPromptDetailed" class="btn-primary" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; font-size: 13px; font-weight: 700; background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(0, 119, 255, 0.1)); border: 1px solid rgba(0, 240, 255, 0.45); color: var(--accent-cyan); border-radius: 10px; cursor: pointer; text-align: left;">
                     <div>
                         <div style="display: flex; align-items: center; gap: 6px;">
                             <span>🔬</span>
-                            <span>Detailed Match (Tone A / B Comparison)</span>
-                            <span style="font-size: 9px; padding: 1px 6px; background: rgba(0, 240, 255, 0.25); border-radius: 4px; color: #a5f3fc;">STEP-BY-STEP</span>
+                            <span>A/B Testing Wizard (Scientific Calibration)</span>
+                            <span style="font-size: 9px; padding: 1px 6px; background: rgba(0, 240, 255, 0.25); border-radius: 4px; color: #a5f3fc;">RECOMMENDED</span>
                         </div>
-                        <div style="font-size: 11px; font-weight: 400; color: #cbd5e1; margin-top: 2px;">Listen to two alternating test tones and pick which one sounds closer to your sound.</div>
+                        <div style="font-size: 11px; font-weight: 400; color: #cbd5e1; margin-top: 2px;">Guided 2-alternative forced-choice comparisons to discover your exact pitch.</div>
+                    </div>
+                    <span style="font-size: 16px; margin-left: 8px;">→</span>
+                </button>
+                <button type="button" id="btnPitchPromptQuick" class="btn-primary" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; font-size: 13px; font-weight: 700; background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(30, 41, 59, 0.4)); border: 1px solid rgba(56, 189, 248, 0.35); color: #38bdf8; border-radius: 10px; cursor: pointer; text-align: left;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <span>🎯</span>
+                            <span>Pitch Center (Manage Saved Pitches)</span>
+                            <span style="font-size: 9px; padding: 1px 6px; background: rgba(56, 189, 248, 0.2); border-radius: 4px; color: #bae6fd;">SAVED PITCHES</span>
+                        </div>
+                        <div style="font-size: 11px; font-weight: 400; color: #cbd5e1; margin-top: 2px;">View up to 3 saved pitches, toggle active pitches, or use the Home dial to adjust.</div>
                     </div>
                     <span style="font-size: 16px; margin-left: 8px;">→</span>
                 </button>
@@ -3647,19 +3695,19 @@
             </p>
 
             <div class="cr-prompt-options">
-                <button type="button" id="btnCrPromptWizard" class="cr-prompt-choice-btn primary">
-                    <span class="choice-btn-icon">🪄</span>
+                <button type="button" id="btnCrPromptManual" class="cr-prompt-choice-btn primary">
+                    <span class="choice-btn-icon">🔬</span>
                     <div class="choice-btn-details">
-                        <strong>⚡ Quick Match (Slide &amp; Lock-in)</strong>
-                        <span>Slide the intuitive frequency dial, listen, and lock in your tone in seconds.</span>
+                        <strong>A/B Testing Wizard (Scientific Calibration)</strong>
+                        <span>Match your tinnitus frequency with scientific A/B forced-choice comparisons.</span>
                     </div>
                 </button>
 
-                <button type="button" id="btnCrPromptManual" class="cr-prompt-choice-btn secondary">
+                <button type="button" id="btnCrPromptWizard" class="cr-prompt-choice-btn secondary">
                     <span class="choice-btn-icon">🎯</span>
                     <div class="choice-btn-details">
-                        <strong>🔬 Detailed Match (Tone A / B Comparison)</strong>
-                        <span>Listen to Tone A vs Tone B comparisons with octave and harmonic check.</span>
+                        <strong>Pitch Center &amp; Dial</strong>
+                        <span>Manage your saved pitches or adjust using the Home screen radial dial.</span>
                     </div>
                 </button>
             </div>
@@ -4407,7 +4455,7 @@
         </span>
         <span class="tab-bar-label">Library</span>
     </button>
-    <button type="button" class="tab-bar-item" id="btnTabMatchPitch" role="tab" aria-selected="false" data-tab-target="viewFindMySound">
+    <button type="button" class="tab-bar-item" id="btnTabMatchPitch" role="tab" aria-selected="false" data-tab-target="viewFindMySound" aria-label="Pitch Center">
         <span class="tab-bar-icon">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10"/>
@@ -4418,7 +4466,7 @@
                 <line x1="19" y1="12" x2="22" y2="12"/>
             </svg>
         </span>
-        <span class="tab-bar-label">Match Pitch</span>
+        <span class="tab-bar-label">Pitch Center</span>
     </button>
     <button type="button" class="tab-bar-item" id="btnTabLab" role="tab" aria-selected="false" data-tab-target="viewTherapySuite" aria-label="Studio" style="display: none !important;" hidden>
         <span class="tab-bar-icon">

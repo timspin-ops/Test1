@@ -240,7 +240,6 @@
         }
 
         mount() {
-            this.btn.classList.add('hearth');
             window._hearthButtonInstance = this;
 
             const oldShell = this.btn.querySelector('.hb-shell, .hb-atmos');
@@ -248,6 +247,12 @@
             const oldGlass = this.btn.querySelector('.hb-glass');
             if (oldGlass) oldGlass.remove();
 
+            if (this.btn.classList.contains('hero-dial-play-btn') || this.btn.id === 'btnHearthRelief') {
+                this.btn.classList.remove('hb-pulsing', 'hearth');
+                return;
+            }
+
+            this.btn.classList.add('hearth');
             this.btn.insertAdjacentHTML('afterbegin', `
                 <div class="hb-atmos" data-scene="lens">
                     <div class="hb-lens-world lens-scene" id="lensSceneWrap" data-r="0">
@@ -384,6 +389,9 @@
         }
 
         syncState() {
+            if (this.btn.classList.contains('hero-dial-play-btn') || this.btn.id === 'btnHearthRelief') {
+                return;
+            }
             const noiseSelect = document.getElementById('noiseType');
             const trackVal = (window.audio && window.audio.activeNoiseType) ||
                              (noiseSelect ? noiseSelect.value : '') ||
@@ -458,15 +466,29 @@
         }
 
         triggerResonance() {
-            const wrap = this.btn.closest('.hearth-btn-wrap') || this.btn.closest('.hearth-container') || this.btn.parentElement;
+            const btn = this.btn;
+            if (!btn) return;
+            const wrap = btn.closest('.hero-radial-dial-wrap') || btn.parentElement || btn.closest('.hearth-btn-wrap') || btn.closest('.hearth-container') || btn;
             if (!wrap) return;
 
-            this.btn.classList.remove('hb-pulsing');
-            void this.btn.offsetWidth;
-            this.btn.classList.add('hb-pulsing');
+            btn.classList.remove('hb-pulsing');
+            void btn.offsetWidth;
+            btn.classList.add('hb-pulsing');
+
+            // Center the resonant ping ring exactly on the button center
+            const btnRect = btn.getBoundingClientRect();
+            const wrapRect = wrap.getBoundingClientRect();
+            const btnCenterX = Math.round(btnRect.left + btnRect.width / 2 - wrapRect.left);
+            const btnCenterY = Math.round(btnRect.top + btnRect.height / 2 - wrapRect.top);
+            const btnW = Math.round(btnRect.width || 58);
+            const btnH = Math.round(btnRect.height || 58);
 
             const w1 = document.createElement('div');
             w1.className = 'hearth-resonance-ring';
+            w1.style.left = btnCenterX + 'px';
+            w1.style.top = btnCenterY + 'px';
+            w1.style.width = btnW + 'px';
+            w1.style.height = btnH + 'px';
             wrap.appendChild(w1);
             w1.addEventListener('animationend', () => w1.remove(), { once: true });
 
@@ -474,6 +496,10 @@
                 if (!wrap.isConnected) return;
                 const w2 = document.createElement('div');
                 w2.className = 'hearth-resonance-ring hearth-resonance-ring--echo';
+                w2.style.left = btnCenterX + 'px';
+                w2.style.top = btnCenterY + 'px';
+                w2.style.width = btnW + 'px';
+                w2.style.height = btnH + 'px';
                 wrap.appendChild(w2);
                 w2.addEventListener('animationend', () => w2.remove(), { once: true });
             }, 120);
