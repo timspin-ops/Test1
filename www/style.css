@@ -18180,7 +18180,7 @@ body.visualizer-hidden.in-pitch-match .container {
    ========================================================================== */
 
 #viewLibrary {
-    padding: calc(env(safe-area-inset-top, 24px) + 24px) 16px 140px 16px;
+    padding: 0 16px 140px 16px !important;
     max-width: 720px;
     margin: 0 auto;
 }
@@ -18193,7 +18193,7 @@ body.visualizer-hidden.in-pitch-match .container {
     background: rgba(7, 12, 22, 0.95);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    padding: calc(max(env(safe-area-inset-top, 0px), 54px) + 8px) 0 12px 0;
+    padding: calc(max(env(safe-area-inset-top, 0px), 48px) + 8px) 0 12px 0 !important;
     margin: 0 0 10px 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
@@ -18254,6 +18254,42 @@ body.visualizer-hidden.in-pitch-match .container {
     user-select: none;
     -webkit-tap-highlight-color: transparent;
     flex-shrink: 0;
+}
+
+.pitch-match-header-unified {
+    display: flex !important;
+    align-items: center !important;
+    gap: 14px !important;
+    padding-top: calc(max(env(safe-area-inset-top, 0px), 48px) + 8px) !important;
+}
+
+.btn-pitch-back-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    color: #e2e8f0;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+}
+.btn-pitch-back-arrow:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(52, 211, 153, 0.35);
+    color: #ffffff;
+}
+.btn-pitch-back-arrow:active {
+    transform: scale(0.95);
+    background: rgba(52, 211, 153, 0.18);
+    border-color: rgba(52, 211, 153, 0.5);
+    color: #34d399;
 }
 .btn-library-back-home:hover {
     background: rgba(255, 255, 255, 0.14);
@@ -26842,6 +26878,7 @@ html, body {
     max-width: 100vw !important;
     padding-left: 0 !important;
     padding-right: 0 !important;
+    padding-bottom: calc(56px + max(34px, env(safe-area-inset-bottom, 34px)) + 50px) !important;
 }
 
 #viewReliefNow .consumer-header-bar {
@@ -26949,7 +26986,8 @@ html, body {
 
 #viewReliefNow .home-recommended-carousel-stage {
     margin-top: 2px !important;
-    margin-bottom: 16px !important;
+    margin-bottom: 24px !important;
+    padding-bottom: 16px !important;
 }
 
 /* Soundscape Track Cards (~10% reduced to 112px x 68px) */
@@ -27245,6 +27283,55 @@ html, body {
     line-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
+}
+
+/* Hearth Button in Match Confirmation Mode */
+#btnHearthRelief .hearth-match-text,
+#viewReliefNow #btnHearthRelief .hearth-match-text {
+    display: none !important;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.6px !important;
+    text-transform: uppercase !important;
+    color: #ffffff !important;
+    text-shadow: 0 0 8px rgba(45, 212, 191, 0.9) !important;
+    pointer-events: none !important;
+    user-select: none !important;
+}
+
+#btnHearthRelief.is-match-mode,
+#viewReliefNow #btnHearthRelief.is-match-mode,
+#viewReliefNow .hearth-circle-btn.hero-dial-play-btn.is-match-mode {
+    background: radial-gradient(circle at 45% 40%, rgba(13, 148, 136, 0.95) 0%, rgba(6, 78, 59, 0.98) 100%) !important;
+    border: 1.5px solid #2dd4bf !important;
+    box-shadow: 0 0 24px rgba(45, 212, 191, 0.65), inset 0 0 10px rgba(45, 212, 191, 0.35) !important;
+    animation: hearthMatchGlow 1.8s infinite ease-in-out !important;
+}
+
+#btnHearthRelief.is-match-mode .hearth-action-icon,
+#viewReliefNow #btnHearthRelief.is-match-mode .hearth-action-icon {
+    display: none !important;
+}
+
+#btnHearthRelief.is-match-mode .hearth-match-text,
+#viewReliefNow #btnHearthRelief.is-match-mode .hearth-match-text {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+@keyframes hearthMatchGlow {
+    0%, 100% {
+        box-shadow: 0 0 18px rgba(45, 212, 191, 0.5), inset 0 0 8px rgba(45, 212, 191, 0.25);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 0 30px rgba(45, 212, 191, 0.85), inset 0 0 14px rgba(45, 212, 191, 0.45);
+        transform: scale(1.05);
+    }
 }
 
 /* Master Volume Highlighted Track up to slider position */

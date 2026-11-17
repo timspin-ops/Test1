@@ -410,6 +410,7 @@
                         <div id="freqTunerReadout" class="freq-tuner-readout">6782 Hz</div>
                     </div>
                     <div class="hearth-play-pill" id="hearthPlayPill">
+                        <span class="hearth-match-text" id="hearthMatchText">Match</span>
                         <span class="hearth-action-icon" id="hearthActionIcon" aria-hidden="true">
                             <svg width="22" height="22" viewBox="0 0 24 24" fill="#2dd4bf" style="margin-left: 2px;"><polygon points="7,4 20,12 7,20"/></svg>
                         </span>
@@ -972,12 +973,17 @@
 </div>
 
 <div class="app-view" id="viewFindMySound">
-    <div class="consumer-header-bar">
+    <div class="consumer-header-bar pitch-match-header-unified">
+        <button type="button" class="btn-pitch-back-arrow" data-back-to="viewReliefNow" aria-label="Return to Home" title="Return to Home">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="19" y1="12" x2="5" y2="12"></line>
+                <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+        </button>
         <div class="consumer-brand-group">
-            <h1 class="consumer-logo">Pitch Center</h1>
+            <h1 class="consumer-logo">Pitch Match</h1>
             <span class="consumer-tagline">Manage Tinnitus Frequencies &amp; Active Notch</span>
         </div>
-        <button type="button" class="btn-return-sanctuary consumer-return-btn" data-back-to="viewReliefNow" aria-label="Return to Home">← Home</button>
     </div>
 
     <!-- Hidden compatibility stubs for legacy script references -->
@@ -1382,10 +1388,9 @@
          VIEW 2: UNIFIED RELIEF JOURNEYS SCREEN (DAYTIME & FOCUS + BEDTIME)
          ========================================================================= -->
     <div class="app-view" id="viewInstantRelief">
-        <div class="view-header-bar">
-            <button type="button" class="back-to-dashboard-btn" data-back-to="viewReliefNow">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>Back to Home &gt;</span>
+        <div class="view-header-bar" style="display:flex; align-items:center; gap:12px;">
+            <button type="button" class="btn-pitch-back-arrow" data-back-to="viewReliefNow" aria-label="Return to Home" title="Return to Home">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </button>
             <div class="view-title-wrap">
                 <span class="view-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
@@ -1641,10 +1646,9 @@
          ========================================================================= -->
     <div class="app-view" id="viewPitchMatch">
 
-        <div class="view-header-bar">
-            <button type="button" class="back-to-dashboard-btn" data-back-to="viewReliefNow">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>Back to Home &gt;</span>
+        <div class="view-header-bar" style="display:flex; align-items:center; gap:12px;">
+            <button type="button" class="btn-pitch-back-arrow" data-back-to="viewReliefNow" aria-label="Return to Home" title="Return to Home">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </button>
             <div class="view-title-wrap">
                 <span class="view-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></span>
@@ -2279,16 +2283,19 @@
          VIEW 6: ACOUSTIC CR NEUROMODULATION (DRILL DOWN)
          ========================================================================= -->
     <div class="app-view" id="viewCR">
-        <div class="view-header-bar">
-            <button type="button" class="back-to-dashboard-btn" data-back-to="viewReliefNow">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>Back to Home</span>
+        <div class="view-header-bar" style="display:flex; align-items:center; gap:12px;">
+            <button type="button" class="btn-pitch-back-arrow" data-back-to="viewReliefNow" aria-label="Return to Home" title="Return to Home">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </button>
             <div class="view-title-wrap">
                 <span class="view-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/><line x1="9.8" y1="9.8" x2="7.5" y2="7.5"/><line x1="14.2" y1="9.8" x2="16.5" y2="7.5"/><line x1="9.8" y1="14.2" x2="7.5" y2="16.5"/><line x1="14.2" y1="14.2" x2="16.5" y2="16.5"/></svg></span>
                 <h2 class="view-title-text">Acoustic CR Neuromodulation</h2>
             </div>
-            <span class="therapy-accordion-chip" id="crAccordionChip">&plusmn;1/6 Oct • Standard</span>
+            <label class="ios-switch-wrap" for="viewCRToggle" title="Toggle Acoustic CR" style="margin-left:auto;">
+                <input type="checkbox" id="viewCRToggle" class="ios-switch-input" aria-label="Toggle Acoustic CR">
+                <span class="ios-switch-slider"></span>
+            </label>
+            <span class="therapy-accordion-chip" id="crAccordionChip" style="margin-left:6px;">&plusmn;1/6 Oct • Standard</span>
         </div>
         <div class="view-card-panel" id="crPanel">
                 <!-- Volume Rule Callout (Above What is Acoustic CR Neuromodulation) -->
@@ -2665,10 +2672,9 @@
          VIEW 9: HEARING CHECK & ACOUSTIC TRACKING TOOLS (DRILL DOWN)
          ========================================================================= -->
     <div class="app-view" id="viewAssessment">
-        <div class="view-header-bar">
-            <button type="button" class="back-to-dashboard-btn" data-back-to="viewReliefNow">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>Back to Home &gt;</span>
+        <div class="view-header-bar" style="display:flex; align-items:center; gap:12px;">
+            <button type="button" class="btn-pitch-back-arrow" data-back-to="viewReliefNow" aria-label="Return to Home" title="Return to Home">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </button>
             <div class="view-title-wrap">
                 <span class="view-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg></span>
@@ -2747,10 +2753,9 @@
          VIEW 10: ACOUSTIC SCIENCE & SAFETY GUIDE (DRILL DOWN)
          ========================================================================= -->
     <div class="app-view" id="viewAbout">
-        <div class="view-header-bar">
-            <button type="button" class="back-to-dashboard-btn" data-back-to="viewReliefNow">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>Back to Home &gt;</span>
+        <div class="view-header-bar" style="display:flex; align-items:center; gap:12px;">
+            <button type="button" class="btn-pitch-back-arrow" data-back-to="viewReliefNow" aria-label="Return to Home" title="Return to Home">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </button>
             <div class="view-title-wrap">
                 <span class="view-title-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
@@ -2901,10 +2906,9 @@
          VIEW 10B: ABOUT AURALITE & QUICK START GUIDE (DRILL DOWN)
          ========================================================================= -->
     <div class="app-view" id="viewAppAbout">
-        <div class="view-header-bar">
-            <button type="button" class="back-to-dashboard-btn" data-back-to="viewReliefNow">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                <span>Back to Home &gt;</span>
+        <div class="view-header-bar" style="display:flex; align-items:center; gap:12px;">
+            <button type="button" class="btn-pitch-back-arrow" data-back-to="viewReliefNow" aria-label="Return to Home" title="Return to Home">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
             </button>
             <div class="view-title-wrap">
                 <span class="view-title-icon">📖</span>

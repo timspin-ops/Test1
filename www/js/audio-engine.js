@@ -417,7 +417,10 @@ class TinnitusAudioEngine {
     }
 
     setMasterVolume(val) {
-        if (!this.isStarted) this.init();
+        if (!this.isStarted) {
+            this.init();
+            this.isStarted = true;
+        }
         this.ensureRunning();
         if (!this.ctx || !this.masterVolume) return;
         const clamped = Math.max(0, Math.min(1, Number(val) || 0));
@@ -448,7 +451,10 @@ class TinnitusAudioEngine {
     }
 
     startPitchTone(freq, soundId, vol, panVal, adv = {}) {
-        if (!this.isStarted) this.init();
+        if (!this.isStarted) {
+            this.init();
+            this.isStarted = true;
+        }
         this.ensureRunning();
         const now = this.ctx.currentTime;
         const sound = ["ringing", "hiss", "buzzing", "humming", "roaring", "pulsing"].includes(soundId) ? soundId : "ringing";
@@ -1162,7 +1168,7 @@ class TinnitusAudioEngine {
             this._standaloneFadeInterval = null;
         }
         this.stopProceduralNature();
-        this.stopStandaloneMediaAudio(0);
+        this.stopStandaloneMediaAudio(45);
 
         const rawVol = (typeof vol === 'number' && Number.isFinite(vol)) ? vol : parseFloat(vol) || 0.5;
         const calibratedVol = Math.max(0, Math.min(1.0, rawVol));
@@ -1179,7 +1185,7 @@ class TinnitusAudioEngine {
         deckA.src = fileUrl;
         deckA.preload = 'auto';
         deckA.loop = true; // Safety net: never drop dead into silence!
-        deckA.volume = calibratedVol;
+        deckA.volume = 0.0001; // Start soft to prevent initial impulse pop
 
         // Preload deck B immediately so crossfades never stall waiting on network/disk
         deckB.src = fileUrl;
@@ -1252,6 +1258,18 @@ class TinnitusAudioEngine {
         if (p && typeof p.then === 'function') {
             p.then(() => {
                 this.stopProceduralNature();
+                const rampStart = performance.now();
+                const rampDur = 65;
+                const rampInterval = setInterval(() => {
+                    const elapsed = performance.now() - rampStart;
+                    const progress = Math.min(1.0, elapsed / rampDur);
+                    try {
+                        deckA.volume = Math.max(0.0001, calibratedVol * progress);
+                    } catch (_) {}
+                    if (progress >= 1.0) {
+                        clearInterval(rampInterval);
+                    }
+                }, 10);
             }).catch(e => {
                 console.warn("Standalone media playback blocked, running procedural nature bed:", e);
                 this.startProceduralNature(this.activeNoiseType);
@@ -1277,12 +1295,13 @@ class TinnitusAudioEngine {
         }
 
         const activeAudios = [deckA, deckB, mediaAudio].filter(a => a && !a.paused && a.volume > 0.001);
-        if (activeAudios.length > 0 && fadeMs > 0) {
+        const safeFadeMs = Math.max(40, Number(fadeMs) || 40);
+        if (activeAudios.length > 0) {
             const startTime = performance.now();
             const initialVols = activeAudios.map(a => a.volume);
             this._standaloneFadeInterval = setInterval(() => {
                 const elapsed = performance.now() - startTime;
-                const progress = Math.min(1.0, elapsed / fadeMs);
+                const progress = Math.min(1.0, elapsed / safeFadeMs);
                 activeAudios.forEach((a, i) => {
                     try { a.volume = Math.max(0, initialVols[i] * (1.0 - progress)); } catch (_) {}
                 });
@@ -1878,7 +1897,10 @@ class TinnitusAudioEngine {
     }
 
     startNoise(type, vol, notchEnabled, matchedFreq, notchWidth, notchFrequencies = [], effects = {}) {
-        if (!this.isStarted) this.init();
+        if (!this.isStarted) {
+            this.init();
+            this.isStarted = true;
+        }
         this.ensureRunning();
 
         // Ensure master volume is audible (never stuck at 0.0001)
@@ -2499,7 +2521,10 @@ class TinnitusAudioEngine {
     }
 
     startBinaural(carrier, beatType, sweepEnabled, timerMins, vol, customSettings = {}) {
-        if (!this.isStarted) this.init();
+        if (!this.isStarted) {
+            this.init();
+            this.isStarted = true;
+        }
         this.ensureRunning();
         this.isBinauralRunning = true;
 
@@ -3101,7 +3126,10 @@ class TinnitusAudioEngine {
             this.stopCRTherapy();
             return;
         }
-        if (!this.isStarted) this.init();
+        if (!this.isStarted) {
+            this.init();
+            this.isStarted = true;
+        }
         this.ensureRunning();
         const nyquist = this.ctx.sampleRate / 2;
         const seenFrequencies = new Set();
@@ -3154,7 +3182,7 @@ class TinnitusAudioEngine {
             this.crSubmaster.gain.setTargetAtTime(targetGain, now, 0.02);
         }
 
-        this.crVoiceCount = 1;
+        this.crVoiceCount = Math.max(1, Math.min(3, parseInt(options.voiceCount, 10) || 1));
         this.crPitchProtocol = ["tass-exact", "flank-4", "random-band"].includes(options.pitchProtocol) ? options.pitchProtocol : "tass-exact";
         const validSweeps = ["straight", "random", "toward", "away", "toward-pitch", "away-pitch", "toward-notch", "away-notch"];
         this.crSweepDirection = validSweeps.includes(options.sweepDirection) ? options.sweepDirection : "straight";
@@ -3181,7 +3209,7 @@ class TinnitusAudioEngine {
         this.crDurationMax = durationBounds[1];
         this.crCycleSeconds = Math.max(0.05, Math.min(10, Number(durationSettings.fixed) || 0.15));
 
-        const configFingerprint = `${frequencyKey}|${this.crPitchProtocol}|${crOctaves.toFixed(4)}|${this.crHzRate}|${this.crThreeTwoEnabled}|${this.crDurationMode}|${this.crSweepDirection}|${this.crNotchPlacement}|${this.crNotchOctaves.toFixed(4)}`;
+        const configFingerprint = `${frequencyKey}|${this.crPitchProtocol}|${crOctaves.toFixed(4)}|${this.crHzRate}|${this.crThreeTwoEnabled}|${this.crDurationMode}|${this.crSweepDirection}|${this.crNotchPlacement}|${this.crNotchOctaves.toFixed(4)}|${this.crVoiceCount}`;
 
         // If CR is ALREADY running and only volume or external module toggles changed: do NOT restart sequence or spawn echo loops!
         if (this.isCRTherapyRunning && this.crCurrentConfigFingerprint === configFingerprint) {
@@ -3490,6 +3518,47 @@ class TinnitusAudioEngine {
         this.crClinicalStep = 0;
         const collapsedTherapyText = document.getElementById('collapsedTherapyText');
         if (collapsedTherapyText) collapsedTherapyText.innerText = "(Status: Stopped)";
+    }
+
+    setCRVolume(vol) {
+        this.crVolume = Math.max(0, Math.min(1, (typeof vol === 'number' && Number.isFinite(vol)) ? vol : parseFloat(vol) || 0));
+        if (this.crSubmaster && this.ctx && this.ctx.state === "running") {
+            const now = this.ctx.currentTime;
+            const targetGain = this.crVolume <= 0.001 ? 0 : this.crVolume * 0.35;
+            this.crSubmaster.gain.cancelScheduledValues(now);
+            this.crSubmaster.gain.setTargetAtTime(targetGain, now, 0.02);
+        }
+    }
+
+    setNoiseVolume(vol) {
+        const clamped = Math.max(0, Math.min(1, (typeof vol === 'number' && Number.isFinite(vol)) ? vol : parseFloat(vol) || 0));
+        this.currentNoiseVolume = clamped;
+        if (this.noiseGain && this.ctx && this.ctx.state === "running") {
+            const now = this.ctx.currentTime;
+            this.noiseGain.gain.cancelScheduledValues(now);
+            this.noiseGain.gain.setTargetAtTime(clamped, now, 0.02);
+        }
+        if (this.standaloneMediaAudio) {
+            try {
+                const masterVol = (this.savedMasterVolume !== undefined) ? this.savedMasterVolume : 1;
+                this.standaloneMediaAudio.volume = Math.max(0, Math.min(1, clamped * masterVol));
+            } catch (_) {}
+        }
+    }
+
+    setBinauralVolume(vol) {
+        const clamped = Math.max(0, Math.min(1, (typeof vol === 'number' && Number.isFinite(vol)) ? vol : parseFloat(vol) || 0));
+        this.binauralVolume = clamped;
+        if (this.binauralGain && this.ctx && this.ctx.state === "running") {
+            const now = this.ctx.currentTime;
+            this.binauralGain.gain.cancelScheduledValues(now);
+            this.binauralGain.gain.setTargetAtTime(clamped * 0.4, now, 0.02);
+        }
+        if (this.binauralSubmaster && this.ctx && this.ctx.state === "running") {
+            const now = this.ctx.currentTime;
+            this.binauralSubmaster.gain.cancelScheduledValues(now);
+            this.binauralSubmaster.gain.setTargetAtTime(clamped <= 0.001 ? 0 : 1, now, 0.02);
+        }
     }
 
     getModuleOutputLevel(moduleKey) {
