@@ -11876,7 +11876,7 @@ body.in-relief-journeys #stickyAnalyzer {
 }
 
 .tab-bar-label {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.2px;
     line-height: 1;
@@ -18193,7 +18193,7 @@ body.visualizer-hidden.in-pitch-match .container {
     background: rgba(7, 12, 22, 0.95);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    padding: calc(max(env(safe-area-inset-top, 0px), 48px) + 8px) 0 12px 0 !important;
+    padding: 8px 0 12px 0 !important;
     margin: 0 0 10px 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
@@ -19805,7 +19805,7 @@ body:not(.visualizer-hidden) .view-header-bar {
     align-items: center !important;
     justify-content: flex-start !important;
     gap: 12px !important;
-    padding: calc(max(env(safe-area-inset-top, 0px), 48px) + 6px) 16px 12px 16px !important;
+    padding: 8px 16px 12px 16px !important;
     box-sizing: border-box !important;
     width: 100% !important;
 }
@@ -23246,7 +23246,7 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
 
 /* 0. Overall Home Screen Breathing Room */
 #viewReliefNow {
-    padding-bottom: 36px !important;
+    padding-bottom: calc(120px + env(safe-area-inset-bottom, 24px)) !important;
 }
 
 /* 1. Header & Secondary Actions: Clean & Legible without Heavy Boxes */
@@ -25566,10 +25566,12 @@ body:not(.visualizer-hidden) #viewReliefNow .consumer-header-bar {
     text-transform: uppercase !important;
 }
 
-/* Background Track Carousel Cards: active has bright cyan glowing border */
-#viewReliefNow .home-track-card.active {
+/* Background Track, Journey & Recommended Cards: exclusive active glowing border */
+#viewReliefNow .home-track-card.active,
+#viewReliefNow .home-journey-card.active,
+#viewReliefNow .home-rec-card.active {
     border: 2px solid #26d6ff !important;
-    box-shadow: 0 0 14px rgba(38, 214, 255, 0.5) !important;
+    box-shadow: 0 0 14px rgba(38, 214, 255, 0.55) !important;
 }
 
 /* Journeys Header */
@@ -26423,9 +26425,9 @@ body:has(#viewFindMySound.active) .home-hero-soundscape-backdrop {
 }
 
 .home-module-tile-mockup .module-mockup-sub {
-    font-size: 9.5px !important;
+    font-size: 11px !important;
     color: #94a3b8 !important;
-    line-height: 1.1 !important;
+    line-height: 1.15 !important;
 }
 
 .home-module-tile-mockup.active .home-module-slider-row,
@@ -26441,11 +26443,11 @@ body:has(#viewFindMySound.active) .home-hero-soundscape-backdrop {
 }
 
 .home-module-tile-mockup .home-module-slider-label {
-    font-size: 9px !important;
+    font-size: 10.5px !important;
 }
 
 .home-module-tile-mockup .home-module-vol-pill {
-    font-size: 9.5px !important;
+    font-size: 11px !important;
 }
 
 .consumer-section-header {
@@ -26622,13 +26624,18 @@ body:has(#viewFindMySound.active) .home-hero-soundscape-backdrop {
 
 .pitch-slot-item {
     display: flex !important;
+    flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
-    padding: 8px 12px !important;
-    border-radius: 10px !important;
-    background: rgba(15, 23, 42, 0.6) !important;
-    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    padding: 10px 14px !important;
+    border-radius: 12px !important;
+    background: rgba(15, 23, 42, 0.75) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
     transition: border-color 0.2s ease, background 0.2s ease !important;
+    white-space: nowrap !important;
+    min-height: 48px !important;
+    box-sizing: border-box !important;
+    width: 100% !important;
 }
 
 .pitch-slot-item.is-active {
@@ -26639,104 +26646,115 @@ body:has(#viewFindMySound.active) .home-hero-soundscape-backdrop {
 
 .pitch-slot-left {
     display: flex !important;
-    flex-direction: column !important;
-    gap: 2px !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 10px !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
 }
 
 .pitch-slot-label-row {
     display: flex !important;
     align-items: center !important;
     gap: 6px !important;
+    white-space: nowrap !important;
 }
 
 .pitch-slot-name {
-    font-size: 12px !important;
+    font-size: 14px !important;
     font-weight: 700 !important;
     color: #f8fafc !important;
+    white-space: nowrap !important;
 }
 
 .pitch-slot-active-tag {
-    font-size: 9.5px !important;
-    font-weight: 700 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.5px !important;
-    padding: 1.5px 6px !important;
-    border-radius: 999px !important;
-    background: rgba(34, 197, 94, 0.2) !important;
-    color: #4ade80 !important;
-    border: 1px solid rgba(34, 197, 94, 0.4) !important;
+    display: none !important;
 }
 
 .pitch-slot-freq-row {
     display: flex !important;
     align-items: baseline !important;
     gap: 5px !important;
+    white-space: nowrap !important;
 }
 
 .pitch-slot-freq {
-    font-size: 13.5px !important;
+    font-size: 15px !important;
     font-weight: 800 !important;
-    color: #38bdf8 !important;
+    color: #00f0ff !important;
     font-variant-numeric: tabular-nums !important;
+    white-space: nowrap !important;
 }
 
 .pitch-slot-wave {
-    font-size: 10px !important;
-    color: #64748b !important;
+    display: none !important;
 }
 
 .pitch-slot-empty-desc {
-    font-size: 10.5px !important;
+    font-size: 12px !important;
     color: #64748b !important;
 }
 
 .pitch-slot-actions {
     display: flex !important;
+    flex-direction: row !important;
     align-items: center !important;
-    gap: 5px !important;
+    gap: 10px !important;
+    flex-shrink: 0 !important;
 }
 
 .btn-slot-activate {
-    font-size: 10.5px !important;
-    font-weight: 700 !important;
-    padding: 4px 8px !important;
-    border-radius: 6px !important;
-    background: rgba(56, 189, 248, 0.16) !important;
-    border: 1px solid rgba(56, 189, 248, 0.4) !important;
-    color: #38bdf8 !important;
-    cursor: pointer !important;
+    display: none !important;
 }
 
 .btn-slot-audition {
-    font-size: 10.5px !important;
+    font-size: 12px !important;
     font-weight: 600 !important;
-    padding: 4px 8px !important;
-    border-radius: 6px !important;
-    background: rgba(255, 255, 255, 0.08) !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    color: #e2e8f0 !important;
+    padding: 6px 12px !important;
+    border-radius: 8px !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+    color: #ffffff !important;
     cursor: pointer !important;
+    transition: background 0.15s ease !important;
+}
+
+.btn-slot-audition:active,
+.btn-slot-audition.is-playing {
+    background: rgba(45, 212, 191, 0.25) !important;
+    border-color: #2dd4bf !important;
+    color: #2dd4bf !important;
 }
 
 .btn-slot-recal {
-    font-size: 10.5px !important;
-    font-weight: 600 !important;
-    padding: 4px 8px !important;
-    border-radius: 6px !important;
-    background: rgba(168, 85, 247, 0.14) !important;
-    border: 1px solid rgba(168, 85, 247, 0.35) !important;
-    color: #c084fc !important;
-    cursor: pointer !important;
+    display: none !important;
 }
 
 .btn-slot-clear {
-    font-size: 11px !important;
-    padding: 4px 6px !important;
-    border-radius: 6px !important;
-    background: transparent !important;
-    border: 1px solid rgba(239, 68, 68, 0.3) !important;
-    color: #f87171 !important;
+    font-size: 16px !important;
+    font-weight: 800 !important;
+    width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: rgba(239, 68, 68, 0.25) !important;
+    border: 1.5px solid rgba(239, 68, 68, 0.75) !important;
+    color: #fca5a5 !important;
     cursor: pointer !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.15s ease !important;
+    box-sizing: border-box !important;
+    flex-shrink: 0 !important;
+}
+
+.btn-slot-clear:hover,
+.btn-slot-clear:active {
+    background: rgba(239, 68, 68, 0.45) !important;
+    border-color: #ef4444 !important;
+    color: #ffffff !important;
+    transform: scale(1.05) !important;
 }
 
 .btn-slot-match-new {
@@ -27394,4 +27412,171 @@ html, body {
         border-radius: 20px 20px 0 0 !important;
         box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.45) !important;
     }
+}
+
+/* Visualizer Top Bar: Clean Sensitivity Pills & Compact X Close Button */
+#stickyAnalyzer .analyzer-status-chips {
+    display: none !important;
+}
+
+.viz-sensitivity-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 999px;
+    padding: 2px 5px 2px 8px;
+}
+
+.viz-sens-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: #94a3b8;
+    margin-right: 2px;
+    letter-spacing: 0.2px;
+}
+
+.viz-sens-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: #94a3b8;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    cursor: pointer;
+    line-height: 1.25;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.viz-sens-btn.active {
+    background: rgba(38, 214, 255, 0.18);
+    border-color: rgba(38, 214, 255, 0.65);
+    color: #7dd3fc;
+}
+
+#btnQuickCollapseVisualizer.analyzer-close-x-btn {
+    min-width: 26px !important;
+    width: 26px !important;
+    height: 24px !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 999px !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+    line-height: 1 !important;
+}
+
+/* Library Cards: non-interactive card body (only Play icon starts playback) */
+#viewLibrary .library-item-row,
+#viewLibrary .lib-fav-card {
+    cursor: default !important;
+}
+
+#viewLibrary .btn-mylib-play,
+#viewLibrary .btn-lib-star,
+#viewLibrary .btn-lib-fav-unstar,
+#viewLibrary .btn-lib-delete-mix {
+    cursor: pointer !important;
+}
+
+#viewLibrary .lib-fav-card .mylib-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#viewLibrary .lib-fav-card .btn-mylib-play {
+    width: 24px !important;
+    height: 24px !important;
+    min-width: 24px !important;
+    min-height: 24px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    background: rgba(45, 212, 191, 0.2) !important;
+    border: 1px solid rgba(45, 212, 191, 0.5) !important;
+    color: #2dd4bf !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    font-size: 10px !important;
+}
+
+/* Reinstated Contextual "Save Mix" button placement in Therapy Stack header */
+#viewReliefNow .therapy-stack-header-row {
+    gap: 8px !important;
+}
+
+#viewReliefNow .therapy-stack-header-row .journeys-header-left {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+}
+
+#viewReliefNow #homeContextualSaveBar {
+    flex: 0 0 auto !important;
+}
+
+/* Gentle Preset Background Sound Highlight + Left/Right Neighbor Dimming Gradient */
+#viewReliefNow .home-track-card {
+    transition: opacity 0.3s ease, filter 0.3s ease, transform 0.22s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
+}
+
+#viewReliefNow .home-track-carousel-wrapper.has-track-focus {
+    -webkit-mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 1) 16%, rgba(0, 0, 0, 1) 84%, rgba(0, 0, 0, 0.72) 100%);
+    mask-image: linear-gradient(to right, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 1) 16%, rgba(0, 0, 0, 1) 84%, rgba(0, 0, 0, 0.72) 100%);
+}
+
+#viewReliefNow #homeNoiseTrackCarousel.has-track-focus .home-track-card[data-track-dist="0"] {
+    opacity: 1 !important;
+    filter: brightness(1.04) !important;
+}
+
+#viewReliefNow #homeNoiseTrackCarousel.has-track-focus .home-track-card[data-track-dist="1"] {
+    opacity: 0.84 !important;
+    filter: brightness(0.92) !important;
+}
+
+#viewReliefNow #homeNoiseTrackCarousel.has-track-focus .home-track-card[data-track-dist="2"] {
+    opacity: 0.75 !important;
+    filter: brightness(0.86) !important;
+}
+
+#viewReliefNow #homeNoiseTrackCarousel.has-track-focus .home-track-card[data-track-dist="3"] {
+    opacity: 0.68 !important;
+    filter: brightness(0.82) !important;
+}
+
+#viewReliefNow .home-track-card.is-preset-backing {
+    border: 1.5px solid rgba(45, 212, 191, 0.72) !important;
+    box-shadow: 0 0 12px rgba(45, 212, 191, 0.3) !important;
+    opacity: 1 !important;
+    filter: brightness(1.06) !important;
+}
+
+/* Library Quick Favorites: vertical iTunes-style list matching All Journeys & Mixes */
+#viewLibrary .library-favs-list-stage {
+    width: 100% !important;
+    display: block !important;
+}
+
+#viewLibrary #libraryQuickFavsRow {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    width: 100% !important;
+    padding: 4px 0 2px 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+    background: transparent !important;
+    border: none !important;
+}
+
+#viewLibrary #btnLibFavCarouselPrev,
+#viewLibrary #btnLibFavCarouselNext,
+#viewLibrary #libFavCarouselDots {
+    display: none !important;
 }

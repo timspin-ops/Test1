@@ -136,44 +136,27 @@
 <!-- Sticky Interactive Spectrum & Waterfall Analyzer -->
 <div id="stickyAnalyzer" style="display: none;" aria-hidden="true">
     <div class="analyzer-top-bar">
-        <div class="analyzer-status-chips">
+        <div class="analyzer-status-chips" hidden style="display: none;">
             <span id="analyzerTargetBadge" class="analyzer-badge" style="display: none;"></span>
             <span id="rangeLabel" class="analyzer-range-label">MATCH ONLY</span>
             <span id="statusChipNoise" class="analyzer-badge status-chip-live" hidden>🌊 Noise: Off</span>
             <span id="statusChipBinaural" class="analyzer-badge status-chip-live" hidden>🎧 Beat: Off</span>
             <span id="statusChipGamma" class="analyzer-badge status-chip-live" hidden>⚡ Gamma: Off</span>
         </div>
+        <div class="viz-sensitivity-group" id="vizSensitivityGroup" role="group" aria-label="Visualizer Sensitivity">
+            <span class="viz-sens-label">Sensitivity</span>
+            <button type="button" class="viz-sens-btn active" data-viz-sens="low" aria-pressed="true">Low</button>
+            <button type="button" class="viz-sens-btn" data-viz-sens="med" aria-pressed="false">Med</button>
+            <button type="button" class="viz-sens-btn" data-viz-sens="high" aria-pressed="false">High</button>
+        </div>
         <div class="analyzer-top-actions">
-            <div class="viz-mode-pill-group" id="vizModeGroup" role="group" aria-label="Visualizer Mode" hidden>
-                <button type="button" class="viz-mode-btn" data-viz-mode="neural" title="3D Neural Tendrils, Synaptic Demodulation &amp; Live Spectrum">
-                    <span>3D Neural</span>
-                </button>
-                <button type="button" class="viz-mode-btn" data-viz-mode="hybrid" title="Show 3D Neural Tendrils + Waterfall + Live Spectrum">
-                    <span>All 3</span>
-                </button>
-                <button type="button" class="viz-mode-btn active" data-viz-mode="waterfall" title="Classic Waterfall Spectrogram + Live Spectrum">
-                    <span>Waterfall</span>
-                </button>
-            </div>
-            <button id="vizCameraModeBtn" type="button" class="analyzer-action-btn viz-cam-btn" title="Cycle 3D Camera Behavior (Auto-Follow Tendrils, Chase Sparks, Notch Core)" hidden>
-                <span id="vizCameraModeText">Cam: Follow Tendrils</span>
-            </button>
-            <button id="btnQuickCollapseVisualizer" type="button" class="analyzer-action-btn" aria-label="Hide Visualizer" title="Collapse &amp; hide visualizer">
-                <span>✕ Hide</span>
-            </button>
-            <button id="fullscreenBtn" type="button" class="analyzer-action-btn" aria-label="Toggle Fullscreen">
+            <button id="fullscreenBtn" type="button" class="analyzer-action-btn" aria-label="Toggle Fullscreen" hidden style="display: none;">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
                 <span>Fullscreen</span>
             </button>
-        </div>
-    </div>
-
-    <!-- 3D Neural Tendrils, Synaptic Demodulation & Notch Sanctuary Visualizer (Preserved in code, disabled in UI) -->
-    <div id="neuralVisualizerWrap" class="neural-visualizer-wrap" hidden>
-        <canvas id="neuralTendrilsCanvas" width="1600" height="165" aria-label="3D Neural Tendrils and Synaptic Demodulation Visualizer"></canvas>
-        <div class="neural-hud-overlay" id="neuralHudOverlay">
-            <span class="neural-hud-badge" id="neuralHudModeBadge">NEURAL DEMODULATION 3D</span>
-            <span class="neural-hud-telemetry" id="neuralHudTelemetry">Drag to orbit · Auto-tracking tendrils</span>
+            <button id="btnQuickCollapseVisualizer" type="button" class="analyzer-action-btn analyzer-close-x-btn" aria-label="Hide Visualizer" title="Hide visualizer">
+                <span>✕</span>
+            </button>
         </div>
     </div>
 
@@ -473,11 +456,20 @@
 
     <!-- 1. THERAPY STACK -->
     <div class="consumer-section-header therapy-stack-header-row">
-        <div class="section-title-with-info">
-            <span class="section-title">THERAPY STACK</span>
-            <button type="button" class="setting-info-btn" data-setting-info="therapy-stack" aria-label="Info about Therapy Stack">ⓘ</button>
+        <div class="journeys-header-left">
+            <div class="section-title-with-info">
+                <span class="section-title">THERAPY STACK</span>
+                <button type="button" class="setting-info-btn" data-setting-info="therapy-stack" aria-label="Info about Therapy Stack">ⓘ</button>
+            </div>
+            <span class="section-sub-guidance">Combine therapies for greater relief</span>
         </div>
-        <span class="section-sub-guidance">Combine therapies for greater relief</span>
+        <div id="homeContextualSaveBar" class="home-contextual-save-bar" style="display: none;">
+            <button type="button" id="btnHomeSaveMix" class="btn-contextual-save-mix" title="Save your customized track as a Mix">
+                <span aria-hidden="true">💾</span>
+                <span id="btnHomeSaveMixText">Save Mix</span>
+            </button>
+            <button type="button" id="btnHomeSaveNewMix" class="btn-contextual-save-new" style="display: none;" title="Save as a new custom mix">+ Save New</button>
+        </div>
     </div>
 
     <div class="home-therapy-modules-list therapy-stack-cards-list" id="therapyCard">
@@ -759,10 +751,6 @@
         <span id="lightBinaural"></span>
         <div id="meterFillBinaural"></div>
         <span id="meterValBinaural"></span>
-        <div id="homeContextualSaveBar" class="home-contextual-save-bar">
-            <button type="button" id="btnHomeSaveMix"></button>
-            <button type="button" id="btnHomeSaveNewMix"></button>
-        </div>
     </div>
     
     <!-- Recommended for You Carousel -->
@@ -929,18 +917,18 @@
                 </button>
             </div>
         </div>
-        <div class="my-library-carousel-stage lib-carousel-stage">
-            <button type="button" class="my-library-nav-arrow prev" id="btnLibFavCarouselPrev" aria-label="Previous Quick Favorites" title="Previous">
+        <div class="library-favs-list-stage">
+            <button type="button" class="my-library-nav-arrow prev" id="btnLibFavCarouselPrev" aria-label="Previous Quick Favorites" title="Previous" hidden style="display: none;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
             </button>
-            <div class="quick-favs-row library-quick-favs-row lib-fav-carousel-track no-swipe" id="libraryQuickFavsRow">
-                <!-- Populated dynamically with favorite carousel cards -->
+            <div class="quick-favs-row library-quick-favs-row lib-all-items-list" id="libraryQuickFavsRow">
+                <!-- Populated dynamically as compact list rows matching All Journeys & Mixes -->
             </div>
-            <button type="button" class="my-library-nav-arrow next" id="btnLibFavCarouselNext" aria-label="Next Quick Favorites" title="Next">
+            <button type="button" class="my-library-nav-arrow next" id="btnLibFavCarouselNext" aria-label="Next Quick Favorites" title="Next" hidden style="display: none;">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
         </div>
-        <div class="my-library-pagination-dots lib-carousel-dots" id="libFavCarouselDots" aria-hidden="true"></div>
+        <div class="my-library-pagination-dots lib-carousel-dots" id="libFavCarouselDots" aria-hidden="true" hidden style="display: none;"></div>
     </div>
 
     <!-- Clear Section Delineation Divider -->
