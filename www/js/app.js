@@ -15466,38 +15466,7 @@ function populateHomeNoiseTrackCarousel() {
     if (!carousel || !noiseSelect) return;
 
     carousel.innerHTML = '';
-    const isGroupSelected = Boolean(window.consumerState && window.consumerState.currentTrack && window.consumerState.currentTrack.type === 'fav-group');
-    const currentVal = isGroupSelected ? 'fav-group' : (noiseSelect.value || 'media-rain-cabin-gentle');
-
-    const quickFavsList = (typeof getQuickFavorites === 'function') ? getQuickFavorites() : [];
-    if (quickFavsList.length > 0) {
-        let gMode = 'sequential';
-        if (typeof window.getFavoritesGroupMode === 'function') {
-            gMode = window.getFavoritesGroupMode();
-        } else {
-            try { gMode = (localStorage.getItem('tinie_fav_group_mode') === 'random') ? 'random' : 'sequential'; } catch (_) {}
-        }
-        const gSub = gMode === 'random' ? 'Randomize Favourites' : 'Queue Favourites';
-        const groupCard = document.createElement('div');
-        groupCard.className = `home-track-card is-fav-group-card no-swipe ${currentVal === 'fav-group' ? 'active' : ''}`;
-        groupCard.setAttribute('data-track-value', 'fav-group');
-        groupCard.setAttribute('data-category', 'all');
-        groupCard.innerHTML = `
-            <div class="track-card-icon has-art-thumb"><img src="assets/cards/aurora-borealis-lake.jpg" alt="" class="track-card-thumb" loading="lazy"></div>
-            <div class="track-card-text">
-                <strong class="track-card-name" title="Group">Group</strong>
-                <span class="track-card-cat">${gSub}</span>
-            </div>
-        `;
-        groupCard.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            if (typeof window.selectFavoritesGroupFromHome === 'function') {
-                window.selectFavoritesGroupFromHome();
-            }
-        });
-        carousel.appendChild(groupCard);
-    }
+    const currentVal = noiseSelect.value || 'media-rain-cabin-gentle';
 
     const optgroups = noiseSelect.querySelectorAll('optgroup');
     optgroups.forEach(group => {
@@ -15624,8 +15593,8 @@ window.setHomeExclusiveCardHighlight = setHomeExclusiveCardHighlight;
 function syncHomeTrackCarousel(trackVal) {
     const carousel = document.getElementById('homeNoiseTrackCarousel');
     if (!carousel) return;
-    if (_favGroupState && _favGroupState.active) {
-        trackVal = 'fav-group';
+    if (!trackVal || trackVal === 'fav-group') {
+        trackVal = document.getElementById('noiseType')?.value || 'media-rain-cabin-gentle';
     }
 
     const catSelect = document.getElementById('homeTrackCategorySelect');
@@ -15640,7 +15609,7 @@ function syncHomeTrackCarousel(trackVal) {
 
     const visibleCards = allCards.filter(c => c.style.display !== 'none');
     const matchedIdx = matchedCard ? visibleCards.indexOf(matchedCard) : -1;
-    const isPresetOrMixActive = Boolean(window.activeOneClickPreset || window.activeCustomMixId);
+    const isPresetOrMixActive = Boolean(window.activeOneClickPreset || window.activeCustomMixId || (_favGroupState && _favGroupState.active));
     const applyDimFocus = isPresetOrMixActive && matchedIdx !== -1;
 
     visibleCards.forEach((card, idx) => {
@@ -17119,6 +17088,12 @@ function loadAndPlayMixInHearth(f) {
 
 function loadAndPlayPresetInHearth(presetKey, overrideTitle, overrideSub, highlightType, clickedEl) {
     if (!presetKey) return;
+    if (presetKey === 'fav-group') {
+        if (typeof window.selectFavoritesGroupFromHome === 'function') {
+            window.selectFavoritesGroupFromHome('sequential');
+        }
+        return;
+    }
     if (!window._isGroupInternalSwitch && typeof stopFavoritesGroupPlayback === 'function') {
         stopFavoritesGroupPlayback(false);
     }
@@ -19333,7 +19308,10 @@ function updateHomeHeroStatus(isPlayingExplicit) {
     // 2. Resolve Active Track Title
     var trackName = '';
     var cState = (typeof consumerState !== 'undefined' && consumerState) ? consumerState : (typeof window !== 'undefined' ? window.consumerState : null);
-    if (cState && cState.activeJourneyName) {
+    var isQueueActive = Boolean((typeof _favGroupState !== 'undefined' && _favGroupState && _favGroupState.active) || (cState && cState.currentTrack && cState.currentTrack.type === 'fav-group'));
+    if (isQueueActive) {
+        trackName = 'Queued Favourites';
+    } else if (cState && cState.activeJourneyName) {
         trackName = cState.activeJourneyName;
     } else if (cState && cState.currentTrack && cState.currentTrack.name) {
         trackName = cState.currentTrack.name;
@@ -19562,8 +19540,8 @@ function syncHomeJourneysOrder(explicitMatched) {
         ? explicitMatched
         : (typeof hasMatchedAtLeastOneTone === 'function' ? hasMatchedAtLeastOneTone() : false);
     var targetOrder = hasMatched
-        ? ['masking', 'sleep', 'focus', 'night-relief', 'kailash-path', 'oceanic-breath', 'sunlight-leaves', 'total-reset']
-        : ['sleep', 'focus', 'masking', 'night-relief', 'kailash-path', 'oceanic-breath', 'sunlight-leaves', 'total-reset'];
+        ? ['masking', 'fav-group', 'sleep', 'focus', 'night-relief', 'kailash-path', 'oceanic-breath', 'sunlight-leaves', 'total-reset']
+        : ['fav-group', 'sleep', 'focus', 'masking', 'night-relief', 'kailash-path', 'oceanic-breath', 'sunlight-leaves', 'total-reset'];
 
     var currentOrder = Array.from(grid.querySelectorAll('.home-journey-card')).map(function(c) {
         return c.getAttribute('data-preset');
@@ -21569,15 +21547,13 @@ function renderConsumerFavorites() {
         var recentList = getRecentLibraryItems();
         recentList.forEach(function(rec) {
             if (rec && (rec.id === 'fav-group' || rec.type === 'fav-group')) {
-                var rGrpMode = rec.groupMode || (typeof window.getFavoritesGroupMode === 'function' ? window.getFavoritesGroupMode() : 'sequential');
-                var rGrpLabel = (rGrpMode === 'random') ? 'Randomize Favourites' : 'Queue Favourites';
                 cardsToRender.push({
                     id: 'fav-group',
                     type: 'fav-group',
-                    groupMode: rGrpMode,
-                    title: 'Group',
-                    sub: rGrpLabel + ' (' + quickFavIds.length + ')',
-                    thumb: getMyLibraryCardThumb('fav-group', 'Group', 'Aurora Sanctuary'),
+                    groupMode: 'sequential',
+                    title: 'Mix of Favourites',
+                    sub: 'Queued Favourites (' + quickFavIds.length + ')',
+                    thumb: getMyLibraryCardThumb('fav-group', 'Queued Favourites', 'Aurora Sanctuary'),
                     starred: true,
                     mixData: null
                 });
@@ -21603,14 +21579,12 @@ function renderConsumerFavorites() {
         if (kickerTextEl) kickerTextEl.textContent = 'RECENTLY PLAYED (' + cardsToRender.length + ')';
     } else {
         if (quickFavIds.length > 0) {
-            var grpMode = (typeof window.getFavoritesGroupMode === 'function') ? window.getFavoritesGroupMode() : 'sequential';
-            var grpModeLabel = (grpMode === 'random') ? 'Randomize Favourites' : 'Queue Favourites';
             cardsToRender.push({
                 id: 'fav-group',
                 type: 'fav-group',
-                title: 'Group',
-                sub: grpModeLabel + ' (' + quickFavIds.length + ')',
-                thumb: getMyLibraryCardThumb('fav-group', 'Group', 'Aurora Sanctuary'),
+                title: 'Mix of Favourites',
+                sub: 'Queued Favourites (' + quickFavIds.length + ')',
+                thumb: getMyLibraryCardThumb('fav-group', 'Queued Favourites', 'Aurora Sanctuary'),
                 starred: true,
                 mixData: null
             });
@@ -23590,8 +23564,8 @@ var _currentLibFilter = 'all';
 var _currentLibSearch = '';
 var _isLibraryEditMode = false;
 
-var FAV_GROUP_CROSSFADE_SEC = 25;
-var FAV_GROUP_SEGMENT_SEC = 180; // 3 min per journey (155s steady + 25s cross-fade)
+var FAV_GROUP_CROSSFADE_SEC = 2.0;
+var FAV_GROUP_SEGMENT_SEC = 180; // 3 min per journey (sequential queue with 2s gentle cross-fade)
 
 var LIB_PRESET_NOISE_MAP = {
     'kailash-path': 'media-kailash-path',
@@ -23614,13 +23588,7 @@ var LIB_PRESET_NOISE_MAP = {
 var _favGroupState = {
     active: false,
     linedUp: false,
-    mode: (function() {
-        try {
-            return localStorage.getItem('tinie_fav_group_mode') === 'random' ? 'random' : 'sequential';
-        } catch (_) {
-            return 'sequential';
-        }
-    })(), // 'sequential' | 'random'
+    mode: 'sequential', // Always play queued favourites one after another in order
     queue: [],
     index: 0,
     currentFavId: null,
@@ -23633,18 +23601,21 @@ var _favGroupState = {
 };
 
 function getFavoritesGroupMode() {
-    return (_favGroupState && _favGroupState.mode === 'random') ? 'random' : 'sequential';
+    return 'sequential';
 }
 window.getFavoritesGroupMode = getFavoritesGroupMode;
 
-function buildFavGroupTrackObj(mode, atmoOverride) {
-    var m = (mode === 'random') ? 'random' : 'sequential';
+function buildFavGroupTrackObj(mode, atmoOverride, currentTitle, stepNum, totalCount) {
+    var subText = currentTitle
+        ? ('Playing ' + (stepNum || 1) + ' of ' + (totalCount || 1) + ' • ' + currentTitle)
+        : 'Playing queued favourites in order';
     return {
         type: 'fav-group',
         id: 'fav-group',
-        groupMode: m,
-        name: 'Group',
-        sub: m === 'random' ? 'Randomize Favourites' : 'Queue Favourites',
+        groupMode: 'sequential',
+        name: 'Queued Favourites',
+        title: 'Queued Favourites',
+        sub: subText,
         icon: '⭐',
         atmoAttr: atmoOverride || 'aurora'
     };
@@ -23653,9 +23624,16 @@ function buildFavGroupTrackObj(mode, atmoOverride) {
 function resolveFavoriteEntry(favId, customMixes, userPresets) {
     var allMixes = customMixes || (typeof getAllSavedMixes === 'function' ? getAllSavedMixes() : []);
     var allUserPresets = userPresets || (typeof getSavedUserPresets === 'function' ? getSavedUserPresets() : []);
-    var matchedMix = allMixes.find(function(c) { return c.id === favId || ('custom-' + c.id) === favId; });
+    var normFavId = String(favId || '').replace(/^custom-/, '');
+    var matchedMix = allMixes.find(function(c) {
+        var normC = String(c.id || '').replace(/^custom-/, '');
+        return c.id === favId || ('custom-' + c.id) === favId || normC === normFavId;
+    });
     var meta = (typeof JOURNEY_METADATA_MAP !== 'undefined') ? JOURNEY_METADATA_MAP[favId] : null;
-    var userP = (!matchedMix && !meta) ? allUserPresets.find(function(p) { return p.id === favId || ('custom-' + p.id) === favId; }) : null;
+    var userP = (!matchedMix && !meta) ? allUserPresets.find(function(p) {
+        var normP = String(p.id || '').replace(/^custom-/, '');
+        return p.id === favId || ('custom-' + p.id) === favId || normP === normFavId;
+    }) : null;
 
     var mediaType = null;
     if (matchedMix) {
@@ -23717,22 +23695,8 @@ function wireLibraryCarousel(trackEl, dotsEl, prevBtn, nextBtn, itemCount) {
     }
 }
 
-function buildFavGroupQueue(favIds, mode, avoidId) {
-    var list = Array.isArray(favIds) ? favIds.slice() : [];
-    if (mode !== 'random' || list.length <= 1) return list;
-
-    for (var i = list.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var tmp = list[i];
-        list[i] = list[j];
-        list[j] = tmp;
-    }
-    if (avoidId && list[0] === avoidId && list.length > 1) {
-        var swapTmp = list[0];
-        list[0] = list[1];
-        list[1] = swapTmp;
-    }
-    return list;
+function buildFavGroupQueue(favIds) {
+    return Array.isArray(favIds) ? favIds.filter(function(id) { return id && id !== 'fav-group'; }) : [];
 }
 
 function formatSecMinSec(totalSec) {
@@ -23745,7 +23709,6 @@ function formatSecMinSec(totalSec) {
 function updateFavGroupUI() {
     var favs = (typeof getQuickFavorites === 'function') ? getQuickFavorites() : [];
     var btnSeq = document.getElementById('btnLibPlayGroupSeq');
-    var btnRand = document.getElementById('btnLibPlayGroupRandom');
     var countBadge = document.getElementById('libFavCountBadge');
 
     if (countBadge) {
@@ -23757,11 +23720,7 @@ function updateFavGroupUI() {
 
     if (btnSeq) {
         btnSeq.disabled = !hasFavs;
-        btnSeq.classList.toggle('active', isGroupSelected && _favGroupState.mode === 'sequential');
-    }
-    if (btnRand) {
-        btnRand.disabled = !hasFavs;
-        btnRand.classList.toggle('active', isGroupSelected && _favGroupState.mode === 'random');
+        btnSeq.classList.toggle('active', isGroupSelected);
     }
 
     // Clear any stale group highlight inside Quick Favorites
@@ -23771,9 +23730,8 @@ function updateFavGroupUI() {
 }
 
 function launchGroupFavoriteTrack(favId, useCrossFade) {
-    if (!favId) return;
+    if (!favId || favId === 'fav-group') return;
     var entry = resolveFavoriteEntry(favId);
-    var prevMode = _favGroupState.mode || 'sequential';
     _favGroupState.currentFavId = favId;
     _favGroupState.preloadedForCurrent = false;
 
@@ -23784,37 +23742,60 @@ function launchGroupFavoriteTrack(favId, useCrossFade) {
 
     window._isGroupInternalSwitch = true;
     try {
-        _lastHearthTrackSwitchTime = 0;
-        clearTimeout(_hearthTrackSwitchTimer);
         if (entry.customMix && typeof loadAndPlayMixInHearth === 'function') {
             loadAndPlayMixInHearth(entry.customMix);
         } else if (typeof loadAndPlayPresetInHearth === 'function') {
-            loadAndPlayPresetInHearth(favId);
+            loadAndPlayPresetInHearth(favId.replace(/^custom-/, ''));
         }
-        clearTimeout(_hearthTrackSwitchTimer);
     } finally {
         window._isGroupInternalSwitch = false;
     }
 
-    // Restore Home Player track state to 'Group' so it acts & renders like a saved mix named "Group"
+    // Reflect "Queued Favourites" in Home Screen track title & highlight "Mix of Favourites" Journey card
+    var qLen = (_favGroupState.queue && _favGroupState.queue.length) ? _favGroupState.queue.length : 1;
+    var stepNum = (_favGroupState.index || 0) + 1;
     var resolvedAtmo = (window.consumerState && window.consumerState.currentTrack && window.consumerState.currentTrack.atmoAttr) || 'aurora';
-    var groupTrack = buildFavGroupTrackObj(prevMode, resolvedAtmo);
+    var groupTrack = buildFavGroupTrackObj('sequential', resolvedAtmo, entry.title, stepNum, qLen);
+
+    window.activeOneClickPreset = 'fav-group';
+    window.activeCustomMixId = null;
+
     if (typeof consumerState !== 'undefined' && consumerState) {
+        consumerState.activeJourneyName = 'Queued Favourites';
+        consumerState.activeJourneySub = groupTrack.sub;
         consumerState.currentTrack = groupTrack;
         consumerState.isPlayingHearth = true;
     }
     if (window.consumerState) {
+        window.consumerState.activeJourneyName = 'Queued Favourites';
+        window.consumerState.activeJourneySub = groupTrack.sub;
         window.consumerState.currentTrack = groupTrack;
         window.consumerState.isPlayingHearth = true;
+    }
+
+    var titleEl = document.getElementById('homeActiveTrackTitle');
+    if (titleEl) titleEl.textContent = 'Queued Favourites';
+    var subEl = document.getElementById('homeActiveTrackSubtitle');
+    if (subEl) subEl.textContent = groupTrack.sub;
+
+    if (typeof setHomeExclusiveCardHighlight === 'function') {
+        setHomeExclusiveCardHighlight('journey', 'fav-group');
     }
     if (typeof updateHearthButtonUI === 'function') {
         updateHearthButtonUI(true);
     }
+    if (typeof updateHomeHeroStatus === 'function') {
+        updateHomeHeroStatus(true);
+    }
+    var activeBgTrack = (document.getElementById('noiseType') && document.getElementById('noiseType').value) || entry.mediaType || '';
     if (typeof syncHomeTrackCarousel === 'function') {
-        syncHomeTrackCarousel('fav-group');
+        syncHomeTrackCarousel(activeBgTrack);
     }
     if (typeof updateQuickFavPillHighlight === 'function') {
         updateQuickFavPillHighlight('fav-group');
+    }
+    if (typeof updateConsumerNowPlaying === 'function') {
+        updateConsumerNowPlaying('Queued Favourites', '⭐', [groupTrack.sub], true);
     }
     if (typeof renderConsumerFavorites === 'function') {
         renderConsumerFavorites();
@@ -23823,7 +23804,7 @@ function launchGroupFavoriteTrack(favId, useCrossFade) {
     if (window.audio && useCrossFade) {
         _favGroupState.fadeClearTimer = setTimeout(function() {
             if (window.audio) window.audio.pendingCrossFadeSec = 0;
-        }, 160);
+        }, 250);
     }
 
     clearTimeout(_favGroupState.crossFadeBadgeTimer);
@@ -23843,20 +23824,13 @@ function launchGroupFavoriteTrack(favId, useCrossFade) {
 function advanceFavoritesGroupTrack() {
     if (!_favGroupState.active) return;
     var favs = (typeof getQuickFavorites === 'function') ? getQuickFavorites() : [];
-    if (favs.length === 0) {
+    var seqQueue = buildFavGroupQueue(favs);
+    if (seqQueue.length === 0) {
         stopFavoritesGroupPlayback(false);
         return;
     }
 
-    // Re-sync queue when favorites list changed
-    if (_favGroupState.mode === 'sequential') {
-        _favGroupState.queue = favs.slice();
-    } else {
-        _favGroupState.queue = _favGroupState.queue.filter(function(id) { return favs.includes(id); });
-        favs.forEach(function(id) {
-            if (!_favGroupState.queue.includes(id)) _favGroupState.queue.push(id);
-        });
-    }
+    _favGroupState.queue = seqQueue;
 
     if (_favGroupState.queue.length <= 1) {
         _favGroupState.index = 0;
@@ -23868,9 +23842,6 @@ function advanceFavoritesGroupTrack() {
     _favGroupState.index += 1;
     if (_favGroupState.index >= _favGroupState.queue.length) {
         _favGroupState.index = 0;
-        if (_favGroupState.mode === 'random') {
-            _favGroupState.queue = buildFavGroupQueue(favs, 'random', _favGroupState.currentFavId);
-        }
     }
 
     var nextFavId = _favGroupState.queue[_favGroupState.index];
@@ -23902,11 +23873,12 @@ function stopFavoritesGroupPlayback(stopAudio) {
     updateFavGroupUI();
 }
 
-function startFavoritesGroupPlayback(mode) {
+function startFavoritesGroupPlayback() {
     var favs = (typeof getQuickFavorites === 'function') ? getQuickFavorites() : [];
-    if (!favs || favs.length === 0) {
+    var seqQueue = buildFavGroupQueue(favs);
+    if (!seqQueue || seqQueue.length === 0) {
         if (typeof showQuickFavToast === 'function') {
-            showQuickFavToast('⭐ Star Favorites First', 'Tap ☆ on journeys below to build your group');
+            showQuickFavToast('⭐ Star Favorites First', 'Tap ☆ on journeys below to queue them');
         }
         return;
     }
@@ -23915,6 +23887,12 @@ function startFavoritesGroupPlayback(mode) {
     clearTimeout(_favGroupState.crossFadeBadgeTimer);
     clearTimeout(_favGroupState.fadeClearTimer);
 
+    if (window.audio) {
+        if (typeof window.audio.init === 'function') window.audio.init();
+        if (typeof window.audio.ensureRunning === 'function') window.audio.ensureRunning();
+        window.audio.isStarted = true;
+    }
+
     var wasPlaying = Boolean(
         (window.consumerState && window.consumerState.isPlayingHearth) ||
         (window.audio && window.audio.noiseGain && window.audio.noiseGain.gain && window.audio.noiseGain.gain.value > 0.01)
@@ -23922,9 +23900,9 @@ function startFavoritesGroupPlayback(mode) {
 
     _favGroupState.active = true;
     _favGroupState.linedUp = true;
-    _favGroupState.mode = (mode === 'random') ? 'random' : 'sequential';
-    try { localStorage.setItem('tinie_fav_group_mode', _favGroupState.mode); } catch (_) {}
-    _favGroupState.queue = buildFavGroupQueue(favs, _favGroupState.mode, null);
+    _favGroupState.mode = 'sequential';
+    try { localStorage.setItem('tinie_fav_group_mode', 'sequential'); } catch (_) {}
+    _favGroupState.queue = seqQueue;
     _favGroupState.index = 0;
     _favGroupState.remainingSec = FAV_GROUP_SEGMENT_SEC;
     _favGroupState.preloadedForCurrent = false;
@@ -23934,9 +23912,9 @@ function startFavoritesGroupPlayback(mode) {
         recordRecentLibraryItem({
             id: 'fav-group',
             type: 'fav-group',
-            groupMode: _favGroupState.mode,
-            title: 'Group',
-            sub: (_favGroupState.mode === 'random' ? 'Randomize Favourites' : 'Queue Favourites') + ' (' + favs.length + ')'
+            groupMode: 'sequential',
+            title: 'Mix of Favourites',
+            sub: 'Queued Favourites (' + seqQueue.length + ')'
         });
     }
 
@@ -23965,7 +23943,7 @@ function startFavoritesGroupPlayback(mode) {
         if (_favGroupState.queue.length > 1) {
             _favGroupState.remainingSec = Math.max(0, _favGroupState.remainingSec - 1);
 
-            // Preload next track media buffer 15s before the 25s cross-fade starts
+            // Preload next track media buffer 15s before the gentle cross-fade
             if (_favGroupState.remainingSec <= 15 && !_favGroupState.preloadedForCurrent) {
                 _favGroupState.preloadedForCurrent = true;
                 var nextIdx = (_favGroupState.index + 1) % _favGroupState.queue.length;
@@ -23987,88 +23965,49 @@ function startFavoritesGroupPlayback(mode) {
     }, 1000);
 
     if (typeof showQuickFavToast === 'function') {
-        var modeLabel = _favGroupState.mode === 'random' ? 'Randomize Favourites' : 'Queue Favourites';
-        showQuickFavToast('✨ Group Playing', modeLabel + ' (' + favs.length + ' Favourites) • 25s cross-fades active');
+        showQuickFavToast('▶ Queued Favourites', 'Playing ' + seqQueue.length + ' starred items sequentially with gentle crossfade');
     }
     updateFavGroupUI();
 }
 
-function lineUpFavoritesGroup(mode) {
+function lineUpFavoritesGroup() {
     var favs = (typeof getQuickFavorites === 'function') ? getQuickFavorites() : [];
-    if (!favs || favs.length === 0) {
+    var seqQueue = buildFavGroupQueue(favs);
+    if (!seqQueue || seqQueue.length === 0) {
         if (typeof showQuickFavToast === 'function') {
-            showQuickFavToast('⭐ Star Favorites First', 'Tap ☆ on journeys below to build your Group');
+            showQuickFavToast('⭐ Star Favorites First', 'Tap ☆ on journeys below to build your queue');
         }
         return;
     }
 
-    var normalizedMode = (mode === 'random') ? 'random' : 'sequential';
-    _favGroupState.mode = normalizedMode;
+    _favGroupState.mode = 'sequential';
     _favGroupState.linedUp = true;
-    try { localStorage.setItem('tinie_fav_group_mode', normalizedMode); } catch (_) {}
+    try { localStorage.setItem('tinie_fav_group_mode', 'sequential'); } catch (_) {}
     lastActiveTherapyModules = null;
 
-    var isPlayingNow = Boolean(
-        (window.consumerState && window.consumerState.isPlayingHearth) ||
-        (typeof consumerState !== 'undefined' && consumerState && consumerState.isPlayingHearth) ||
-        (document.getElementById('btnHearthRelief') && document.getElementById('btnHearthRelief').classList.contains('playing'))
-    );
+    startFavoritesGroupPlayback();
 
-    var groupTrack = buildFavGroupTrackObj(normalizedMode);
-    if (typeof consumerState !== 'undefined' && consumerState) {
-        consumerState.currentTrack = groupTrack;
+    // Navigate user straight to Home screen with Queued Favourites playing
+    if (typeof switchAppView === 'function') {
+        switchAppView('viewReliefNow');
     }
-    if (window.consumerState) {
-        window.consumerState.currentTrack = groupTrack;
-    }
-
-    if (typeof populateHomeNoiseTrackCarousel === 'function') {
-        populateHomeNoiseTrackCarousel();
-    }
-    if (typeof syncHomeTrackCarousel === 'function') {
-        syncHomeTrackCarousel('fav-group');
-    }
-    if (typeof renderConsumerFavorites === 'function') {
-        renderConsumerFavorites();
-    }
-    if (typeof updateQuickFavPillHighlight === 'function') {
-        updateQuickFavPillHighlight('fav-group');
-    }
-    if (typeof updateHearthButtonUI === 'function') {
-        updateHearthButtonUI(isPlayingNow);
-    }
-
-    if (isPlayingNow) {
-        startFavoritesGroupPlayback(normalizedMode);
-    } else if (typeof showQuickFavToast === 'function') {
-        var modeDesc = normalizedMode === 'random' ? 'Randomize Favourites' : 'Queue Favourites';
-        showQuickFavToast('⭐ Group Lined Up', modeDesc + ' (' + favs.length + ' Favourites) • Ready as Group card on Home');
-    }
-    updateFavGroupUI();
 }
 
-function selectFavoritesGroupFromHome(overrideMode) {
+function selectFavoritesGroupFromHome() {
     var favs = (typeof getQuickFavorites === 'function') ? getQuickFavorites() : [];
-    if (!favs || favs.length === 0) {
+    var seqQueue = buildFavGroupQueue(favs);
+    if (!seqQueue || seqQueue.length === 0) {
         if (typeof showQuickFavToast === 'function') {
-            showQuickFavToast('⭐ Star Favorites First', 'Open Library and star journeys to build a Group');
+            showQuickFavToast('⭐ Star Favorites First', 'Open Library and star journeys to build your queue');
         }
         return;
     }
-    var targetMode = overrideMode || _favGroupState.mode || 'sequential';
-    _favGroupState.mode = (targetMode === 'random') ? 'random' : 'sequential';
+    _favGroupState.mode = 'sequential';
     _favGroupState.linedUp = true;
-    try { localStorage.setItem('tinie_fav_group_mode', _favGroupState.mode); } catch (_) {}
+    try { localStorage.setItem('tinie_fav_group_mode', 'sequential'); } catch (_) {}
     lastActiveTherapyModules = null;
 
-    var groupTrack = buildFavGroupTrackObj(_favGroupState.mode);
-    if (typeof consumerState !== 'undefined' && consumerState) {
-        consumerState.currentTrack = groupTrack;
-    }
-    if (window.consumerState) {
-        window.consumerState.currentTrack = groupTrack;
-    }
-    startFavoritesGroupPlayback(_favGroupState.mode);
+    startFavoritesGroupPlayback();
 }
 
 window.startFavoritesGroupPlayback = startFavoritesGroupPlayback;
@@ -24215,15 +24154,13 @@ function renderLibraryView(filter, searchQuery) {
             if (rec.id === 'fav-group' || rec.type === 'fav-group') {
                 if (!seenRecentKeys.has('fav-group')) {
                     seenRecentKeys.add('fav-group');
-                    var rGrpMode = rec.groupMode || (typeof window.getFavoritesGroupMode === 'function' ? window.getFavoritesGroupMode() : 'sequential');
-                    var rGrpLabel = (rGrpMode === 'random') ? 'Randomize Favourites' : 'Queue Favourites';
                     orderedRecent.push({
                         id: 'fav-group',
                         type: 'fav-group',
-                        groupMode: rGrpMode,
-                        title: 'Group',
-                        sub: rGrpLabel + ' (' + quickFavIds.length + ')',
-                        thumb: (typeof getMyLibraryCardThumb === 'function') ? getMyLibraryCardThumb('fav-group', 'Group', 'Aurora Sanctuary') : 'assets/cards/aurora-borealis-lake.jpg',
+                        groupMode: 'sequential',
+                        title: 'Mix of Favourites',
+                        sub: 'Queued Favourites (' + quickFavIds.length + ')',
+                        thumb: (typeof getMyLibraryCardThumb === 'function') ? getMyLibraryCardThumb('fav-group', 'Queued Favourites', 'Aurora Sanctuary') : 'assets/cards/aurora-borealis-lake.jpg',
                         isFav: true,
                         atmo: 'Aurora Sanctuary',
                         data: null
@@ -24412,17 +24349,28 @@ function renderLibraryView(filter, searchQuery) {
 function initLibraryView() {
     if (typeof document === 'undefined') return;
 
-    // Group Mode selectors in Quick Favorites (lines up "Group" card in Home Player)
-    var btnGroupSeq = document.getElementById('btnLibPlayGroupSeq');
-    if (btnGroupSeq) {
-        btnGroupSeq.addEventListener('click', function() {
-            lineUpFavoritesGroup('sequential');
+    // Delegated click handler so Queue Favourites button always registers and starts sequential playback + opens Home
+    if (!document._queueFavDelegatedBound) {
+        document._queueFavDelegatedBound = true;
+        document.addEventListener('click', function(e) {
+            if (!e || !e.target) return;
+            var queueBtn = e.target.closest('#btnLibPlayGroupSeq');
+            if (queueBtn) {
+                e.preventDefault();
+                e.stopPropagation();
+                lineUpFavoritesGroup();
+            }
         });
     }
-    var btnGroupRand = document.getElementById('btnLibPlayGroupRandom');
-    if (btnGroupRand) {
-        btnGroupRand.addEventListener('click', function() {
-            lineUpFavoritesGroup('random');
+
+    // Direct binding for Queue Favourites button in Quick Favorites
+    var btnGroupSeq = document.getElementById('btnLibPlayGroupSeq');
+    if (btnGroupSeq && !btnGroupSeq.dataset.queueBound) {
+        btnGroupSeq.dataset.queueBound = 'true';
+        btnGroupSeq.addEventListener('click', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            lineUpFavoritesGroup();
         });
     }
 

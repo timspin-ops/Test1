@@ -2012,13 +2012,15 @@ class TinnitusAudioEngine {
         const wasNoisePlaying = Boolean((this.noiseGain && this.activeNoiseType) || this.standaloneLoopActive);
         const sameSource = this.activeNoiseType === type && this.noiseGain;
         const isTransition = !sameSource;
+        const isQueueSwitch = Boolean(typeof window !== 'undefined' && window._isGroupInternalSwitch);
+        const maxFadeSec = isQueueSwitch ? 2.5 : 0.4;
         const crossFadeSec = (effects && typeof effects.crossFadeSec === 'number' && effects.crossFadeSec > 0)
-            ? Math.min(0.4, effects.crossFadeSec)
+            ? Math.min(maxFadeSec, effects.crossFadeSec)
             : ((typeof this.pendingCrossFadeSec === 'number' && this.pendingCrossFadeSec > 0)
-                ? Math.min(0.4, this.pendingCrossFadeSec)
+                ? Math.min(maxFadeSec, this.pendingCrossFadeSec)
                 : (wasNoisePlaying ? 0.24 : 0.14));
         this._activeNoiseFadeSec = crossFadeSec;
-        const fadeMsInt = Math.max(45, Math.min(450, Math.round(crossFadeSec * 1000)));
+        const fadeMsInt = Math.max(45, Math.min(Math.round(maxFadeSec * 1000), Math.round(crossFadeSec * 1000)));
         if (isTransition) {
             this._noiseTransitionToken = (this._noiseTransitionToken || 0) + 1;
         }
@@ -2389,10 +2391,12 @@ class TinnitusAudioEngine {
     }
 
     resolveFadeMs(fadeMs) {
+        const isQueueSwitch = Boolean(typeof window !== 'undefined' && window._isGroupInternalSwitch);
+        const maxFadeMs = isQueueSwitch ? 2500 : 450;
         const requested = (typeof this.pendingCrossFadeSec === 'number' && this.pendingCrossFadeSec > 0 && (fadeMs === 2000 || fadeMs === 240 || fadeMs === 80))
             ? Math.round(this.pendingCrossFadeSec * 1000)
             : (Number(fadeMs) || 0);
-        return Math.max(30, Math.min(450, requested));
+        return Math.max(30, Math.min(maxFadeMs, requested));
     }
 
     _accelerateDyingBuses(listName, cleanupDelayMs = 45) {
@@ -2712,7 +2716,8 @@ class TinnitusAudioEngine {
             this.binauralGain.gain.setTargetAtTime(safeVolume, now, 0.04);
             return;
         }
-        const bCrossFadeSec = (typeof this.pendingCrossFadeSec === 'number' && this.pendingCrossFadeSec > 0) ? Math.min(0.35, this.pendingCrossFadeSec) : 0.24;
+        const bMaxFadeSec = (typeof window !== 'undefined' && window._isGroupInternalSwitch) ? 2.5 : 0.35;
+        const bCrossFadeSec = (typeof this.pendingCrossFadeSec === 'number' && this.pendingCrossFadeSec > 0) ? Math.min(bMaxFadeSec, this.pendingCrossFadeSec) : 0.24;
         this.stopBinaural(Math.round(bCrossFadeSec * 1000));
         this.isBinauralRunning = true;
         this.binauralConfig = configKey;

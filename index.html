@@ -662,6 +662,20 @@
             <span class="journey-card-chevron">&gt;</span>
         </div>
 
+        <!-- Card: Mix of Favourites -->
+        <div class="home-journey-card journey-favourites-mix" data-preset="fav-group" role="button" tabindex="0">
+            <div class="journey-card-icon-wrap star" style="color: #fbbf24; background: rgba(251, 191, 36, 0.14);">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+            </div>
+            <div class="journey-card-content">
+                <strong class="journey-card-title">Mix of Favourites</strong>
+                <span class="journey-card-desc">Queued favourites &bull; Auto-crossfade</span>
+            </div>
+            <span class="journey-card-chevron">&gt;</span>
+        </div>
+
         <!-- Card 4: My Evening Relief -->
         <div class="home-journey-card journey-evening" data-preset="night-relief" role="button" tabindex="0">
             <div class="journey-card-icon-wrap heart">
@@ -908,12 +922,8 @@
                 <span class="lib-fav-count-badge" id="libFavCountBadge"></span>
             </div>
             <div class="lib-fav-group-actions">
-                <span class="lib-fav-group-label">Group:</span>
-                <button type="button" class="btn-lib-group-play" id="btnLibPlayGroupSeq" title="Queue Favourites in order as a Group in the Player">
-                    <span>Queue Favourites</span>
-                </button>
-                <button type="button" class="btn-lib-group-play is-shuffle" id="btnLibPlayGroupRandom" title="Randomize Favourites as a Group in the Player">
-                    <span>Randomize Favourites</span>
+                <button type="button" class="btn-lib-group-play" id="btnLibPlayGroupSeq" title="Play your starred Favourites one after another in order">
+                    <span>▶ Queue Favourites</span>
                 </button>
             </div>
         </div>
