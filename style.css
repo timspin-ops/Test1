@@ -19805,7 +19805,7 @@ body:not(.visualizer-hidden) .view-header-bar {
     align-items: center !important;
     justify-content: flex-start !important;
     gap: 12px !important;
-    padding: 8px 16px 12px 16px !important;
+    padding: calc(max(env(safe-area-inset-top, 0px), 48px) + 10px) 16px 12px 16px !important;
     box-sizing: border-box !important;
     width: 100% !important;
 }
@@ -27579,4 +27579,33 @@ html, body {
 #viewLibrary #btnLibFavCarouselNext,
 #viewLibrary #libFavCarouselDots {
     display: none !important;
+}
+
+/* iPhone Status Bar / Clock / Dynamic Island Safe-Area Safeguard for Library & Consumer Headers */
+body.visualizer-hidden #viewLibrary .library-header-bar,
+body.visualizer-hidden #viewLibrary .library-header-bar-unified {
+    padding-top: calc(max(env(safe-area-inset-top, 0px), 48px) + 10px) !important;
+    padding-right: 16px !important;
+    padding-bottom: 12px !important;
+    padding-left: 16px !important;
+}
+
+body.visualizer-hidden #viewFindMySound .consumer-header-bar,
+body.visualizer-hidden #viewMyProgress .consumer-header-bar,
+body.visualizer-hidden #viewSleepBetter .consumer-header-bar {
+    padding-top: calc(max(env(safe-area-inset-top, 0px), 48px) + 8px) !important;
+}
+
+body:not(.visualizer-hidden) #viewLibrary .library-header-bar,
+body:not(.visualizer-hidden) #viewLibrary .library-header-bar-unified {
+    position: relative !important;
+    top: auto !important;
+    padding-top: 10px !important;
+}
+
+@media screen and (orientation: landscape) {
+    body.visualizer-hidden #viewLibrary .library-header-bar,
+    body.visualizer-hidden #viewLibrary .library-header-bar-unified {
+        padding-top: calc(max(env(safe-area-inset-top, 0px), 12px) + 4px) !important;
+    }
 }
