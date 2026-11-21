@@ -30,6 +30,21 @@ const SOUNDSCAPE_GAIN_FACTORS = {
     "media-coyotes-distance": 1.25,
     "media-kids-playing": 1.20,
 
+    // Flagship Seamless Ambient Loops & Stitched AI Soundscapes
+    "media-deep-ambient": 1.05,
+    "media-cosmic-night-shores": 1.05,
+    "media-foghorn-coast": 1.05,
+    "media-peaceful-ocean": 1.05,
+    "media-ocean-swell-morph": 1.05,
+    "media-arctic-wind": 1.08,
+    "media-blizzard-wind": 1.04,
+    "media-distant-wolves": 1.08,
+    "media-desert-coyotes": 1.10,
+    "media-gentle-frogs": 1.08,
+    "media-coffee-shop": 1.05,
+    "media-busy-restaurant": 1.04,
+    "media-indoor-pool": 1.04,
+
     // Legacy Aliases for Seamless Backward Compatibility
     "media-ocean-swell": 1.15,
     "media-ocean-waves": 1.15,
@@ -48,6 +63,23 @@ const SOUNDSCAPE_GAIN_FACTORS = {
     "media-babbling-brook": 1.20,
     "media-waterfall-brook": 1.05
 };
+
+// Pre-looped M4A tracks engineered with sample-accurate seams / circular crossfades
+const SEAMLESS_PRELOOPED_TYPES = new Set([
+    "media-deep-ambient",
+    "media-cosmic-night-shores",
+    "media-foghorn-coast",
+    "media-peaceful-ocean",
+    "media-ocean-swell-morph",
+    "media-arctic-wind",
+    "media-blizzard-wind",
+    "media-distant-wolves",
+    "media-desert-coyotes",
+    "media-gentle-frogs",
+    "media-coffee-shop",
+    "media-busy-restaurant",
+    "media-indoor-pool"
+]);
 
 class TinnitusAudioEngine {
     constructor() {
@@ -430,7 +462,7 @@ class TinnitusAudioEngine {
         this.savedMasterVolume = clamped;
         this.masterVolume.gain.cancelScheduledValues(this.ctx.currentTime);
         this.masterVolume.gain.setTargetAtTime(clamped, this.ctx.currentTime, 0.05);
-        if (this.standaloneLoopActive && this.standaloneMediaAudio) {
+        if (this.standaloneLoopActive && this.standaloneMediaAudio && !this.standaloneWebAudioGain) {
             try {
                 const baseVol = (typeof this._standaloneCalibratedVol === 'number')
                     ? this._standaloneCalibratedVol
@@ -696,6 +728,7 @@ class TinnitusAudioEngine {
         if (!buffer || !this.ctx || !targetGainNode) return;
 
         const rawDur = buffer.duration;
+        const isPreLoopedTrack = typeof SEAMLESS_PRELOOPED_TYPES !== 'undefined' && SEAMLESS_PRELOOPED_TYPES.has(this.activeNoiseType);
         let leadInSec = 0;
         let audibleDur = rawDur;
 
@@ -704,54 +737,89 @@ class TinnitusAudioEngine {
             const channelData = buffer.getChannelData(0);
             const sampleRate = buffer.sampleRate;
             const totalSamples = channelData.length;
-            const windowSize = Math.max(512, Math.floor(sampleRate * 0.05)); // 50ms window
-            const silenceRms = 0.0008; // ~ -62 dB silence threshold (preserves soft ambient wisps and decay tails)
 
-            // 1. Detect lead-in silence (scan forward up to first 12 seconds)
-            const maxLeadScan = Math.min(totalSamples, Math.floor(sampleRate * 12.0));
-            for (let i = 0; i < maxLeadScan; i += windowSize) {
-                let sumSq = 0;
-                const end = Math.min(totalSamples, i + windowSize);
-                for (let j = i; j < end; j++) sumSq += channelData[j] * channelData[j];
-                const rms = Math.sqrt(sumSq / (end - i));
-                if (rms >= silenceRms) {
-                    leadInSec = Math.max(0, (i / sampleRate) - 0.05); // leave 50ms breath
-                    break;
-                }
-            }
+            if (isPreLoopedTrack) {
+                // Pre-looped M4A assets: only trim tiny AAC encoder priming/padding within first/last 0.35s (~ -55 dB)
+                const win10ms = Math.max(128, Math.floor(sampleRate * 0.01));
+                const edgeRmsThresh = 0.0018;
+                const maxEdgeSamples = Math.min(totalSamples, Math.floor(sampleRate * 0.35));
 
-            // 2. Detect trailing silence and ignore isolated tail blips (scan backward from end)
-            // Look for sustained musical energy: at least 3 consecutive 100ms windows >= silenceRms
-            const step100ms = Math.floor(sampleRate * 0.10);
-            let consecutiveAudible = 0;
-            let lastAudibleSample = totalSamples - 1;
-
-            for (let i = totalSamples - step100ms; i >= 0; i -= step100ms) {
-                let sumSq = 0;
-                for (let j = i; j < i + step100ms; j++) sumSq += channelData[j] * channelData[j];
-                const rms = Math.sqrt(sumSq / step100ms);
-                if (rms >= silenceRms) {
-                    consecutiveAudible++;
-                    if (consecutiveAudible >= 3) {
-                        lastAudibleSample = i + (step100ms * 3);
+                for (let i = 0; i < maxEdgeSamples; i += win10ms) {
+                    let sumSq = 0;
+                    const end = Math.min(totalSamples, i + win10ms);
+                    for (let j = i; j < end; j++) sumSq += channelData[j] * channelData[j];
+                    if (Math.sqrt(sumSq / (end - i)) >= edgeRmsThresh) {
+                        leadInSec = Math.max(0, i / sampleRate);
                         break;
                     }
-                } else {
-                    consecutiveAudible = 0;
                 }
-            }
 
-            const calcAudible = (lastAudibleSample + 1) / sampleRate;
-            if (calcAudible < rawDur - 0.5) {
-                audibleDur = Math.max(leadInSec + 8.0, calcAudible);
+                let lastAudible = totalSamples;
+                const minEdgeStart = Math.max(0, totalSamples - maxEdgeSamples);
+                for (let i = totalSamples - win10ms; i >= minEdgeStart; i -= win10ms) {
+                    let sumSq = 0;
+                    for (let j = i; j < i + win10ms; j++) sumSq += channelData[j] * channelData[j];
+                    if (Math.sqrt(sumSq / win10ms) >= edgeRmsThresh) {
+                        lastAudible = i + win10ms;
+                        break;
+                    }
+                }
+                const calcEdgeEnd = Math.min(rawDur, lastAudible / sampleRate);
+                if (calcEdgeEnd > leadInSec + 1.0) {
+                    audibleDur = calcEdgeEnd;
+                }
+            } else {
+                const windowSize = Math.max(512, Math.floor(sampleRate * 0.05)); // 50ms window
+                const silenceRms = 0.0008; // ~ -62 dB silence threshold (preserves soft ambient wisps and decay tails)
+
+                // 1. Detect lead-in silence (scan forward up to first 12 seconds)
+                const maxLeadScan = Math.min(totalSamples, Math.floor(sampleRate * 12.0));
+                for (let i = 0; i < maxLeadScan; i += windowSize) {
+                    let sumSq = 0;
+                    const end = Math.min(totalSamples, i + windowSize);
+                    for (let j = i; j < end; j++) sumSq += channelData[j] * channelData[j];
+                    const rms = Math.sqrt(sumSq / (end - i));
+                    if (rms >= silenceRms) {
+                        leadInSec = Math.max(0, (i / sampleRate) - 0.05); // leave 50ms breath
+                        break;
+                    }
+                }
+
+                // 2. Detect trailing silence and ignore isolated tail blips (scan backward from end)
+                // Look for sustained musical energy: at least 3 consecutive 100ms windows >= silenceRms
+                const step100ms = Math.floor(sampleRate * 0.10);
+                let consecutiveAudible = 0;
+                let lastAudibleSample = totalSamples - 1;
+
+                for (let i = totalSamples - step100ms; i >= 0; i -= step100ms) {
+                    let sumSq = 0;
+                    for (let j = i; j < i + step100ms; j++) sumSq += channelData[j] * channelData[j];
+                    const rms = Math.sqrt(sumSq / step100ms);
+                    if (rms >= silenceRms) {
+                        consecutiveAudible++;
+                        if (consecutiveAudible >= 3) {
+                            lastAudibleSample = i + (step100ms * 3);
+                            break;
+                        }
+                    } else {
+                        consecutiveAudible = 0;
+                    }
+                }
+
+                const calcAudible = (lastAudibleSample + 1) / sampleRate;
+                if (calcAudible < rawDur - 0.5) {
+                    audibleDur = Math.max(leadInSec + 8.0, calcAudible);
+                }
             }
         } catch (_) {}
 
         const activePlayDuration = Math.max(4.0, audibleDur - leadInSec);
         const isLongTrack = activePlayDuration >= 60;
-        const xfade = isLongTrack
-            ? Math.max(8.0, Math.min(12.0, activePlayDuration * 0.05))
-            : Math.max(2.5, Math.min(6.0, activePlayDuration * 0.10));
+        const xfade = isPreLoopedTrack
+            ? 0.25
+            : (isLongTrack
+                ? Math.max(8.0, Math.min(12.0, activePlayDuration * 0.05))
+                : Math.max(2.5, Math.min(6.0, activePlayDuration * 0.10)));
         const activeSegment = Math.max(1.0, activePlayDuration - xfade);
 
         // Precompute equal-power curves (sum of squares = sin^2 + cos^2 = 1.0, 0 dB volume dip!)
@@ -1181,7 +1249,7 @@ class TinnitusAudioEngine {
         // Route decks through a Web Audio GainNode whenever possible so iOS/WKWebView
         // (where HTMLAudioElement.volume is hardware-locked to 1.0) obeys soft fades and 20% volume
         let webAudioGain = null;
-        if (this.ctx && typeof this.ctx.createMediaElementSource === 'function' && !String(fileUrl).startsWith('file:')) {
+        if (this.ctx && typeof this.ctx.createMediaElementSource === 'function' && !this.isFileProtocol(fileUrl)) {
             try {
                 webAudioGain = this.ctx.createGain();
                 webAudioGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
@@ -1221,7 +1289,7 @@ class TinnitusAudioEngine {
         deckB.volume = webAudioGain ? 1.0 : 0.0001;
         try { deckB.load(); } catch (_) {}
 
-        const xfadeSec = 8.0;
+        const xfadeSec = (typeof SEAMLESS_PRELOOPED_TYPES !== 'undefined' && SEAMLESS_PRELOOPED_TYPES.has(this.activeNoiseType)) ? 0.35 : 8.0;
         let isCrossfading = false;
 
         const onTimeUpdate = (curDeck, nextDeck, nextKey) => {
@@ -1324,6 +1392,22 @@ class TinnitusAudioEngine {
             }).catch(e => {
                 console.debug("Standalone media playback transition notice:", e?.name || e);
             });
+        } else {
+            this.stopProceduralNature();
+            if (webAudioGain && this.ctx) {
+                try {
+                    const tNow = this.ctx.currentTime;
+                    const rampDurMs = Math.max(120, Math.min(600, Number(fadeMs) || 220));
+                    const baseTarget = Math.max(0.0001, (typeof this._standaloneCalibratedVol === 'number') ? this._standaloneCalibratedVol : calibratedVol);
+                    webAudioGain.gain.cancelScheduledValues(tNow);
+                    webAudioGain.gain.setValueAtTime(0.0001, tNow);
+                    webAudioGain.gain.linearRampToValueAtTime(baseTarget, tNow + (rampDurMs / 1000));
+                } catch (_) {}
+            } else {
+                try {
+                    deckA.volume = getTargetDeckVol();
+                } catch (_) {}
+            }
         }
     }
 
@@ -1888,6 +1972,21 @@ class TinnitusAudioEngine {
             "media-coyotes-distance": "coyotes-distance.mp3",
             "media-kids-playing": "kids-playing.mp3",
 
+            // Flagship Seamless Ambient Loops & Stitched AI Soundscapes (AAC M4A)
+            "media-deep-ambient": "deep-ambient-loop.m4a",
+            "media-cosmic-night-shores": "cosmic-night-shores-loop.m4a",
+            "media-foghorn-coast": "foghorn-coast-loop.m4a",
+            "media-peaceful-ocean": "peaceful-ocean.m4a",
+            "media-ocean-swell-morph": "ocean-swell-morph.m4a",
+            "media-arctic-wind": "arctic-wind.m4a",
+            "media-blizzard-wind": "blizzard-wind.m4a",
+            "media-distant-wolves": "distant-wolves.m4a",
+            "media-desert-coyotes": "desert-coyotes.m4a",
+            "media-gentle-frogs": "gentle-frogs.m4a",
+            "media-coffee-shop": "coffee-shop.m4a",
+            "media-busy-restaurant": "busy-restaurant.m4a",
+            "media-indoor-pool": "indoor-pool.m4a",
+
             // Fallback Aliases for Saved User Bookmarks & Legacy Presets
             "media-ocean-swell": "ocean-deep-waves.mp3",
             "media-ocean-waves": "ocean-deep-waves.mp3",
@@ -1951,13 +2050,37 @@ class TinnitusAudioEngine {
             });
         }).then(decoded => {
             this.mediaAudioBuffers[type] = decoded;
+            this.touchMediaBufferLRU(type);
             return decoded;
         });
     }
 
+    /** Track recently used decoded buffers and keep cache bounded to avoid iOS OOM. */
+    touchMediaBufferLRU(type) {
+        if (!type) return;
+        if (!Array.isArray(this._mediaBufferLRU)) {
+            this._mediaBufferLRU = [];
+        }
+        this._mediaBufferLRU = this._mediaBufferLRU.filter(k => k !== type);
+        this._mediaBufferLRU.push(type);
+        while (this._mediaBufferLRU.length > 4) {
+            const evictIdx = this._mediaBufferLRU.findIndex(k => k !== this.activeNoiseType && k !== type);
+            if (evictIdx === -1) break;
+            const evictKey = this._mediaBufferLRU.splice(evictIdx, 1)[0];
+            delete this.mediaAudioBuffers[evictKey];
+        }
+    }
+
+    isFileProtocol(urlStr = '') {
+        if (String(urlStr || '').startsWith('file:')) return true;
+        if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') return true;
+        if (typeof document !== 'undefined' && document.baseURI && document.baseURI.startsWith('file:')) return true;
+        return false;
+    }
+
     preloadNoiseMedia(type) {
         if (!type || !type.startsWith("media-") || this.mediaAudioBuffers[type]) return;
-        if (!this.isStarted) return;
+        if (!this.isStarted || this.isFileProtocol()) return;
         const files = this.getMediaFileMap();
         const fileName = files[type];
         if (!fileName || !this.ctx) return;
@@ -2051,7 +2174,10 @@ class TinnitusAudioEngine {
                 this.stopProceduralNature();
 
                 if (this.mediaAudioBuffers[type]) {
+                    this.touchMediaBufferLRU(type);
                     this.playMediaAudioBuffer(this.mediaAudioBuffers[type]);
+                } else if (this.isFileProtocol(fileUrl)) {
+                    this.playStandaloneMediaAudio(relativeUrl, this._activeNoiseTargetVol, fadeMsInt);
                 } else {
                     // Decode directly into Web Audio buffer before starting playback so iOS never blasts
                     // unattenuated HTMLAudioElement at 1.0 hardware volume or plays transient transition noise
@@ -2189,7 +2315,12 @@ class TinnitusAudioEngine {
         } else {
             this.noiseGain.gain.cancelScheduledValues(this.ctx.currentTime);
             this.noiseGain.gain.setTargetAtTime(calibratedVol, this.ctx.currentTime, 0.03);
-            if (this.standaloneLoopActive && this.standaloneMediaAudio && !this._standaloneRampInterval) {
+            if (this.standaloneWebAudioGain && this.ctx && this.ctx.state === "running") {
+                try {
+                    this.standaloneWebAudioGain.gain.cancelScheduledValues(this.ctx.currentTime);
+                    this.standaloneWebAudioGain.gain.setTargetAtTime(calibratedVol, this.ctx.currentTime, 0.03);
+                } catch (_) {}
+            } else if (this.standaloneLoopActive && this.standaloneMediaAudio && !this._standaloneRampInterval) {
                 const mVol = (typeof this.savedMasterVolume === 'number')
                     ? this.savedMasterVolume
                     : (this.masterVolume ? this.masterVolume.gain.value : 0.2);

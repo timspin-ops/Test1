@@ -22319,6 +22319,7 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     overflow: hidden;
     user-select: none;
     -webkit-user-select: none;
+    touch-action: none;
     opacity: 1;
     visibility: visible;
     transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.75s;
@@ -22336,6 +22337,25 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     inset: 0;
     pointer-events: none;
     overflow: hidden;
+}
+
+.splash-water-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.45s ease-out;
+}
+
+.auralite-splash-screen.splash-water-active .splash-water-canvas {
+    opacity: 1;
+}
+
+.auralite-splash-screen.splash-water-active .splash-orb-ripple {
+    display: none;
 }
 
 .splash-starfield {
@@ -22583,6 +22603,17 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     }
 }
 
+@keyframes splashTextReveal {
+    0% {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 .splash-brand-title {
     font-size: 44px;
     font-weight: 800;
@@ -22594,6 +22625,7 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     -webkit-text-fill-color: transparent;
     background-clip: text;
     filter: drop-shadow(0 4px 18px rgba(38, 226, 255, 0.28));
+    animation: splashTextReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
 }
 
 .splash-brand-motto {
@@ -22605,6 +22637,7 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     text-transform: uppercase;
     margin: 0 0 30px 0;
     text-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    animation: splashTextReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
 }
 
 .splash-loader-wrap {
@@ -22629,11 +22662,19 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     border-radius: 999px;
     background: linear-gradient(90deg, #18bce0 0%, #38bdf8 50%, #a855f7 100%);
     box-shadow: 0 0 12px rgba(38, 214, 255, 0.75);
-    transition: width 3.2s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: width 3.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .auralite-splash-screen.splash-loading .splash-loader-fill {
     width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auralite-splash-screen,
+    .auralite-splash-screen * {
+        animation: none !important;
+        transition-duration: 0.01ms !important;
+    }
 }
 
 .consumer-brand-text .consumer-logo {

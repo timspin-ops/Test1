@@ -26,6 +26,8 @@
         <div class="splash-starfield"></div>
     </div>
 
+    <canvas id="splashWaterCanvas" class="splash-water-canvas" aria-hidden="true"></canvas>
+
     <div class="splash-center-content">
         <div class="splash-logo-wrapper">
             <!-- Volumetric CSS Glow & Acoustic Ripples anchored to the Orb's exact position (50% X, 68.5% Y) -->
@@ -700,6 +702,48 @@
             <div class="journey-card-content">
                 <strong class="journey-card-title">The Kailash Path</strong>
                 <span class="journey-card-desc">Mountain sanctuary &bull; Deep peace</span>
+            </div>
+            <span class="journey-card-chevron">&gt;</span>
+        </div>
+
+        <!-- Card 5a: Deep Ambient Sanctuary -->
+        <div class="home-journey-card journey-reset" data-preset="deep-ambient" role="button" tabindex="0">
+            <div class="journey-card-icon-wrap purple" style="color: #a78bfa;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+            </div>
+            <div class="journey-card-content">
+                <strong class="journey-card-title">Deep Ambient Sanctuary</strong>
+                <span class="journey-card-desc">Seamless drift &bull; 8D Spatial</span>
+            </div>
+            <span class="journey-card-chevron">&gt;</span>
+        </div>
+
+        <!-- Card 5b: Cosmic Night Shores -->
+        <div class="home-journey-card journey-kailash" data-preset="cosmic-night-shores" role="button" tabindex="0">
+            <div class="journey-card-icon-wrap moon" style="color: #60a5fa;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                </svg>
+            </div>
+            <div class="journey-card-content">
+                <strong class="journey-card-title">Cosmic Night Shores</strong>
+                <span class="journey-card-desc">Starlit surf &bull; Deep sleep</span>
+            </div>
+            <span class="journey-card-chevron">&gt;</span>
+        </div>
+
+        <!-- Card 5c: Foghorn Coast -->
+        <div class="home-journey-card journey-ocean" data-preset="foghorn-coast" role="button" tabindex="0">
+            <div class="journey-card-icon-wrap leaf" style="color: #2dd4bf;">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 15c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 5 0"/><path d="M12 3v7"/><circle cx="12" cy="10" r="2"/>
+                </svg>
+            </div>
+            <div class="journey-card-content">
+                <strong class="journey-card-title">Foghorn Coast</strong>
+                <span class="journey-card-desc">Misty tidal swell &bull; Unwind</span>
             </div>
             <span class="journey-card-chevron">&gt;</span>
         </div>
@@ -2056,8 +2100,13 @@
                                 <optgroup label="🌊 Ocean &amp; Coast">
                                     <option value="media-ocean-deep-waves">🌊 Deep Ocean Waves</option>
                                     <option value="media-beach-sloping-rocks">🌊 Beach Waves on Rocks</option>
+                                    <option value="media-foghorn-coast">⛵ Foghorn Coast Loop</option>
+                                    <option value="media-peaceful-ocean">🌊 Peaceful Ocean Wash</option>
+                                    <option value="media-ocean-swell-morph">🌊 Rolling Ocean Swell</option>
                                 </optgroup>
                                 <optgroup label="✨ Ambient Mixes">
+                                    <option value="media-deep-ambient">🌌 Deep Ambient Loop</option>
+                                    <option value="media-cosmic-night-shores">🌠 Cosmic Night Shores Loop</option>
                                     <option value="media-kailash-path">🏔️ The Kailash Path</option>
                                     <option value="media-neon-sunrise">🌅 Neon Sunrise</option>
                                     <option value="media-sunlight-leaves">🍃 Sunlight Through Leaves</option>
@@ -2084,9 +2133,17 @@
                                     <option value="media-quiet-forest-birds">🌲 Quiet Forest &amp; Birds</option>
                                     <option value="media-winter-forest-birds">🌲 Winter Forest Birds</option>
                                     <option value="media-gentle-wind">🍃 Gentle Wind Ambience</option>
+                                    <option value="media-arctic-wind">❄️ Arctic Wind</option>
+                                    <option value="media-blizzard-wind">🌨️ Winter Blizzard Wind</option>
+                                    <option value="media-distant-wolves">🐺 Distant Timber Wolves</option>
+                                    <option value="media-desert-coyotes">🏜️ Night Desert Coyotes</option>
+                                    <option value="media-gentle-frogs">🐸 Evening Pond &amp; Frogs</option>
                                     <option value="media-coyotes-distance">🐺 Distant Night Coyotes</option>
                                 </optgroup>
                                 <optgroup label="🏙️ Ambient Textures">
+                                    <option value="media-coffee-shop">☕ Cozy Coffee Shop</option>
+                                    <option value="media-busy-restaurant">🍽️ Busy Bistro Ambience</option>
+                                    <option value="media-indoor-pool">🏊 Indoor Swimming Pool</option>
                                     <option value="media-urban-rain-city">🏙️ Urban Rain &amp; City</option>
                                     <option value="media-kids-playing">🎈 Distant Park Ambience</option>
                                 </optgroup>

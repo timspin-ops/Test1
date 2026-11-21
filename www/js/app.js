@@ -2599,7 +2599,7 @@ function drawSpectrumAnalyzer() {
                 const freq = (i / bufferLength) * nyquistCalc;
                 let profile = 0;
 
-                if (activeType === 'media-kailash-path' || activeType === 'kailash-path' || activeType === 'media-neon-sunrise' || activeType === 'neon-sunrise' || activeType === 'media-sunlight-leaves' || activeType === 'sunlight-leaves') {
+                if (activeType === 'media-kailash-path' || activeType === 'kailash-path' || activeType === 'media-neon-sunrise' || activeType === 'neon-sunrise' || activeType === 'media-sunlight-leaves' || activeType === 'sunlight-leaves' || activeType === 'media-deep-ambient' || activeType === 'deep-ambient' || activeType === 'media-cosmic-night-shores' || activeType === 'cosmic-night-shores' || activeType === 'media-foghorn-coast' || activeType === 'foghorn-coast') {
                     // Signature ambient soundscapes by Chris Rose (The Kailash Path & Neon Sunrise)
                     // Deep singing bowl fundamental (216 Hz), harmonic drone (432 Hz), gentle mountain breeze & singing bells
                     const bowlDrone = Math.exp(-Math.pow((freq - 216) / 85, 2)) * (0.88 + 0.22 * Math.sin(timeSec * 0.38));
@@ -3143,6 +3143,19 @@ const NOISE_PALETTES = {
     'media-kailash-path':    { primary: [56, 189, 248], secondary: [251, 146, 60], core: [224, 242, 254], label: 'The Kailash Path' },
     'media-neon-sunrise':    { primary: [251, 146, 60], secondary: [168, 85, 247], core: [255, 243, 210], label: 'Neon Sunrise' },
     'media-sunlight-leaves': { primary: [52, 211, 153], secondary: [250, 204, 21], core: [220, 252, 231], label: 'Sunlight Through Leaves' },
+    'media-deep-ambient':        { primary: [167, 139, 250], secondary: [56, 189, 248], core: [237, 233, 254], label: 'Deep Ambient Loop' },
+    'media-cosmic-night-shores': { primary: [96, 165, 250],  secondary: [168, 85, 247], core: [224, 242, 254], label: 'Cosmic Night Shores' },
+    'media-foghorn-coast':       { primary: [45, 212, 191],  secondary: [148, 163, 184], core: [204, 251, 241], label: 'Foghorn Coast' },
+    'media-peaceful-ocean':      { primary: [14, 165, 233],  secondary: [45, 212, 191],  core: [224, 248, 255], label: 'Peaceful Ocean Wash' },
+    'media-ocean-swell-morph':   { primary: [0, 180, 240],   secondary: [96, 165, 250],  core: [220, 245, 255], label: 'Rolling Ocean Swell' },
+    'media-arctic-wind':         { primary: [125, 211, 252], secondary: [226, 232, 240], core: [240, 249, 255], label: 'Arctic Wind' },
+    'media-blizzard-wind':       { primary: [186, 230, 253], secondary: [100, 116, 139], core: [248, 250, 252], label: 'Winter Blizzard Wind' },
+    'media-distant-wolves':      { primary: [129, 140, 248], secondary: [245, 158, 11],  core: [224, 231, 255], label: 'Distant Timber Wolves' },
+    'media-desert-coyotes':      { primary: [245, 158, 11],  secondary: [168, 85, 247],  core: [254, 243, 199], label: 'Night Desert Coyotes' },
+    'media-gentle-frogs':        { primary: [52, 211, 153],  secondary: [56, 189, 248],  core: [209, 250, 229], label: 'Evening Pond & Frogs' },
+    'media-coffee-shop':         { primary: [245, 158, 11],  secondary: [180, 83, 9],    core: [254, 243, 199], label: 'Cozy Coffee Shop' },
+    'media-busy-restaurant':     { primary: [251, 146, 60],  secondary: [244, 114, 182], core: [255, 237, 213], label: 'Busy Bistro Ambience' },
+    'media-indoor-pool':         { primary: [56, 189, 248],  secondary: [45, 212, 191],  core: [224, 242, 254], label: 'Indoor Swimming Pool' },
     'media-rain-thunder':    { primary: [251, 130, 60], secondary: [56, 189, 248], core: [255, 238, 220], label: 'Ember Glow & Storm Mist' },
     'media-ocean-deep-waves': { primary: [0, 205, 255],  secondary: [255, 125, 85],  core: [224, 248, 255], label: 'Deep Ocean Waves' },
     'media-beach-sloping-rocks': { primary: [14, 165, 233], secondary: [251, 146, 60], core: [224, 242, 254], label: 'Beach Waves on Rocks' },
@@ -7066,6 +7079,19 @@ function updateTopStatusChips() {
                 'media-urban-rain-city': 'Urban Rain',
                 'media-coyotes-distance': 'Coyotes',
                 'media-kids-playing': 'Kids Playing',
+                'media-deep-ambient': 'Deep Ambient',
+                'media-cosmic-night-shores': 'Cosmic Shores',
+                'media-foghorn-coast': 'Foghorn Coast',
+                'media-peaceful-ocean': 'Peaceful Ocean',
+                'media-ocean-swell-morph': 'Ocean Swell',
+                'media-arctic-wind': 'Arctic Wind',
+                'media-blizzard-wind': 'Blizzard Wind',
+                'media-distant-wolves': 'Timber Wolves',
+                'media-desert-coyotes': 'Desert Coyotes',
+                'media-gentle-frogs': 'Evening Frogs',
+                'media-coffee-shop': 'Coffee Shop',
+                'media-busy-restaurant': 'Bistro Ambience',
+                'media-indoor-pool': 'Indoor Pool',
                 // Legacy aliases
                 'media-relaxing-rain': 'Rainfall',
                 'media-windstorm': 'Breeze',
@@ -8753,7 +8779,9 @@ function applyInstantTherapyPreset(presetKey) {
     // Allow natural sanctuary soundscapes & non-targeted favorites to play immediately without gating
     const isRelaxationPreset = [
         'kailash-path', 'neon-sunrise', 'sunlight-leaves', 'wake-up', 'babbling-brook', 'wind-whiteout', 'thunder-serenity', 'sleep',
-        'forest-twilight', 'night-relief', 'focus', 'stress', 'evening-relief'
+        'forest-twilight', 'night-relief', 'focus', 'stress', 'evening-relief',
+        'deep-ambient', 'cosmic-night-shores', 'foghorn-coast',
+        'arctic-shelter', 'coffee-house-focus', 'night-pond-unwind', 'wilderness-moonlight'
     ].includes(presetKey);
 
     // Check tone match for clinical CR neuromodulation protocols
@@ -8769,7 +8797,10 @@ function applyInstantTherapyPreset(presetKey) {
     if (window.gamma40 && ((window.gamma40.session && window.gamma40.session.isRunning) || (window.gamma40.modulator && window.gamma40.modulator.active))) {
         window.gamma40.stopSession();
     }
-    const binauralPresetKeys = ['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset'];
+    const binauralPresetKeys = [
+        'focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset',
+        'cosmic-night-shores', 'foghorn-coast', 'coffee-house-focus', 'night-pond-unwind'
+    ];
     if (!binauralPresetKeys.includes(presetKey)) {
         if (window.audio && typeof window.audio.stopBinaural === 'function') {
             const bFadeMs = (window.audio && typeof window.audio.pendingCrossFadeSec === 'number' && window.audio.pendingCrossFadeSec > 0)
@@ -9124,6 +9155,104 @@ function applyInstantTherapyPreset(presetKey) {
         if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
         if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
         if (binauralDurationEl) binauralDurationEl.value = '30';
+
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = false;
+        if (crToggle) crToggle.checked = false;
+
+    } else if (presetKey === 'deep-ambient') {
+        journeyName = 'Deep Ambient Sanctuary';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-deep-ambient';
+        if (reverbSlider) reverbSlider.value = '0.22';
+        if (orbitCheck) orbitCheck.checked = true;
+        if (notchCheck) notchCheck.checked = true;
+        if (notchWidthEl) notchWidthEl.value = '0.1667';
+
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = false;
+        if (crToggle) crToggle.checked = false;
+
+    } else if (presetKey === 'cosmic-night-shores') {
+        journeyName = 'Cosmic Night Shores';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-cosmic-night-shores';
+        if (reverbSlider) reverbSlider.value = '0.25';
+        if (duskCheck) duskCheck.checked = true;
+        if (notchCheck) notchCheck.checked = true;
+        if (notchWidthEl) notchWidthEl.value = '0.1667';
+
+        if (binauralCarrierEl) binauralCarrierEl.value = 'brown';
+        if (binauralProgramEl) binauralProgramEl.value = 'deep-sleep';
+        if (binauralDurationEl) binauralDurationEl.value = '45';
+
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = true;
+        if (crToggle) crToggle.checked = false;
+
+    } else if (presetKey === 'foghorn-coast') {
+        journeyName = 'Foghorn Coast';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-foghorn-coast';
+        if (reverbSlider) reverbSlider.value = '0.22';
+        if (swellCheck) swellCheck.checked = true;
+        if (notchCheck) notchCheck.checked = true;
+        if (notchWidthEl) notchWidthEl.value = '0.1667';
+
+        if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
+        if (binauralProgramEl) binauralProgramEl.value = 'slow-down';
+        if (binauralDurationEl) binauralDurationEl.value = '30';
+
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = true;
+        if (crToggle) crToggle.checked = false;
+
+    } else if (presetKey === 'arctic-shelter') {
+        journeyName = 'Arctic Wind & Quiet Focus';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-arctic-wind';
+        if (reverbSlider) reverbSlider.value = '0.15';
+        if (notchCheck) notchCheck.checked = true;
+        if (notchWidthEl) notchWidthEl.value = '0.1667';
+
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = false;
+        if (crToggle) crToggle.checked = false;
+
+    } else if (presetKey === 'coffee-house-focus') {
+        journeyName = 'Cozy Café Focus';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-coffee-shop';
+        if (reverbSlider) reverbSlider.value = '0.10';
+        if (notchCheck) notchCheck.checked = true;
+        if (notchWidthEl) notchWidthEl.value = '0.1667';
+
+        if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
+        if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
+        if (binauralDurationEl) binauralDurationEl.value = '30';
+
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = true;
+        if (crToggle) crToggle.checked = false;
+
+    } else if (presetKey === 'night-pond-unwind') {
+        journeyName = 'Evening Pond & Frogs';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-gentle-frogs';
+        if (reverbSlider) reverbSlider.value = '0.25';
+        if (duskCheck) duskCheck.checked = true;
+        if (notchCheck) notchCheck.checked = true;
+        if (notchWidthEl) notchWidthEl.value = '0.1667';
+
+        if (binauralCarrierEl) binauralCarrierEl.value = 'brown';
+        if (binauralProgramEl) binauralProgramEl.value = 'slow-down';
+        if (binauralDurationEl) binauralDurationEl.value = '45';
+
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = true;
+        if (crToggle) crToggle.checked = false;
+
+    } else if (presetKey === 'wilderness-moonlight') {
+        journeyName = 'Moonlit Timber Wolves';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-distant-wolves';
+        if (reverbSlider) reverbSlider.value = '0.28';
+        if (duskCheck) duskCheck.checked = true;
+        if (notchCheck) notchCheck.checked = true;
+        if (notchWidthEl) notchWidthEl.value = '0.1667';
 
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = false;
@@ -11480,7 +11609,14 @@ const JOURNEY_METADATA_MAP = {
     'forest-twilight': { title: 'Winter Forest Bedtime', sub: 'Quiet winter woodland + Delta (6 → 1.5 Hz) Binaural Sleep Waves' },
     'night-relief': { title: 'Bedtime Deep Sleep', sub: 'Gentle cabin rain + Delta (6 → 1.5 Hz) Binaural Sleep Entrainment' },
     'sanctuary-8d': { title: 'Spatial Forest Drift', sub: 'Gently orbiting woodland acoustic motion across both ears' },
-    'dual-desync': { title: 'Alternating Pitch Reset', sub: 'Gentle alternating binaural tones for stubborn ringing spikes' }
+    'dual-desync': { title: 'Alternating Pitch Reset', sub: 'Gentle alternating binaural tones for stubborn ringing spikes' },
+    'deep-ambient': { title: 'Deep Ambient Sanctuary', sub: 'Continuous 5-minute deep space ambient drift · Tailored Notch + 8D Spatial' },
+    'cosmic-night-shores': { title: 'Cosmic Night Shores', sub: 'Starlit nocturnal coastal ambience · Deep Sleep Delta Binaural + Dusk Warmth' },
+    'foghorn-coast': { title: 'Foghorn Coast', sub: 'Misty ocean horizon swell & distant buoy · Slow-Down Theta + Breath Swell' },
+    'arctic-shelter': { title: 'Arctic Wind & Quiet Focus', sub: 'Brisk polar wind broadband blanket · Tailored Notch clarity masking' },
+    'coffee-house-focus': { title: 'Cozy Café Focus', sub: 'Warm acoustic coffee shop murmur · Tailored Notch + Calm Focus Alpha' },
+    'night-pond-unwind': { title: 'Evening Pond & Frogs', sub: 'Gentle twilight frog chorus · Slow-Down Theta Binaural + Dusk Warmth' },
+    'wilderness-moonlight': { title: 'Moonlit Timber Wolves', sub: 'Distant wild twilight calls · Tailored Notch + Dusk Warmth' }
 };
 
 
@@ -11708,7 +11844,10 @@ function launchQuickFavorite(favId) {
         stopFavoritesGroupPlayback(false);
     }
 
-    const binauralPresetKeys = ['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'dual-desync', 'oceanic-breath', 'total-reset'];
+    const binauralPresetKeys = [
+        'focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'dual-desync', 'oceanic-breath', 'total-reset',
+        'cosmic-night-shores', 'foghorn-coast', 'coffee-house-focus', 'night-pond-unwind'
+    ];
     if (!binauralPresetKeys.includes(favId)) {
         if (window.audio && typeof window.audio.stopBinaural === 'function') {
             window.audio.stopBinaural(80);
@@ -12239,13 +12378,505 @@ function initScienceControlsTabs() {
 window.initScienceControlsTabs = initScienceControlsTabs;
 
 
-// Auralite Splash Screen & Header Logo Controller
+// Auralite Splash Screen & Header Logo Controller (Real-Physics 2D Shallow-Water Ripple Engine)
+var _splashWaterState = null;
+
+function stopSplashWaterRipples() {
+    if (_splashWaterState) {
+        if (_splashWaterState.rafId && typeof cancelAnimationFrame === 'function') {
+            cancelAnimationFrame(_splashWaterState.rafId);
+        }
+        if (_splashWaterState.onResize && typeof window !== 'undefined' && window.removeEventListener) {
+            window.removeEventListener('resize', _splashWaterState.onResize);
+        }
+        if (_splashWaterState.onPointerDown && _splashWaterState.splash && _splashWaterState.splash.removeEventListener) {
+            _splashWaterState.splash.removeEventListener('pointerdown', _splashWaterState.onPointerDown);
+        }
+        if (_splashWaterState.onPointerMove && _splashWaterState.splash && _splashWaterState.splash.removeEventListener) {
+            _splashWaterState.splash.removeEventListener('pointermove', _splashWaterState.onPointerMove);
+        }
+        if (_splashWaterState.onTouchStart && _splashWaterState.splash && _splashWaterState.splash.removeEventListener) {
+            _splashWaterState.splash.removeEventListener('touchstart', _splashWaterState.onTouchStart);
+        }
+        if (_splashWaterState.onTouchMove && _splashWaterState.splash && _splashWaterState.splash.removeEventListener) {
+            _splashWaterState.splash.removeEventListener('touchmove', _splashWaterState.onTouchMove);
+        }
+        if (_splashWaterState.splash) {
+            _splashWaterState.splash.classList.remove('splash-water-active');
+        }
+        if (_splashWaterState.ctx && _splashWaterState.canvas) {
+            try {
+                _splashWaterState.ctx.clearRect(0, 0, _splashWaterState.canvas.width, _splashWaterState.canvas.height);
+            } catch (_) {}
+        }
+        _splashWaterState = null;
+    }
+}
+
+function startSplashWaterRipples(splash, durationMs) {
+    stopSplashWaterRipples();
+    if (!splash) return null;
+
+    var reducedMotion = false;
+    try {
+        reducedMotion = Boolean(
+            typeof window !== 'undefined' &&
+            window.matchMedia &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        );
+    } catch (_) {}
+    if (reducedMotion) return null;
+
+    var canvas = document.getElementById('splashWaterCanvas');
+    if (!canvas || typeof canvas.getContext !== 'function') return null;
+
+    var ctx = null;
+    try {
+        ctx = canvas.getContext('2d');
+    } catch (_) {}
+    if (!ctx || typeof ctx.createImageData !== 'function' || typeof ctx.putImageData !== 'function') {
+        return null;
+    }
+
+    var offCanvas = null;
+    var offCtx = null;
+    try {
+        offCanvas = document.createElement('canvas');
+        if (offCanvas && typeof offCanvas.getContext === 'function') {
+            offCtx = offCanvas.getContext('2d');
+        }
+    } catch (_) {}
+
+    var state = {
+        splash: splash,
+        canvas: canvas,
+        ctx: ctx,
+        offCanvas: offCanvas,
+        offCtx: offCtx,
+        simW: 0,
+        simH: 0,
+        hPrev: null,
+        hCurr: null,
+        hNext: null,
+        damping: null,
+        imgData: null,
+        accumSec: 0,
+        elapsedSec: 0,
+        lastTs: 0,
+        rafId: 0,
+        impulseIdx: 0,
+        impulses: durationMs >= 3800
+            ? [
+                { t: 0.06, r: 6.4, s: 2.45 },
+                { t: 0.85, r: 5.6, s: 1.75 },
+                { t: 1.75, r: 5.2, s: 1.35 },
+                { t: 2.70, r: 4.8, s: 1.05 },
+                { t: 3.55, r: 4.5, s: 0.85 }
+            ]
+            : [
+                { t: 0.06, r: 6.4, s: 2.45 },
+                { t: 0.85, r: 5.6, s: 1.75 },
+                { t: 1.75, r: 5.2, s: 1.35 },
+                { t: 2.70, r: 4.8, s: 1.05 }
+            ],
+        onResize: null,
+        onPointerDown: null,
+        onPointerMove: null,
+        onTouchStart: null,
+        onTouchMove: null,
+        lastWakeMs: 0,
+        stepFrame: null
+    };
+
+    var initGrid = function() {
+        var vw = (splash.clientWidth && splash.clientWidth > 0)
+            ? splash.clientWidth
+            : (typeof window !== 'undefined' && window.innerWidth ? window.innerWidth : 390);
+        var vh = (splash.clientHeight && splash.clientHeight > 0)
+            ? splash.clientHeight
+            : (typeof window !== 'undefined' && window.innerHeight ? window.innerHeight : 844);
+        var aspect = vw / Math.max(1, vh);
+        var maxDim = 260;
+        var simW, simH;
+        if (aspect >= 1) {
+            simW = maxDim;
+            simH = Math.max(96, Math.round(maxDim / aspect));
+        } else {
+            simH = maxDim;
+            simW = Math.max(96, Math.round(maxDim * aspect));
+        }
+
+        state.simW = simW;
+        state.simH = simH;
+
+        var dpr = Math.min(2, (typeof window !== 'undefined' && window.devicePixelRatio) ? window.devicePixelRatio : 1);
+        var targetW = Math.max(1, Math.round(vw * dpr));
+        var targetH = Math.max(1, Math.round(vh * dpr));
+        if (offCtx && typeof ctx.drawImage === 'function') {
+            canvas.width = targetW;
+            canvas.height = targetH;
+            offCanvas.width = simW;
+            offCanvas.height = simH;
+        } else {
+            canvas.width = simW;
+            canvas.height = simH;
+        }
+
+        var len = simW * simH;
+        state.hPrev = new Float32Array(len);
+        state.hCurr = new Float32Array(len);
+        state.hNext = new Float32Array(len);
+        state.damping = new Float32Array(len);
+        var renderTargetCtx = (offCtx && typeof ctx.drawImage === 'function') ? offCtx : ctx;
+        state.imgData = renderTargetCtx.createImageData(simW, simH);
+
+        // Smooth 8-cell absorbing sponge boundary tapering damping from 0.9895 to 0.84
+        var margin = 8;
+        for (var y = 0; y < simH; y++) {
+            var dy = Math.min(y, simH - 1 - y);
+            for (var x = 0; x < simW; x++) {
+                var dx = Math.min(x, simW - 1 - x);
+                var edgeDist = Math.min(dx, dy);
+                if (edgeDist >= margin) {
+                    state.damping[y * simW + x] = 0.9895;
+                } else {
+                    var t = edgeDist / margin;
+                    state.damping[y * simW + x] = 0.84 + (0.9895 - 0.84) * t;
+                }
+            }
+        }
+    };
+
+    var getOrbOrigin = function() {
+        var stage = splash.querySelector ? splash.querySelector('.splash-orb-stage') : null;
+        if (stage && typeof stage.getBoundingClientRect === 'function' && typeof splash.getBoundingClientRect === 'function') {
+            var sRect = splash.getBoundingClientRect();
+            var oRect = stage.getBoundingClientRect();
+            if (sRect && oRect && sRect.width > 10 && sRect.height > 10 && (oRect.left !== 0 || oRect.top !== 0)) {
+                var nx = (oRect.left - sRect.left) / sRect.width;
+                var ny = (oRect.top - sRect.top) / sRect.height;
+                if (nx >= 0.05 && nx <= 0.95 && ny >= 0.05 && ny <= 0.95) {
+                    return {
+                        ox: nx * (state.simW - 1),
+                        oy: ny * (state.simH - 1)
+                    };
+                }
+            }
+        }
+        return {
+            ox: state.simW * 0.5,
+            oy: state.simH * 0.43
+        };
+    };
+
+    var dropWaterImpulse = function(cx, cy, radius, strength) {
+        var simW = state.simW;
+        var simH = state.simH;
+        var hCurr = state.hCurr;
+        var hPrev = state.hPrev;
+        if (!hCurr || !hPrev || simW < 4 || simH < 4) return;
+        var rCeil = Math.ceil(radius);
+        var xMin = Math.max(1, Math.floor(cx - rCeil));
+        var xMax = Math.min(simW - 2, Math.ceil(cx + rCeil));
+        var yMin = Math.max(1, Math.floor(cy - rCeil));
+        var yMax = Math.min(simH - 2, Math.ceil(cy + rCeil));
+        var invRadius = 1 / Math.max(0.5, radius);
+
+        for (var y = yMin; y <= yMax; y++) {
+            var dy = y - cy;
+            for (var x = xMin; x <= xMax; x++) {
+                var dx = x - cx;
+                var distNorm = Math.sqrt(dx * dx + dy * dy) * invRadius;
+                if (distNorm < 1) {
+                    // C2-smooth raised-cosine-cubed droplet depression
+                    var c = 0.5 * (1 + Math.cos(Math.PI * distNorm));
+                    var falloff = c * c * c;
+                    var delta = -strength * falloff;
+                    var idx = y * simW + x;
+                    hCurr[idx] += delta;
+                    hPrev[idx] += delta * 0.85;
+                }
+            }
+        }
+    };
+
+    var stepWavePhysics = function() {
+        var simW = state.simW;
+        var simH = state.simH;
+        var hPrev = state.hPrev;
+        var hCurr = state.hCurr;
+        var hNext = state.hNext;
+        var damping = state.damping;
+        var wm1 = simW - 1;
+        var hm1 = simH - 1;
+
+        // 4th-order isotropic 9-point Laplacian shallow-water wave integration
+        for (var y = 1; y < hm1; y++) {
+            var row = y * simW;
+            var rowUp = row - simW;
+            var rowDn = row + simW;
+            for (var x = 1; x < wm1; x++) {
+                var idx = row + x;
+                var cur = hCurr[idx];
+                var avg9 =
+                    0.2 * (hCurr[idx - 1] + hCurr[idx + 1] + hCurr[rowUp + x] + hCurr[rowDn + x]) +
+                    0.05 * (hCurr[rowUp + x - 1] + hCurr[rowUp + x + 1] + hCurr[rowDn + x - 1] + hCurr[rowDn + x + 1]);
+                var nextVal = (2 * cur - hPrev[idx] + 1.65 * (avg9 - cur)) * damping[idx];
+                // Safety soft clamp keeps wave energy strictly bounded under repeated wakes
+                if (nextVal > 4.0) nextVal = 4.0;
+                else if (nextVal < -4.0) nextVal = -4.0;
+                hNext[idx] = nextVal;
+            }
+        }
+
+        state.hPrev = hCurr;
+        state.hCurr = hNext;
+        state.hNext = hPrev;
+    };
+
+    var renderWaterSurface = function() {
+        var simW = state.simW;
+        var simH = state.simH;
+        var hCurr = state.hCurr;
+        var imgData = state.imgData;
+        var data = imgData.data;
+        var origin = getOrbOrigin();
+        var ox = origin.ox;
+        var oy = origin.oy;
+        var maxR = Math.max(simW, simH) * 0.56;
+        var invMaxR = 1 / Math.max(1, maxR);
+        var introAlpha = Math.min(1, state.elapsedSec / 0.18);
+        var lightZ = 42.0;
+
+        for (var y = 0; y < simH; y++) {
+            var row = y * simW;
+            var ym1 = y > 0 ? row - simW : row;
+            var yp1 = y < simH - 1 ? row + simW : row;
+            var dyo = oy - y;
+
+            for (var x = 0; x < simW; x++) {
+                var idx = row + x;
+                var p = idx << 2;
+                var xm1 = x > 0 ? idx - 1 : idx;
+                var xp1 = x < simW - 1 ? idx + 1 : idx;
+
+                var h = hCurr[idx];
+                var gx = hCurr[xp1] - hCurr[xm1];
+                var gy = hCurr[yp1 + x] - hCurr[ym1 + x];
+                var activity = Math.abs(gx) + Math.abs(gy) + Math.abs(h) * 0.35;
+
+                if (activity < 0.0025) {
+                    data[p] = 0;
+                    data[p + 1] = 0;
+                    data[p + 2] = 0;
+                    data[p + 3] = 0;
+                    continue;
+                }
+
+                var dxo = ox - x;
+                var distSq = dxo * dxo + dyo * dyo;
+                var dist = Math.sqrt(distSq);
+                var radT = Math.min(1, dist * invMaxR);
+
+                // Vignette fade near outer edges of the viewport
+                var edgeFade = 1 - Math.min(1, Math.max(0, (radT - 0.55) / 0.45));
+                edgeFade = edgeFade * edgeFade * (3 - 2 * edgeFade);
+
+                // 3D Surface normal from central wave gradient
+                var nx = -gx * 1.9;
+                var ny = -gy * 1.9;
+                var nz = 1.0;
+                var nLen = Math.sqrt(nx * nx + ny * ny + nz * nz);
+                nx /= nLen;
+                ny /= nLen;
+                nz /= nLen;
+
+                // Point light anchored above the glowing Orb
+                var lightLen = Math.sqrt(distSq + lightZ * lightZ);
+                var lx = dxo / lightLen;
+                var ly = dyo / lightLen;
+                var lz = lightZ / lightLen;
+
+                // Half-vector with viewer (0,0,1) for Blinn-Phong liquid specular glint
+                var hx = lx;
+                var hy = ly;
+                var hz = lz + 1.0;
+                var hLen = Math.sqrt(hx * hx + hy * hy + hz * hz);
+                hx /= hLen;
+                hy /= hLen;
+                hz /= hLen;
+
+                var rimFacingOrb = Math.max(0, nx * lx + ny * ly);
+                var slopeRim = Math.max(0, nx * -0.45 + ny * -0.65);
+                var rawSpec = Math.max(0, nx * hx + ny * hy + nz * hz);
+                var baseSpec = Math.max(0, hz);
+                var spec = Math.max(0, Math.pow(rawSpec, 24) - Math.pow(baseSpec, 24));
+                var slopeMag = Math.sqrt(gx * gx + gy * gy);
+                var crest = Math.max(0, h);
+                var trough = Math.max(0, -h);
+
+                // Chromatic gradient from luminous ice-cyan (#38e4ff) -> electric sky (#4f86f7) -> violet (#a855f7)
+                var baseR, baseG, baseB;
+                if (radT < 0.5) {
+                    var k1 = radT * 2;
+                    baseR = 56 + (79 - 56) * k1;
+                    baseG = 228 + (134 - 228) * k1;
+                    baseB = 255 + (247 - 255) * k1;
+                } else {
+                    var k2 = (radT - 0.5) * 2;
+                    baseR = 79 + (168 - 79) * k2;
+                    baseG = 134 + (85 - 134) * k2;
+                    baseB = 247;
+                }
+
+                var lightEnergy = Math.min(1.35, rimFacingOrb * 0.95 + slopeRim * 0.35 + crest * 0.38 + slopeMag * 0.42);
+                var specBoost = Math.min(1, spec * 1.45);
+                var shadowFactor = Math.max(0.28, 1 - Math.min(0.72, trough * 0.55));
+
+                var r = baseR * shadowFactor * (0.45 + 0.55 * lightEnergy) + (235 - baseR * 0.4) * specBoost;
+                var g = baseG * shadowFactor * (0.45 + 0.55 * lightEnergy) + (252 - baseG * 0.4) * specBoost;
+                var b = baseB * shadowFactor * (0.5 + 0.5 * lightEnergy) + (255 - baseB * 0.35) * specBoost;
+
+                var alpha = Math.min(1, (slopeMag * 0.58 + crest * 0.22 + rimFacingOrb * 0.36 + specBoost * 0.72)) * edgeFade * introAlpha * 0.88;
+                data[p] = r > 255 ? 255 : (r < 0 ? 0 : r | 0);
+                data[p + 1] = g > 255 ? 255 : (g < 0 ? 0 : g | 0);
+                data[p + 2] = b > 255 ? 255 : (b < 0 ? 0 : b | 0);
+                data[p + 3] = alpha <= 0 ? 0 : (alpha >= 1 ? 255 : (alpha * 255) | 0);
+            }
+        }
+
+        if (offCtx && typeof ctx.drawImage === 'function') {
+            offCtx.putImageData(imgData, 0, 0);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.imageSmoothingEnabled = true;
+            try { ctx.imageSmoothingQuality = 'high'; } catch (_) {}
+            ctx.drawImage(offCanvas, 0, 0, canvas.width, canvas.height);
+        } else {
+            ctx.putImageData(imgData, 0, 0);
+        }
+    };
+
+    initGrid();
+    splash.classList.add('splash-water-active');
+
+    var FIXED_DT = 1 / 60;
+    var stepFrame = function(dtSec) {
+        if (!state || _splashWaterState !== state) return;
+        var clampedDt = Math.max(0, Math.min(0.05, Number(dtSec) || FIXED_DT));
+        state.elapsedSec += clampedDt;
+        state.accumSec += clampedDt;
+
+        while (state.impulseIdx < state.impulses.length && state.elapsedSec >= state.impulses[state.impulseIdx].t) {
+            var imp = state.impulses[state.impulseIdx++];
+            var orig = getOrbOrigin();
+            dropWaterImpulse(orig.ox, orig.oy, imp.r, imp.s);
+        }
+
+        var substeps = 0;
+        while (state.accumSec >= FIXED_DT && substeps < 2) {
+            stepWavePhysics();
+            state.accumSec -= FIXED_DT;
+            substeps++;
+        }
+        if (state.accumSec > FIXED_DT) {
+            state.accumSec = FIXED_DT;
+        }
+
+        renderWaterSurface();
+    };
+    state.stepFrame = stepFrame;
+    state.dropWaterImpulse = dropWaterImpulse;
+
+    var onResize = function() {
+        if (_splashWaterState !== state) return;
+        initGrid();
+        var orig = getOrbOrigin();
+        dropWaterImpulse(orig.ox, orig.oy, 5.2, 1.35);
+    };
+    state.onResize = onResize;
+    if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('resize', onResize, { passive: true });
+    }
+
+    var injectPointerRipple = function(clientX, clientY, radius, strength) {
+        if (_splashWaterState !== state || typeof canvas.getBoundingClientRect !== 'function') return;
+        if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return;
+        var rect = canvas.getBoundingClientRect();
+        if (!rect || rect.width <= 0 || rect.height <= 0) return;
+        var gx = ((clientX - rect.left) / rect.width) * (state.simW - 1);
+        var gy = ((clientY - rect.top) / rect.height) * (state.simH - 1);
+        if (gx > 2 && gx < state.simW - 3 && gy > 2 && gy < state.simH - 3) {
+            dropWaterImpulse(gx, gy, radius, strength);
+        }
+    };
+
+    var onPointerDown = function(e) {
+        if (_splashWaterState !== state || !e) return;
+        injectPointerRipple(e.clientX, e.clientY, 5.4, 2.15);
+    };
+    state.onPointerDown = onPointerDown;
+
+    var onPointerMove = function(e) {
+        if (_splashWaterState !== state || !e) return;
+        var nowMs = Date.now();
+        if (nowMs - state.lastWakeMs < 30) return;
+        state.lastWakeMs = nowMs;
+        var isActiveDrag = Boolean((e.buttons && e.buttons > 0) || e.pointerType === 'touch');
+        injectPointerRipple(e.clientX, e.clientY, isActiveDrag ? 3.4 : 3.0, isActiveDrag ? 0.62 : 0.38);
+    };
+    state.onPointerMove = onPointerMove;
+
+    if (splash.addEventListener) {
+        splash.addEventListener('pointerdown', onPointerDown, { passive: true });
+        splash.addEventListener('pointermove', onPointerMove, { passive: true });
+        if (typeof PointerEvent === 'undefined') {
+            var onTouchStart = function(e) {
+                if (_splashWaterState !== state || !e || !e.touches || !e.touches[0]) return;
+                injectPointerRipple(e.touches[0].clientX, e.touches[0].clientY, 5.4, 2.15);
+            };
+            var onTouchMove = function(e) {
+                if (_splashWaterState !== state || !e || !e.touches || !e.touches[0]) return;
+                var nowMs = Date.now();
+                if (nowMs - state.lastWakeMs < 30) return;
+                state.lastWakeMs = nowMs;
+                injectPointerRipple(e.touches[0].clientX, e.touches[0].clientY, 3.4, 0.62);
+            };
+            state.onTouchStart = onTouchStart;
+            state.onTouchMove = onTouchMove;
+            splash.addEventListener('touchstart', onTouchStart, { passive: true });
+            splash.addEventListener('touchmove', onTouchMove, { passive: true });
+        }
+    }
+
+    _splashWaterState = state;
+
+    var tick = function(ts) {
+        if (_splashWaterState !== state) return;
+        var dt = state.lastTs ? (ts - state.lastTs) / 1000 : FIXED_DT;
+        state.lastTs = ts;
+        stepFrame(dt);
+        if (_splashWaterState === state && typeof requestAnimationFrame === 'function') {
+            state.rafId = requestAnimationFrame(tick);
+        }
+    };
+    if (typeof requestAnimationFrame === 'function') {
+        state.rafId = requestAnimationFrame(tick);
+    }
+
+    return state;
+}
+
 function showAuraliteSplashScreen(durationMs) {
     var splash = document.getElementById('auraliteSplashScreen');
     var fill = document.getElementById('splashLoaderFill');
     if (!splash) return;
 
-    var dur = typeof durationMs === 'number' ? durationMs : 1100;
+    var dur = typeof durationMs === 'number' ? durationMs : 4200;
+    splash._shownAt = Date.now();
+    if (splash._displayNoneTimer) {
+        clearTimeout(splash._displayNoneTimer);
+        splash._displayNoneTimer = null;
+    }
     splash.style.display = 'flex';
     splash.style.pointerEvents = 'auto';
     splash.classList.remove('splash-hidden', 'splash-loading');
@@ -12254,11 +12885,13 @@ function showAuraliteSplashScreen(durationMs) {
         fill.style.width = '0%';
     }
 
+    startSplashWaterRipples(splash, dur);
+
     // Trigger fill animation on next frame
     requestAnimationFrame(function() {
         requestAnimationFrame(function() {
             if (fill) {
-                fill.style.transition = 'width ' + Math.round(dur * 0.9) + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
+                fill.style.transition = 'width ' + Math.round(dur * 0.92) + 'ms cubic-bezier(0.22, 1, 0.36, 1)';
                 fill.style.width = '100%';
             }
             splash.classList.add('splash-loading');
@@ -12278,11 +12911,17 @@ function dismissAuraliteSplashScreen() {
         clearTimeout(splash._hideTimer);
         splash._hideTimer = null;
     }
+    if (splash._displayNoneTimer) {
+        clearTimeout(splash._displayNoneTimer);
+        splash._displayNoneTimer = null;
+    }
     splash.style.pointerEvents = 'none';
     splash.classList.add('splash-hidden');
-    setTimeout(function() {
+    splash._displayNoneTimer = setTimeout(function() {
+        splash._displayNoneTimer = null;
+        stopSplashWaterRipples();
         splash.style.display = 'none';
-    }, 450);
+    }, 780);
 }
 
 function checkStartupPitchMatchReminder() {
@@ -12309,15 +12948,8 @@ function initAuraliteSplashScreen() {
     var splash = document.getElementById('auraliteSplashScreen');
     if (splash && !splash.dataset.boundSplash) {
         splash.dataset.boundSplash = 'true';
-        // Allow user to tap anywhere on splash screen to dismiss early
-        splash.addEventListener('pointerdown', function() {
-            dismissAuraliteSplashScreen();
-        }, { passive: true });
-        splash.addEventListener('click', function() {
-            dismissAuraliteSplashScreen();
-        });
-        showAuraliteSplashScreen(350);
-        splash.style.pointerEvents = 'none';
+        // Tapping/dragging creates interactive water ripples rather than dismissing early
+        showAuraliteSplashScreen(4200);
     }
 
     // Tapping the Auralite logo mark in the Home screen header replays the splash screen
@@ -12327,10 +12959,13 @@ function initAuraliteSplashScreen() {
         hdrLogo.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            showAuraliteSplashScreen(4000);
+            showAuraliteSplashScreen(4500);
         });
     }
 }
+window.startSplashWaterRipples = startSplashWaterRipples;
+window.stopSplashWaterRipples = stopSplashWaterRipples;
+window.getSplashWaterState = function() { return _splashWaterState; };
 window.showAuraliteSplashScreen = showAuraliteSplashScreen;
 window.dismissAuraliteSplashScreen = dismissAuraliteSplashScreen;
 window.initAuraliteSplashScreen = initAuraliteSplashScreen;
@@ -13062,6 +13697,13 @@ function prepareStudioFromCurrentPlayback() {
             else if (pKey === 'wake-up') { noiseTypeToPreload = 'media-quiet-forest-birds'; binProgramToPreload = 'wake-up'; isBinOn = true; }
             else if (pKey === 'kailash-path') noiseTypeToPreload = 'media-kailash-path';
             else if (pKey === 'sunlight-leaves') noiseTypeToPreload = 'media-sunlight-leaves';
+            else if (pKey === 'deep-ambient') noiseTypeToPreload = 'media-deep-ambient';
+            else if (pKey === 'cosmic-night-shores') { noiseTypeToPreload = 'media-cosmic-night-shores'; binProgramToPreload = 'deep-sleep'; isBinOn = true; }
+            else if (pKey === 'foghorn-coast') { noiseTypeToPreload = 'media-foghorn-coast'; binProgramToPreload = 'slow-down'; isBinOn = true; }
+            else if (pKey === 'arctic-shelter') noiseTypeToPreload = 'media-arctic-wind';
+            else if (pKey === 'coffee-house-focus') { noiseTypeToPreload = 'media-coffee-shop'; binProgramToPreload = 'calm-focus'; isBinOn = true; }
+            else if (pKey === 'night-pond-unwind') { noiseTypeToPreload = 'media-gentle-frogs'; binProgramToPreload = 'slow-down'; isBinOn = true; }
+            else if (pKey === 'wilderness-moonlight') noiseTypeToPreload = 'media-distant-wolves';
             else if (pKey === 'babbling-brook') noiseTypeToPreload = 'media-gentle-forest-stream';
             else if (pKey === 'oceanic-breath') { noiseTypeToPreload = 'media-ocean-deep-waves'; isBinOn = true; }
             else if (pKey === 'total-reset') { noiseTypeToPreload = 'media-ocean-deep-waves'; isBinOn = true; isCROn = true; }
@@ -15278,7 +15920,27 @@ var JOURNEY_DESCRIPTIONS = {
     'media-rain-vegetation-island': 'Tropical island rainfall over lush forest vegetation.',
     'media-urban-rain-city': 'Soothing urban rain with distant gentle street ambiance.',
     'media-coyotes-distance': 'Open wilderness evening texture with distant calls.',
-    'media-kids-playing': 'Natural ambient everyday texture with distant playful sound.'
+    'media-kids-playing': 'Natural ambient everyday texture with distant playful sound.',
+    'media-deep-ambient': 'Continuous 5-minute deep space ambient harmonic loop for effortless relief.',
+    'deep-ambient': 'Continuous 5-minute deep space ambient sanctuary with 8D spatial drift.',
+    'media-cosmic-night-shores': 'Nocturnal cosmic surf loop blending starlit horizon drones with gentle waves.',
+    'cosmic-night-shores': 'Nocturnal coastal sanctuary with Delta binaural descent for deep rest.',
+    'media-foghorn-coast': 'Atmospheric misty coastline waves with warm distant foghorn resonance.',
+    'foghorn-coast': 'Misty ocean horizon session paced with gentle breath swell and Theta unwind.',
+    'media-peaceful-ocean': 'Peaceful layered coastline waves smoothed for continuous masking.',
+    'media-ocean-swell-morph': 'Rolling deep ocean swell stitched seamlessly across every tide.',
+    'media-arctic-wind': 'Brisk high-latitude polar wind broadband masking across mid and upper bands.',
+    'arctic-shelter': 'Brisk polar wind soundscape tuned with tailored notch masking for quiet focus.',
+    'media-blizzard-wind': 'Dense winter storm airflow for strong broadband tinnitus masking.',
+    'media-distant-wolves': 'Distant alpine timber wolf calls nestled inside soft nocturnal wind.',
+    'wilderness-moonlight': 'Nocturnal alpine wilderness soundscape with warm Dusk EQ attenuation.',
+    'media-desert-coyotes': 'Quiet high-desert night atmosphere with distant coyote calls.',
+    'media-gentle-frogs': 'Calm twilight wetland chorus of soft frogs by still water.',
+    'night-pond-unwind': 'Twilight pond frogs paired with Slow-Down Theta waves and Dusk warmth.',
+    'media-coffee-shop': 'Warm realistic coffee shop murmur for everyday tinnitus distraction.',
+    'coffee-house-focus': 'Cozy coffee house ambience paired with Calm Focus Alpha entrainment.',
+    'media-busy-restaurant': 'Warm lively bistro background murmur to help mask acute ringing.',
+    'media-indoor-pool': 'Echoing indoor pool water splash and room ambience for broadband relief.'
 };
 
 function getJourneyBriefDescription(key, title, sub) {
@@ -15649,13 +16311,13 @@ function resolveTrackAtmosphere(trackVal) {
     if (combined.includes('rain') || combined.includes('drip') || combined.includes('thunder') || combined.includes('shelter') || combined.includes('storm')) {
         return 'rain';
     }
-    if (combined.includes('ocean') || combined.includes('surf') || combined.includes('beach') || combined.includes('sea') || combined.includes('coast') || combined.includes('wave')) {
+    if (combined.includes('ocean') || combined.includes('surf') || combined.includes('beach') || combined.includes('sea') || combined.includes('coast') || combined.includes('wave') || combined.includes('foghorn') || combined.includes('cosmic') || combined.includes('shore')) {
         return 'surf';
     }
-    if (combined.includes('stream') || combined.includes('forest') || combined.includes('waterfall') || combined.includes('wind') || combined.includes('tree') || combined.includes('nature') || combined.includes('breeze') || combined.includes('cricket') || combined.includes('air') || combined.includes('bird')) {
+    if (combined.includes('stream') || combined.includes('forest') || combined.includes('waterfall') || combined.includes('wind') || combined.includes('arctic') || combined.includes('blizzard') || combined.includes('wolves') || combined.includes('coyote') || combined.includes('frog') || combined.includes('tree') || combined.includes('nature') || combined.includes('breeze') || combined.includes('cricket') || combined.includes('air') || combined.includes('bird')) {
         return 'forest';
     }
-    if (combined.includes('sanctuary') || combined.includes('kailash') || combined.includes('neon') || combined.includes('noise') || combined.includes('focus') || combined.includes('aurora') || combined.includes('clarity') || combined.includes('gamma') || combined.includes('pink') || combined.includes('brown') || combined.includes('white') || combined.includes('violet') || combined.includes('blue')) {
+    if (combined.includes('sanctuary') || combined.includes('kailash') || combined.includes('neon') || combined.includes('deep-ambient') || combined.includes('coffee') || combined.includes('restaurant') || combined.includes('bistro') || combined.includes('pool') || combined.includes('noise') || combined.includes('focus') || combined.includes('aurora') || combined.includes('clarity') || combined.includes('gamma') || combined.includes('pink') || combined.includes('brown') || combined.includes('white') || combined.includes('violet') || combined.includes('blue')) {
         return 'aurora';
     }
     return 'forest';
@@ -17119,7 +17781,7 @@ function loadAndPlayPresetInHearth(presetKey, overrideTitle, overrideSub, highli
         unmatchedPromptEl.style.display = (!hasMatchedP && TARGETED_PRESET_KEYS.includes(presetKey)) ? 'block' : 'none';
     }
 
-    if (!['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset'].includes(presetKey)) {
+    if (!['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset', 'cosmic-night-shores', 'foghorn-coast', 'coffee-house-focus', 'night-pond-unwind'].includes(presetKey)) {
         if (window.audio && typeof window.audio.stopBinaural === 'function') {
             window.audio.stopBinaural(250);
         }
@@ -17226,7 +17888,7 @@ function startActiveHearthTrack() {
         isNewTrackBinaural = true;
     } else if (track.type === ' sleep' || track.type === 'sleep') {
         isNewTrackBinaural = true;
-    } else if (track.type === 'preset' && ['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset'].includes(track.presetKey)) {
+    } else if (track.type === 'preset' && ['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset', 'cosmic-night-shores', 'foghorn-coast', 'coffee-house-focus', 'night-pond-unwind'].includes(track.presetKey)) {
         isNewTrackBinaural = true;
     } else if (track.type === 'mix' && track.data) {
         var ms = track.data.settings || track.data;
@@ -19540,8 +20202,8 @@ function syncHomeJourneysOrder(explicitMatched) {
         ? explicitMatched
         : (typeof hasMatchedAtLeastOneTone === 'function' ? hasMatchedAtLeastOneTone() : false);
     var targetOrder = hasMatched
-        ? ['masking', 'fav-group', 'sleep', 'focus', 'night-relief', 'kailash-path', 'oceanic-breath', 'sunlight-leaves', 'total-reset']
-        : ['fav-group', 'sleep', 'focus', 'masking', 'night-relief', 'kailash-path', 'oceanic-breath', 'sunlight-leaves', 'total-reset'];
+        ? ['masking', 'fav-group', 'sleep', 'focus', 'night-relief', 'kailash-path', 'deep-ambient', 'cosmic-night-shores', 'foghorn-coast', 'oceanic-breath', 'sunlight-leaves', 'total-reset']
+        : ['fav-group', 'sleep', 'focus', 'masking', 'night-relief', 'kailash-path', 'deep-ambient', 'cosmic-night-shores', 'foghorn-coast', 'oceanic-breath', 'sunlight-leaves', 'total-reset'];
 
     var currentOrder = Array.from(grid.querySelectorAll('.home-journey-card')).map(function(c) {
         return c.getAttribute('data-preset');
@@ -21103,8 +21765,28 @@ function getMyLibraryCardThumb(id, title, sub) {
         'gamma40-sensory': 'assets/cards/40hz-gentle-pulse.jpg',
         'gamma-sensory': 'assets/cards/40hz-gentle-pulse.jpg',
         'fav-group': 'assets/cards/aurora-borealis-lake.jpg',
+        'deep-ambient': 'assets/cards/gamma-40hz-wave-mesh.jpg',
+        'cosmic-night-shores': 'assets/cards/aurora-borealis-lake.jpg',
+        'foghorn-coast': 'assets/cards/ocean-waves-breath.jpg',
+        'arctic-shelter': 'assets/cards/winter-forest-bedtime.jpg',
+        'coffee-house-focus': 'assets/cards/cabin-rainfall-campfire.jpg',
+        'night-pond-unwind': 'assets/cards/moonlit-mountain-lake.jpg',
+        'wilderness-moonlight': 'assets/cards/spatial-forest-drift.jpg',
 
         // Background Sound Tracks (select#noiseType options)
+        'media-deep-ambient': 'assets/cards/gamma-40hz-wave-mesh.jpg',
+        'media-cosmic-night-shores': 'assets/cards/aurora-borealis-lake.jpg',
+        'media-foghorn-coast': 'assets/cards/ocean-waves-breath.jpg',
+        'media-peaceful-ocean': 'assets/cards/deep-sleep-waves.jpg',
+        'media-ocean-swell-morph': 'assets/cards/beach-waves-on-rocks.jpg',
+        'media-arctic-wind': 'assets/cards/winter-forest-bedtime.jpg',
+        'media-blizzard-wind': 'assets/cards/calm-breeze.jpg',
+        'media-distant-wolves': 'assets/cards/spatial-forest-drift.jpg',
+        'media-desert-coyotes': 'assets/cards/moonlit-mountain-lake.jpg',
+        'media-gentle-frogs': 'assets/cards/green-noise-sprout.jpg',
+        'media-coffee-shop': 'assets/cards/cabin-rainfall-campfire.jpg',
+        'media-busy-restaurant': 'assets/cards/stress-release-lotus.jpg',
+        'media-indoor-pool': 'assets/cards/coral-reef-sanctuary.jpg',
         'media-ocean-deep-waves': 'assets/cards/ocean-waves-breath.jpg',
         'media-beach-sloping-rocks': 'assets/cards/beach-waves-on-rocks.jpg',
         'media-kailash-path': 'assets/cards/the-kailash-path.jpg',
@@ -21197,7 +21879,14 @@ function getMyLibraryShortSub(id, defaultSub) {
         'sunlight-leaves': 'Woodland canopy sanctuary',
         'focus': 'Woodland birds + Alpha focus',
         'sleep': 'Deep ocean waves + Delta',
-        'cr-neuromod': 'Clinical 1.5 Hz desync tones'
+        'cr-neuromod': 'Clinical 1.5 Hz desync tones',
+        'deep-ambient': '5-min ambient drift + 8D Spatial',
+        'cosmic-night-shores': 'Starlit coastal surf + Delta sleep',
+        'foghorn-coast': 'Misty horizon swell + Theta unwind',
+        'arctic-shelter': 'Polar wind broadband masking',
+        'coffee-house-focus': 'Cozy café murmur + Alpha focus',
+        'night-pond-unwind': 'Twilight frogs + Theta unwind',
+        'wilderness-moonlight': 'Timber wolves + Dusk warmth'
     };
     if (shortMap[id]) return shortMap[id];
     var subText = String(defaultSub || 'Sanctuary sound therapy').trim();
@@ -23582,7 +24271,14 @@ var LIB_PRESET_NOISE_MAP = {
     'theta-sweep': 'media-rain-dripping-cabin',
     'stress': 'media-rain-cabin-gentle',
     'focus': 'media-quiet-forest-birds',
-    'masking': 'media-rain-cabin-gentle'
+    'masking': 'media-rain-cabin-gentle',
+    'deep-ambient': 'media-deep-ambient',
+    'cosmic-night-shores': 'media-cosmic-night-shores',
+    'foghorn-coast': 'media-foghorn-coast',
+    'arctic-shelter': 'media-arctic-wind',
+    'coffee-house-focus': 'media-coffee-shop',
+    'night-pond-unwind': 'media-gentle-frogs',
+    'wilderness-moonlight': 'media-distant-wolves'
 };
 
 var _favGroupState = {
