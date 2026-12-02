@@ -2599,7 +2599,7 @@ function drawSpectrumAnalyzer() {
                 const freq = (i / bufferLength) * nyquistCalc;
                 let profile = 0;
 
-                if (activeType === 'media-kailash-path' || activeType === 'kailash-path' || activeType === 'media-altitude-mix' || activeType === 'altitude-mix' || activeType === 'media-neon-sunrise' || activeType === 'neon-sunrise' || activeType === 'media-sunlight-leaves' || activeType === 'sunlight-leaves' || activeType === 'media-deep-ambient' || activeType === 'deep-ambient' || activeType === 'media-cosmic-night-shores' || activeType === 'cosmic-night-shores' || activeType === 'media-foghorn-coast' || activeType === 'foghorn-coast' || activeType === 'media-magical-ambience' || activeType === 'magical-shimmer') {
+                if (activeType === 'media-kailash-path' || activeType === 'kailash-path' || activeType === 'media-altitude-mix' || activeType === 'altitude-mix' || activeType === 'media-neon-sunrise' || activeType === 'neon-sunrise' || activeType === 'media-sunlight-leaves' || activeType === 'sunlight-leaves' || activeType === 'media-deep-ambient' || activeType === 'deep-ambient' || activeType === 'media-cosmic-night-shores' || activeType === 'cosmic-night-shores' || activeType === 'media-foghorn-coast' || activeType === 'foghorn-coast' || activeType === 'media-magical-ambience' || activeType === 'magical-shimmer' || (typeof window !== 'undefined' && window.AURALITE_CATALOG_API && window.AURALITE_CATALOG_API.isSanctuaryTrack(activeType))) {
                     // Signature ambient soundscapes by Chris Rose (The Kailash Path & Neon Sunrise)
                     // Deep singing bowl fundamental (216 Hz), harmonic drone (432 Hz), gentle mountain breeze & singing bells
                     const bowlDrone = Math.exp(-Math.pow((freq - 216) / 85, 2)) * (0.88 + 0.22 * Math.sin(timeSec * 0.38));
@@ -7112,7 +7112,7 @@ function updateTopStatusChips() {
                 'media-wind-birds': 'Wind & Birds',
                 'media-howling-wind': 'Wind'
             };
-            const name = noiseNames[noiseType] || 'Noise';
+            const name = noiseNames[noiseType] || (typeof window !== 'undefined' && window.AURALITE_CATALOG_API && window.AURALITE_CATALOG_API.getShortLabel(noiseType)) || 'Noise';
             chipNoise.hidden = false;
             chipNoise.innerHTML = `🌊 <strong>${name}</strong>${notchOn ? ' · <span style="color:#34d399;">Notch</span>' : ''}`;
             chipNoise.title = `Atmosphere: ${name}${notchOn ? ' (Notched)' : ''}`;
@@ -8786,7 +8786,7 @@ function applyInstantTherapyPreset(presetKey) {
         'forest-twilight', 'night-relief', 'focus', 'stress', 'evening-relief',
         'deep-ambient', 'cosmic-night-shores', 'foghorn-coast', 'magical-shimmer',
         'arctic-shelter', 'coffee-house-focus', 'night-pond-unwind', 'wilderness-moonlight'
-    ].includes(presetKey);
+    ].includes(presetKey) || Boolean(typeof window !== 'undefined' && window.AURALITE_CATALOG_API && window.AURALITE_CATALOG_API.isRelaxationPreset(presetKey));
 
     // Check tone match for clinical CR neuromodulation protocols
     if (!hasMatchedAtLeastOneTone() && !isRelaxationPreset) {
@@ -9293,6 +9293,23 @@ function applyInstantTherapyPreset(presetKey) {
         if (noiseToggle) noiseToggle.checked = true;
         if (binauralToggle) binauralToggle.checked = false;
         if (crToggle) crToggle.checked = false;
+
+    } else if (typeof window !== 'undefined' && window.AURALITE_CATALOG_API && window.AURALITE_CATALOG_API.getJourney(presetKey)) {
+        const catJ = window.AURALITE_CATALOG_API.getJourney(presetKey);
+        journeyName = catJ.title || presetKey;
+        if (noiseTypeEl && catJ.noise) noiseTypeEl.value = catJ.noise;
+        if (reverbSlider && catJ.reverb !== undefined) reverbSlider.value = String(catJ.reverb);
+        if (orbitCheck) orbitCheck.checked = Boolean(catJ.orbit);
+        if (duskCheck) duskCheck.checked = Boolean(catJ.dusk);
+        if (swellCheck) swellCheck.checked = Boolean(catJ.swell);
+        if (notchCheck) notchCheck.checked = catJ.notch !== false;
+        if (notchWidthEl) notchWidthEl.value = catJ.notchWidth || '0.1667';
+        if (binauralCarrierEl && catJ.binauralCarrier) binauralCarrierEl.value = catJ.binauralCarrier;
+        if (binauralProgramEl && catJ.binauralProgram) binauralProgramEl.value = catJ.binauralProgram;
+        if (binauralDurationEl && catJ.binauralDuration) binauralDurationEl.value = String(catJ.binauralDuration);
+        if (noiseToggle) noiseToggle.checked = catJ.noiseOn !== false;
+        if (binauralToggle) binauralToggle.checked = Boolean(catJ.binaural);
+        if (crToggle) crToggle.checked = Boolean(catJ.crOn);
     }
 
     if (typeof syncEnhancerButtonUI === 'function') {
@@ -11628,7 +11645,7 @@ const JOURNEY_METADATA_MAP = {
     'sunlight-leaves': { title: 'Sunlight Through Leaves', sub: 'Woodland canopy sanctuary by Chris Rose · STD Notch + 8D Spatial' },
     'wake-up': { title: 'Morning Wake Up', sub: 'Crisp morning woodland · Theta-to-Beta (6 → 18 Hz) Binaural Stimulation' },
     'kailash-path': { title: 'The Kailash Path', sub: 'Mountain ambient tapestry by Chris Rose · STD Notch + 8D Spatial' },
-    'altitude-mix': { title: 'Altitude Mix', sub: 'Expansive 10-minute high-altitude ambient drift · Tailored Notch + 8D Spatial' },
+    'altitude-mix': { title: 'Altitude Mix', sub: 'Expansive 10-minute high-altitude ambient tapestry by Chris Rose · Tailored Notch + 8D Spatial' },
     'babbling-brook': { title: 'Forest Stream', sub: 'Flowing woodland stream with gentle acoustic clarity' },
     'wind-whiteout': { title: 'Calm Breeze', sub: 'Soothing mountain wind ambience with notched air filter' },
     'thunder-serenity': { title: 'Rain & Thunder', sub: 'Steady rain with distant warm thunder' },
@@ -11886,7 +11903,7 @@ function launchQuickFavorite(favId) {
         'focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'dual-desync', 'oceanic-breath', 'total-reset',
         'cosmic-night-shores', 'foghorn-coast', 'magical-shimmer', 'coffee-house-focus', 'night-pond-unwind'
     ];
-    if (!binauralPresetKeys.includes(favId)) {
+    if (!binauralPresetKeys.includes(favId) && !(typeof window !== 'undefined' && window.AURALITE_CATALOG_API && window.AURALITE_CATALOG_API.usesBinaural(favId))) {
         if (window.audio && typeof window.audio.stopBinaural === 'function') {
             window.audio.stopBinaural(80);
         }
@@ -13758,6 +13775,13 @@ function prepareStudioFromCurrentPlayback() {
             else if (pKey === 'sanctuary-8d') noiseTypeToPreload = 'media-quiet-forest-birds';
             else if (pKey === 'cr-neuromod') { noiseTypeToPreload = 'pink'; isCROn = true; }
             else if (pKey === 'gamma-sensory' || pKey === 'gamma40-sensory') noiseTypeToPreload = 'gamma-40';
+            else if (typeof window !== 'undefined' && window.AURALITE_CATALOG_API && window.AURALITE_CATALOG_API.getPreloadConfig(pKey)) {
+                const cfg = window.AURALITE_CATALOG_API.getPreloadConfig(pKey);
+                noiseTypeToPreload = cfg.noise || 'pink';
+                if (cfg.binProgram) binProgramToPreload = cfg.binProgram;
+                isBinOn = Boolean(cfg.isBinOn);
+                isCROn = Boolean(cfg.isCROn);
+            }
         } else if (currentTrack.type === 'mix' && currentTrack.data) {
             const m = currentTrack.data.settings || currentTrack.data;
             if (m.noiseType) noiseTypeToPreload = m.noiseType;
@@ -15924,8 +15948,8 @@ var JOURNEY_DESCRIPTIONS = {
     'kailash-path': 'High-altitude mountain sanctuary for deep meditative habituation.',
     'the-kailash-path': 'High-altitude mountain sanctuary for deep meditative habituation.',
     'media-kailash-path': 'High-altitude mountain sanctuary for deep meditative habituation.',
-    'altitude-mix': 'High-altitude ambient journey with Tailored Notch and gentle 8D spatial drift.',
-    'media-altitude-mix': 'Expansive 10-minute high-altitude ambient mix for calm, elevated relief.',
+    'altitude-mix': 'High-altitude ambient sanctuary by Chris Rose with Tailored Notch and gentle 8D spatial drift.',
+    'media-altitude-mix': 'Expansive 10-minute high-altitude ambient tapestry by Chris Rose for calm, elevated relief.',
     'mountain-brook': 'Crisp woodland stream water to naturally blend high-pitch tones.',
     'forest-stream': 'Crisp woodland stream water to naturally blend high-pitch tones.',
     'brook': 'Crisp woodland stream water to naturally blend high-pitch tones.',
@@ -16167,6 +16191,9 @@ function getTrackCardSvgIcon(category, trackVal) {
 window.getTrackCardSvgIcon = getTrackCardSvgIcon;
 
 function populateHomeNoiseTrackCarousel() {
+    if (typeof window !== 'undefined' && window.AURALITE_CATALOG_API && typeof window.AURALITE_CATALOG_API.injectNoiseOptions === 'function') {
+        window.AURALITE_CATALOG_API.injectNoiseOptions();
+    }
     const carousel = document.getElementById('homeNoiseTrackCarousel');
     const noiseSelect = document.getElementById('noiseType');
     if (!carousel || !noiseSelect) return;
@@ -16342,6 +16369,10 @@ window.syncHomeTrackCarousel = syncHomeTrackCarousel;
 
 function resolveTrackAtmosphere(trackVal) {
     if (!trackVal) return 'forest';
+    if (typeof window !== 'undefined' && window.AURALITE_CATALOG_API) {
+        const catAtmo = window.AURALITE_CATALOG_API.getAtmosphere(trackVal);
+        if (catAtmo) return catAtmo;
+    }
     const val = String(trackVal).toLowerCase();
     const noiseSelect = document.getElementById('noiseType');
     let groupLabel = '';
@@ -17825,7 +17856,7 @@ function loadAndPlayPresetInHearth(presetKey, overrideTitle, overrideSub, highli
         unmatchedPromptEl.style.display = (!hasMatchedP && TARGETED_PRESET_KEYS.includes(presetKey)) ? 'block' : 'none';
     }
 
-    if (!['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset', 'cosmic-night-shores', 'foghorn-coast', 'magical-shimmer', 'coffee-house-focus', 'night-pond-unwind'].includes(presetKey)) {
+    if (!['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset', 'cosmic-night-shores', 'foghorn-coast', 'magical-shimmer', 'coffee-house-focus', 'night-pond-unwind'].includes(presetKey) && !(typeof window !== 'undefined' && window.AURALITE_CATALOG_API && window.AURALITE_CATALOG_API.usesBinaural(presetKey))) {
         if (window.audio && typeof window.audio.stopBinaural === 'function') {
             window.audio.stopBinaural(250);
         }
@@ -17932,7 +17963,7 @@ function startActiveHearthTrack() {
         isNewTrackBinaural = true;
     } else if (track.type === ' sleep' || track.type === 'sleep') {
         isNewTrackBinaural = true;
-    } else if (track.type === 'preset' && ['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset', 'cosmic-night-shores', 'foghorn-coast', 'magical-shimmer', 'coffee-house-focus', 'night-pond-unwind'].includes(track.presetKey)) {
+    } else if (track.type === 'preset' && (['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset', 'cosmic-night-shores', 'foghorn-coast', 'magical-shimmer', 'coffee-house-focus', 'night-pond-unwind'].includes(track.presetKey) || (typeof window !== 'undefined' && window.AURALITE_CATALOG_API && window.AURALITE_CATALOG_API.usesBinaural(track.presetKey)))) {
         isNewTrackBinaural = true;
     } else if (track.type === 'mix' && track.data) {
         var ms = track.data.settings || track.data;
@@ -20240,14 +20271,20 @@ function updateHomeHeroStatus(isPlayingExplicit) {
 }
 
 function syncHomeJourneysOrder(explicitMatched) {
+    if (typeof window !== 'undefined' && window.AURALITE_CATALOG_API && typeof window.AURALITE_CATALOG_API.injectHomeJourneyCards === 'function') {
+        window.AURALITE_CATALOG_API.injectHomeJourneyCards();
+    }
     var grid = document.querySelector('.home-journeys-carousel');
     if (!grid) return;
     var hasMatched = (typeof explicitMatched === 'boolean')
         ? explicitMatched
         : (typeof hasMatchedAtLeastOneTone === 'function' ? hasMatchedAtLeastOneTone() : false);
+    var catKeys = (typeof window !== 'undefined' && window.AURALITE_TRACKS_CATALOG && Array.isArray(window.AURALITE_TRACKS_CATALOG.journeys))
+        ? window.AURALITE_TRACKS_CATALOG.journeys.filter(function(j) { return j && j.key && j.homeCard !== false; }).map(function(j) { return j.key; })
+        : [];
     var targetOrder = hasMatched
-        ? ['masking', 'fav-group', 'sleep', 'focus', 'night-relief', 'kailash-path', 'altitude-mix', 'deep-ambient', 'cosmic-night-shores', 'foghorn-coast', 'oceanic-breath', 'sunlight-leaves', 'total-reset']
-        : ['fav-group', 'sleep', 'focus', 'masking', 'night-relief', 'kailash-path', 'altitude-mix', 'deep-ambient', 'cosmic-night-shores', 'foghorn-coast', 'oceanic-breath', 'sunlight-leaves', 'total-reset'];
+        ? ['masking', 'fav-group', 'sleep', 'focus', 'night-relief', 'kailash-path', 'altitude-mix'].concat(catKeys, ['deep-ambient', 'cosmic-night-shores', 'foghorn-coast', 'oceanic-breath', 'sunlight-leaves', 'total-reset'])
+        : ['fav-group', 'sleep', 'focus', 'masking', 'night-relief', 'kailash-path', 'altitude-mix'].concat(catKeys, ['deep-ambient', 'cosmic-night-shores', 'foghorn-coast', 'oceanic-breath', 'sunlight-leaves', 'total-reset']);
 
     var currentOrder = Array.from(grid.querySelectorAll('.home-journey-card')).map(function(c) {
         return c.getAttribute('data-preset');
@@ -21784,6 +21821,10 @@ var MY_LIBRARY_RECENT_KEY = 'auralite_recent_library_v1';
 
 function getMyLibraryCardThumb(id, title, sub) {
     var cleanId = String(id || '').replace(/^custom-/, '');
+    if (typeof window !== 'undefined' && window.AURALITE_CATALOG_API) {
+        var catThumb = window.AURALITE_CATALOG_API.getThumb(cleanId);
+        if (catThumb) return catThumb;
+    }
     var exactMap = {
         // Predefined Sanctuary Journeys
         'total-reset': 'assets/cards/full-spectrum-relief.jpg',
@@ -21916,6 +21957,10 @@ function getMyLibraryCardThumb(id, title, sub) {
 }
 
 function getMyLibraryShortSub(id, defaultSub) {
+    if (typeof window !== 'undefined' && window.AURALITE_CATALOG_API) {
+        var catShort = window.AURALITE_CATALOG_API.getShortSub(id);
+        if (catShort) return catShort;
+    }
     var shortMap = {
         'total-reset': 'Triple-layer protocol',
         'wind-whiteout': 'Soothing mountain wind',
@@ -24332,6 +24377,15 @@ var LIB_PRESET_NOISE_MAP = {
     'night-pond-unwind': 'media-gentle-frogs',
     'wilderness-moonlight': 'media-distant-wolves'
 };
+
+if (typeof window !== 'undefined' && window.AURALITE_CATALOG_API && typeof window.AURALITE_CATALOG_API.mergeIntoRuntimeMaps === 'function') {
+    window.AURALITE_CATALOG_API.mergeIntoRuntimeMaps({
+        NOISE_PALETTES,
+        JOURNEY_METADATA_MAP,
+        JOURNEY_DESCRIPTIONS,
+        LIB_PRESET_NOISE_MAP
+    });
+}
 
 var _favGroupState = {
     active: false,

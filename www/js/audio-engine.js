@@ -84,6 +84,14 @@ const SEAMLESS_PRELOOPED_TYPES = new Set([
     "media-indoor-pool"
 ]);
 
+if (typeof window !== 'undefined' && window.AURALITE_TRACKS_CATALOG && Array.isArray(window.AURALITE_TRACKS_CATALOG.tracks)) {
+    window.AURALITE_TRACKS_CATALOG.tracks.forEach(t => {
+        if (!t || !t.id) return;
+        SOUNDSCAPE_GAIN_FACTORS[t.id] = typeof t.gain === 'number' ? t.gain : 1.08;
+        if (t.seamlessLoop) SEAMLESS_PRELOOPED_TYPES.add(t.id);
+    });
+}
+
 class TinnitusAudioEngine {
     constructor() {
         this.ctx = null;
@@ -1945,7 +1953,7 @@ class TinnitusAudioEngine {
     }
 
     getMediaFileMap() {
-        return {
+        const map = {
             // Signature Sanctuaries by Chris Rose
             "media-kailash-path": "kailash-path.mp3",
             "media-altitude-mix": "altitude-mix.mp3",
@@ -2010,6 +2018,12 @@ class TinnitusAudioEngine {
             "media-wind-field": "gentle-wind.mp3",
             "media-forest-night": "winter-forest-birds.mp3"
         };
+        if (typeof window !== 'undefined' && window.AURALITE_TRACKS_CATALOG && Array.isArray(window.AURALITE_TRACKS_CATALOG.tracks)) {
+            window.AURALITE_TRACKS_CATALOG.tracks.forEach(t => {
+                if (t && t.id && t.file) map[t.id] = t.file;
+            });
+        }
+        return map;
     }
 
     decodeMediaUrlToBuffer(type, relativeUrl, fileUrl) {
