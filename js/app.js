@@ -2599,7 +2599,7 @@ function drawSpectrumAnalyzer() {
                 const freq = (i / bufferLength) * nyquistCalc;
                 let profile = 0;
 
-                if (activeType === 'media-kailash-path' || activeType === 'kailash-path' || activeType === 'media-neon-sunrise' || activeType === 'neon-sunrise' || activeType === 'media-sunlight-leaves' || activeType === 'sunlight-leaves' || activeType === 'media-deep-ambient' || activeType === 'deep-ambient' || activeType === 'media-cosmic-night-shores' || activeType === 'cosmic-night-shores' || activeType === 'media-foghorn-coast' || activeType === 'foghorn-coast' || activeType === 'media-magical-ambience' || activeType === 'magical-shimmer') {
+                if (activeType === 'media-kailash-path' || activeType === 'kailash-path' || activeType === 'media-altitude-mix' || activeType === 'altitude-mix' || activeType === 'media-neon-sunrise' || activeType === 'neon-sunrise' || activeType === 'media-sunlight-leaves' || activeType === 'sunlight-leaves' || activeType === 'media-deep-ambient' || activeType === 'deep-ambient' || activeType === 'media-cosmic-night-shores' || activeType === 'cosmic-night-shores' || activeType === 'media-foghorn-coast' || activeType === 'foghorn-coast' || activeType === 'media-magical-ambience' || activeType === 'magical-shimmer') {
                     // Signature ambient soundscapes by Chris Rose (The Kailash Path & Neon Sunrise)
                     // Deep singing bowl fundamental (216 Hz), harmonic drone (432 Hz), gentle mountain breeze & singing bells
                     const bowlDrone = Math.exp(-Math.pow((freq - 216) / 85, 2)) * (0.88 + 0.22 * Math.sin(timeSec * 0.38));
@@ -3141,6 +3141,7 @@ const NOISE_PALETTES = {
     'violet': { primary: [168, 85, 247],  secondary: [0, 220, 255],   core: [243, 232, 255], label: 'Ultraviolet Cortical Mesh' },
     'white':  { primary: [185, 230, 255], secondary: [255, 160, 110], core: [255, 255, 255], label: 'Frost & Golden Smoke' },
     'media-kailash-path':    { primary: [56, 189, 248], secondary: [251, 146, 60], core: [224, 242, 254], label: 'The Kailash Path' },
+    'media-altitude-mix':    { primary: [125, 211, 252], secondary: [129, 140, 248], core: [224, 242, 254], label: 'Altitude Mix' },
     'media-neon-sunrise':    { primary: [251, 146, 60], secondary: [168, 85, 247], core: [255, 243, 210], label: 'Neon Sunrise' },
     'media-sunlight-leaves': { primary: [52, 211, 153], secondary: [250, 204, 21], core: [220, 252, 231], label: 'Sunlight Through Leaves' },
     'media-deep-ambient':        { primary: [167, 139, 250], secondary: [56, 189, 248], core: [237, 233, 254], label: 'Deep Ambient Loop' },
@@ -7056,6 +7057,7 @@ function updateTopStatusChips() {
                 'violet': 'Violet Noise',
                 'custom-file': 'Custom Audio',
                 'media-kailash-path': 'Kailash Path',
+                'media-altitude-mix': 'Altitude Mix',
                 'media-neon-sunrise': 'Neon Sunrise',
             'media-sunlight-leaves': 'Sunlight Through Leaves',
                 'media-rain-thunder': 'Rain & Thunder',
@@ -8780,7 +8782,7 @@ function applyInstantTherapyPreset(presetKey) {
 
     // Allow natural sanctuary soundscapes & non-targeted favorites to play immediately without gating
     const isRelaxationPreset = [
-        'kailash-path', 'neon-sunrise', 'sunlight-leaves', 'wake-up', 'babbling-brook', 'wind-whiteout', 'thunder-serenity', 'sleep',
+        'kailash-path', 'altitude-mix', 'neon-sunrise', 'sunlight-leaves', 'wake-up', 'babbling-brook', 'wind-whiteout', 'thunder-serenity', 'sleep',
         'forest-twilight', 'night-relief', 'focus', 'stress', 'evening-relief',
         'deep-ambient', 'cosmic-night-shores', 'foghorn-coast', 'magical-shimmer',
         'arctic-shelter', 'coffee-house-focus', 'night-pond-unwind', 'wilderness-moonlight'
@@ -8871,6 +8873,22 @@ function applyInstantTherapyPreset(presetKey) {
         if (noiseTypeEl) noiseTypeEl.value = 'media-kailash-path';
         if (reverbSlider) reverbSlider.value = '0.18';
         if (orbitCheck) orbitCheck.checked = true; // Gentle 8D Spatial drift for mountain sanctuary
+        if (notchCheck) notchCheck.checked = true;
+        if (notchWidthEl) notchWidthEl.value = '0.1667';
+
+        if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
+        if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
+        if (binauralDurationEl) binauralDurationEl.value = '30';
+
+        if (noiseToggle) noiseToggle.checked = true;
+        if (binauralToggle) binauralToggle.checked = false;
+        if (crToggle) crToggle.checked = false;
+
+    } else if (presetKey === 'altitude-mix') {
+        journeyName = 'Altitude Mix';
+        if (noiseTypeEl) noiseTypeEl.value = 'media-altitude-mix';
+        if (reverbSlider) reverbSlider.value = '0.20';
+        if (orbitCheck) orbitCheck.checked = true;
         if (notchCheck) notchCheck.checked = true;
         if (notchWidthEl) notchWidthEl.value = '0.1667';
 
@@ -11610,6 +11628,7 @@ const JOURNEY_METADATA_MAP = {
     'sunlight-leaves': { title: 'Sunlight Through Leaves', sub: 'Woodland canopy sanctuary by Chris Rose · STD Notch + 8D Spatial' },
     'wake-up': { title: 'Morning Wake Up', sub: 'Crisp morning woodland · Theta-to-Beta (6 → 18 Hz) Binaural Stimulation' },
     'kailash-path': { title: 'The Kailash Path', sub: 'Mountain ambient tapestry by Chris Rose · STD Notch + 8D Spatial' },
+    'altitude-mix': { title: 'Altitude Mix', sub: 'Expansive 10-minute high-altitude ambient drift · Tailored Notch + 8D Spatial' },
     'babbling-brook': { title: 'Forest Stream', sub: 'Flowing woodland stream with gentle acoustic clarity' },
     'wind-whiteout': { title: 'Calm Breeze', sub: 'Soothing mountain wind ambience with notched air filter' },
     'thunder-serenity': { title: 'Rain & Thunder', sub: 'Steady rain with distant warm thunder' },
@@ -13715,6 +13734,7 @@ function prepareStudioFromCurrentPlayback() {
             if (pKey === 'neon-sunrise') { noiseTypeToPreload = 'media-neon-sunrise'; binProgramToPreload = 'wake-up'; isBinOn = true; }
             else if (pKey === 'wake-up') { noiseTypeToPreload = 'media-quiet-forest-birds'; binProgramToPreload = 'wake-up'; isBinOn = true; }
             else if (pKey === 'kailash-path') noiseTypeToPreload = 'media-kailash-path';
+            else if (pKey === 'altitude-mix') noiseTypeToPreload = 'media-altitude-mix';
             else if (pKey === 'sunlight-leaves') noiseTypeToPreload = 'media-sunlight-leaves';
             else if (pKey === 'deep-ambient') noiseTypeToPreload = 'media-deep-ambient';
             else if (pKey === 'cosmic-night-shores') { noiseTypeToPreload = 'media-cosmic-night-shores'; binProgramToPreload = 'deep-sleep'; isBinOn = true; }
@@ -15904,6 +15924,8 @@ var JOURNEY_DESCRIPTIONS = {
     'kailash-path': 'High-altitude mountain sanctuary for deep meditative habituation.',
     'the-kailash-path': 'High-altitude mountain sanctuary for deep meditative habituation.',
     'media-kailash-path': 'High-altitude mountain sanctuary for deep meditative habituation.',
+    'altitude-mix': 'High-altitude ambient journey with Tailored Notch and gentle 8D spatial drift.',
+    'media-altitude-mix': 'Expansive 10-minute high-altitude ambient mix for calm, elevated relief.',
     'mountain-brook': 'Crisp woodland stream water to naturally blend high-pitch tones.',
     'forest-stream': 'Crisp woodland stream water to naturally blend high-pitch tones.',
     'brook': 'Crisp woodland stream water to naturally blend high-pitch tones.',
@@ -16339,7 +16361,7 @@ function resolveTrackAtmosphere(trackVal) {
     if (combined.includes('stream') || combined.includes('forest') || combined.includes('waterfall') || combined.includes('wind') || combined.includes('arctic') || combined.includes('blizzard') || combined.includes('wolves') || combined.includes('coyote') || combined.includes('frog') || combined.includes('tree') || combined.includes('nature') || combined.includes('breeze') || combined.includes('cricket') || combined.includes('air') || combined.includes('bird')) {
         return 'forest';
     }
-    if (combined.includes('sanctuary') || combined.includes('kailash') || combined.includes('neon') || combined.includes('deep-ambient') || combined.includes('magical') || combined.includes('coffee') || combined.includes('restaurant') || combined.includes('bistro') || combined.includes('pool') || combined.includes('noise') || combined.includes('focus') || combined.includes('aurora') || combined.includes('clarity') || combined.includes('gamma') || combined.includes('pink') || combined.includes('brown') || combined.includes('white') || combined.includes('violet') || combined.includes('blue')) {
+    if (combined.includes('sanctuary') || combined.includes('kailash') || combined.includes('altitude') || combined.includes('neon') || combined.includes('deep-ambient') || combined.includes('magical') || combined.includes('coffee') || combined.includes('restaurant') || combined.includes('bistro') || combined.includes('pool') || combined.includes('noise') || combined.includes('focus') || combined.includes('aurora') || combined.includes('clarity') || combined.includes('gamma') || combined.includes('pink') || combined.includes('brown') || combined.includes('white') || combined.includes('violet') || combined.includes('blue')) {
         return 'aurora';
     }
     return 'forest';
@@ -20224,8 +20246,8 @@ function syncHomeJourneysOrder(explicitMatched) {
         ? explicitMatched
         : (typeof hasMatchedAtLeastOneTone === 'function' ? hasMatchedAtLeastOneTone() : false);
     var targetOrder = hasMatched
-        ? ['masking', 'fav-group', 'sleep', 'focus', 'night-relief', 'kailash-path', 'deep-ambient', 'cosmic-night-shores', 'foghorn-coast', 'oceanic-breath', 'sunlight-leaves', 'total-reset']
-        : ['fav-group', 'sleep', 'focus', 'masking', 'night-relief', 'kailash-path', 'deep-ambient', 'cosmic-night-shores', 'foghorn-coast', 'oceanic-breath', 'sunlight-leaves', 'total-reset'];
+        ? ['masking', 'fav-group', 'sleep', 'focus', 'night-relief', 'kailash-path', 'altitude-mix', 'deep-ambient', 'cosmic-night-shores', 'foghorn-coast', 'oceanic-breath', 'sunlight-leaves', 'total-reset']
+        : ['fav-group', 'sleep', 'focus', 'masking', 'night-relief', 'kailash-path', 'altitude-mix', 'deep-ambient', 'cosmic-night-shores', 'foghorn-coast', 'oceanic-breath', 'sunlight-leaves', 'total-reset'];
 
     var currentOrder = Array.from(grid.querySelectorAll('.home-journey-card')).map(function(c) {
         return c.getAttribute('data-preset');
@@ -21770,6 +21792,7 @@ function getMyLibraryCardThumb(id, title, sub) {
         'oceanic-breath': 'assets/cards/ocean-waves-breath.jpg',
         'sleep': 'assets/cards/deep-sleep-waves.jpg',
         'kailash-path': 'assets/cards/the-kailash-path.jpg',
+        'altitude-mix': 'assets/cards/white-noise-peaks.jpg',
         'babbling-brook': 'assets/cards/forest-stream.jpg',
         'neon-sunrise': 'assets/cards/neon-sunrise-mountains.jpg',
         'wake-up': 'assets/cards/morning-wake-up.jpg',
@@ -21814,6 +21837,7 @@ function getMyLibraryCardThumb(id, title, sub) {
         'media-ocean-deep-waves': 'assets/cards/ocean-waves-breath.jpg',
         'media-beach-sloping-rocks': 'assets/cards/beach-waves-on-rocks.jpg',
         'media-kailash-path': 'assets/cards/the-kailash-path.jpg',
+        'media-altitude-mix': 'assets/cards/white-noise-peaks.jpg',
         'media-neon-sunrise': 'assets/cards/neon-sunrise-mountains.jpg',
         'media-sunlight-leaves': 'assets/cards/sunlight-through-leaves.jpg',
         'media-rain-cabin-gentle': 'assets/cards/gentle-cabin-rain.jpg',
@@ -21866,7 +21890,7 @@ function getMyLibraryCardThumb(id, title, sub) {
     if (/wind|breeze|air/.test(text)) return 'assets/cards/calm-breeze.jpg';
     if (/stream|brook|water|river/.test(text)) return 'assets/cards/forest-stream.jpg';
     if (/sunrise|dawn|neon/.test(text)) return 'assets/cards/neon-sunrise-mountains.jpg';
-    if (/kailash|mountain|peak/.test(text)) return 'assets/cards/the-kailash-path.jpg';
+    if (/kailash|mountain|peak|altitude/.test(text)) return 'assets/cards/the-kailash-path.jpg';
     if (/winter|star|milky|twilight|coyote/.test(text)) return 'assets/cards/winter-forest-bedtime.jpg';
     if (/sunlight|leaves|canopy/.test(text)) return 'assets/cards/sunlight-through-leaves.jpg';
     if (/bird|dandelion/.test(text)) return 'assets/cards/quiet-forest-dandelion.jpg';
@@ -21898,6 +21922,7 @@ function getMyLibraryShortSub(id, defaultSub) {
         'thunder-serenity': 'Steady rain with distant thunder',
         'oceanic-breath': 'Rhythmic deep surf',
         'kailash-path': 'Mountain ambient sanctuary',
+        'altitude-mix': 'High-altitude drift + 8D Spatial',
         'babbling-brook': 'Flowing woodland stream',
         'neon-sunrise': 'Atmospheric dawn stimulation',
         'sunlight-leaves': 'Woodland canopy sanctuary',
@@ -24283,6 +24308,7 @@ var FAV_GROUP_SEGMENT_SEC = 180; // 3 min per journey (sequential queue with 2s 
 
 var LIB_PRESET_NOISE_MAP = {
     'kailash-path': 'media-kailash-path',
+    'altitude-mix': 'media-altitude-mix',
     'neon-sunrise': 'media-neon-sunrise',
     'sunlight-leaves': 'media-sunlight-leaves',
     'wake-up': 'media-quiet-forest-birds',
@@ -24767,14 +24793,26 @@ function renderLibraryView(filter, searchQuery) {
             quickFavIds.forEach(function(favId) {
                 var entry = resolveFavoriteEntry(favId, customMixes, userPresets);
                 var row = document.createElement('div');
+                var favRowType = (favId === 'fav-group')
+                    ? 'fav-group'
+                    : ((entry.type === 'mix' || String(favId).startsWith('custom-')) ? 'custom' : 'predefined');
+                var favPill = favRowType === 'fav-group'
+                    ? '<span class="lib-row-type-pill is-queue">QUEUE</span>'
+                    : (favRowType === 'custom'
+                        ? '<span class="lib-row-type-pill is-mix">MY MIX</span>'
+                        : '<span class="lib-row-type-pill is-journey">JOURNEY</span>');
                 row.className = 'library-item-row lib-all-list-row lib-fav-list-row';
                 row.setAttribute('data-fav-card-id', favId);
+                row.setAttribute('data-item-type', favRowType);
 
                 row.innerHTML = '<div class="lib-row-thumb-wrap">' +
                         '<img class="lib-row-thumb" src="' + escapeHTML(entry.thumb) + '" alt="" loading="lazy">' +
                     '</div>' +
                     '<div class="lib-row-info">' +
-                        '<strong class="lib-row-title">' + escapeHTML(entry.title) + '</strong>' +
+                        '<div class="lib-row-title-row">' +
+                            '<strong class="lib-row-title">' + escapeHTML(entry.title) + '</strong>' +
+                            favPill +
+                        '</div>' +
                         '<span class="lib-row-sub">' + escapeHTML(entry.sub) + '</span>' +
                     '</div>' +
                     '<div class="lib-row-trailing">' +
@@ -24945,6 +24983,11 @@ function renderLibraryView(filter, searchQuery) {
         var escapedSub = escapeHTML(item.sub);
         var isFavGroup = (item.type === 'fav-group');
         var isPre = (item.type === 'predefined');
+        var rowTypePill = isFavGroup
+            ? '<span class="lib-row-type-pill is-queue">QUEUE</span>'
+            : (isPre
+                ? '<span class="lib-row-type-pill is-journey">JOURNEY</span>'
+                : '<span class="lib-row-type-pill is-mix">MY MIX</span>');
         var targetFavId = isFavGroup ? 'fav-group' : (isPre ? item.id : ('custom-' + String(item.id).replace(/^custom-/, '')));
         var trailingStar = isFavGroup
             ? '<span class="btn-lib-star is-fav" aria-hidden="true" title="Favourites Group">★</span>'
@@ -24957,7 +25000,10 @@ function renderLibraryView(filter, searchQuery) {
                 '<img class="lib-row-thumb" src="' + escapeHTML(item.thumb) + '" alt="" loading="lazy">' +
             '</div>' +
             '<div class="lib-row-info">' +
-                '<strong class="lib-row-title">' + escapedTitle + '</strong>' +
+                '<div class="lib-row-title-row">' +
+                    '<strong class="lib-row-title">' + escapedTitle + '</strong>' +
+                    rowTypePill +
+                '</div>' +
                 '<span class="lib-row-sub">' + escapedSub + '</span>' +
             '</div>' +
             '<div class="lib-row-trailing">' +

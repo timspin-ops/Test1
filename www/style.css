@@ -27622,6 +27622,255 @@ html, body {
     display: none !important;
 }
 
+/* ==========================================================================
+   SOUND VS. JOURNEY CARD VISUAL DIFFERENTIATION (Option A: Cyan vs. Violet)
+   ========================================================================== */
+
+/* 1. Background Sound Cards: Cyan/Teal Identity + Top-Left "SOUND" Micro-Pill */
+#viewReliefNow .home-track-card {
+    border: 1.5px solid rgba(56, 189, 248, 0.36) !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36), inset 0 0 0 1px rgba(56, 189, 248, 0.12) !important;
+}
+
+#viewReliefNow .home-track-card:hover {
+    border-color: rgba(56, 189, 248, 0.68) !important;
+}
+
+#viewReliefNow .home-track-card.active {
+    border: 2px solid #26d6ff !important;
+    box-shadow: 0 0 15px rgba(38, 214, 255, 0.58), 0 0 5px rgba(56, 189, 248, 0.35) !important;
+}
+
+#viewReliefNow .home-track-card.is-preset-backing {
+    border: 1.5px solid rgba(45, 212, 191, 0.78) !important;
+    box-shadow: 0 0 12px rgba(45, 212, 191, 0.34) !important;
+}
+
+#viewReliefNow .home-track-card::after {
+    content: "SOUND";
+    position: absolute;
+    top: 5px;
+    left: 6px;
+    z-index: 3;
+    pointer-events: none;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Inter", Roboto, sans-serif;
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 0.55px;
+    line-height: 1;
+    padding: 2.5px 5px;
+    border-radius: 999px;
+    color: #7dd3fc;
+    background: rgba(6, 24, 38, 0.74);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    text-transform: uppercase;
+}
+
+#viewReliefNow .home-track-card.active::after {
+    color: #e0f2fe;
+    background: rgba(8, 56, 78, 0.88);
+    border-color: rgba(38, 214, 255, 0.85);
+}
+
+/* 2. Journey Cards: Violet/Amethyst Border + Restored Tinted Glass + Top-Left "JOURNEY" Pill */
+#viewReliefNow .home-journey-card {
+    height: 76px !important;
+    min-height: 76px !important;
+    max-height: 76px !important;
+    padding: 20px 9px 7px 9px !important;
+    border: 1.5px solid rgba(168, 85, 247, 0.42) !important;
+    box-shadow: 0 4px 16px rgba(15, 10, 32, 0.42), 0 0 10px rgba(168, 85, 247, 0.14) !important;
+}
+
+#viewReliefNow .home-journey-card .journey-card-icon-wrap {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 7px !important;
+}
+
+#viewReliefNow .home-journey-card .journey-card-icon-wrap svg {
+    width: 17px !important;
+    height: 17px !important;
+}
+
+#viewReliefNow .home-journey-card.journey-sleep {
+    background: linear-gradient(135deg, rgba(88, 28, 135, 0.52), rgba(15, 23, 42, 0.86)) !important;
+}
+
+#viewReliefNow .home-journey-card.journey-focus {
+    background: linear-gradient(135deg, rgba(6, 78, 59, 0.48), rgba(24, 20, 48, 0.86)) !important;
+}
+
+#viewReliefNow .home-journey-card.journey-relief {
+    background: linear-gradient(135deg, rgba(30, 58, 138, 0.50), rgba(22, 18, 48, 0.86)) !important;
+}
+
+#viewReliefNow .home-journey-card.journey-favourites-mix {
+    background: linear-gradient(135deg, rgba(120, 53, 15, 0.44), rgba(28, 18, 48, 0.86)) !important;
+}
+
+#viewReliefNow .home-journey-card.journey-evening {
+    background: linear-gradient(135deg, rgba(136, 19, 55, 0.48), rgba(22, 16, 42, 0.86)) !important;
+}
+
+#viewReliefNow .home-journey-card.journey-kailash {
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.46), rgba(24, 18, 48, 0.86)) !important;
+}
+
+#viewReliefNow .home-journey-card.journey-ocean {
+    background: linear-gradient(135deg, rgba(13, 148, 136, 0.46), rgba(24, 18, 48, 0.86)) !important;
+}
+
+#viewReliefNow .home-journey-card.journey-sunlight {
+    background: linear-gradient(135deg, rgba(161, 98, 7, 0.44), rgba(26, 18, 44, 0.86)) !important;
+}
+
+#viewReliefNow .home-journey-card.journey-reset {
+    background: linear-gradient(135deg, rgba(109, 40, 217, 0.52), rgba(15, 23, 42, 0.86)) !important;
+}
+
+#viewReliefNow .home-journey-card:hover {
+    border-color: rgba(192, 132, 252, 0.76) !important;
+}
+
+#viewReliefNow .home-journey-card.active {
+    border: 2px solid #c084fc !important;
+    box-shadow: 0 0 16px rgba(192, 132, 252, 0.62), 0 0 6px rgba(168, 85, 247, 0.42) !important;
+}
+
+#viewReliefNow .home-journey-card::after {
+    content: "JOURNEY";
+    position: absolute;
+    top: 5px;
+    left: 9px;
+    z-index: 3;
+    pointer-events: none;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Inter", Roboto, sans-serif;
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 0.55px;
+    line-height: 1;
+    padding: 2.5px 5.5px;
+    border-radius: 999px;
+    color: #e9d5ff;
+    background: rgba(46, 16, 82, 0.72);
+    border: 1px solid rgba(192, 132, 252, 0.50);
+    text-transform: uppercase;
+}
+
+#viewReliefNow .home-journey-card.active::after {
+    color: #faf5ff;
+    background: rgba(107, 33, 168, 0.88);
+    border-color: rgba(216, 180, 254, 0.90);
+}
+
+/* 3. Recommended for You Cards (Photo-Tile Journeys): Violet Border + "JOURNEY" Pill */
+#viewReliefNow .home-rec-card {
+    border: 1.5px solid rgba(168, 85, 247, 0.44) !important;
+    box-shadow: 0 4px 14px rgba(15, 10, 32, 0.42), 0 0 10px rgba(168, 85, 247, 0.14) !important;
+}
+
+#viewReliefNow .home-rec-card:hover {
+    border-color: rgba(192, 132, 252, 0.76) !important;
+}
+
+#viewReliefNow .home-rec-card.active {
+    border: 2px solid #c084fc !important;
+    box-shadow: 0 0 15px rgba(192, 132, 252, 0.62), 0 0 5px rgba(168, 85, 247, 0.4) !important;
+}
+
+#viewReliefNow .home-rec-card::after {
+    content: "JOURNEY";
+    position: absolute;
+    top: 5px;
+    left: 6px;
+    z-index: 3;
+    pointer-events: none;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Inter", Roboto, sans-serif;
+    font-size: 7.5px;
+    font-weight: 700;
+    letter-spacing: 0.55px;
+    line-height: 1;
+    padding: 2.5px 5.5px;
+    border-radius: 999px;
+    color: #e9d5ff;
+    background: rgba(34, 14, 62, 0.78);
+    border: 1px solid rgba(192, 132, 252, 0.52);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    text-transform: uppercase;
+}
+
+#viewReliefNow .home-rec-card.active::after {
+    color: #faf5ff;
+    background: rgba(107, 33, 168, 0.90);
+    border-color: rgba(216, 180, 254, 0.90);
+}
+
+/* 4. Library Rows: Distinct Violet (Journey) vs. Cyan (My Mix) vs. Gold (Queue) Borders & Inline Pills */
+#viewLibrary .library-item-row[data-item-type="predefined"] {
+    border-color: rgba(168, 85, 247, 0.34) !important;
+}
+
+#viewLibrary .library-item-row[data-item-type="predefined"]:hover {
+    border-color: rgba(192, 132, 252, 0.62) !important;
+}
+
+#viewLibrary .library-item-row[data-item-type="custom"] {
+    border-color: rgba(56, 189, 248, 0.34) !important;
+}
+
+#viewLibrary .library-item-row[data-item-type="custom"]:hover {
+    border-color: rgba(56, 189, 248, 0.65) !important;
+}
+
+#viewLibrary .library-item-row[data-item-type="fav-group"] {
+    border-color: rgba(251, 191, 36, 0.38) !important;
+}
+
+#viewLibrary .lib-row-title-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    min-width: 0 !important;
+}
+
+#viewLibrary .lib-row-title-row .lib-row-title {
+    min-width: 0 !important;
+    flex: 0 1 auto !important;
+}
+
+#viewLibrary .lib-row-type-pill {
+    flex-shrink: 0 !important;
+    font-size: 8px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.45px !important;
+    line-height: 1 !important;
+    padding: 2.5px 5.5px !important;
+    border-radius: 999px !important;
+    text-transform: uppercase !important;
+}
+
+#viewLibrary .lib-row-type-pill.is-journey {
+    color: #e9d5ff !important;
+    background: rgba(109, 40, 217, 0.28) !important;
+    border: 1px solid rgba(192, 132, 252, 0.45) !important;
+}
+
+#viewLibrary .lib-row-type-pill.is-mix {
+    color: #7dd3fc !important;
+    background: rgba(14, 116, 144, 0.28) !important;
+    border: 1px solid rgba(56, 189, 248, 0.45) !important;
+}
+
+#viewLibrary .lib-row-type-pill.is-queue {
+    color: #fde68a !important;
+    background: rgba(180, 83, 9, 0.28) !important;
+    border: 1px solid rgba(251, 191, 36, 0.48) !important;
+}
+
 /* iPhone Status Bar / Clock / Dynamic Island Safe-Area Safeguard for Library & Consumer Headers */
 body.visualizer-hidden #viewLibrary .library-header-bar,
 body.visualizer-hidden #viewLibrary .library-header-bar-unified {

@@ -3,6 +3,7 @@
 const SOUNDSCAPE_GAIN_FACTORS = {
     // Signature Sanctuaries by Chris Rose
     "media-kailash-path": 1.10,
+    "media-altitude-mix": 1.08,
     "media-neon-sunrise": 1.10,
     "media-sunlight-leaves": 1.10,
     "media-rain-thunder": 1.12,
@@ -1947,6 +1948,7 @@ class TinnitusAudioEngine {
         return {
             // Signature Sanctuaries by Chris Rose
             "media-kailash-path": "kailash-path.mp3",
+            "media-altitude-mix": "altitude-mix.mp3",
             "media-neon-sunrise": "neon-sunrise.mp3",
             "media-sunlight-leaves": "sunlight-leaves.mp3",
             "media-rain-thunder": "calystheranylen-rain-with-thunderstorm-370981.mp3",
