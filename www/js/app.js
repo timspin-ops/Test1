@@ -2243,17 +2243,17 @@ const SETTING_INFO_DICTIONARY = {
         suggested: 'ON (1/6 Octave) if using notch filtering with a matched pitch; OFF (Full Spectrum) if following an un-notched 40 Hz research protocol.'
     },
     crVolume: {
-        category: 'ACOUSTIC CR VOLUME & MIXING POINT',
-        title: 'Acoustic CR Therapy Volume',
-        what: 'The playback loudness of the desynchronizing Acoustic CR reset tones.',
-        why: 'In published Acoustic CR research, listening protocols recommend the "mixing point"—where tones blend softly with your tinnitus rather than drowning it out completely. Complete masking may interfere with the intended desynchronization process.',
-        suggested: 'Automatically calibrated from your pitch match volume test to equal your tinnitus loudness, but you can adjust this slider anytime to ensure comfortable listening.'
+        category: 'ACOUSTIC CR TONES VOLUME & MIXING POINT',
+        title: 'Acoustic CR Tones Volume',
+        what: 'The playback loudness of the gentle Acoustic CR reset tones.',
+        why: 'Acoustic CR listening protocols recommend setting tones near the "mixing point"—where tones blend softly with your tinnitus rather than drowning everything out completely.',
+        suggested: 'Automatically calibrated from your pitch match volume test, and adjustable anytime for comfortable listening.'
     },
     pitchMatchingDeck: {
         category: 'PRECISION PITCH CALIBRATION',
         title: 'Precision Pitch Matching Deck',
-        what: 'An audiologist-grade acoustic workspace for fine-tuning your tinnitus frequency down to 1 Hz, selecting harmonic overtones, testing spatial balance, and matching perceived loudness.',
-        why: 'Acoustic CR Neuromodulation and Tailored Notch Filters require exact frequency alignment. This deck provides full control over multi-tones, harmonic intervals, and octave checks so your audio modes align precisely with your pitch perception.',
+        what: 'An audio workspace for fine-tuning your tinnitus frequency down to 1 Hz, selecting harmonic overtones, testing spatial balance, and matching perceived loudness.',
+        why: 'Acoustic CR Tones and Tailored Notch Filters align to your matched pitch so your audio modes track your exact frequency profile.',
         suggested: 'Listen with headphones in a quiet room. Use the 1 Hz and 10 Hz stepper buttons to lock in your fundamental frequency.'
     }
 };
@@ -2389,8 +2389,8 @@ function setAnalyzerTherapyZoom(enabled, fromUser = false) {
         btn.classList.toggle('active', window._isAnalyzerTherapyZoom);
         btn.setAttribute('aria-checked', window._isAnalyzerTherapyZoom ? 'true' : 'false');
         btn.title = window._isAnalyzerTherapyZoom
-            ? 'Therapy Zoom Active (Click to switch to Full Spectrum)'
-            : 'Toggle Therapy Zoom (Re-scale x-axis to focus on CR Tone, Notch & Infill)';
+            ? 'Focus Zoom Active (Click to switch to Full Spectrum)'
+            : 'Toggle Focus Zoom (Re-scale x-axis to focus on CR Tones, Notch & Infill)';
     }
     if (label) {
         label.textContent = window._isAnalyzerTherapyZoom ? 'Zoom: CR & Notch' : 'Zoom: Full';
@@ -2756,7 +2756,7 @@ function drawSpectrumAnalyzer() {
         const targetBadge = document.getElementById("analyzerTargetBadge");
         if (rangeLabel) {
             if (window._isAnalyzerTherapyZoom) {
-                rangeLabel.textContent = "THERAPY ZOOM (CR · NOTCH · INFILL)";
+                rangeLabel.textContent = "FOCUS ZOOM (CR TONES · NOTCH · INFILL)";
             } else if (!hasMatchedUserPitch) {
                 rangeLabel.textContent = "NO PITCH MATCHED";
             } else {
@@ -4202,6 +4202,10 @@ AuralitePro = SonoraPro = TiniePro = window.auralitePro = window.AuralitePro = w
     },
 
     showPaywall(featureName = 'Advanced Pro Mode') {
+        if (this._v1LaunchUnlocked) {
+            this.hidePaywall();
+            return;
+        }
         const modal = document.getElementById('tinieProModal');
         const contextEl = document.getElementById('proModalFeatureContext');
         if (contextEl && featureName) {
@@ -4350,6 +4354,15 @@ AuralitePro = SonoraPro = TiniePro = window.auralitePro = window.AuralitePro = w
     updateUI() {
         const unlocked = this.isUnlocked();
         document.body?.classList?.toggle('is-pro-unlocked', unlocked);
+        if (this._v1LaunchUnlocked && typeof document !== 'undefined') {
+            this.hidePaywall();
+            const settingsMemDrawer = document.getElementById('settingsMembershipDrawer');
+            if (settingsMemDrawer) {
+                settingsMemDrawer.hidden = true;
+                settingsMemDrawer.setAttribute('hidden', '');
+                settingsMemDrawer.style.display = 'none';
+            }
+        }
 
         const titleEl = document.getElementById('proTierTitle');
         const descEl = document.getElementById('proTierDesc');
@@ -8212,7 +8225,7 @@ function updateProfileSummary() {
     report += `• Noise Masking: ${noiseOn ? 'ACTIVE' : 'Inactive'} (Source: ${document.getElementById('noiseType')?.value || 'pink'})\n`;
     report += `• Tailored Notch Filter: ${notchOn ? `ENABLED (${notchLabel} octave centered at ${Math.round(baseFreq)} Hz)` : 'Disabled'}\n`;
     report += `• Binaural Beats: ${binauralOn ? `ACTIVE (${document.getElementById('binauralBeatFreq')?.value || 'Delta 2.5Hz'})` : 'Inactive'}\n`;
-    report += `• Acoustic CR Neuromodulation: ${crOn ? `ACTIVE (${formatCRRange(document.getElementById('therapyRange')?.value || 0.5)} bandwidth)` : 'Inactive'}\n\n`;
+    report += `• Acoustic CR Tones: ${crOn ? `ACTIVE (${formatCRRange(document.getElementById('therapyRange')?.value || 0.5)} bandwidth)` : 'Inactive'}\n\n`;
 
     report += `[RESIDUAL INHIBITION (RI) TEST]\n`;
     if (latestRIResult) {
@@ -14602,7 +14615,7 @@ function initMasterAudioDock() {
     const chipCR = document.getElementById('dockChipCR');
     if (chipCR) {
         chipCR.style.cursor = 'pointer';
-        chipCR.title = 'Click to toggle Acoustic CR Therapy';
+        chipCR.title = 'Click to toggle Acoustic CR Tones';
         chipCR.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -22789,6 +22802,13 @@ function initNowPlayingIslandController() {
         isPro = isPro || TiniePro.isUnlocked();
     }
     
+    var settingsMemDrawerSync = document.getElementById('settingsMembershipDrawer');
+    if (settingsMemDrawerSync && typeof TiniePro !== 'undefined' && TiniePro._v1LaunchUnlocked) {
+        settingsMemDrawerSync.hidden = true;
+        settingsMemDrawerSync.setAttribute('hidden', '');
+        settingsMemDrawerSync.style.display = 'none';
+    }
+
     // Auto-hide upgrade card if user has upgraded!
     var proCard = document.querySelector('.settings-pro-card');
     if (proCard) {
@@ -23542,7 +23562,7 @@ function updateWizardMultiToneUI() {
         }
     } else {
         if (promptText) {
-            promptText.textContent = 'All 3 tinnitus tones (T1, T2, T3) are matched and active simultaneously in your Notch & CR Therapy profile.';
+            promptText.textContent = 'All 3 tinnitus tones (T1, T2, T3) are matched and active simultaneously in your Notch & CR Tones profile.';
         }
         if (btnAdd) {
             btnAdd.style.display = 'none';
