@@ -22335,6 +22335,7 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
 .splash-ambient-backdrop {
     position: absolute;
     inset: 0;
+    z-index: 0;
     pointer-events: none;
     overflow: hidden;
 }
@@ -22344,10 +22345,13 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
     inset: 0;
     width: 100%;
     height: 100%;
-    z-index: 1;
+    z-index: 2;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.45s ease-out;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+    image-rendering: auto;
+    transition: opacity 0.18s ease-out;
 }
 
 .auralite-splash-screen.splash-water-active .splash-water-canvas {
@@ -22408,7 +22412,8 @@ body[data-atmo="focus"] .hearth-btn-wrap .hearth-ring-pulse {
 
 .splash-center-content {
     position: relative;
-    z-index: 2;
+    z-index: 3;
+    pointer-events: none;
     display: flex;
     flex-direction: column;
     align-items: center;

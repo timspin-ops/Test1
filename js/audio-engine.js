@@ -113,6 +113,14 @@ class TinnitusAudioEngine {
         this.standaloneMediaAudio = new Audio();
         this.standaloneMediaAudio.loop = true;
         this.mediaAudioBuffers = {};
+        this._mediaBufferLRU = [];
+        this._isDecodingMedia = false;
+        this._activeMediaDecodeType = null;
+        this._activeFetchController = null;
+        this._activeXhr = null;
+        this._pendingDecodeJob = null;
+        this._mediaDecodeDebounceTimer = null;
+        this._lastMediaSwitchTs = 0;
         this.mediaBufferSource = null;
         this.intelligentInfillEnabled = false;
         this.intelligentInfillSpread = 0.25;
@@ -1214,6 +1222,7 @@ class TinnitusAudioEngine {
 
     playMediaAudioBuffer(buffer) {
         if (!buffer || !this.ctx || !this.noiseGain) return;
+        this.ensureRunning();
         this.stopProceduralNature();
         if (this.standaloneMediaAudio) {
             this.stopStandaloneMediaAudio(80);
@@ -2026,27 +2035,82 @@ class TinnitusAudioEngine {
         return map;
     }
 
-    decodeMediaUrlToBuffer(type, relativeUrl, fileUrl) {
+    _abortActiveMediaFetch() {
+        if (this._mediaDecodeDebounceTimer) {
+            clearTimeout(this._mediaDecodeDebounceTimer);
+            this._mediaDecodeDebounceTimer = null;
+        }
+        if (this._activeFetchController) {
+            try { this._activeFetchController.abort(); } catch (_) {}
+            this._activeFetchController = null;
+        }
+        if (this._activeXhr) {
+            try { this._activeXhr.abort(); } catch (_) {}
+            this._activeXhr = null;
+        }
+    }
+
+    _evictMediaBufferCache(maxKeep = 3, protectType = null) {
+        if (!Array.isArray(this._mediaBufferLRU)) {
+            this._mediaBufferLRU = [];
+        }
+        while (this._mediaBufferLRU.length > maxKeep) {
+            const evictIdx = this._mediaBufferLRU.findIndex(k => k !== this.activeNoiseType && k !== protectType);
+            if (evictIdx === -1) break;
+            const evictKey = this._mediaBufferLRU.splice(evictIdx, 1)[0];
+            delete this.mediaAudioBuffers[evictKey];
+        }
+    }
+
+    decodeMediaUrlToBuffer(type, relativeUrl, fileUrl, opts = {}) {
+        const signal = opts && opts.signal ? opts.signal : null;
+        const expectedToken = (opts && opts.token !== undefined) ? opts.token : undefined;
+
+        // Pre-evict before allocating large Float32 PCM buffers on iOS
+        this._evictMediaBufferCache(2, type);
+
+        const makeAbortError = () => {
+            const err = new Error('Media load aborted');
+            err.name = 'AbortError';
+            err.isAborted = true;
+            return err;
+        };
+
         const loadArrayBuffer = () => {
-            return fetch(fileUrl)
+            if (signal && signal.aborted) {
+                return Promise.reject(makeAbortError());
+            }
+            const fetchOpts = signal ? { signal } : undefined;
+            return fetch(fileUrl, fetchOpts)
                 .then(res => {
                     if (!res.ok) throw new Error("HTTP error " + res.status);
                     return res.arrayBuffer();
                 })
-                .catch(() => {
+                .catch(fetchErr => {
+                    if ((signal && signal.aborted) || (fetchErr && (fetchErr.isAborted || fetchErr.name === 'AbortError'))) {
+                        throw makeAbortError();
+                    }
                     return new Promise((resolve, reject) => {
                         try {
                             const xhr = new XMLHttpRequest();
+                            this._activeXhr = xhr;
+                            const clearXhr = () => { if (this._activeXhr === xhr) this._activeXhr = null; };
                             xhr.open('GET', relativeUrl, true);
                             xhr.responseType = 'arraybuffer';
                             xhr.onload = () => {
+                                clearXhr();
+                                if (signal && signal.aborted) {
+                                    reject(makeAbortError());
+                                    return;
+                                }
                                 if (xhr.status === 200 || xhr.status === 0) {
                                     resolve(xhr.response);
                                 } else {
                                     reject(new Error("XHR error " + xhr.status));
                                 }
                             };
-                            xhr.onerror = () => reject(new Error("XHR network error"));
+                            xhr.onerror = () => { clearXhr(); reject(new Error("XHR network error")); };
+                            xhr.onabort = () => { clearXhr(); reject(makeAbortError()); };
                             xhr.send();
                         } catch (e) {
                             reject(e);
@@ -2056,18 +2120,42 @@ class TinnitusAudioEngine {
         };
 
         return loadArrayBuffer().then(buf => {
+            if ((signal && signal.aborted) || (expectedToken !== undefined && expectedToken !== this._noiseTransitionToken)) {
+                throw makeAbortError();
+            }
             return new Promise((resolve, reject) => {
+                let settled = false;
+                const finish = (ok, val) => {
+                    if (settled) return;
+                    settled = true;
+                    clearTimeout(watchdog);
+                    if (ok) resolve(val);
+                    else reject(val);
+                };
+                const watchdog = setTimeout(() => {
+                    finish(false, new Error('Audio decode timeout for ' + type));
+                }, 15000);
                 try {
-                    const copy = (buf && buf.slice) ? buf.slice(0) : buf;
-                    const res = this.ctx.decodeAudioData(copy, resolve, reject);
+                    const res = this.ctx.decodeAudioData(
+                        buf,
+                        decoded => finish(true, decoded),
+                        err => finish(false, err || new Error('decodeAudioData failed'))
+                    );
                     if (res && typeof res.then === 'function') {
-                        res.then(resolve).catch(reject);
+                        res.then(
+                            decoded => finish(true, decoded),
+                            err => finish(false, err || new Error('decodeAudioData failed'))
+                        );
                     }
                 } catch (e) {
-                    reject(e);
+                    finish(false, e);
                 }
             });
         }).then(decoded => {
+            if (expectedToken !== undefined && expectedToken !== this._noiseTransitionToken) {
+                // Discard stale skipped track so it does not consume RAM
+                throw makeAbortError();
+            }
             this.mediaAudioBuffers[type] = decoded;
             this.touchMediaBufferLRU(type);
             return decoded;
@@ -2082,12 +2170,64 @@ class TinnitusAudioEngine {
         }
         this._mediaBufferLRU = this._mediaBufferLRU.filter(k => k !== type);
         this._mediaBufferLRU.push(type);
-        while (this._mediaBufferLRU.length > 4) {
-            const evictIdx = this._mediaBufferLRU.findIndex(k => k !== this.activeNoiseType && k !== type);
-            if (evictIdx === -1) break;
-            const evictKey = this._mediaBufferLRU.splice(evictIdx, 1)[0];
-            delete this.mediaAudioBuffers[evictKey];
+        this._evictMediaBufferCache(3, type);
+    }
+
+    _requestMediaDecode(type, relativeUrl, fileUrl, token, crossFadeSec, fadeMsInt) {
+        if (token !== this._noiseTransitionToken || this.activeNoiseType !== type) return;
+
+        if (this._isDecodingMedia) {
+            this._abortActiveMediaFetch();
+            this._pendingDecodeJob = { type, relativeUrl, fileUrl, token, crossFadeSec, fadeMsInt };
+            return;
         }
+
+        this._isDecodingMedia = true;
+        this._activeMediaDecodeType = type;
+        const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        this._activeFetchController = controller;
+
+        this.decodeMediaUrlToBuffer(type, relativeUrl, fileUrl, {
+            signal: controller ? controller.signal : null,
+            token
+        }).then(decoded => {
+            if (this._noiseTransitionToken === token && this.activeNoiseType === type && this.noiseGain) {
+                this.ensureRunning();
+                this.stopProceduralNature();
+                if (this.standaloneMediaAudio) {
+                    this.stopStandaloneMediaAudio(60);
+                }
+                if (this.ctx && this._activeNoiseTargetVol > 0.001) {
+                    const tNow = this.ctx.currentTime;
+                    this.noiseGain.gain.cancelScheduledValues(tNow);
+                    this.noiseGain.gain.setValueAtTime(0.0001, tNow);
+                    this.noiseGain.gain.linearRampToValueAtTime(this._activeNoiseTargetVol, tNow + Math.max(0.14, crossFadeSec));
+                }
+                this.playMediaAudioBuffer(decoded);
+            }
+        }).catch(err => {
+            if (!(err && err.isAborted)) {
+                console.warn("Buffer decoding notice for", type, err);
+                if (this._noiseTransitionToken === token && this.activeNoiseType === type && !this.standaloneLoopActive) {
+                    this.playStandaloneMediaAudio(relativeUrl, this._activeNoiseTargetVol, fadeMsInt);
+                }
+            }
+        }).finally(() => {
+            if (this._activeFetchController === controller) {
+                this._activeFetchController = null;
+            }
+            this._isDecodingMedia = false;
+            if (this._activeMediaDecodeType === type) {
+                this._activeMediaDecodeType = null;
+            }
+            if (this._pendingDecodeJob) {
+                const next = this._pendingDecodeJob;
+                this._pendingDecodeJob = null;
+                if (next.token === this._noiseTransitionToken && this.activeNoiseType === next.type) {
+                    this._requestMediaDecode(next.type, next.relativeUrl, next.fileUrl, next.token, next.crossFadeSec, next.fadeMsInt);
+                }
+            }
+        });
     }
 
     isFileProtocol(urlStr = '') {
@@ -2100,6 +2240,7 @@ class TinnitusAudioEngine {
     preloadNoiseMedia(type) {
         if (!type || !type.startsWith("media-") || this.mediaAudioBuffers[type]) return;
         if (!this.isStarted || this.isFileProtocol()) return;
+        if (this._isDecodingMedia || this._mediaDecodeDebounceTimer || this._pendingDecodeJob) return;
         const files = this.getMediaFileMap();
         const fileName = files[type];
         if (!fileName || !this.ctx) return;
@@ -2152,7 +2293,14 @@ class TinnitusAudioEngine {
         this._standaloneCalibratedVol = calibratedVol;
 
         const wasNoisePlaying = Boolean((this.noiseGain && this.activeNoiseType) || this.standaloneLoopActive);
-        const sameSource = this.activeNoiseType === type && this.noiseGain;
+        const hasLiveNoiseSource = Boolean(
+            (this.seamlessLoopState && this.seamlessLoopState.active) ||
+            this.standaloneLoopActive ||
+            this.noiseBufferSource ||
+            this.customBufferSource ||
+            (typeof type === 'string' && type.startsWith("media-") && this._activeMediaDecodeType === type)
+        );
+        const sameSource = Boolean(this.activeNoiseType === type && this.noiseGain && hasLiveNoiseSource);
         const isTransition = !sameSource;
         const isQueueSwitch = Boolean(typeof window !== 'undefined' && window._isGroupInternalSwitch);
         const maxFadeSec = isQueueSwitch ? 2.5 : 0.4;
@@ -2165,6 +2313,8 @@ class TinnitusAudioEngine {
         const fadeMsInt = Math.max(45, Math.min(Math.round(maxFadeSec * 1000), Math.round(crossFadeSec * 1000)));
         if (isTransition) {
             this._noiseTransitionToken = (this._noiseTransitionToken || 0) + 1;
+            this._abortActiveMediaFetch();
+            this._pendingDecodeJob = null;
         }
         const currentToken = this._noiseTransitionToken;
 
@@ -2193,36 +2343,28 @@ class TinnitusAudioEngine {
                 this.stopProceduralNature();
 
                 if (this.mediaAudioBuffers[type]) {
+                    this._activeMediaDecodeType = null;
                     this.touchMediaBufferLRU(type);
                     this.playMediaAudioBuffer(this.mediaAudioBuffers[type]);
                 } else if (this.isFileProtocol(fileUrl)) {
+                    this._activeMediaDecodeType = null;
                     this.playStandaloneMediaAudio(relativeUrl, this._activeNoiseTargetVol, fadeMsInt);
                 } else {
-                    // Decode directly into Web Audio buffer before starting playback so iOS never blasts
-                    // unattenuated HTMLAudioElement at 1.0 hardware volume or plays transient transition noise
-                    this.decodeMediaUrlToBuffer(type, relativeUrl, fileUrl)
-                        .then(decoded => {
-                            // Only activate if this asynchronous load still matches current transition
-                            if (this._noiseTransitionToken === currentToken && this.activeNoiseType === type && this.noiseGain) {
-                                this.stopProceduralNature();
-                                if (this.standaloneMediaAudio) {
-                                    this.stopStandaloneMediaAudio(60);
-                                }
-                                if (this.ctx && this._activeNoiseTargetVol > 0.001) {
-                                    const tNow = this.ctx.currentTime;
-                                    this.noiseGain.gain.cancelScheduledValues(tNow);
-                                    this.noiseGain.gain.setValueAtTime(0.0001, tNow);
-                                    this.noiseGain.gain.linearRampToValueAtTime(this._activeNoiseTargetVol, tNow + Math.max(0.14, crossFadeSec));
-                                }
-                                this.playMediaAudioBuffer(decoded);
+                    const nowMs = Date.now();
+                    const isRapidSkip = (wasNoisePlaying || this._isDecodingMedia) && (nowMs - (this._lastMediaSwitchTs || 0) < 350);
+                    this._lastMediaSwitchTs = nowMs;
+                    this._activeMediaDecodeType = type;
+
+                    if (isRapidSkip) {
+                        this._mediaDecodeDebounceTimer = setTimeout(() => {
+                            this._mediaDecodeDebounceTimer = null;
+                            if (this._noiseTransitionToken === currentToken && this.activeNoiseType === type) {
+                                this._requestMediaDecode(type, relativeUrl, fileUrl, currentToken, crossFadeSec, fadeMsInt);
                             }
-                        })
-                        .catch(err => {
-                            console.warn("Buffer decoding notice for", type, err);
-                            if (this._noiseTransitionToken === currentToken && this.activeNoiseType === type && !this.standaloneLoopActive) {
-                                this.playStandaloneMediaAudio(relativeUrl, this._activeNoiseTargetVol, fadeMsInt);
-                            }
-                        });
+                        }, 120);
+                    } else {
+                        this._requestMediaDecode(type, relativeUrl, fileUrl, currentToken, crossFadeSec, fadeMsInt);
+                    }
                 }
             } else {
                 const bufferSize = 2 * this.ctx.sampleRate;
@@ -2527,7 +2669,7 @@ class TinnitusAudioEngine {
 
         this.updateMediaSession(
             `${type.startsWith('media-') ? 'Natural Soundscape' : type.charAt(0).toUpperCase() + type.slice(1) + ' Noise'}`,
-            'Auralite Masking Therapy',
+            'Auralite Background Track',
             'playing'
         );
         } finally {
@@ -2579,6 +2721,12 @@ class TinnitusAudioEngine {
     }
 
     stopNoise(fadeMs = 240) {
+        if (!this._inStartNoise) {
+            this._noiseTransitionToken = (this._noiseTransitionToken || 0) + 1;
+            this._abortActiveMediaFetch();
+            this._pendingDecodeJob = null;
+            this._activeMediaDecodeType = null;
+        }
         const effectiveFadeMs = this.resolveFadeMs(fadeMs);
         this.stopInfillPresenceMonitor();
         this.noiseFallbackSettings = null;
@@ -2691,7 +2839,7 @@ class TinnitusAudioEngine {
         }
     }
 
-    updateMediaSession(title = 'Auralite Sound Relief', subtitle = 'Personalized Auditory Therapy', state = 'playing') {
+    updateMediaSession(title = 'Auralite Sound Relief', subtitle = 'Personalized Soundscapes', state = 'playing') {
         if (!('mediaSession' in navigator)) return;
         try {
             navigator.mediaSession.metadata = new MediaMetadata({
