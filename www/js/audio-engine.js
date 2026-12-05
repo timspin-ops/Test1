@@ -35,7 +35,6 @@ const SOUNDSCAPE_GAIN_FACTORS = {
     "media-deep-ambient": 1.05,
     "media-cosmic-night-shores": 1.05,
     "media-foghorn-coast": 1.05,
-    "media-magical-ambience": 1.05,
     "media-peaceful-ocean": 1.05,
     "media-ocean-swell-morph": 1.05,
     "media-arctic-wind": 1.08,
@@ -71,7 +70,6 @@ const SEAMLESS_PRELOOPED_TYPES = new Set([
     "media-deep-ambient",
     "media-cosmic-night-shores",
     "media-foghorn-coast",
-    "media-magical-ambience",
     "media-peaceful-ocean",
     "media-ocean-swell-morph",
     "media-arctic-wind",
@@ -804,13 +802,14 @@ class TinnitusAudioEngine {
                     }
                 }
 
-                // 2. Detect trailing silence and ignore isolated tail blips (scan backward from end)
+                // 2. Detect trailing silence and ignore isolated tail blips (scan backward up to last 12 seconds)
                 // Look for sustained musical energy: at least 3 consecutive 100ms windows >= silenceRms
                 const step100ms = Math.floor(sampleRate * 0.10);
+                const minTailScan = Math.max(0, totalSamples - Math.floor(sampleRate * 12.0));
                 let consecutiveAudible = 0;
                 let lastAudibleSample = totalSamples - 1;
 
-                for (let i = totalSamples - step100ms; i >= 0; i -= step100ms) {
+                for (let i = totalSamples - step100ms; i >= minTailScan; i -= step100ms) {
                     let sumSq = 0;
                     for (let j = i; j < i + step100ms; j++) sumSq += channelData[j] * channelData[j];
                     const rms = Math.sqrt(sumSq / step100ms);
@@ -1005,6 +1004,7 @@ class TinnitusAudioEngine {
                     voices.forEach(v => {
                         try { if (v.src) v.src.stop(); } catch (_) {}
                         try { if (v.src) v.src.disconnect(); } catch (_) {}
+                        try { if (v.src) v.src.buffer = null; } catch (_) {}
                         try { if (v.gain) v.gain.disconnect(); } catch (_) {}
                     });
                     try { if (busNode) busNode.disconnect(); } catch (_) {}
@@ -1013,6 +1013,7 @@ class TinnitusAudioEngine {
                 voices.forEach(v => {
                     try { if (v.src) v.src.stop(); } catch (_) {}
                     try { if (v.src) v.src.disconnect(); } catch (_) {}
+                    try { if (v.src) v.src.buffer = null; } catch (_) {}
                     try { if (v.gain) v.gain.disconnect(); } catch (_) {}
                 });
                 try { if (busNode) busNode.disconnect(); } catch (_) {}
@@ -1223,6 +1224,15 @@ class TinnitusAudioEngine {
     playMediaAudioBuffer(buffer) {
         if (!buffer || !this.ctx || !this.noiseGain) return;
         this.ensureRunning();
+        if (this._activeNoiseTargetVol > 0.001 && this.noiseGain.gain && this.noiseGain.gain.value <= 0.001) {
+            try {
+                const tNow = this.ctx.currentTime;
+                const fadeSec = Math.max(0.14, this._activeNoiseFadeSec || 0.2);
+                this.noiseGain.gain.cancelScheduledValues(tNow);
+                this.noiseGain.gain.setValueAtTime(Math.max(0.0001, this.noiseGain.gain.value), tNow);
+                this.noiseGain.gain.linearRampToValueAtTime(this._activeNoiseTargetVol, tNow + fadeSec);
+            } catch (_) {}
+        }
         this.stopProceduralNature();
         if (this.standaloneMediaAudio) {
             this.stopStandaloneMediaAudio(80);
@@ -1997,7 +2007,6 @@ class TinnitusAudioEngine {
             "media-deep-ambient": "deep-ambient-loop.m4a",
             "media-cosmic-night-shores": "cosmic-night-shores-loop.m4a",
             "media-foghorn-coast": "foghorn-coast-loop.m4a",
-            "media-magical-ambience": "magical-ambience.m4a",
             "media-peaceful-ocean": "peaceful-ocean.m4a",
             "media-ocean-swell-morph": "ocean-swell-morph.m4a",
             "media-arctic-wind": "arctic-wind.m4a",
@@ -2050,7 +2059,23 @@ class TinnitusAudioEngine {
         }
     }
 
-    _evictMediaBufferCache(maxKeep = 3, protectType = null) {
+    _getAudioBufferBytes(buf) {
+        if (!buf) return 0;
+        const len = buf.length || Math.round((buf.duration || 0) * (buf.sampleRate || 48000));
+        const ch = buf.numberOfChannels || 2;
+        return len * ch * 4;
+    }
+
+    isCapacitorIOS() {
+        if (typeof window !== 'undefined') {
+            if (window.location && window.location.protocol === 'capacitor:') return true;
+            if (window.Capacitor && typeof window.Capacitor.getPlatform === 'function' && window.Capacitor.getPlatform() === 'ios') return true;
+        }
+        if (typeof navigator !== 'undefined' && /iPhone|iPad|iPod/i.test(navigator.userAgent || '')) return true;
+        return false;
+    }
+
+    _evictMediaBufferCache(maxKeep = 3, protectType = null, maxBytes = 100 * 1024 * 1024) {
         if (!Array.isArray(this._mediaBufferLRU)) {
             this._mediaBufferLRU = [];
         }
@@ -2060,6 +2085,30 @@ class TinnitusAudioEngine {
             const evictKey = this._mediaBufferLRU.splice(evictIdx, 1)[0];
             delete this.mediaAudioBuffers[evictKey];
         }
+        let totalBytes = 0;
+        for (const k of this._mediaBufferLRU) {
+            totalBytes += this._getAudioBufferBytes(this.mediaAudioBuffers[k]);
+        }
+        while (totalBytes > maxBytes) {
+            const evictIdx = this._mediaBufferLRU.findIndex(k => k !== this.activeNoiseType && k !== protectType);
+            if (evictIdx === -1) break;
+            const evictKey = this._mediaBufferLRU.splice(evictIdx, 1)[0];
+            totalBytes -= this._getAudioBufferBytes(this.mediaAudioBuffers[evictKey]);
+            delete this.mediaAudioBuffers[evictKey];
+        }
+    }
+
+    _evictAllNonActiveBuffers(protectType = null) {
+        let evictedBytes = 0;
+        for (const k of Object.keys(this.mediaAudioBuffers || {})) {
+            if (k === protectType) continue;
+            evictedBytes += this._getAudioBufferBytes(this.mediaAudioBuffers[k]);
+            delete this.mediaAudioBuffers[k];
+        }
+        if (Array.isArray(this._mediaBufferLRU)) {
+            this._mediaBufferLRU = this._mediaBufferLRU.filter(k => k === protectType && this.mediaAudioBuffers[k]);
+        }
+        return evictedBytes;
     }
 
     decodeMediaUrlToBuffer(type, relativeUrl, fileUrl, opts = {}) {
@@ -2134,7 +2183,7 @@ class TinnitusAudioEngine {
                 };
                 const watchdog = setTimeout(() => {
                     finish(false, new Error('Audio decode timeout for ' + type));
-                }, 15000);
+                }, 8000);
                 try {
                     const res = this.ctx.decodeAudioData(
                         buf,
@@ -2173,7 +2222,7 @@ class TinnitusAudioEngine {
         this._evictMediaBufferCache(3, type);
     }
 
-    _requestMediaDecode(type, relativeUrl, fileUrl, token, crossFadeSec, fadeMsInt) {
+    _requestMediaDecode(type, relativeUrl, fileUrl, token, crossFadeSec, fadeMsInt, attempt = 0) {
         if (token !== this._noiseTransitionToken || this.activeNoiseType !== type) return;
 
         if (this._isDecodingMedia) {
@@ -2182,15 +2231,25 @@ class TinnitusAudioEngine {
             return;
         }
 
+        const isIOSCap = this.isCapacitorIOS();
+        const evictedBytes = isIOSCap ? this._evictAllNonActiveBuffers(null) : 0;
+
         this._isDecodingMedia = true;
         this._activeMediaDecodeType = type;
         const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
         this._activeFetchController = controller;
+        let retryScheduled = false;
 
-        this.decodeMediaUrlToBuffer(type, relativeUrl, fileUrl, {
+        const runDecode = () => this.decodeMediaUrlToBuffer(type, relativeUrl, fileUrl, {
             signal: controller ? controller.signal : null,
             token
-        }).then(decoded => {
+        });
+
+        const decodePromise = (evictedBytes >= 60 * 1024 * 1024)
+            ? new Promise(r => setTimeout(r, 60)).then(runDecode)
+            : runDecode();
+
+        decodePromise.then(decoded => {
             if (this._noiseTransitionToken === token && this.activeNoiseType === type && this.noiseGain) {
                 this.ensureRunning();
                 this.stopProceduralNature();
@@ -2206,25 +2265,39 @@ class TinnitusAudioEngine {
                 this.playMediaAudioBuffer(decoded);
             }
         }).catch(err => {
-            if (!(err && err.isAborted)) {
-                console.warn("Buffer decoding notice for", type, err);
-                if (this._noiseTransitionToken === token && this.activeNoiseType === type && !this.standaloneLoopActive) {
-                    this.playStandaloneMediaAudio(relativeUrl, this._activeNoiseTargetVol, fadeMsInt);
+            if (err && err.isAborted) return;
+            console.warn("Buffer decoding notice for", type, err);
+            if (this._noiseTransitionToken !== token || this.activeNoiseType !== type) return;
+
+            if (isIOSCap) {
+                // On iOS Capacitor WKWebView, never fall back to silent <audio>/createMediaElementSource:
+                // flush PCM cache so GC can reclaim memory and retry once cleanly.
+                this._evictAllNonActiveBuffers(null);
+                if (attempt < 1) {
+                    retryScheduled = true;
+                    setTimeout(() => {
+                        if (this._noiseTransitionToken === token && this.activeNoiseType === type) {
+                            this._requestMediaDecode(type, relativeUrl, fileUrl, token, crossFadeSec, fadeMsInt, attempt + 1);
+                        }
+                    }, 250);
                 }
+            } else if (!this.standaloneLoopActive) {
+                this.playStandaloneMediaAudio(relativeUrl, this._activeNoiseTargetVol, fadeMsInt);
             }
         }).finally(() => {
             if (this._activeFetchController === controller) {
                 this._activeFetchController = null;
             }
             this._isDecodingMedia = false;
-            if (this._activeMediaDecodeType === type) {
+            if (!retryScheduled && this._activeMediaDecodeType === type) {
                 this._activeMediaDecodeType = null;
             }
             if (this._pendingDecodeJob) {
                 const next = this._pendingDecodeJob;
                 this._pendingDecodeJob = null;
+                retryScheduled = false;
                 if (next.token === this._noiseTransitionToken && this.activeNoiseType === next.type) {
-                    this._requestMediaDecode(next.type, next.relativeUrl, next.fileUrl, next.token, next.crossFadeSec, next.fadeMsInt);
+                    this._requestMediaDecode(next.type, next.relativeUrl, next.fileUrl, next.token, next.crossFadeSec, next.fadeMsInt, 0);
                 }
             }
         });
@@ -2239,7 +2312,7 @@ class TinnitusAudioEngine {
 
     preloadNoiseMedia(type) {
         if (!type || !type.startsWith("media-") || this.mediaAudioBuffers[type]) return;
-        if (!this.isStarted || this.isFileProtocol()) return;
+        if (!this.isStarted || this.isFileProtocol() || this.isCapacitorIOS()) return;
         if (this._isDecodingMedia || this._mediaDecodeDebounceTimer || this._pendingDecodeJob) return;
         const files = this.getMediaFileMap();
         const fileName = files[type];
@@ -2315,11 +2388,14 @@ class TinnitusAudioEngine {
             this._noiseTransitionToken = (this._noiseTransitionToken || 0) + 1;
             this._abortActiveMediaFetch();
             this._pendingDecodeJob = null;
+            this._activeMediaDecodeType = null;
         }
         const currentToken = this._noiseTransitionToken;
 
         if (isTransition) {
-            this.stopNoise(fadeMsInt);
+            const incomingUncachedMediaIOS = this.isCapacitorIOS() && typeof type === 'string' && type.startsWith("media-") && !this.mediaAudioBuffers[type];
+            const stopFadeMs = incomingUncachedMediaIOS ? Math.min(60, fadeMsInt) : fadeMsInt;
+            this.stopNoise(stopFadeMs);
             this.activeNoiseType = type;
             this.noiseGain = this.ctx.createGain();
             this.noiseGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
@@ -2786,10 +2862,13 @@ class TinnitusAudioEngine {
         const cleanupOldNodes = () => {
             try { if (oldNoiseBuf) oldNoiseBuf.stop(); } catch(e) {}
             try { if (oldNoiseBuf) oldNoiseBuf.disconnect(); } catch(e) {}
+            try { if (oldNoiseBuf) oldNoiseBuf.buffer = null; } catch(e) {}
             try { if (oldMediaBuf) oldMediaBuf.stop(); } catch(e) {}
             try { if (oldMediaBuf) oldMediaBuf.disconnect(); } catch(e) {}
+            try { if (oldMediaBuf) oldMediaBuf.buffer = null; } catch(e) {}
             try { if (oldCustomBuf) oldCustomBuf.stop(); } catch(e) {}
             try { if (oldCustomBuf) oldCustomBuf.disconnect(); } catch(e) {}
+            try { if (oldCustomBuf) oldCustomBuf.buffer = null; } catch(e) {}
             oldFilters.forEach(f => { try { f.disconnect(); } catch(e) {} });
             try { if (oldOrbitLFO) { oldOrbitLFO.stop(); oldOrbitLFO.disconnect(); } } catch(e){}
             try { if (oldSwellLFO) { oldSwellLFO.stop(); oldSwellLFO.disconnect(); } } catch(e){}

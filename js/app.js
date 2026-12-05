@@ -2606,7 +2606,7 @@ function drawSpectrumAnalyzer() {
                 const freq = (i / bufferLength) * nyquistCalc;
                 let profile = 0;
 
-                if (activeType === 'media-kailash-path' || activeType === 'kailash-path' || activeType === 'media-altitude-mix' || activeType === 'altitude-mix' || activeType === 'media-neon-sunrise' || activeType === 'neon-sunrise' || activeType === 'media-sunlight-leaves' || activeType === 'sunlight-leaves' || activeType === 'media-deep-ambient' || activeType === 'deep-ambient' || activeType === 'media-cosmic-night-shores' || activeType === 'cosmic-night-shores' || activeType === 'media-foghorn-coast' || activeType === 'foghorn-coast' || activeType === 'media-magical-ambience' || activeType === 'magical-shimmer' || (typeof window !== 'undefined' && window.AURALITE_CATALOG_API && window.AURALITE_CATALOG_API.isSanctuaryTrack(activeType))) {
+                if (activeType === 'media-kailash-path' || activeType === 'kailash-path' || activeType === 'media-altitude-mix' || activeType === 'altitude-mix' || activeType === 'media-neon-sunrise' || activeType === 'neon-sunrise' || activeType === 'media-sunlight-leaves' || activeType === 'sunlight-leaves' || activeType === 'media-deep-ambient' || activeType === 'deep-ambient' || activeType === 'media-cosmic-night-shores' || activeType === 'cosmic-night-shores' || activeType === 'media-foghorn-coast' || activeType === 'foghorn-coast' || (typeof window !== 'undefined' && window.AURALITE_CATALOG_API && window.AURALITE_CATALOG_API.isSanctuaryTrack(activeType))) {
                     // Signature ambient soundscapes by Chris Rose (The Kailash Path & Neon Sunrise)
                     // Deep singing bowl fundamental (216 Hz), harmonic drone (432 Hz), gentle mountain breeze & singing bells
                     const bowlDrone = Math.exp(-Math.pow((freq - 216) / 85, 2)) * (0.88 + 0.22 * Math.sin(timeSec * 0.38));
@@ -3154,7 +3154,6 @@ const NOISE_PALETTES = {
     'media-deep-ambient':        { primary: [167, 139, 250], secondary: [56, 189, 248], core: [237, 233, 254], label: 'Deep Ambient Loop' },
     'media-cosmic-night-shores': { primary: [96, 165, 250],  secondary: [168, 85, 247], core: [224, 242, 254], label: 'Cosmic Night Shores' },
     'media-foghorn-coast':       { primary: [45, 212, 191],  secondary: [148, 163, 184], core: [204, 251, 241], label: 'Foghorn Coast' },
-    'media-magical-ambience':    { primary: [192, 132, 252], secondary: [45, 212, 191],  core: [243, 232, 255], label: 'Ethereal Magical Ambience' },
     'media-peaceful-ocean':      { primary: [14, 165, 233],  secondary: [45, 212, 191],  core: [224, 248, 255], label: 'Peaceful Ocean Wash' },
     'media-ocean-swell-morph':   { primary: [0, 180, 240],   secondary: [96, 165, 250],  core: [220, 245, 255], label: 'Rolling Ocean Swell' },
     'media-arctic-wind':         { primary: [125, 211, 252], secondary: [226, 232, 240], core: [240, 249, 255], label: 'Arctic Wind' },
@@ -7105,7 +7104,6 @@ function updateTopStatusChips() {
                 'media-deep-ambient': 'Deep Ambient',
                 'media-cosmic-night-shores': 'Cosmic Shores',
                 'media-foghorn-coast': 'Foghorn Coast',
-                'media-magical-ambience': 'Magical Ambience',
                 'media-peaceful-ocean': 'Peaceful Ocean',
                 'media-ocean-swell-morph': 'Ocean Swell',
                 'media-arctic-wind': 'Arctic Wind',
@@ -8804,7 +8802,7 @@ function applyInstantTherapyPreset(presetKey) {
     const isRelaxationPreset = [
         'kailash-path', 'altitude-mix', 'neon-sunrise', 'sunlight-leaves', 'wake-up', 'babbling-brook', 'wind-whiteout', 'thunder-serenity', 'sleep',
         'forest-twilight', 'night-relief', 'focus', 'stress', 'evening-relief',
-        'deep-ambient', 'cosmic-night-shores', 'foghorn-coast', 'magical-shimmer',
+        'deep-ambient', 'cosmic-night-shores', 'foghorn-coast',
         'arctic-shelter', 'coffee-house-focus', 'night-pond-unwind', 'wilderness-moonlight'
     ].includes(presetKey) || Boolean(typeof window !== 'undefined' && window.AURALITE_CATALOG_API && window.AURALITE_CATALOG_API.isRelaxationPreset(presetKey));
 
@@ -8823,7 +8821,7 @@ function applyInstantTherapyPreset(presetKey) {
     }
     const binauralPresetKeys = [
         'focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset',
-        'cosmic-night-shores', 'foghorn-coast', 'magical-shimmer', 'coffee-house-focus', 'night-pond-unwind'
+        'cosmic-night-shores', 'foghorn-coast', 'coffee-house-focus', 'night-pond-unwind'
     ];
     if (!binauralPresetKeys.includes(presetKey)) {
         if (window.audio && typeof window.audio.stopBinaural === 'function') {
@@ -9238,22 +9236,6 @@ function applyInstantTherapyPreset(presetKey) {
 
         if (binauralCarrierEl) binauralCarrierEl.value = 'pink';
         if (binauralProgramEl) binauralProgramEl.value = 'slow-down';
-        if (binauralDurationEl) binauralDurationEl.value = '30';
-
-        if (noiseToggle) noiseToggle.checked = true;
-        if (binauralToggle) binauralToggle.checked = true;
-        if (crToggle) crToggle.checked = false;
-
-    } else if (presetKey === 'magical-shimmer') {
-        journeyName = 'Ethereal Shimmer Calm';
-        if (noiseTypeEl) noiseTypeEl.value = 'media-magical-ambience';
-        if (reverbSlider) reverbSlider.value = '0.25';
-        if (orbitCheck) orbitCheck.checked = true;
-        if (notchCheck) notchCheck.checked = true;
-        if (notchWidthEl) notchWidthEl.value = '0.1667';
-
-        if (binauralCarrierEl) binauralCarrierEl.value = 'sine';
-        if (binauralProgramEl) binauralProgramEl.value = 'calm-focus';
         if (binauralDurationEl) binauralDurationEl.value = '30';
 
         if (noiseToggle) noiseToggle.checked = true;
@@ -11687,7 +11669,6 @@ const JOURNEY_METADATA_MAP = {
     'deep-ambient': { title: 'Deep Ambient Sanctuary', sub: 'Continuous 5-minute deep space ambient drift · Tailored Notch + 8D Spatial' },
     'cosmic-night-shores': { title: 'Cosmic Night Shores', sub: 'Starlit nocturnal coastal ambience · Deep Sleep Delta Binaural + Dusk Warmth' },
     'foghorn-coast': { title: 'Foghorn Coast', sub: 'Misty ocean horizon swell & distant buoy · Slow-Down Theta + Breath Swell' },
-    'magical-shimmer': { title: 'Ethereal Shimmer Calm', sub: 'Luminous harmonic pad tapestry · Tailored Notch + Calm Focus Alpha' },
     'arctic-shelter': { title: 'Arctic Wind & Quiet Focus', sub: 'Brisk polar wind broadband blanket · Tailored Notch clarity masking' },
     'coffee-house-focus': { title: 'Cozy Café Focus', sub: 'Warm acoustic coffee shop murmur · Tailored Notch + Calm Focus Alpha' },
     'night-pond-unwind': { title: 'Evening Pond & Frogs', sub: 'Gentle twilight frog chorus · Slow-Down Theta Binaural + Dusk Warmth' },
@@ -11921,7 +11902,7 @@ function launchQuickFavorite(favId) {
 
     const binauralPresetKeys = [
         'focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'dual-desync', 'oceanic-breath', 'total-reset',
-        'cosmic-night-shores', 'foghorn-coast', 'magical-shimmer', 'coffee-house-focus', 'night-pond-unwind'
+        'cosmic-night-shores', 'foghorn-coast', 'coffee-house-focus', 'night-pond-unwind'
     ];
     if (!binauralPresetKeys.includes(favId) && !(typeof window !== 'undefined' && window.AURALITE_CATALOG_API && window.AURALITE_CATALOG_API.usesBinaural(favId))) {
         if (window.audio && typeof window.audio.stopBinaural === 'function') {
@@ -13765,7 +13746,6 @@ function prepareStudioFromCurrentPlayback() {
             else if (pKey === 'deep-ambient') noiseTypeToPreload = 'media-deep-ambient';
             else if (pKey === 'cosmic-night-shores') { noiseTypeToPreload = 'media-cosmic-night-shores'; binProgramToPreload = 'deep-sleep'; isBinOn = true; }
             else if (pKey === 'foghorn-coast') { noiseTypeToPreload = 'media-foghorn-coast'; binProgramToPreload = 'slow-down'; isBinOn = true; }
-            else if (pKey === 'magical-shimmer') { noiseTypeToPreload = 'media-magical-ambience'; binProgramToPreload = 'calm-focus'; isBinOn = true; }
             else if (pKey === 'arctic-shelter') noiseTypeToPreload = 'media-arctic-wind';
             else if (pKey === 'coffee-house-focus') { noiseTypeToPreload = 'media-coffee-shop'; binProgramToPreload = 'calm-focus'; isBinOn = true; }
             else if (pKey === 'night-pond-unwind') { noiseTypeToPreload = 'media-gentle-frogs'; binProgramToPreload = 'slow-down'; isBinOn = true; }
@@ -16002,8 +15982,6 @@ var JOURNEY_DESCRIPTIONS = {
     'cosmic-night-shores': 'Nocturnal coastal sanctuary with Delta binaural descent for deep rest.',
     'media-foghorn-coast': 'Atmospheric misty coastline waves with warm distant foghorn resonance.',
     'foghorn-coast': 'Misty ocean horizon session paced with gentle breath swell and Theta unwind.',
-    'media-magical-ambience': 'Luminous continuous harmonic ambience stitched seamlessly for calm focus.',
-    'magical-shimmer': 'Shimmering harmonic ambient tapestry with Alpha binaural focus and 8D drift.',
     'media-peaceful-ocean': 'Peaceful layered coastline waves smoothed for continuous masking.',
     'media-ocean-swell-morph': 'Rolling deep ocean swell stitched seamlessly across every tide.',
     'media-arctic-wind': 'Brisk high-latitude polar wind broadband masking across mid and upper bands.',
@@ -17865,7 +17843,7 @@ function loadAndPlayPresetInHearth(presetKey, overrideTitle, overrideSub, highli
         unmatchedPromptEl.style.display = (!hasMatchedP && TARGETED_PRESET_KEYS.includes(presetKey)) ? 'block' : 'none';
     }
 
-    if (!['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset', 'cosmic-night-shores', 'foghorn-coast', 'magical-shimmer', 'coffee-house-focus', 'night-pond-unwind'].includes(presetKey) && !(typeof window !== 'undefined' && window.AURALITE_CATALOG_API && window.AURALITE_CATALOG_API.usesBinaural(presetKey))) {
+    if (!['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset', 'cosmic-night-shores', 'foghorn-coast', 'coffee-house-focus', 'night-pond-unwind'].includes(presetKey) && !(typeof window !== 'undefined' && window.AURALITE_CATALOG_API && window.AURALITE_CATALOG_API.usesBinaural(presetKey))) {
         if (window.audio && typeof window.audio.stopBinaural === 'function') {
             window.audio.stopBinaural(250);
         }
@@ -17972,7 +17950,7 @@ function startActiveHearthTrack() {
         isNewTrackBinaural = true;
     } else if (track.type === ' sleep' || track.type === 'sleep') {
         isNewTrackBinaural = true;
-    } else if (track.type === 'preset' && (['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset', 'cosmic-night-shores', 'foghorn-coast', 'magical-shimmer', 'coffee-house-focus', 'night-pond-unwind'].includes(track.presetKey) || (typeof window !== 'undefined' && window.AURALITE_CATALOG_API && window.AURALITE_CATALOG_API.usesBinaural(track.presetKey)))) {
+    } else if (track.type === 'preset' && (['focus', 'stress', 'theta-sweep', 'gamma-sweep', 'sleep', 'night-relief', 'forest-twilight', 'neon-sunrise', 'wake-up', 'dual-desync', 'oceanic-breath', 'total-reset', 'cosmic-night-shores', 'foghorn-coast', 'coffee-house-focus', 'night-pond-unwind'].includes(track.presetKey) || (typeof window !== 'undefined' && window.AURALITE_CATALOG_API && window.AURALITE_CATALOG_API.usesBinaural(track.presetKey)))) {
         isNewTrackBinaural = true;
     } else if (track.type === 'mix' && track.data) {
         var ms = track.data.settings || track.data;
@@ -21863,7 +21841,6 @@ function getMyLibraryCardThumb(id, title, sub) {
         'deep-ambient': 'assets/cards/gamma-40hz-wave-mesh.jpg',
         'cosmic-night-shores': 'assets/cards/aurora-borealis-lake.jpg',
         'foghorn-coast': 'assets/cards/ocean-waves-breath.jpg',
-        'magical-shimmer': 'assets/cards/bioluminescent-jellyfish.jpg',
         'arctic-shelter': 'assets/cards/winter-forest-bedtime.jpg',
         'coffee-house-focus': 'assets/cards/cabin-rainfall-campfire.jpg',
         'night-pond-unwind': 'assets/cards/moonlit-mountain-lake.jpg',
@@ -21873,7 +21850,6 @@ function getMyLibraryCardThumb(id, title, sub) {
         'media-deep-ambient': 'assets/cards/gamma-40hz-wave-mesh.jpg',
         'media-cosmic-night-shores': 'assets/cards/aurora-borealis-lake.jpg',
         'media-foghorn-coast': 'assets/cards/ocean-waves-breath.jpg',
-        'media-magical-ambience': 'assets/cards/bioluminescent-jellyfish.jpg',
         'media-peaceful-ocean': 'assets/cards/deep-sleep-waves.jpg',
         'media-ocean-swell-morph': 'assets/cards/beach-waves-on-rocks.jpg',
         'media-arctic-wind': 'assets/cards/winter-forest-bedtime.jpg',
@@ -21986,7 +21962,6 @@ function getMyLibraryShortSub(id, defaultSub) {
         'deep-ambient': '5-min ambient drift + 8D Spatial',
         'cosmic-night-shores': 'Starlit coastal surf + Delta sleep',
         'foghorn-coast': 'Misty horizon swell + Theta unwind',
-        'magical-shimmer': 'Ethereal pad + Alpha focus',
         'arctic-shelter': 'Polar wind broadband masking',
         'coffee-house-focus': 'Cozy café murmur + Alpha focus',
         'night-pond-unwind': 'Twilight frogs + Theta unwind',
@@ -24387,7 +24362,6 @@ var LIB_PRESET_NOISE_MAP = {
     'deep-ambient': 'media-deep-ambient',
     'cosmic-night-shores': 'media-cosmic-night-shores',
     'foghorn-coast': 'media-foghorn-coast',
-    'magical-shimmer': 'media-magical-ambience',
     'arctic-shelter': 'media-arctic-wind',
     'coffee-house-focus': 'media-coffee-shop',
     'night-pond-unwind': 'media-gentle-frogs',
